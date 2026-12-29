@@ -2,8 +2,8 @@
   "schema": "northstar_cross_domain_runtime.v3",
   "suite_version": "3.0.0",
   "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline (Grid -> CAE -> Mat -> Kernel -> Verify -> Quantum)",
-  "generated_at_utc": "2026-12-29T17:52:53.905039+00:00",
-  "single_process_pid": 525181,
+  "generated_at_utc": "2026-12-29T20:46:35.697818+00:00",
+  "single_process_pid": 571281,
   "python_version": "3.12.16",
   "machine": "x86_64",
   "measured_on_silicon": true,
@@ -14,7 +14,7 @@
   "engines_passed": 6,
   "engines_pending": 0,
   "engines_failed": 0,
-  "total_pipeline_ms": 381.255,
+  "total_pipeline_ms": 392.196,
   "co_design_summary": {
     "grid_ieee30_mismatch_pu": 1.3711254354120683e-14,
     "grid_pv_margin_mw": 490.1102,
@@ -42,13 +42,13 @@
       "stage": 1,
       "role": "AI Data-Center Power Delivery, Voltage Stability & Cyber Defense",
       "library_path": "/home/antigravity/northstar-grid/lib/libnorthstar_grid.so",
-      "library_sha256": "ff79635343c1fe83e6fb6e46bdc465733433eeb90fd54f78ce6cede2962e410b",
-      "version": "5.0.0",
-      "abi_version": 5,
+      "library_sha256": "e5e87ac2fb44ace31b299f06507b0b344351a6ad6bf918bce42eb454166adb26",
+      "version": "6.0.0",
+      "abi_version": 6,
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 15.293,
+      "elapsed_ms": 11.689,
       "symbols_invoked": [
         "ns_grid_version",
         "ns_grid_abi_version",
@@ -69,8 +69,8 @@
           "max_v_pu": 1.04,
           "total_load_mw": 243.4,
           "total_loss_mw": 5.8763,
-          "solve_ms": 0.2109,
-          "wall_ms": 0.295,
+          "solve_ms": 0.1954,
+          "wall_ms": 0.245,
           "passed": true
         },
         "ieee30_cpf_pv_margin": {
@@ -85,8 +85,8 @@
           "margin_mw": 490.1102,
           "weakest_v_pu": 0.517597,
           "max_mismatch_pu": 3.781142066117127e-13,
-          "runtime_ms": 5.1295,
-          "wall_ms": 6.028,
+          "runtime_ms": 5.0986,
+          "wall_ms": 5.946,
           "passed": true
         },
         "ieee30_wls_cyber_25sigma": {
@@ -105,8 +105,8 @@
           "chi2_thr_post": 185.2669,
           "max_v_err_pu": 0.0027136025035937594,
           "grad_inf_post": 2.3759806472331287e-08,
-          "runtime_ms": 2.6158,
-          "wall_ms": 5.189,
+          "runtime_ms": 2.7916,
+          "wall_ms": 3.12,
           "passed": true
         }
       }
@@ -117,13 +117,13 @@
       "stage": 2,
       "role": "1000 W AI GPU Cold-Plate Thermal Multigrid & Compliant Micro-Channel FSI",
       "library_path": "/home/antigravity/northstar-cae/lib/libnorthstar_cae.so",
-      "library_sha256": "4db6ade40593f1f20c51202b501c801087a21bcd73e396f9979e7559c526a7d3",
-      "version": "5.0.0",
-      "abi_version": 5,
+      "library_sha256": "9d172cb9642461696db5009981e22076c626f673883d39d1a90604456d0d7393",
+      "version": "6.0.0",
+      "abi_version": 6,
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 7.089,
+      "elapsed_ms": 6.066,
       "symbols_invoked": [
         "ns_cae_version",
         "ns_cae_abi_version",
@@ -139,8 +139,8 @@
           "residual_inf": 2.555455846930954e-13,
           "T_max_C": 87.1981,
           "T_min_C": 25.8026,
-          "solver_ms": 4.431,
-          "wall_ms": 5.074,
+          "solver_ms": 3.7466,
+          "wall_ms": 4.223,
           "passed": true
         },
         "microchannel_fsi": {
@@ -157,8 +157,8 @@
             100.0,
             233.1596
           ],
-          "solver_ms": 0.1649,
-          "wall_ms": 0.207,
+          "solver_ms": 0.1597,
+          "wall_ms": 0.186,
           "passed": true
         }
       }
@@ -175,7 +175,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 33.407,
+      "elapsed_ms": 34.633,
       "symbols_invoked": [
         "ns_mat_version",
         "ns_mat_abi_version",
@@ -189,7 +189,7 @@
           "reps": 2,
           "madelung": 1.7475645951,
           "abs_err": 4.553e-10,
-          "wall_ms": 31.136,
+          "wall_ms": 30.378,
           "passed": true
         },
         "li_cineb_barrier": {
@@ -197,7 +197,7 @@
           "electrolyte": "LLZO_Garnet",
           "barrier_eV": 0.405715,
           "saddle_grad_linf": 2.136e-10,
-          "wall_ms": 0.616,
+          "wall_ms": 0.497,
           "passed": true
         },
         "cahn_hilliard_step": {
@@ -207,7 +207,7 @@
           "free_energy": 144.413797,
           "mean_c": 0.4990485,
           "mass_drift": 0.0,
-          "wall_ms": 0.224,
+          "wall_ms": 0.194,
           "passed": true
         }
       }
@@ -225,7 +225,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 141.556,
+      "elapsed_ms": 152.579,
       "symbols_invoked": [
         "ns_version",
         "ns_abi_version",
@@ -239,21 +239,21 @@
       "checks": {
         "fp16_matmul": {
           "shape": "4x64x128",
-          "kernel_ms": 1.7722,
+          "kernel_ms": 3.0323,
           "max_abs_err_vs_fp64": 8.52e-07,
           "tolerance": 1e-05,
           "passed": true
         },
         "awq_int4_g128_matmul": {
           "shape": "4x64x256",
-          "kernel_ms": 4.9522,
+          "kernel_ms": 10.4395,
           "max_abs_err_vs_fp64": 1.265e-06,
           "tolerance": 0.0001,
           "passed": true
         },
         "streaming_sink_attn_step": {
           "config": "H=6,KVH=2,D=64,S=4,W=13,steps=24",
-          "kernel_total_ms": 0.8584,
+          "kernel_total_ms": 0.9932,
           "sinks_preserved": true,
           "max_abs_err_vs_fp64": 7.422e-08,
           "tolerance": 1e-05,
@@ -273,7 +273,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 1.367,
+      "elapsed_ms": 4.338,
       "certification_rate_pct": 100.0,
       "symbols_invoked": [
         "ns_verify_version",
@@ -289,7 +289,7 @@
           "certified": true,
           "leaf_count": 23,
           "max_sup_vdot": -0.0022916666666662473,
-          "wall_ms": 0.091,
+          "wall_ms": 0.077,
           "passed": true
         },
         "railway_kinduction_infinite_horizon": {
@@ -299,7 +299,7 @@
           "certified": true,
           "base_drat_steps": 7,
           "step_drat_steps": 8,
-          "wall_ms": 0.606,
+          "wall_ms": 0.607,
           "passed": true
         }
       }
@@ -310,13 +310,13 @@
       "stage": 6,
       "role": "Quantum Simulation & QEC (GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface Code)",
       "library_path": "/home/antigravity/northstar-quantum/lib/libnorthstar_quantum.so",
-      "library_sha256": "b35a144a2f0761e1b19a6720c312d79f978c5e599647c7346c6c5ddd5c925993",
-      "version": "2.0.0",
-      "abi_version": 2,
+      "library_sha256": "eafa9bda2c3439ba38b8eb655e677921caaf87c192a4cc746beb4d6bf369814a",
+      "version": "3.0.0",
+      "abi_version": 3,
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 174.042,
+      "elapsed_ms": 174.971,
       "symbols_invoked": [
         "ns_quantum_version",
         "ns_quantum_abi_version",
@@ -332,8 +332,8 @@
           "prob_0": 0.5,
           "prob_all1": 0.5,
           "norm_err": 2.22e-16,
-          "solver_ms": 50.5718,
-          "wall_ms": 50.933,
+          "solver_ms": 49.4455,
+          "wall_ms": 49.843,
           "passed": true
         },
         "stabilizer_1024": {
@@ -341,8 +341,8 @@
           "n_qubits": 1024,
           "depth": 10,
           "parity_ok": true,
-          "solver_ms": 121.9235,
-          "wall_ms": 121.973,
+          "solver_ms": 123.8641,
+          "wall_ms": 123.912,
           "passed": true
         },
         "vqe_h2": {
@@ -352,7 +352,7 @@
           "exact_ha": -1.13727017,
           "err_ha": 4.441e-16,
           "oracle_passed": true,
-          "wall_ms": 0.424,
+          "wall_ms": 0.351,
           "passed": true
         },
         "surface_code_qec": {
@@ -363,7 +363,7 @@
           "logical_err_rate": 0.0,
           "codespace_recovery_rate": 1.0,
           "oracle_passed": true,
-          "wall_ms": 0.302,
+          "wall_ms": 0.222,
           "passed": true
         }
       }
