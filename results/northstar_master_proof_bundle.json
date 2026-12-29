@@ -1,0 +1,1502 @@
+{
+  "schema": "northstar_master_proof_bundle.v1",
+  "suite_version": "1.0.0",
+  "generated_at_utc": "2026-12-29T01:51:30.637840+00:00",
+  "overall_status": "PASS",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "hardware": {
+    "summary": "4-core x86_64 AVX2+FMA",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.30GHz",
+    "arch": "x86_64",
+    "cores": 4,
+    "isa_extensions": [
+      "AVX2",
+      "FMA",
+      "F16C",
+      "BMI1",
+      "BMI2",
+      "POPCNT"
+    ],
+    "l3_cache_mib": 45,
+    "compilers_verified": [
+      "g++ 13.3.0",
+      "clang++ 18.1.3"
+    ],
+    "gpu_measured": false
+  },
+  "summary": {
+    "total_repos": 5,
+    "repos_passed": 5,
+    "total_frozen_oracles": 15,
+    "oracles_passed": 15,
+    "oracles_failed": 0,
+    "total_ingested_result_jsons": 15,
+    "total_verified_checks": 623,
+    "merkle_root": "ae5ebee55c3a351c97a88b41aba2d904257488d76b321e954370f069bef1f46e",
+    "merkle_leaf_count": 30
+  },
+  "merkle": {
+    "algorithm": "SHA-256-Binary-Merkle-v1",
+    "leaf_count": 30,
+    "merkle_root": "ae5ebee55c3a351c97a88b41aba2d904257488d76b321e954370f069bef1f46e",
+    "leaves": [
+      {
+        "kind": "oracle",
+        "repo": "northstar-cae",
+        "path": "oracle/cae_v3_oracle.hpp",
+        "sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
+        "leaf_hash": "d7b633e14abec9fdfc26756b1ec9b1925905a927c3c4069676260a30ef423b3a"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-cae",
+        "path": "oracle/cfd_modal_oracle.hpp",
+        "sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
+        "leaf_hash": "42f5616fbf315cc3995fc451373fa8c1b52868d4c7428de1047aade0f2183a2c"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-cae",
+        "path": "oracle/pde_oracle.hpp",
+        "sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
+        "leaf_hash": "070bfeb5aca5b9dae19e89b3c800c65a3f666769eb6acf078016a111d6090ade"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-grid",
+        "path": "oracle/ac_powerflow_oracle.hpp",
+        "sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
+        "leaf_hash": "2324d87ff8e1c089a96432427fd5125e7672b820f14305922edced0e4809f815"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-grid",
+        "path": "oracle/grid_v3_oracle.hpp",
+        "sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
+        "leaf_hash": "790213968733dc89e7f03edff0ae4602477dcf6e2c9d3aa084ccead54b684cef"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-grid",
+        "path": "oracle/grid_v4_oracle.hpp",
+        "sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
+        "leaf_hash": "35946e5acaa50f4af10b3722fd8655d31f376498d56882d519323d6f3f12c07d"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-kernel",
+        "path": "oracle/bench_harness.cpp",
+        "sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
+        "leaf_hash": "9cebbc29fcf0491c4b9c8cc3d4dc163bed36970b8293c32c46f7fb2d26b3b85c"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-kernel",
+        "path": "oracle/oracle_ref.hpp",
+        "sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
+        "leaf_hash": "2453be1d5230c1cd6ad09665fa3084aecfd905a4256af9f96e9093a558f4a4ef"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-mat",
+        "path": "oracle/mat_v3_oracle.hpp",
+        "sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
+        "leaf_hash": "4f3056d4a705908c967dd9bc42294c1e338371f03a61b89e3c4347f57ca895de"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-mat",
+        "path": "oracle/md_oracle.hpp",
+        "sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
+        "leaf_hash": "2bd81722447a6a49151824c4c7edccc56130a1d76ee745240aa17d7ec7a95db3"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-mat",
+        "path": "oracle/mlip_dock_oracle.hpp",
+        "sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
+        "leaf_hash": "a0ae7b9d0d9c6e433575790fb867914fdd308fb776eb8e0c4b49a815f62062c0"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-verify",
+        "path": "oracle/drat_checker.hpp",
+        "sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
+        "leaf_hash": "cf2e19505ec2b44848b84ff36c11fea912de44fe6a649140ad89a01eb9e0a8dd"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-verify",
+        "path": "oracle/farkas_oracle.hpp",
+        "sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
+        "leaf_hash": "b25590b565732a4c6ad5a663ecf4bc33f77bb59d712bd52196c35d93e2d74481"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-verify",
+        "path": "oracle/maxsat_oracle.hpp",
+        "sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
+        "leaf_hash": "f91e463cabe3f8484c4fd68ad000de48fb91d2e6855a8013f8096daf2fab7a89"
+      },
+      {
+        "kind": "oracle",
+        "repo": "northstar-verify",
+        "path": "oracle/sat_oracle.hpp",
+        "sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
+        "leaf_hash": "77965eaf0c5dd8369e9f46dc45a9ed4353650af8a79898c0cae00638f9484df7"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-cae",
+        "path": "results/cae_v1_results.json",
+        "sha256": "29d3f71c2490ecc033870353a49acac3d2e07f276611809c621c287542a0bc1f",
+        "leaf_hash": "3a88967a9ca9a8c0e46bf864737e4f8efe6375082951a2bf4a3ba29f775e49cd"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-cae",
+        "path": "results/cae_v2_results.json",
+        "sha256": "de3400888a60175ade6ad4c65e1ddcd8b0c18e7f4ae17c8a8ef71b69d03ddf4b",
+        "leaf_hash": "3bbe81a56e24954e675ede8d6bb41a7328138caa5b02857dd6e9b232284bac9a"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-cae",
+        "path": "results/cae_v3_results.json",
+        "sha256": "35344819a41235f90b79bdee118172a837b1a444c09a2dbccceef50fdc566dea",
+        "leaf_hash": "419b5d8196880b8b4f9fe4f741cb62065396a6a1cf182a628505f042e54b7e80"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_receipt.json",
+        "sha256": "a3fd424f6d0dc580398132f96616f31602bd3d58d1b355497e5b5b32be73cead",
+        "leaf_hash": "2b7c567c96d323da911c521b131b2342e6409919355e99b9846659757201f832"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v2_results.json",
+        "sha256": "0569eb5b5aeb2afe14e05b4905f14cba2c183283289199233a5fb0ac1861c355",
+        "leaf_hash": "eb4f0a5685cbfdec4a6fadf6f70a18697f36ee442189d5fcdc99132c28929ce1"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v3_results.json",
+        "sha256": "f088f08f5626444c3ac97aadfef9c123c3f880532083ac3669a8bb0257dbda54",
+        "leaf_hash": "50c0184ba09b015a6c90834ea8f497d10ef8ae5c31eb2e9ac8a6c5dfbe2e45ff"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v4_results.json",
+        "sha256": "c59f763df9c28dad63c57924652b935299e0ef5c2b3294cb7d8da8468a3c29b2",
+        "leaf_hash": "a2c746f75ee81bcab5f992ca02405e74172e2819b953b606429d977c0b5452e5"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-kernel",
+        "path": "results/silicon_receipt_x86_avx2.json",
+        "sha256": "cf8e23c39570fbaf983518c44b75fcca6b2351b3e333465f14cad8f3820c3aaf",
+        "leaf_hash": "0f4635d6a7b98febfd937d1be9197836d21283048378528b53d5b27d9a580fb1"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-mat",
+        "path": "results/mat_v1_results.json",
+        "sha256": "f67a0bb7af359c09d210bc9c85e883a67a8ac3d89dad3592135870052cb52af0",
+        "leaf_hash": "e7d669b137581368b7d6278db0d54dc2d2f55c2f996fbe55198b596a600ef5ff"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-mat",
+        "path": "results/mat_v2_results.json",
+        "sha256": "c69acaf00119dcba29d8b134adb9b39fe5abad3e3a9820a7b268b97d06223366",
+        "leaf_hash": "011d47143eebd024725dd5cbf19764efc12a0155f369fe7011495ac94f68ffe6"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-mat",
+        "path": "results/mat_v3_results.json",
+        "sha256": "9d65e9821c90daf755bc9dfac5a898d9e82482b6e0374155e946ba88da212f5a",
+        "leaf_hash": "29aad9c031fb8dcb3bd86bd92d9a5ca8dff5421b752d0474c2c28b20d70b9dd6"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_receipt.json",
+        "sha256": "6e0243f68784149da16b93e9f222247bd5c2bd1b1f617ebd0520bd5b138d8262",
+        "leaf_hash": "c04372638bed333e83aafe1a5ebde428681bc4a65109da3f7877580bb1902afa"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v2_results.json",
+        "sha256": "c7be6b832fcb4c38252af0c61631958955e711a771f1b7372323ddeee04c5b4c",
+        "leaf_hash": "bb68b2cbfc7601bc1abce42a6c70bbcbe38ede76bf4fe360bafd2f95bf3bf4c5"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v3_results.json",
+        "sha256": "ba888b7d86bbd25b1e0d62f7245415d628e155591f7bf09c82616f35fa2c2091",
+        "leaf_hash": "b0d0f7ad05386cd4cc6c36c92d5cbf8a63f9f444857087b78e4434df06c12488"
+      },
+      {
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v4_results.json",
+        "sha256": "73ce46cb05aa5ee6a5973a700e3f436b9ee0c0ded09de37fdf69fe80fcf8e181",
+        "leaf_hash": "585bf56a5c11efd6184c575c06badc93bd30d3fece60fdfaa6b1d603b290a05d"
+      }
+    ]
+  },
+  "repositories": [
+    {
+      "id": "northstar-kernel",
+      "name": "NorthStar-Kernel",
+      "domain": "LLM Inference & SIMD Microkernels",
+      "path": "/home/antigravity/northstar-kernel",
+      "exists": true,
+      "status": "PASS",
+      "git": {
+        "head": "19373c30187b0b381bb68da927951163a7dfcf6e",
+        "head_short": "19373c3",
+        "latest_tag": "v15.0.0",
+        "branch": "main",
+        "clean": true,
+        "dirty_count": 0
+      },
+      "oracle_manifests_count": 1,
+      "oracles_total": 2,
+      "oracles_passed": 2,
+      "oracles_failed": 0,
+      "oracles": [
+        {
+          "repo": "northstar-kernel",
+          "manifest": "oracle/ORACLE.sha256",
+          "oracle_file": "oracle/oracle_ref.hpp",
+          "raw_path": "/home/antigravity/northstar-kernel/oracle/oracle_ref.hpp",
+          "expected_sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
+          "actual_sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-kernel",
+          "manifest": "oracle/ORACLE.sha256",
+          "oracle_file": "oracle/bench_harness.cpp",
+          "raw_path": "/home/antigravity/northstar-kernel/oracle/bench_harness.cpp",
+          "expected_sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
+          "actual_sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        }
+      ],
+      "total_result_json_files_in_repo": 40,
+      "ingested_result_artifacts": [
+        {
+          "file": "results/silicon_receipt_x86_avx2.json",
+          "basename": "silicon_receipt_x86_avx2.json",
+          "sha256": "cf8e23c39570fbaf983518c44b75fcca6b2351b3e333465f14cad8f3820c3aaf",
+          "size_bytes": 11583
+        }
+      ],
+      "metrics": {
+        "speedups": [
+          {
+            "label": "v41 Streaming Sink Attn 128K (W=512)",
+            "speedup_x": 482.67,
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_detail": "KV RAM 254.02x smaller"
+          },
+          {
+            "label": "v41 Streaming Sink Attn 128K (W=1024)",
+            "speedup_x": 263.64,
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_detail": "KV RAM 127.5x smaller"
+          },
+          {
+            "label": "v35 DeepSeek NSA Tri-Branch 16K",
+            "speedup_x": 14.45,
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_detail": "0.3699 ms, top-16 100.0%"
+          },
+          {
+            "label": "v36 OCP MXFP4 Decode (N=11008)",
+            "speedup_x": 7.32,
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_detail": "172.26 GFLOP/s prefill"
+          },
+          {
+            "label": "v39 FP16 F16C Decode vs FP32",
+            "speedup_x": 4.57,
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_detail": "158.56 GFLOP/s peak"
+          },
+          {
+            "label": "v40 AWQ INT4 g128 Decode vs FP32",
+            "speedup_x": 3.29,
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_detail": "163.95 GFLOP/s (7/7 shapes > OpenBLAS)"
+          }
+        ],
+        "precision_rows": [
+          {
+            "benchmark": "v41 Streaming Sink Attn 128K",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "max_abs_err_vs_fp64",
+            "value": "5.960e-08",
+            "verified": true
+          },
+          {
+            "benchmark": "v39 FP16/BF16 F16C",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "max_abs_err_vs_fp64",
+            "value": "3.099e-06",
+            "verified": true
+          },
+          {
+            "benchmark": "v40 AWQ INT4 g128",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "max_abs_err_vs_fp64",
+            "value": "3.099e-06",
+            "verified": true
+          },
+          {
+            "benchmark": "v42 C-ABI v4 (22 symbols)",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "max_abs_err_vs_fp64",
+            "value": "1.006e-06",
+            "verified": true
+          },
+          {
+            "benchmark": "Llama-3 3B E2E (decode_m1_kv1024)",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "nrmse_q4 / speedup_q4",
+            "value": "NRMSE=0.0118 | 6.26x (6.92 tok/s)",
+            "verified": true
+          },
+          {
+            "benchmark": "Llama-3 3B E2E (prefill_m32_kv32)",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "nrmse_q4 / speedup_q4",
+            "value": "NRMSE=0.00513 | 2.39x (29.58 tok/s)",
+            "verified": true
+          },
+          {
+            "benchmark": "Llama-3 3B E2E (prefill_m64_kv64)",
+            "source_file": "silicon_receipt_x86_avx2.json",
+            "metric_name": "nrmse_q4 / speedup_q4",
+            "value": "NRMSE=0.00724 | 1.55x (29.57 tok/s)",
+            "verified": true
+          }
+        ],
+        "highlights": [
+          {
+            "label": "Peak Verified Speedup",
+            "value": "482.67x (v41 Streaming 128K)",
+            "source_file": "silicon_receipt_x86_avx2.json"
+          },
+          {
+            "label": "ASan/UBSan Audit",
+            "value": "14/14 (0 ASan, 0 UBSan, 0 leaks, 14/14 odd-shape numerical)",
+            "source_file": "silicon_receipt_x86_avx2.json"
+          },
+          {
+            "label": "C-ABI Library",
+            "value": "v4.0.0 (22 exported symbols)",
+            "source_file": "silicon_receipt_x86_avx2.json"
+          },
+          {
+            "label": "Peak AWQ INT4 Throughput",
+            "value": "163.95 GFLOP/s",
+            "source_file": "silicon_receipt_x86_avx2.json"
+          }
+        ],
+        "verified_checks_count": 19
+      }
+    },
+    {
+      "id": "northstar-cae",
+      "name": "NorthStar-CAE",
+      "domain": "Multiphysics PDE, CFD, Thermal & Structural FEA",
+      "path": "/home/antigravity/northstar-cae",
+      "exists": true,
+      "status": "PASS",
+      "git": {
+        "head": "01299475f96e292f476ba226d399c5f20c21f37a",
+        "head_short": "0129947",
+        "latest_tag": "v3.0.0",
+        "branch": "main",
+        "clean": true,
+        "dirty_count": 0
+      },
+      "oracle_manifests_count": 3,
+      "oracles_total": 3,
+      "oracles_passed": 3,
+      "oracles_failed": 0,
+      "oracles": [
+        {
+          "repo": "northstar-cae",
+          "manifest": "ORACLE.sha256",
+          "oracle_file": "oracle/pde_oracle.hpp",
+          "raw_path": "oracle/pde_oracle.hpp",
+          "expected_sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
+          "actual_sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-cae",
+          "manifest": "ORACLE_V2.sha256",
+          "oracle_file": "oracle/cfd_modal_oracle.hpp",
+          "raw_path": "oracle/cfd_modal_oracle.hpp",
+          "expected_sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
+          "actual_sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-cae",
+          "manifest": "ORACLE_V3.sha256",
+          "oracle_file": "oracle/cae_v3_oracle.hpp",
+          "raw_path": "oracle/cae_v3_oracle.hpp",
+          "expected_sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
+          "actual_sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        }
+      ],
+      "total_result_json_files_in_repo": 3,
+      "ingested_result_artifacts": [
+        {
+          "file": "results/cae_v1_results.json",
+          "basename": "cae_v1_results.json",
+          "sha256": "29d3f71c2490ecc033870353a49acac3d2e07f276611809c621c287542a0bc1f",
+          "size_bytes": 24166
+        },
+        {
+          "file": "results/cae_v2_results.json",
+          "basename": "cae_v2_results.json",
+          "sha256": "de3400888a60175ade6ad4c65e1ddcd8b0c18e7f4ae17c8a8ef71b69d03ddf4b",
+          "size_bytes": 33997
+        },
+        {
+          "file": "results/cae_v3_results.json",
+          "basename": "cae_v3_results.json",
+          "sha256": "35344819a41235f90b79bdee118172a837b1a444c09a2dbccceef50fdc566dea",
+          "size_bytes": 26682
+        }
+      ],
+      "metrics": {
+        "speedups": [
+          {
+            "label": "2D Thermal Multigrid (129x129)",
+            "speedup_x": 11.18,
+            "source_file": "cae_v1_results.json",
+            "metric_detail": "9.986 ms (17 V-cycles)"
+          },
+          {
+            "label": "2D Thermal Multigrid (257x257)",
+            "speedup_x": 12.55,
+            "source_file": "cae_v1_results.json",
+            "metric_detail": "69.605 ms (18 V-cycles)"
+          },
+          {
+            "label": "2D Thermal Multigrid (513x513)",
+            "speedup_x": 61.66,
+            "source_file": "cae_v1_results.json",
+            "metric_detail": "149.703 ms (19 V-cycles)"
+          },
+          {
+            "label": "3D Thermal Multigrid (33x33x33)",
+            "speedup_x": 26.62,
+            "source_file": "cae_v2_results.json",
+            "metric_detail": "38.653 ms (13 V-cycles)"
+          },
+          {
+            "label": "3D Thermal Multigrid (65x65x65)",
+            "speedup_x": 70.71,
+            "source_file": "cae_v2_results.json",
+            "metric_detail": "240.47 ms (13 V-cycles)"
+          },
+          {
+            "label": "CHT Coldplate BiCGSTAB (65x65)",
+            "speedup_x": 10.74,
+            "source_file": "cae_v3_results.json",
+            "metric_detail": "59.228 ms (35 iters)"
+          },
+          {
+            "label": "CHT Coldplate BiCGSTAB (129x129)",
+            "speedup_x": 59.51,
+            "source_file": "cae_v3_results.json",
+            "metric_detail": "154.881 ms (63 iters)"
+          },
+          {
+            "label": "3D Hex8 Elasticity PCG (24x8x8)",
+            "speedup_x": 5.38,
+            "source_file": "cae_v3_results.json",
+            "metric_detail": "25.569 ms (5832 DOFs)"
+          },
+          {
+            "label": "Helmholtz Waveguide (65x65)",
+            "speedup_x": 2.57,
+            "source_file": "cae_v3_results.json",
+            "metric_detail": "231.82 ms (58 iters)"
+          },
+          {
+            "label": "Helmholtz Waveguide (129x129)",
+            "speedup_x": 24.61,
+            "source_file": "cae_v3_results.json",
+            "metric_detail": "427.358 ms (48 iters)"
+          }
+        ],
+        "precision_rows": [
+          {
+            "benchmark": "2D Thermal Multigrid 129x129",
+            "source_file": "cae_v1_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "8.018e-13 / 2.740e-14",
+            "verified": true
+          },
+          {
+            "benchmark": "2D Thermal Multigrid 257x257",
+            "source_file": "cae_v1_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "4.504e-13 / 6.821e-16",
+            "verified": true
+          },
+          {
+            "benchmark": "2D Thermal Multigrid 513x513",
+            "source_file": "cae_v1_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "4.039e-13 / 9.186e-13",
+            "verified": true
+          },
+          {
+            "benchmark": "2D Thermal Topology Opt (65x65)",
+            "source_file": "cae_v1_results.json",
+            "metric_name": "residual_inf / \u0394T_max",
+            "value": "3.133e-13 | -155.8667 K (-50.41%)",
+            "verified": true
+          },
+          {
+            "benchmark": "Structural MBB Topology Opt (60x20)",
+            "source_file": "cae_v1_results.json",
+            "metric_name": "residual_inf / compliance",
+            "value": "7.990e-13 | -79.4% compliance",
+            "verified": true
+          },
+          {
+            "benchmark": "3D Thermal Multigrid 33x33x33",
+            "source_file": "cae_v2_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "4.452e-13 / 4.783e-13",
+            "verified": true
+          },
+          {
+            "benchmark": "3D Thermal Multigrid 65x65x65",
+            "source_file": "cae_v2_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "2.281e-13 / 1.882e-12",
+            "verified": true
+          },
+          {
+            "benchmark": "CFD Lid-Driven Cavity (65x65, Re=100.0)",
+            "source_file": "cae_v2_results.json",
+            "metric_name": "max_div_all_steps / final_div",
+            "value": "5.063e-13 / 9.985e-14",
+            "verified": true
+          },
+          {
+            "benchmark": "Structural Modal (60x20)",
+            "source_file": "cae_v2_results.json",
+            "metric_name": "eigen_rel_res / \u03c91 gain",
+            "value": "2.006e-10 | +104.76% \u03c91",
+            "verified": true
+          },
+          {
+            "benchmark": "CHT Coldplate 65x65",
+            "source_file": "cae_v3_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "5.858e-13 / 5.991e-14",
+            "verified": true
+          },
+          {
+            "benchmark": "CHT Coldplate 129x129",
+            "source_file": "cae_v3_results.json",
+            "metric_name": "residual_inf / energy_bal",
+            "value": "5.864e-13 / 1.983e-13",
+            "verified": true
+          },
+          {
+            "benchmark": "3D Hex8 Elasticity (24x8x8)",
+            "source_file": "cae_v3_results.json",
+            "metric_name": "residual_inf / fixed_bc_err",
+            "value": "2.976e-12 / 0.0",
+            "verified": true
+          },
+          {
+            "benchmark": "Helmholtz Waveguide 65x65",
+            "source_file": "cae_v3_results.json",
+            "metric_name": "residual_inf / bc_err_inf",
+            "value": "4.905e-13 / 0.0",
+            "verified": true
+          },
+          {
+            "benchmark": "Helmholtz Waveguide 129x129",
+            "source_file": "cae_v3_results.json",
+            "metric_name": "residual_inf / bc_err_inf",
+            "value": "4.506e-13 / 0.0",
+            "verified": true
+          }
+        ],
+        "highlights": [
+          {
+            "label": "Peak Verified Speedup",
+            "value": "70.71x (3D Thermal Multigrid (65x65x65))",
+            "source_file": "cae_v2_results.json"
+          },
+          {
+            "label": "Verified Physics Checks",
+            "value": "28 oracle-verified solves",
+            "source_file": "cae_v1..v3"
+          }
+        ],
+        "verified_checks_count": 28
+      }
+    },
+    {
+      "id": "northstar-grid",
+      "name": "NorthStar-Grid",
+      "domain": "AC Power Flow, SC-AC-OPF, Cascade & SCUC",
+      "path": "/home/antigravity/northstar-grid",
+      "exists": true,
+      "status": "PASS",
+      "git": {
+        "head": "f997150277ca55631ce29286e6e04718ce4954bd",
+        "head_short": "f997150",
+        "latest_tag": "v4.0.0",
+        "branch": "main",
+        "clean": true,
+        "dirty_count": 0
+      },
+      "oracle_manifests_count": 3,
+      "oracles_total": 3,
+      "oracles_passed": 3,
+      "oracles_failed": 0,
+      "oracles": [
+        {
+          "repo": "northstar-grid",
+          "manifest": "oracle/ORACLE.sha256",
+          "oracle_file": "oracle/ac_powerflow_oracle.hpp",
+          "raw_path": "oracle/ac_powerflow_oracle.hpp",
+          "expected_sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
+          "actual_sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-grid",
+          "manifest": "oracle/ORACLE_V3.sha256",
+          "oracle_file": "oracle/grid_v3_oracle.hpp",
+          "raw_path": "oracle/grid_v3_oracle.hpp",
+          "expected_sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
+          "actual_sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-grid",
+          "manifest": "oracle/ORACLE_V4.sha256",
+          "oracle_file": "oracle/grid_v4_oracle.hpp",
+          "raw_path": "oracle/grid_v4_oracle.hpp",
+          "expected_sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
+          "actual_sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        }
+      ],
+      "total_result_json_files_in_repo": 5,
+      "ingested_result_artifacts": [
+        {
+          "file": "results/grid_receipt.json",
+          "basename": "grid_receipt.json",
+          "sha256": "a3fd424f6d0dc580398132f96616f31602bd3d58d1b355497e5b5b32be73cead",
+          "size_bytes": 5122
+        },
+        {
+          "file": "results/grid_v2_results.json",
+          "basename": "grid_v2_results.json",
+          "sha256": "0569eb5b5aeb2afe14e05b4905f14cba2c183283289199233a5fb0ac1861c355",
+          "size_bytes": 49607
+        },
+        {
+          "file": "results/grid_v3_results.json",
+          "basename": "grid_v3_results.json",
+          "sha256": "f088f08f5626444c3ac97aadfef9c123c3f880532083ac3669a8bb0257dbda54",
+          "size_bytes": 11498
+        },
+        {
+          "file": "results/grid_v4_results.json",
+          "basename": "grid_v4_results.json",
+          "sha256": "c59f763df9c28dad63c57924652b935299e0ef5c2b3294cb7d8da8468a3c29b2",
+          "size_bytes": 4152
+        }
+      ],
+      "metrics": {
+        "speedups": [
+          {
+            "label": "AC Power Flow RCM-LU (IEEE-57)",
+            "speedup_x": 1.39,
+            "source_file": "grid_v2_results.json",
+            "metric_detail": "57 buses, 4 iters"
+          },
+          {
+            "label": "AC Power Flow RCM-LU (IEEE-118)",
+            "speedup_x": 1.5,
+            "source_file": "grid_v2_results.json",
+            "metric_detail": "118 buses, 4 iters"
+          },
+          {
+            "label": "AC Power Flow RCM-LU (IEEE-300)",
+            "speedup_x": 8.14,
+            "source_file": "grid_v2_results.json",
+            "metric_detail": "300 buses, 4 iters"
+          },
+          {
+            "label": "AC Power Flow RCM-LU (Synthetic-1000)",
+            "speedup_x": 45.43,
+            "source_file": "grid_v2_results.json",
+            "metric_detail": "1000 buses, 5 iters"
+          },
+          {
+            "label": "Continental RCM-LU vs Sparse (Synthetic-1000)",
+            "speedup_x": 9.83,
+            "source_file": "grid_v3_results.json",
+            "metric_detail": "1000 buses, BW 33.8x tighter"
+          },
+          {
+            "label": "Continental RCM-LU vs Sparse (Synthetic-5000)",
+            "speedup_x": 8.63,
+            "source_file": "grid_v3_results.json",
+            "metric_detail": "5000 buses, BW 47.4x tighter"
+          }
+        ],
+        "precision_rows": [
+          {
+            "benchmark": "AC Power Flow IEEE-14 (14 buses)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "pf_max_mismatch_pu",
+            "value": "3.886e-15 pu",
+            "verified": true
+          },
+          {
+            "benchmark": "AC Power Flow IEEE-30 (30 buses)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "pf_max_mismatch_pu",
+            "value": "1.371e-14 pu",
+            "verified": true
+          },
+          {
+            "benchmark": "AC Power Flow IEEE-57 (57 buses)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "pf_max_mismatch_pu",
+            "value": "2.573e-14 pu",
+            "verified": true
+          },
+          {
+            "benchmark": "AC Power Flow IEEE-118 (118 buses)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "pf_max_mismatch_pu",
+            "value": "4.401e-14 pu",
+            "verified": true
+          },
+          {
+            "benchmark": "AC Power Flow IEEE-300 (300 buses)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "pf_max_mismatch_pu",
+            "value": "1.480e-13 pu",
+            "verified": true
+          },
+          {
+            "benchmark": "AC Power Flow Synthetic-1000 (1000 buses)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "pf_max_mismatch_pu",
+            "value": "8.111e-14 pu",
+            "verified": true
+          },
+          {
+            "benchmark": "SC-AC-OPF IEEE-14-SC (19 N-1 screened)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "n1_critical_after / violations",
+            "value": "0 critical (from 3), 0 thermal/voltage violations",
+            "verified": true
+          },
+          {
+            "benchmark": "SC-AC-OPF IEEE-30-SC (38 N-1 screened)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "n1_critical_after / violations",
+            "value": "0 critical (from 1), 0 thermal/voltage violations",
+            "verified": true
+          },
+          {
+            "benchmark": "Transient Stability IEEE-14 (CCT=0.165639s)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "prefault_mismatch_pu",
+            "value": "1.749e-15 pu | separatrix verified",
+            "verified": true
+          },
+          {
+            "benchmark": "Transient Stability IEEE-30 (CCT=0.23s)",
+            "source_file": "grid_v2_results.json",
+            "metric_name": "prefault_mismatch_pu",
+            "value": "6.440e-15 pu | separatrix verified",
+            "verified": true
+          },
+          {
+            "benchmark": "Continental Power Flow Synthetic-1000 (1000 buses)",
+            "source_file": "grid_v3_results.json",
+            "metric_name": "v2_max_mismatch_pu",
+            "value": "8.111e-14 pu (48.6 ms)",
+            "verified": true
+          },
+          {
+            "benchmark": "Continental Power Flow Synthetic-5000 (5000 buses)",
+            "source_file": "grid_v3_results.json",
+            "metric_name": "v2_max_mismatch_pu",
+            "value": "6.893e-14 pu (488.3 ms)",
+            "verified": true
+          },
+          {
+            "benchmark": "N-1-1 Cascade IEEE-30 (117 pairs)",
+            "source_file": "grid_v3_results.json",
+            "metric_name": "worst_mismatch_pu / survived",
+            "value": "6.015e-12 pu | 117/117 survived",
+            "verified": true
+          },
+          {
+            "benchmark": "N-1-1 Cascade IEEE-57 (117 pairs)",
+            "source_file": "grid_v3_results.json",
+            "metric_name": "worst_mismatch_pu / survived",
+            "value": "9.373e-12 pu | 117/117 survived",
+            "verified": true
+          },
+          {
+            "benchmark": "24h SCUC (IEEE-30, 24h)",
+            "source_file": "grid_v3_results.json",
+            "metric_name": "worst_mismatch_pu / savings",
+            "value": "7.094e-12 pu | -12.78% cost",
+            "verified": true
+          }
+        ],
+        "highlights": [
+          {
+            "label": "Peak Verified Speedup",
+            "value": "45.43x (AC Power Flow RCM-LU (Synthetic-1000))",
+            "source_file": "grid_v2_results.json"
+          },
+          {
+            "label": "AI DC Microgrid BESS Savings",
+            "value": "2.08% ($3,769/day)",
+            "source_file": "grid_v2_results.json"
+          },
+          {
+            "label": "Verified Power-Flow & Contingency Checks",
+            "value": "352 oracle-verified checks",
+            "source_file": "grid_v2..latest"
+          }
+        ],
+        "verified_checks_count": 352
+      }
+    },
+    {
+      "id": "northstar-verify",
+      "name": "NorthStar-Verify",
+      "domain": "SAT/CDCL, DRAT Proof Certification, SMT & MaxSAT",
+      "path": "/home/antigravity/northstar-verify",
+      "exists": true,
+      "status": "PASS",
+      "git": {
+        "head": "4c26973c5d2a80ddfa298ccfc7235a4aaae7a042",
+        "head_short": "4c26973",
+        "latest_tag": "v4.0.0",
+        "branch": "main",
+        "clean": true,
+        "dirty_count": 0
+      },
+      "oracle_manifests_count": 4,
+      "oracles_total": 4,
+      "oracles_passed": 4,
+      "oracles_failed": 0,
+      "oracles": [
+        {
+          "repo": "northstar-verify",
+          "manifest": "oracle/ORACLE.sha256",
+          "oracle_file": "oracle/sat_oracle.hpp",
+          "raw_path": "oracle/sat_oracle.hpp",
+          "expected_sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
+          "actual_sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-verify",
+          "manifest": "oracle/ORACLE_V2.sha256",
+          "oracle_file": "oracle/drat_checker.hpp",
+          "raw_path": "oracle/drat_checker.hpp",
+          "expected_sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
+          "actual_sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-verify",
+          "manifest": "oracle/ORACLE_V3.sha256",
+          "oracle_file": "oracle/maxsat_oracle.hpp",
+          "raw_path": "oracle/maxsat_oracle.hpp",
+          "expected_sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
+          "actual_sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-verify",
+          "manifest": "oracle/ORACLE_V4.sha256",
+          "oracle_file": "oracle/farkas_oracle.hpp",
+          "raw_path": "oracle/farkas_oracle.hpp",
+          "expected_sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
+          "actual_sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        }
+      ],
+      "total_result_json_files_in_repo": 5,
+      "ingested_result_artifacts": [
+        {
+          "file": "results/verify_receipt.json",
+          "basename": "verify_receipt.json",
+          "sha256": "6e0243f68784149da16b93e9f222247bd5c2bd1b1f617ebd0520bd5b138d8262",
+          "size_bytes": 677
+        },
+        {
+          "file": "results/verify_v2_results.json",
+          "basename": "verify_v2_results.json",
+          "sha256": "c7be6b832fcb4c38252af0c61631958955e711a771f1b7372323ddeee04c5b4c",
+          "size_bytes": 11560
+        },
+        {
+          "file": "results/verify_v3_results.json",
+          "basename": "verify_v3_results.json",
+          "sha256": "ba888b7d86bbd25b1e0d62f7245415d628e155591f7bf09c82616f35fa2c2091",
+          "size_bytes": 16967
+        },
+        {
+          "file": "results/verify_v4_results.json",
+          "basename": "verify_v4_results.json",
+          "sha256": "73ce46cb05aa5ee6a5973a700e3f436b9ee0c0ded09de37fdf69fe80fcf8e181",
+          "size_bytes": 8590
+        }
+      ],
+      "metrics": {
+        "speedups": [
+          {
+            "label": "parallel_drat_portfolio: PHP-8",
+            "speedup_x": 7.77,
+            "source_file": "verify_v4_results.json",
+            "metric_detail": "speedup"
+          },
+          {
+            "label": "parallel_drat_portfolio: PHP-7",
+            "speedup_x": 1.04,
+            "source_file": "verify_v4_results.json",
+            "metric_detail": "speedup"
+          },
+          {
+            "label": "parallel_drat_portfolio: Miter-Adder-12bit",
+            "speedup_x": 0.77,
+            "source_file": "verify_v4_results.json",
+            "metric_detail": "speedup"
+          },
+          {
+            "label": "parallel_drat_portfolio: NQueens-20",
+            "speedup_x": 0.33,
+            "source_file": "verify_v4_results.json",
+            "metric_detail": "speedup"
+          }
+        ],
+        "precision_rows": [
+          {
+            "benchmark": "v1 SAT Models + RUP Proofs",
+            "source_file": "verify_receipt.json",
+            "metric_name": "verified / failures",
+            "value": "21 SAT + 30 RUP | 0 failures",
+            "verified": true
+          },
+          {
+            "benchmark": "CDCL v4 Inprocessing (14 benchmarks)",
+            "source_file": "verify_v2_results.json",
+            "metric_name": "certified / DRAT steps",
+            "value": "14/14 certified | 54,984 DRAT steps",
+            "verified": true
+          },
+          {
+            "benchmark": "SMT Bit-Vector Theorems (8 theorems)",
+            "source_file": "verify_v2_results.json",
+            "metric_name": "certified",
+            "value": "8/8 DRAT/model certified",
+            "verified": true
+          },
+          {
+            "benchmark": "Railway Interlocking BMC (16 safe + 7 buggy)",
+            "source_file": "verify_v2_results.json",
+            "metric_name": "certified",
+            "value": "23/23 certified",
+            "verified": true
+          },
+          {
+            "benchmark": "Certified MaxSAT (7 instances)",
+            "source_file": "verify_v3_results.json",
+            "metric_name": "certified (model + LB DRAT)",
+            "value": "7/7 optimal & DRAT certified",
+            "verified": true
+          },
+          {
+            "benchmark": "Raft Consensus BMC (28 bounds across N=3,4,5)",
+            "source_file": "verify_v3_results.json",
+            "metric_name": "certified",
+            "value": "28/28 DRAT/counterexample certified",
+            "verified": true
+          },
+          {
+            "benchmark": "Bit-Hack Equivalence Theorems (7 theorems)",
+            "source_file": "verify_v3_results.json",
+            "metric_name": "certified",
+            "value": "7/7 DRAT certified",
+            "verified": true
+          }
+        ],
+        "highlights": [
+          {
+            "label": "Total Formally Certified Checks",
+            "value": "154 (100% pass, 0 false positives)",
+            "source_file": "verify_v1..latest"
+          },
+          {
+            "label": "v2.0.0 Certification Suite",
+            "value": "45/45 (100.0%)",
+            "source_file": "verify_v2_results.json"
+          },
+          {
+            "label": "v3.0.0 Certification Suite",
+            "value": "42/42 (100.0%)",
+            "source_file": "verify_v3_results.json"
+          },
+          {
+            "label": "v4.0.0 Certification Suite",
+            "value": "16/16 (100.0%)",
+            "source_file": "verify_v4_results.json"
+          }
+        ],
+        "verified_checks_count": 154
+      }
+    },
+    {
+      "id": "northstar-mat",
+      "name": "NorthStar-Mat",
+      "domain": "Molecular Dynamics, MLIP, Ewald & Materials Design",
+      "path": "/home/antigravity/northstar-mat",
+      "exists": true,
+      "status": "PASS",
+      "git": {
+        "head": "466bc7fdc87a116ce7a48d775a98651613bd9725",
+        "head_short": "466bc7f",
+        "latest_tag": "v3.0.0",
+        "branch": "main",
+        "clean": true,
+        "dirty_count": 0
+      },
+      "oracle_manifests_count": 3,
+      "oracles_total": 3,
+      "oracles_passed": 3,
+      "oracles_failed": 0,
+      "oracles": [
+        {
+          "repo": "northstar-mat",
+          "manifest": "ORACLE.sha256",
+          "oracle_file": "oracle/md_oracle.hpp",
+          "raw_path": "oracle/md_oracle.hpp",
+          "expected_sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
+          "actual_sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-mat",
+          "manifest": "ORACLE_V2.sha256",
+          "oracle_file": "oracle/mlip_dock_oracle.hpp",
+          "raw_path": "oracle/mlip_dock_oracle.hpp",
+          "expected_sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
+          "actual_sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        },
+        {
+          "repo": "northstar-mat",
+          "manifest": "ORACLE_V3.sha256",
+          "oracle_file": "oracle/mat_v3_oracle.hpp",
+          "raw_path": "oracle/mat_v3_oracle.hpp",
+          "expected_sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
+          "actual_sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
+          "status": "PASS",
+          "sha256sum_rc": 0
+        }
+      ],
+      "total_result_json_files_in_repo": 3,
+      "ingested_result_artifacts": [
+        {
+          "file": "results/mat_v1_results.json",
+          "basename": "mat_v1_results.json",
+          "sha256": "f67a0bb7af359c09d210bc9c85e883a67a8ac3d89dad3592135870052cb52af0",
+          "size_bytes": 36941
+        },
+        {
+          "file": "results/mat_v2_results.json",
+          "basename": "mat_v2_results.json",
+          "sha256": "c69acaf00119dcba29d8b134adb9b39fe5abad3e3a9820a7b268b97d06223366",
+          "size_bytes": 42286
+        },
+        {
+          "file": "results/mat_v3_results.json",
+          "basename": "mat_v3_results.json",
+          "sha256": "9d65e9821c90daf755bc9dfac5a898d9e82482b6e0374155e946ba88da212f5a",
+          "size_bytes": 68370
+        }
+      ],
+      "metrics": {
+        "speedups": [
+          {
+            "label": "LJ MD NVE Verlet AVX2 (N=512)",
+            "speedup_x": 1.6,
+            "source_file": "mat_v1_results.json",
+            "metric_detail": "1.55 ms/step"
+          },
+          {
+            "label": "LJ MD NVE Verlet AVX2 (N=2048)",
+            "speedup_x": 8.23,
+            "source_file": "mat_v1_results.json",
+            "metric_detail": "4.21 ms/step"
+          },
+          {
+            "label": "LJ MD NVE Verlet AVX2 (N=8192)",
+            "speedup_x": 60.3,
+            "source_file": "mat_v1_results.json",
+            "metric_detail": "9.01 ms/step"
+          },
+          {
+            "label": "MLIP AVX2 Force+Virial (N=512)",
+            "speedup_x": 21.01,
+            "source_file": "mat_v2_results.json",
+            "metric_detail": "0.24 ms vs 5.0 ms"
+          },
+          {
+            "label": "MLIP AVX2 Force+Virial (N=2048)",
+            "speedup_x": 53.63,
+            "source_file": "mat_v2_results.json",
+            "metric_detail": "1.25 ms vs 67.0 ms"
+          },
+          {
+            "label": "MLIP AVX2 Force+Virial (N=4096)",
+            "speedup_x": 169.32,
+            "source_file": "mat_v2_results.json",
+            "metric_detail": "1.89 ms vs 320.3 ms"
+          },
+          {
+            "label": "Docking + ADMET (2048 ligands)",
+            "speedup_x": 13.66,
+            "source_file": "mat_v2_results.json",
+            "metric_detail": "27.18 ms (4T AVX2)"
+          },
+          {
+            "label": "3D Ewald Electrostatics (N=512)",
+            "speedup_x": 22.66,
+            "source_file": "mat_v3_results.json",
+            "metric_detail": "4.63 ms vs 104.9 ms"
+          },
+          {
+            "label": "3D Ewald Electrostatics (N=2048)",
+            "speedup_x": 19.72,
+            "source_file": "mat_v3_results.json",
+            "metric_detail": "13.91 ms vs 274.5 ms"
+          }
+        ],
+        "precision_rows": [
+          {
+            "benchmark": "LJ MD N=512 (200 NVE steps)",
+            "source_file": "mat_v1_results.json",
+            "metric_name": "force_linf / newton3_linf",
+            "value": "2.845e-16 / 4.857e-16",
+            "verified": true
+          },
+          {
+            "benchmark": "LJ MD N=2048 (200 NVE steps)",
+            "source_file": "mat_v1_results.json",
+            "metric_name": "force_linf / newton3_linf",
+            "value": "2.498e-16 / 2.096e-15",
+            "verified": true
+          },
+          {
+            "benchmark": "LJ MD N=8192 (200 NVE steps)",
+            "source_file": "mat_v1_results.json",
+            "metric_name": "force_linf / newton3_linf",
+            "value": "2.741e-16 / 4.430e-15",
+            "verified": true
+          },
+          {
+            "benchmark": "MLIP AVX2 N=512",
+            "source_file": "mat_v2_results.json",
+            "metric_name": "force_linf / virial_err",
+            "value": "7.910e-16 / 2.707e-15",
+            "verified": true
+          },
+          {
+            "benchmark": "MLIP AVX2 N=2048",
+            "source_file": "mat_v2_results.json",
+            "metric_name": "force_linf / virial_err",
+            "value": "9.992e-16 / 2.987e-15",
+            "verified": true
+          },
+          {
+            "benchmark": "MLIP AVX2 N=4096",
+            "source_file": "mat_v2_results.json",
+            "metric_name": "force_linf / virial_err",
+            "value": "1.076e-15 / 1.041e-15",
+            "verified": true
+          },
+          {
+            "benchmark": "NVT Arrhenius Diffusion",
+            "source_file": "mat_v2_results.json",
+            "metric_name": "Ea / R\u00b2 / max_temp_err",
+            "value": "Ea=0.0567 eV, R\u00b2=0.9995, err=0.0182776",
+            "verified": true
+          },
+          {
+            "benchmark": "Docking + ADMET (2048 ligands)",
+            "source_file": "mat_v2_results.json",
+            "metric_name": "max_deltaG_err_kcal",
+            "value": "6.395e-13 kcal/mol",
+            "verified": true
+          },
+          {
+            "benchmark": "NaCl Madelung Constant (64 ions)",
+            "source_file": "mat_v3_results.json",
+            "metric_name": "abs_err vs exact",
+            "value": "4.553e-10 (computed=1.747564595)",
+            "verified": true
+          },
+          {
+            "benchmark": "3D Ewald N=512",
+            "source_file": "mat_v3_results.json",
+            "metric_name": "force_linf / energy_rel_err",
+            "value": "5.829e-15 / 0.0",
+            "verified": true
+          },
+          {
+            "benchmark": "3D Ewald N=2048",
+            "source_file": "mat_v3_results.json",
+            "metric_name": "force_linf / energy_rel_err",
+            "value": "1.737e-14 / 4.780e-16",
+            "verified": true
+          },
+          {
+            "benchmark": "Elastic Tensors (3 crystals)",
+            "source_file": "mat_v3_results.json",
+            "metric_name": "Born stability & symmetry",
+            "value": "3/3 verified (141.5 ms)",
+            "verified": true
+          },
+          {
+            "benchmark": "Retrosynthesis (3 targets, 220 rxns)",
+            "source_file": "mat_v3_results.json",
+            "metric_name": "stoichiometry & route check",
+            "value": "3/3 verified (69.0 ms)",
+            "verified": true
+          }
+        ],
+        "highlights": [
+          {
+            "label": "Peak Verified Speedup",
+            "value": "169.32x (MLIP AVX2 Force+Virial (N=4096))",
+            "source_file": "mat_v2_results.json"
+          },
+          {
+            "label": "Solid-State Battery Conductivity Gain",
+            "value": "13.56x (185/197 feasible)",
+            "source_file": "mat_v1_results.json"
+          },
+          {
+            "label": "Verified Materials Checks",
+            "value": "70 physics-verified checks",
+            "source_file": "mat_v1..v3"
+          }
+        ],
+        "verified_checks_count": 70
+      }
+    }
+  ],
+  "oracle_registry": [
+    {
+      "repo": "northstar-kernel",
+      "manifest": "oracle/ORACLE.sha256",
+      "oracle_file": "oracle/oracle_ref.hpp",
+      "raw_path": "/home/antigravity/northstar-kernel/oracle/oracle_ref.hpp",
+      "expected_sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
+      "actual_sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-kernel",
+      "manifest": "oracle/ORACLE.sha256",
+      "oracle_file": "oracle/bench_harness.cpp",
+      "raw_path": "/home/antigravity/northstar-kernel/oracle/bench_harness.cpp",
+      "expected_sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
+      "actual_sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-cae",
+      "manifest": "ORACLE.sha256",
+      "oracle_file": "oracle/pde_oracle.hpp",
+      "raw_path": "oracle/pde_oracle.hpp",
+      "expected_sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
+      "actual_sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-cae",
+      "manifest": "ORACLE_V2.sha256",
+      "oracle_file": "oracle/cfd_modal_oracle.hpp",
+      "raw_path": "oracle/cfd_modal_oracle.hpp",
+      "expected_sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
+      "actual_sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-cae",
+      "manifest": "ORACLE_V3.sha256",
+      "oracle_file": "oracle/cae_v3_oracle.hpp",
+      "raw_path": "oracle/cae_v3_oracle.hpp",
+      "expected_sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
+      "actual_sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-grid",
+      "manifest": "oracle/ORACLE.sha256",
+      "oracle_file": "oracle/ac_powerflow_oracle.hpp",
+      "raw_path": "oracle/ac_powerflow_oracle.hpp",
+      "expected_sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
+      "actual_sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-grid",
+      "manifest": "oracle/ORACLE_V3.sha256",
+      "oracle_file": "oracle/grid_v3_oracle.hpp",
+      "raw_path": "oracle/grid_v3_oracle.hpp",
+      "expected_sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
+      "actual_sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-grid",
+      "manifest": "oracle/ORACLE_V4.sha256",
+      "oracle_file": "oracle/grid_v4_oracle.hpp",
+      "raw_path": "oracle/grid_v4_oracle.hpp",
+      "expected_sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
+      "actual_sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE.sha256",
+      "oracle_file": "oracle/sat_oracle.hpp",
+      "raw_path": "oracle/sat_oracle.hpp",
+      "expected_sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
+      "actual_sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE_V2.sha256",
+      "oracle_file": "oracle/drat_checker.hpp",
+      "raw_path": "oracle/drat_checker.hpp",
+      "expected_sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
+      "actual_sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE_V3.sha256",
+      "oracle_file": "oracle/maxsat_oracle.hpp",
+      "raw_path": "oracle/maxsat_oracle.hpp",
+      "expected_sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
+      "actual_sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE_V4.sha256",
+      "oracle_file": "oracle/farkas_oracle.hpp",
+      "raw_path": "oracle/farkas_oracle.hpp",
+      "expected_sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
+      "actual_sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-mat",
+      "manifest": "ORACLE.sha256",
+      "oracle_file": "oracle/md_oracle.hpp",
+      "raw_path": "oracle/md_oracle.hpp",
+      "expected_sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
+      "actual_sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-mat",
+      "manifest": "ORACLE_V2.sha256",
+      "oracle_file": "oracle/mlip_dock_oracle.hpp",
+      "raw_path": "oracle/mlip_dock_oracle.hpp",
+      "expected_sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
+      "actual_sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    },
+    {
+      "repo": "northstar-mat",
+      "manifest": "ORACLE_V3.sha256",
+      "oracle_file": "oracle/mat_v3_oracle.hpp",
+      "raw_path": "oracle/mat_v3_oracle.hpp",
+      "expected_sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
+      "actual_sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
+      "status": "PASS",
+      "sha256sum_rc": 0
+    }
+  ]
+}

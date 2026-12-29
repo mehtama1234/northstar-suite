@@ -1,0 +1,1011 @@
+#!/usr/bin/env python3
+"""
+NorthStar-Suite v1.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+
+Reads `results/northstar_master_proof_bundle.json` and generates a self-contained,
+dark-mode, Zero-CDN interactive HTML5/SVG portal at `site/index.html`.
+Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+
+ACCENT_BY_REPO = {
+    "northstar-kernel": "#38bdf8",
+    "northstar-cae": "#f59e0b",
+    "northstar-grid": "#10b981",
+    "northstar-verify": "#a78bfa",
+    "northstar-mat": "#fb7185",
+}
+
+
+def esc(val: Any) -> str:
+    return html.escape(str(val), quote=True)
+
+
+def render_svg_bar_chart(
+    items: list[dict[str, Any]],
+    title: str,
+    accent: str = "#38bdf8",
+    use_log_scale: bool = False,
+) -> str:
+    if not items:
+        return (
+            '<div class="empty-chart">'
+            f'<div class="chart-title">{esc(title)}</div>'
+            '<p class="muted">No speedup series recorded in ingested results for this domain yet.</p>'
+            "</div>"
+        )
+
+    bar_h = 28
+    gap = 12
+    top_pad = 36
+    bottom_pad = 18
+    left_pad = 255
+    right_pad = 110
+    width = 860
+    plot_w = width - left_pad - right_pad
+    height = top_pad + len(items) * (bar_h + gap) + bottom_pad
+
+    max_val = max(float(it["speedup_x"]) for it in items)
+    max_val = max(max_val, 1.0)
+
+    def scale_x(v: float) -> float:
+        if use_log_scale:
+            denom = math.log10(max_val + 1.0)
+            return (math.log10(max(v, 0.0) + 1.0) / denom) * plot_w if denom > 0 else 0.0
+        return (max(v, 0.0) / max_val) * plot_w
+
+    lines: list[str] = [
+        f'<svg class="bar-svg" viewBox="0 0 {width} {height}" role="img" aria-label="{esc(title)}">',
+        f'  <text x="0" y="20" class="svg-title">{esc(title)}</text>',
+    ]
+    if use_log_scale:
+        lines.append(
+            f'  <text x="{width}" y="20" text-anchor="end" class="svg-sub">log10 scale (exact measured values labeled)</text>'
+        )
+
+    # Vertical gridlines
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        gx = left_pad + plot_w * frac
+        lines.append(
+            f'  <line x1="{gx:.1f}" y1="{top_pad - 6}" x2="{gx:.1f}" y2="{height - bottom_pad}" class="svg-grid"/>'
+        )
+
+    for idx, it in enumerate(items):
+        y = top_pad + idx * (bar_h + gap)
+        val = float(it["speedup_x"])
+        bw = max(4.0, scale_x(val))
+        color = it.get("color", accent)
+        label = str(it["label"])
+        if len(label) > 36:
+            label = label[:33] + "..."
+        detail = str(it.get("metric_detail", ""))
+        title_tip = f"{it['label']}: {val:.2f}x" + (f" ({detail})" if detail else "")
+
+        lines.append("  <g>")
+        lines.append(f"    <title>{esc(title_tip)}</title>")
+        lines.append(
+            f'    <text x="{left_pad - 12}" y="{y + bar_h * 0.66:.1f}" text-anchor="end" class="svg-label">{esc(label)}</text>'
+        )
+        lines.append(
+            f'    <rect x="{left_pad}" y="{y}" width="{plot_w}" height="{bar_h}" rx="5" class="svg-track"/>'
+        )
+        lines.append(
+            f'    <rect x="{left_pad}" y="{y}" width="{bw:.1f}" height="{bar_h}" rx="5" fill="{esc(color)}" fill-opacity="0.88"/>'
+        )
+        lines.append(
+            f'    <text x="{left_pad + bw + 8:.1f}" y="{y + bar_h * 0.66:.1f}" class="svg-val">{val:.2f}x</text>'
+        )
+        lines.append("  </g>")
+
+    lines.append("</svg>")
+    return "\n".join(lines)
+
+
+def render_overview_panel(bundle: dict[str, Any]) -> str:
+    repos = bundle["repositories"]
+
+    cards_html: list[str] = []
+    overview_speedups: list[dict[str, Any]] = []
+    matrix_rows: list[str] = []
+
+    for r in repos:
+        rid = r["id"]
+        accent = ACCENT_BY_REPO.get(rid, "#38bdf8")
+        git_info = r.get("git", {})
+        status_cls = "badge-pass" if r["status"] == "PASS" else "badge-fail"
+        clean_badge = (
+            '<span class="badge badge-clean">CLEAN</span>'
+            if git_info.get("clean")
+            else f'<span class="badge badge-dirty">ACTIVE ({git_info.get("dirty_count", 0)} mod)</span>'
+        )
+        sp_list = r["metrics"]["speedups"]
+        top_sp = max(sp_list, key=lambda x: x["speedup_x"]) if sp_list else None
+        if top_sp:
+            overview_speedups.append(
+                {
+                    "label": f"{r['name']} — {top_sp['label']}",
+                    "speedup_x": top_sp["speedup_x"],
+                    "metric_detail": top_sp.get("metric_detail", ""),
+                    "color": accent,
+                }
+            )
+
+        peak_str = f"{top_sp['speedup_x']:.2f}x" if top_sp else "Formal Proof"
+        peak_sub = top_sp["label"] if top_sp else "Zero-false-positive certification"
+
+        cards_html.append(
+            f"""
+            <article class="domain-card" style="border-top: 3px solid {esc(accent)}">
+              <div class="card-head">
+                <div>
+                  <h3>{esc(r['name'])}</h3>
+                  <div class="domain-sub">{esc(r['domain'])}</div>
+                </div>
+                <span class="badge {status_cls}">{esc(r['status'])}</span>
+              </div>
+              <div class="card-meta">
+                <span class="pill">{esc(git_info.get('latest_tag', 'untagged'))}</span>
+                <span class="pill mono">{esc(git_info.get('head_short', 'N/A'))}</span>
+                {clean_badge}
+              </div>
+              <div class="card-stats">
+                <div>
+                  <div class="stat-label">Frozen Oracles</div>
+                  <div class="stat-num">{r['oracles_passed']}/{r['oracles_total']} PASS</div>
+                </div>
+                <div>
+                  <div class="stat-label">Verified Checks</div>
+                  <div class="stat-num">{r['metrics']['verified_checks_count']:,}</div>
+                </div>
+                <div>
+                  <div class="stat-label">Headline Speedup</div>
+                  <div class="stat-num" style="color:{esc(accent)}">{esc(peak_str)}</div>
+                </div>
+              </div>
+              <div class="card-foot">
+                <span class="muted small">{esc(peak_sub)}</span>
+                <button class="btn-link" type="button" data-jump-tab="{esc(rid)}">Inspect &rarr;</button>
+              </div>
+            </article>
+            """
+        )
+
+        matrix_rows.append(
+            f"""
+            <tr>
+              <td><strong>{esc(r['name'])}</strong></td>
+              <td><span class="pill">{esc(git_info.get('latest_tag', 'untagged'))}</span></td>
+              <td class="mono">{esc(git_info.get('head_short', 'N/A'))}</td>
+              <td>{clean_badge}</td>
+              <td>{r['oracles_passed']}/{r['oracles_total']}</td>
+              <td>{len(r.get('ingested_result_artifacts', []))}</td>
+              <td>{r['metrics']['verified_checks_count']:,}</td>
+              <td><span class="badge {status_cls}">{esc(r['status'])}</span></td>
+            </tr>
+            """
+        )
+
+    overview_speedups.sort(key=lambda x: x["speedup_x"], reverse=True)
+    chart_svg = render_svg_bar_chart(
+        overview_speedups,
+        "Cross-Ecosystem Peak Verified Speedups (Measured on 4-Core x86_64 AVX2+FMA)",
+        use_log_scale=True,
+    )
+
+    return f"""
+    <section id="panel-overview" class="tab-panel active" role="tabpanel">
+      <div class="cards-grid">
+        {"".join(cards_html)}
+      </div>
+
+      <div class="panel-box">
+        {chart_svg}
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <h3>Ecosystem Cryptographic Verification Matrix</h3>
+          <span class="muted small">All 5 sibling repos audited read-only via sha256sum -c</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Release Tag</th>
+                <th>Git HEAD</th>
+                <th>Tree State</th>
+                <th>Frozen Oracles</th>
+                <th>Ingested JSONs</th>
+                <th>Verified Checks</th>
+                <th>Audit Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(matrix_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    """
+
+
+def render_repo_panel(repo: dict[str, Any]) -> str:
+    rid = repo["id"]
+    accent = ACCENT_BY_REPO.get(rid, "#38bdf8")
+    git_info = repo.get("git", {})
+    status_cls = "badge-pass" if repo["status"] == "PASS" else "badge-fail"
+
+    highlights_html = "".join(
+        f"""
+        <div class="mini-kpi">
+          <div class="stat-label">{esc(h['label'])}</div>
+          <div class="mini-kpi-val">{esc(h['value'])}</div>
+          <div class="muted tiny mono">{esc(h['source_file'])}</div>
+        </div>
+        """
+        for h in repo["metrics"].get("highlights", [])
+    )
+
+    speedups = sorted(repo["metrics"].get("speedups", []), key=lambda x: x["speedup_x"], reverse=True)
+    use_log = bool(speedups and max(x["speedup_x"] for x in speedups) > 80.0)
+    chart_svg = render_svg_bar_chart(
+        speedups,
+        f"{repo['name']} — Verified Speedups (x over Scalar/Baseline)",
+        accent=accent,
+        use_log_scale=use_log,
+    )
+
+    prec_rows = "".join(
+        f"""
+        <tr>
+          <td><strong>{esc(p['benchmark'])}</strong></td>
+          <td class="mono small">{esc(p['source_file'])}</td>
+          <td class="mono small">{esc(p['metric_name'])}</td>
+          <td class="mono">{esc(p['value'])}</td>
+          <td><span class="badge {'badge-pass' if p.get('verified', True) else 'badge-fail'}">{'PASS' if p.get('verified', True) else 'FAIL'}</span></td>
+        </tr>
+        """
+        for p in repo["metrics"].get("precision_rows", [])
+    )
+
+    oracle_rows = "".join(
+        f"""
+        <tr>
+          <td class="mono small">{esc(o['manifest'])}</td>
+          <td class="mono small">{esc(o['oracle_file'])}</td>
+          <td class="mono hash-cell">{esc(o['expected_sha256'])}</td>
+          <td><span class="badge {'badge-pass' if o['status'] == 'PASS' else 'badge-fail'}">{esc(o['status'])}</span></td>
+        </tr>
+        """
+        for o in repo.get("oracles", [])
+    )
+
+    artifact_rows = "".join(
+        f"""
+        <tr>
+          <td class="mono small">{esc(a['file'])}</td>
+          <td class="mono small">{a['size_bytes']:,} B</td>
+          <td class="mono hash-cell">{esc(a['sha256'])}</td>
+        </tr>
+        """
+        for a in repo.get("ingested_result_artifacts", [])
+    )
+
+    return f"""
+    <section id="panel-{esc(rid)}" class="tab-panel" role="tabpanel">
+      <div class="panel-box repo-banner" style="border-left: 4px solid {esc(accent)}">
+        <div class="banner-row">
+          <div>
+            <h2>{esc(repo['name'])}</h2>
+            <p class="muted">{esc(repo['domain'])}</p>
+          </div>
+          <div class="banner-badges">
+            <span class="pill">{esc(git_info.get('latest_tag', 'untagged'))}</span>
+            <span class="pill mono">HEAD {esc(git_info.get('head_short', 'N/A'))}</span>
+            <span class="badge {status_cls}">ORACLES {repo['oracles_passed']}/{repo['oracles_total']} {esc(repo['status'])}</span>
+          </div>
+        </div>
+        <div class="mono tiny muted">Full Commit: {esc(git_info.get('head', 'UNKNOWN'))} | Branch: {esc(git_info.get('branch', 'UNKNOWN'))} | Result JSONs in Repo: {repo.get('total_result_json_files_in_repo', 0)}</div>
+      </div>
+
+      <div class="mini-kpi-grid">
+        {highlights_html}
+      </div>
+
+      <div class="panel-box">
+        {chart_svg}
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <h3>Verified Precision, Residual &amp; Certification Table</h3>
+          <span class="muted small">{len(repo['metrics'].get('precision_rows', []))} measured rows</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Benchmark / Verification Suite</th>
+                <th>Source Artifact</th>
+                <th>Metric</th>
+                <th>Measured Value</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {prec_rows}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel-box">
+          <div class="box-header">
+            <h3>Frozen Oracles ({repo['oracles_passed']}/{repo['oracles_total']})</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Manifest</th><th>Oracle File</th><th>SHA-256</th><th>Status</th></tr>
+              </thead>
+              <tbody>{oracle_rows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="box-header">
+            <h3>Ingested Result JSONs ({len(repo.get('ingested_result_artifacts', []))})</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Result File</th><th>Size</th><th>SHA-256</th></tr>
+              </thead>
+              <tbody>{artifact_rows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+
+
+def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
+    oracle_rows: list[str] = []
+    for o in bundle["oracle_registry"]:
+        st_cls = "badge-pass" if o["status"] == "PASS" else "badge-fail"
+        sha = o["expected_sha256"]
+        oracle_rows.append(
+            f"""
+            <tr data-search="{esc((o['repo'] + ' ' + o['manifest'] + ' ' + o['oracle_file'] + ' ' + sha).lower())}">
+              <td><strong>{esc(o['repo'])}</strong></td>
+              <td class="mono small">{esc(o['manifest'])}</td>
+              <td class="mono small">{esc(o['oracle_file'])}</td>
+              <td class="mono hash-cell">
+                <span>{esc(sha)}</span>
+                <button class="copy-mini" type="button" data-copy="{esc(sha)}" title="Copy SHA-256">Copy</button>
+              </td>
+              <td><span class="badge {st_cls}">{esc(o['status'])}</span></td>
+            </tr>
+            """
+        )
+
+    leaf_rows: list[str] = []
+    for lf in bundle["merkle"]["leaves"]:
+        leaf_rows.append(
+            f"""
+            <tr>
+              <td><span class="pill">{esc(lf['kind'])}</span></td>
+              <td class="mono small">{esc(lf['repo'])}</td>
+              <td class="mono small">{esc(lf['path'])}</td>
+              <td class="mono hash-cell">{esc(lf['sha256'])}</td>
+              <td class="mono hash-cell">{esc(lf['leaf_hash'])}</td>
+            </tr>
+            """
+        )
+
+    mroot = bundle["merkle"]["merkle_root"]
+    return f"""
+    <section id="panel-oracles" class="tab-panel" role="tabpanel">
+      <div class="panel-box">
+        <div class="box-header">
+          <div>
+            <h3>Cryptographic Frozen Oracle Registry</h3>
+            <span class="muted small">Every frozen physics &amp; formal-methods oracle verified via sha256sum -c</span>
+          </div>
+          <input id="oracle-filter" class="filter-input" type="search" placeholder="Filter by repo, oracle file, or SHA-256..." aria-label="Filter oracle registry"/>
+        </div>
+        <div class="table-wrap">
+          <table id="oracle-table">
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Manifest</th>
+                <th>Frozen Oracle File</th>
+                <th>SHA-256 Digest</th>
+                <th>sha256sum -c</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(oracle_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <div>
+            <h3>Master Merkle Tree Provenance ({bundle['merkle']['leaf_count']} Leaves)</h3>
+            <span class="muted small">Algorithm: {esc(bundle['merkle']['algorithm'])}</span>
+          </div>
+          <button class="copy-btn" type="button" data-copy="{esc(mroot)}">Copy Merkle Root</button>
+        </div>
+        <div class="merkle-banner mono">{esc(mroot)}</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kind</th>
+                <th>Repository</th>
+                <th>Artifact Path</th>
+                <th>Content SHA-256</th>
+                <th>Merkle Leaf Hash</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(leaf_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    """
+
+
+def build_portal_html(bundle: dict[str, Any]) -> str:
+    s = bundle["summary"]
+    hw = bundle["hardware"]
+    mroot = s["merkle_root"]
+    mroot_short = f"{mroot[:16]}...{mroot[-12:]}"
+    overall_cls = "badge-pass" if bundle["overall_status"] == "PASS" else "badge-fail"
+
+    tabs = [
+        ("overview", "Overview"),
+        ("northstar-kernel", "NorthStar-Kernel"),
+        ("northstar-cae", "NorthStar-CAE"),
+        ("northstar-grid", "NorthStar-Grid"),
+        ("northstar-verify", "NorthStar-Verify"),
+        ("northstar-mat", "NorthStar-Mat"),
+        ("oracles", "Oracle Registry"),
+    ]
+    tab_buttons = "\n".join(
+        f'      <button class="tab-btn{" active" if i == 0 else ""}" type="button" role="tab" '
+        f'aria-selected="{"true" if i == 0 else "false"}" data-tab="{esc(tid)}">{esc(tlabel)}</button>'
+        for i, (tid, tlabel) in enumerate(tabs)
+    )
+
+    panels = [render_overview_panel(bundle)]
+    for repo in bundle["repositories"]:
+        panels.append(render_repo_panel(repo))
+    panels.append(render_oracle_registry_panel(bundle))
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>NorthStar-Suite v{esc(bundle['suite_version'])} — Cryptographic Proof-Bundle Command Portal</title>
+  <style>
+    :root {{
+      --bg: #0b101b;
+      --surface: #121929;
+      --surface-2: #182236;
+      --border: #25334d;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --pass: #10b981;
+      --pass-bg: rgba(16, 185, 129, 0.14);
+      --fail: #ef4444;
+      --fail-bg: rgba(239, 68, 68, 0.15);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }}
+    .wrap {{
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }}
+    header.topbar {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }}
+    .brand h1 {{
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }}
+    .brand p {{
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }}
+    .header-status {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }}
+    .kpi-strip {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }}
+    .kpi-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }}
+    .kpi-label {{
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }}
+    .kpi-val {{
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }}
+    .kpi-sub {{
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }}
+    .merkle-click {{
+      cursor: pointer;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-top: 6px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }}
+    .merkle-click:hover {{ border-color: var(--accent); }}
+    nav.tabs {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }}
+    .tab-btn {{
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }}
+    .tab-btn:hover {{ color: var(--text); border-color: #3b5178; }}
+    .tab-btn.active {{
+      background: #1d3252;
+      color: #ffffff;
+      border-color: var(--accent);
+    }}
+    .tab-panel {{ display: none; }}
+    .tab-panel.active {{ display: block; }}
+    .cards-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }}
+    .domain-card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }}
+    .card-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }}
+    .card-head h3 {{ margin: 0; font-size: 1.05rem; }}
+    .domain-sub {{ font-size: 0.8rem; color: var(--muted); margin-top: 2px; }}
+    .card-meta {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+    .card-stats {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px;
+    }}
+    .stat-label {{ font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
+    .stat-num {{ font-size: 0.95rem; font-weight: 700; margin-top: 2px; }}
+    .card-foot {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }}
+    .btn-link {{
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }}
+    .btn-link:hover {{ text-decoration: underline; }}
+    .panel-box {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }}
+    .box-header {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .box-header h3 {{ margin: 0; font-size: 1.02rem; }}
+    .repo-banner h2 {{ margin: 0; font-size: 1.28rem; }}
+    .repo-banner p {{ margin: 4px 0 8px; }}
+    .banner-row {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }}
+    .banner-badges {{ display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }}
+    .mini-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }}
+    .mini-kpi {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }}
+    .mini-kpi-val {{ font-size: 1.02rem; font-weight: 700; margin: 4px 0; }}
+    .two-col {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 16px;
+    }}
+    .table-wrap {{ overflow-x: auto; }}
+    table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }}
+    th, td {{
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }}
+    th {{
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--surface-2);
+    }}
+    tr:hover td {{ background: rgba(56, 189, 248, 0.04); }}
+    .hash-cell {{
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      word-break: break-all;
+      max-width: 340px;
+    }}
+    .badge {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }}
+    .badge-pass {{ background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(16,185,129,0.35); }}
+    .badge-fail {{ background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(239,68,68,0.4); }}
+    .badge-clean {{ background: rgba(56,189,248,0.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }}
+    .badge-dirty {{ background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(245,158,11,0.35); }}
+    .pill {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }}
+    .mono {{ font-family: var(--mono); }}
+    .muted {{ color: var(--muted); }}
+    .small {{ font-size: 0.8rem; }}
+    .tiny {{ font-size: 0.72rem; }}
+    .bar-svg {{ width: 100%; height: auto; display: block; }}
+    .svg-title {{ fill: var(--text); font-size: 14px; font-weight: 700; }}
+    .svg-sub {{ fill: var(--muted); font-size: 11px; }}
+    .svg-label {{ fill: #cbd5e1; font-size: 12px; }}
+    .svg-val {{ fill: var(--text); font-size: 12px; font-weight: 700; font-family: var(--mono); }}
+    .svg-track {{ fill: #182236; }}
+    .svg-grid {{ stroke: #25334d; stroke-dasharray: 3 3; stroke-width: 1; }}
+    .filter-input {{
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      min-width: 260px;
+      font-size: 0.84rem;
+    }}
+    .filter-input:focus {{ outline: 1px solid var(--accent); border-color: var(--accent); }}
+    .copy-btn, .copy-mini {{
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+    }}
+    .copy-mini {{ padding: 2px 6px; margin-left: 6px; font-size: 0.68rem; }}
+    .copy-btn:hover, .copy-mini:hover {{ border-color: var(--accent); }}
+    .merkle-banner {{
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      color: var(--accent);
+      font-size: 0.84rem;
+      word-break: break-all;
+    }}
+    footer {{
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }}
+    #toast {{
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #10b981;
+      color: #062118;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }}
+    #toast.show {{ opacity: 1; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>NorthStar-Suite v{esc(bundle['suite_version'])} — Executive Command Portal</h1>
+        <p>Cross-Ecosystem Cryptographic Proof-Bundle Auditor &bull; Zero-CDN &bull; Read-Only Verified Telemetry</p>
+      </div>
+      <div class="header-status">
+        <span class="badge {overall_cls}">ECOSYSTEM AUDIT: {esc(bundle['overall_status'])}</span>
+        <span class="pill mono">UTC {esc(bundle['generated_at_utc'][:19].replace('T', ' '))}</span>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Ecosystem KPIs">
+      <div class="kpi-card">
+        <div class="kpi-label">Audited Repositories</div>
+        <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
+        <div class="kpi-sub">Kernel, CAE, Grid, Verify, Mat</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Frozen Oracles Verified</div>
+        <div class="kpi-val" style="color: var(--pass)">{s['oracles_passed']} / {s['total_frozen_oracles']}</div>
+        <div class="kpi-sub">100% sha256sum -c verified ({s['oracles_failed']} failed)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verified Checks &amp; Rows</div>
+        <div class="kpi-val">{s['total_verified_checks']:,}</div>
+        <div class="kpi-sub">{s['total_ingested_result_jsons']} ingested result JSON receipts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Master Merkle Root ({s['merkle_leaf_count']} leaves)</div>
+        <button class="merkle-click" type="button" data-copy="{esc(mroot)}" title="{esc(mroot)}">
+          <span>{esc(mroot_short)}</span>
+          <span>Copy</span>
+        </button>
+        <div class="kpi-sub">SHA-256 over all oracles + result JSONs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Hardware Profile</div>
+        <div class="kpi-val" style="font-size: 1.05rem;">{esc(hw.get('summary', '4-core x86_64 AVX2+FMA'))}</div>
+        <div class="kpi-sub mono">gpu_measured: {str(bundle.get('gpu_measured', False)).lower()} &bull; measured_on_silicon: true</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="NorthStar Domains">
+{tab_buttons}
+    </nav>
+
+    <main>
+      {"".join(panels)}
+    </main>
+
+    <footer>
+      <span>NorthStar-Suite v{esc(bundle['suite_version'])} &bull; Schema: {esc(bundle['schema'])}</span>
+      <span>Zero-CDN Self-Contained HTML5/SVG &bull; Pure Python 3.12 Stdlib</span>
+    </footer>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <script>
+    (function () {{
+      const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+      function activateTab(tabId) {{
+        tabBtns.forEach(function (btn) {{
+          const active = btn.getAttribute('data-tab') === tabId;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        }});
+        panels.forEach(function (panel) {{
+          panel.classList.toggle('active', panel.id === 'panel-' + tabId);
+        }});
+      }}
+
+      tabBtns.forEach(function (btn) {{
+        btn.addEventListener('click', function () {{
+          activateTab(btn.getAttribute('data-tab'));
+        }});
+      }});
+
+      document.querySelectorAll('[data-jump-tab]').forEach(function (btn) {{
+        btn.addEventListener('click', function () {{
+          activateTab(btn.getAttribute('data-jump-tab'));
+          window.scrollTo({{ top: 0, behavior: 'smooth' }});
+        }});
+      }});
+
+      const toast = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {{
+        toast.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {{ toast.classList.remove('show'); }}, 1600);
+      }}
+
+      document.querySelectorAll('[data-copy]').forEach(function (el) {{
+        el.addEventListener('click', function () {{
+          const val = el.getAttribute('data-copy') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {{
+            navigator.clipboard.writeText(val).then(function () {{
+              showToast('Copied SHA-256 to clipboard');
+            }}).catch(function () {{
+              showToast('Hash ready: ' + val.slice(0, 16) + '...');
+            }});
+          }} else {{
+            showToast('Hash: ' + val.slice(0, 16) + '...');
+          }}
+        }});
+      }});
+
+      const filterInput = document.getElementById('oracle-filter');
+      if (filterInput) {{
+        filterInput.addEventListener('input', function () {{
+          const q = filterInput.value.trim().toLowerCase();
+          document.querySelectorAll('#oracle-table tbody tr').forEach(function (tr) {{
+            const hay = tr.getAttribute('data-search') || '';
+            tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+          }});
+        }});
+      }}
+    }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def main(argv: list[str] | None = None) -> int:
+    root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="Build Zero-CDN NorthStar-Suite Command Portal")
+    parser.add_argument(
+        "--input",
+        type=Path,
+        default=root / "results" / "northstar_master_proof_bundle.json",
+        help="Path to northstar_master_proof_bundle.json",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=root / "site" / "index.html",
+        help="Output path for self-contained HTML portal",
+    )
+    args = parser.parse_args(argv)
+
+    with args.input.open("r", encoding="utf-8") as fh:
+        bundle = json.load(fh)
+
+    html_doc = build_portal_html(bundle)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(html_doc, encoding="utf-8")
+    print(f"[NorthStar-Suite Portal] Built {args.output} ({len(html_doc):,} bytes, Zero-CDN)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

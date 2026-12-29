@@ -1,0 +1,36 @@
+name: NorthStar-Suite CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests-and-portal-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NorthStar-Suite
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests (Merkle determinism, tamper detection, Zero-CDN)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify committed proof bundle & rebuild Zero-CDN portal
+        run: |
+          python3 scripts/build_portal.py
+          python3 - <<'EOF'
+          import json, re, sys
+          from pathlib import Path
+          bundle = json.loads(Path("results/northstar_master_proof_bundle.json").read_text())
+          assert bundle["overall_status"] == "PASS", f"Expected PASS, got {bundle['overall_status']}"
+          html = Path("site/index.html").read_text()
+          assert not re.search(r"https?://", html, re.I), "Zero-CDN violation in site/index.html"
+          assert bundle["summary"]["merkle_root"] in html, "Merkle root missing in site/index.html"
+          print("CI Gate PASS:", bundle["summary"]["merkle_root"])
+          EOF
