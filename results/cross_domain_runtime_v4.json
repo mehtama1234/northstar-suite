@@ -1,0 +1,559 @@
+{
+  "schema": "northstar_cross_domain_runtime.v4",
+  "suite_version": "4.0.0",
+  "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v4 (Grid -> CAE -> Mat -> Kernel -> Verify -> Quantum)",
+  "generated_at_utc": "2026-12-29T21:36:14.313461+00:00",
+  "single_process_pid": 604042,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "overall_status": "PASS",
+  "engines_total": 6,
+  "engines_loaded": 6,
+  "engines_passed": 6,
+  "engines_pending": 0,
+  "engines_failed": 0,
+  "total_pipeline_ms": 563.867,
+  "co_design_summary": {
+    "grid_ieee30_mismatch_pu": 1.3711254354120683e-14,
+    "grid_pv_margin_mw": 490.1102,
+    "grid_cyber_25sigma_misses": 0,
+    "grid_hvdc_ai_dc_delivered_mw": 100.0,
+    "grid_hvdc_ac_mismatch_pu": 1.488045797692905e-14,
+    "grid_3phase_vuf_before_pct": 2.5722,
+    "grid_3phase_vuf_after_pct": 0.0294,
+    "cae_gpu_coldplate_T_max_C": 87.1981,
+    "cae_thermal_residual_inf": 2.555455846930954e-13,
+    "cae_fsi_residual_inf": 4.802491737621039e-13,
+    "cae_fsi_max_deflection_um": 133.1596,
+    "cae_airfoil_naca2412_cl": 0.741405,
+    "cae_airfoil_vn_res": 1.8735013540549517e-15,
+    "cae_acoustic_energy_err": 1.3033751096754612e-15,
+    "mat_status": "PASS",
+    "mat_ewald_madelung": 1.7475645951,
+    "mat_cineb_barrier_eV": 0.405715,
+    "kernel_fp16_max_err": 8.52e-07,
+    "kernel_awq_max_err": 1.265e-06,
+    "kernel_streaming_max_err": 7.422e-08,
+    "verify_certification_rate_pct": 100.0,
+    "verify_lyapunov_max_sup": -0.0022916666666662473,
+    "verify_kinduction_drat_steps": 15,
+    "quantum_status": "PASS",
+    "quantum_checks_passed": 7,
+    "quantum_checks_total": 7,
+    "quantum_mps_50q_zz": 1.0,
+    "quantum_qaoa_approx_ratio": 0.925443,
+    "quantum_shor_factored": [
+      "15=3x5",
+      "21=3x7"
+    ]
+  },
+  "engines": [
+    {
+      "engine_id": "northstar-grid",
+      "name": "NorthStar-Grid",
+      "stage": 1,
+      "role": "AI Data-Center Power Delivery, VSC-HVDC, 3-Phase Rebalance & Cyber Defense",
+      "library_path": "/home/antigravity/northstar-grid/lib/libnorthstar_grid.so",
+      "library_sha256": "e5e87ac2fb44ace31b299f06507b0b344351a6ad6bf918bce42eb454166adb26",
+      "version": "6.0.0",
+      "abi_version": 6,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 103.332,
+      "symbols_invoked": [
+        "ns_grid_version",
+        "ns_grid_abi_version",
+        "ns_grid_solve_ieee30",
+        "ns_grid_cpf_margin_ieee30",
+        "ns_grid_wls_cyber_check_ieee30",
+        "ns_grid_hvdc_hybrid_ieee30",
+        "ns_grid_3phase_rebalance_123"
+      ],
+      "checks": {
+        "ieee30_ac_power_flow": {
+          "rc": 0,
+          "converged": true,
+          "oracle_ok": true,
+          "iterations": 4,
+          "buses": 30,
+          "branches": 41,
+          "max_mismatch_pu": 1.3711254354120683e-14,
+          "min_v_pu": 0.975009,
+          "max_v_pu": 1.04,
+          "total_load_mw": 243.4,
+          "total_loss_mw": 5.8763,
+          "solve_ms": 0.2432,
+          "wall_ms": 0.303,
+          "passed": true
+        },
+        "ieee30_cpf_pv_margin": {
+          "rc": 0,
+          "oracle_ok": true,
+          "num_points": 13,
+          "weakest_bus": 29,
+          "beyond_collapse_ok": true,
+          "lambda_max": 3.0136,
+          "base_load_mw": 243.4,
+          "max_load_mw": 733.5102,
+          "margin_mw": 490.1102,
+          "weakest_v_pu": 0.517597,
+          "max_mismatch_pu": 3.781142066117127e-13,
+          "runtime_ms": 5.0551,
+          "wall_ms": 5.826,
+          "passed": true
+        },
+        "ieee30_wls_cyber_25sigma": {
+          "rc": 0,
+          "attack_sigma": 25.0,
+          "oracle_ok": true,
+          "attack_detected": true,
+          "exact_localized": true,
+          "cyber_misses": 0,
+          "spoofed_idx": 100,
+          "total_measurements": 203,
+          "pmu_count": 10,
+          "j_pre": 567.3921,
+          "j_post": 128.1357,
+          "chi2_thr_pre": 186.4043,
+          "chi2_thr_post": 185.2669,
+          "max_v_err_pu": 0.0027136025035937594,
+          "grad_inf_post": 2.3759806472331287e-08,
+          "runtime_ms": 2.6162,
+          "wall_ms": 2.98,
+          "passed": true
+        },
+        "ieee30_hvdc_hybrid": {
+          "rc": 0,
+          "converged": true,
+          "oracle_ok": true,
+          "iterations": 4,
+          "ac_buses": 30,
+          "dc_buses": 4,
+          "converters": 4,
+          "max_ac_mismatch_pu": 1.488045797692905e-14,
+          "max_dc_mismatch_pu": 8.011622884259142e-14,
+          "max_conv_balance_err_pu": 1.0234868508263162e-16,
+          "min_v_dc_pu": 1.0,
+          "max_v_dc_pu": 1.009439,
+          "max_conv_loading_pct": 83.749,
+          "total_dc_loss_mw": 1.3073,
+          "total_conv_loss_mw": 3.4746,
+          "wind_delivered_mw": 150.0,
+          "ai_dc_delivered_mw": 100.0,
+          "runtime_ms": 0.3021,
+          "wall_ms": 0.327,
+          "passed": true
+        },
+        "ieee123_3phase_rebalance": {
+          "rc": 0,
+          "oracle_ok": true,
+          "num_nodes": 123,
+          "num_lines": 122,
+          "nodes_rephased": 104,
+          "vuf_before_pct": 2.5722,
+          "vuf_after_pct": 0.0294,
+          "vuf_reduction_pct": 98.8584,
+          "loss_before_kw": 135.6723,
+          "loss_after_kw": 40.0623,
+          "loss_reduction_pct": 70.4713,
+          "min_v_after_pu": 1.020119,
+          "max_v_after_pu": 1.044,
+          "max_mismatch_pu": 1.0289258223636213e-13,
+          "runtime_ms": 90.8613,
+          "wall_ms": 90.905,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-cae",
+      "name": "NorthStar-CAE",
+      "stage": 2,
+      "role": "GPU Cold-Plate Thermal MG, Micro-Channel FSI, NACA Airfoil & 2D Acoustic Wave",
+      "library_path": "/home/antigravity/northstar-cae/lib/libnorthstar_cae.so",
+      "library_sha256": "9d172cb9642461696db5009981e22076c626f673883d39d1a90604456d0d7393",
+      "version": "6.0.0",
+      "abi_version": 6,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 11.755,
+      "symbols_invoked": [
+        "ns_cae_version",
+        "ns_cae_abi_version",
+        "ns_cae_thermal_mg_2d",
+        "ns_cae_fsi_channel",
+        "ns_cae_airfoil_cl",
+        "ns_cae_acoustic_wave_2d"
+      ],
+      "checks": {
+        "gpu_coldplate_thermal_mg_2d": {
+          "rc": 0,
+          "grid": "65x65",
+          "tolerance": 1e-12,
+          "oracle_pass": true,
+          "residual_inf": 2.555455846930954e-13,
+          "T_max_C": 87.1981,
+          "T_min_C": 25.8026,
+          "solver_ms": 3.8737,
+          "wall_ms": 4.26,
+          "passed": true
+        },
+        "microchannel_fsi": {
+          "rc": 0,
+          "n_nodes": 129,
+          "p_in_pa": 50000.0,
+          "h0_um": 100.0,
+          "EI_Nm": 0.08,
+          "oracle_pass": true,
+          "residual_inf": 4.802491737621039e-13,
+          "iterations": 18,
+          "max_deflection_um": 133.1596,
+          "gap_range_um": [
+            100.0,
+            233.1596
+          ],
+          "solver_ms": 0.1417,
+          "wall_ms": 0.184,
+          "passed": true
+        },
+        "airfoil_vortex_panel": {
+          "rc": 0,
+          "n_panels": 120,
+          "alpha_deg": 4.0,
+          "naca0012_cl": 0.482517,
+          "naca2412_cl": 0.741405,
+          "vn_res": 1.8735013540549517e-15,
+          "kutta_err": 0.0,
+          "oracle_pass": true,
+          "solver_ms": 2.6321,
+          "wall_ms": 4.739,
+          "passed": true
+        },
+        "acoustic_wave_2d": {
+          "rc": 0,
+          "grid": "64x64",
+          "steps": 100,
+          "energy_err": 1.3033751096754612e-15,
+          "bc_err": 0.0,
+          "oracle_pass": true,
+          "solver_ms": 0.2922,
+          "wall_ms": 0.638,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-mat",
+      "name": "NorthStar-Mat",
+      "stage": 3,
+      "role": "Solid-State BESS Materials (NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, v6 LBM & Phonon)",
+      "library_path": "/home/antigravity/northstar-mat/lib/libnorthstar_mat.so",
+      "library_sha256": "2f1c1ed1d97d2c727e90c9816fdeed5f4a27d36c3dbf4329b135a40a7f904faa",
+      "version": "6.0.0",
+      "abi_version": 6,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 66.228,
+      "symbols_invoked": [
+        "ns_mat_version",
+        "ns_mat_abi_version",
+        "ns_mat_ewald_madelung",
+        "ns_mat_cineb_barrier",
+        "ns_mat_cahn_hilliard_step",
+        "ns_mat_lbm_poiseuille",
+        "ns_mat_phonon_dispersion"
+      ],
+      "checks": {
+        "nacl_ewald_madelung": {
+          "rc": 0,
+          "reps": 2,
+          "madelung": 1.7475645951,
+          "abs_err": 4.553e-10,
+          "wall_ms": 31.317,
+          "passed": true
+        },
+        "li_cineb_barrier": {
+          "rc": 0,
+          "electrolyte": "LLZO_Garnet",
+          "barrier_eV": 0.405715,
+          "saddle_grad_linf": 2.136e-10,
+          "wall_ms": 0.5,
+          "passed": true
+        },
+        "cahn_hilliard_step": {
+          "rc": 0,
+          "grid": "32x32",
+          "n_steps": 20,
+          "free_energy": 144.413797,
+          "mean_c": 0.4990485,
+          "mass_drift": 0.0,
+          "wall_ms": 0.185,
+          "passed": true
+        },
+        "lbm_poiseuille": {
+          "symbol": "ns_mat_lbm_poiseuille",
+          "abi_version": 6,
+          "invoked_via": "northstar_mat.lbm_poiseuille",
+          "l2_rel_err": 0.0006425650081852198,
+          "mass_rel_err": 1.4329278504495353e-14,
+          "darcy_k": 70.40081087250314,
+          "wall_ms": 31.864,
+          "passed": true
+        },
+        "phonon_dispersion": {
+          "symbol": "ns_mat_phonon_dispersion",
+          "abi_version": 6,
+          "invoked_via": "northstar_mat.phonon_dispersion",
+          "sound_velocity_m_s": 5431.382817189504,
+          "band_gap_rad_ps": 5.979916991944915,
+          "max_eig_err": 3.1515603265021354e-13,
+          "wall_ms": 0.999,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-kernel",
+      "name": "NorthStar-Kernel",
+      "stage": 4,
+      "role": "AI Inference Microkernels (FP16 F16C, AWQ INT4 g128, StreamingLLM GQA)",
+      "library_path": "/home/antigravity/northstar-kernel/lib/libnorthstar_kernel.so",
+      "library_sha256": "fbce652a64d5cdb22dbfc7d9434450384849f6f5c73dc5b00ddf718268460a72",
+      "version": "4.0.0",
+      "abi_version": 4,
+      "omp_threads": 4,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 147.178,
+      "symbols_invoked": [
+        "ns_version",
+        "ns_abi_version",
+        "ns_num_threads",
+        "ns_pack_fp16",
+        "ns_fp16_matmul",
+        "ns_pack_awq_int4_g128",
+        "ns_awq_int4_g128_matmul",
+        "ns_streaming_sink_attn_step"
+      ],
+      "checks": {
+        "fp16_matmul": {
+          "shape": "4x64x128",
+          "kernel_ms": 4.4199,
+          "max_abs_err_vs_fp64": 8.52e-07,
+          "tolerance": 1e-05,
+          "passed": true
+        },
+        "awq_int4_g128_matmul": {
+          "shape": "4x64x256",
+          "kernel_ms": 8.2428,
+          "max_abs_err_vs_fp64": 1.265e-06,
+          "tolerance": 0.0001,
+          "passed": true
+        },
+        "streaming_sink_attn_step": {
+          "config": "H=6,KVH=2,D=64,S=4,W=13,steps=24",
+          "kernel_total_ms": 0.9569,
+          "sinks_preserved": true,
+          "max_abs_err_vs_fp64": 7.422e-08,
+          "tolerance": 1e-05,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-verify",
+      "name": "NorthStar-Verify",
+      "stage": 5,
+      "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, v6 EUF & LIA B&B)",
+      "library_path": "/home/antigravity/northstar-verify/lib/libnorthstar_verify.so",
+      "library_sha256": "5941ca8d43d9841e0c460e0f80796753ef46dfa7a88662d8be6e554d62bcfc05",
+      "version": "6.0.0",
+      "abi_version": 6,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 1.609,
+      "certification_rate_pct": 100.0,
+      "symbols_invoked": [
+        "ns_verify_version",
+        "ns_verify_abi_version",
+        "ns_verify_nra_lyapunov_safe",
+        "ns_verify_railway_kinduction",
+        "ns_verify_euf_equiv",
+        "ns_verify_lia_branch_bound"
+      ],
+      "checks": {
+        "nra_lyapunov_stability": {
+          "rc": 0,
+          "domain": "[0.4, 1.2] x [-0.5, 0.5]",
+          "status": "UNSAT_SAFE",
+          "certified": true,
+          "leaf_count": 23,
+          "max_sup_vdot": -0.0022916666666662473,
+          "wall_ms": 0.1,
+          "passed": true
+        },
+        "railway_kinduction_infinite_horizon": {
+          "rc": 0,
+          "k": 2,
+          "status": "UNSAT_SAFE",
+          "certified": true,
+          "base_drat_steps": 7,
+          "step_drat_steps": 8,
+          "wall_ms": 0.627,
+          "passed": true
+        },
+        "euf_equiv": {
+          "rc": 0,
+          "status": "UNSAT_CERTIFIED",
+          "certified": true,
+          "proof_steps": 2,
+          "wall_ms": 0.036,
+          "passed": true
+        },
+        "lia_branch_bound": {
+          "rc": 0,
+          "status": "UNSAT_CERTIFIED",
+          "certified": true,
+          "bnb_leaves": 2,
+          "bnb_nodes": 3,
+          "wall_ms": 0.03,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-quantum",
+      "name": "NorthStar-Quantum",
+      "stage": 6,
+      "role": "Quantum Simulation & QEC (GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor)",
+      "library_path": "/home/antigravity/northstar-quantum/lib/libnorthstar_quantum.so",
+      "library_sha256": "eafa9bda2c3439ba38b8eb655e677921caaf87c192a4cc746beb4d6bf369814a",
+      "version": "3.0.0",
+      "abi_version": 3,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 224.733,
+      "symbols_invoked": [
+        "ns_quantum_version",
+        "ns_quantum_abi_version",
+        "ns_quantum_ghz_statevec",
+        "ns_quantum_stabilizer_1024",
+        "ns_quantum_vqe_h2",
+        "ns_quantum_surface_code_qec",
+        "ns_quantum_mps_ghz_50q",
+        "ns_quantum_qaoa_maxcut",
+        "ns_quantum_shor_factor"
+      ],
+      "checks": {
+        "ghz_statevec": {
+          "rc": 0,
+          "n_qubits": 16,
+          "prob_0": 0.5,
+          "prob_all1": 0.5,
+          "norm_err": 2.22e-16,
+          "solver_ms": 43.5612,
+          "wall_ms": 43.94,
+          "passed": true
+        },
+        "stabilizer_1024": {
+          "rc": 0,
+          "n_qubits": 1024,
+          "depth": 10,
+          "parity_ok": true,
+          "solver_ms": 130.7733,
+          "wall_ms": 130.821,
+          "passed": true
+        },
+        "vqe_h2": {
+          "rc": 0,
+          "bond_length_angstrom": 0.735,
+          "energy_ha": -1.13727017,
+          "exact_ha": -1.13727017,
+          "err_ha": 4.441e-16,
+          "oracle_passed": true,
+          "wall_ms": 0.385,
+          "passed": true
+        },
+        "surface_code_qec": {
+          "rc": 0,
+          "distance": 5,
+          "p_err": 0.01,
+          "shots": 200,
+          "logical_err_rate": 0.0,
+          "codespace_recovery_rate": 1.0,
+          "oracle_passed": true,
+          "wall_ms": 0.242,
+          "passed": true
+        },
+        "mps_ghz_50q": {
+          "rc": 0,
+          "n_qubits": 50,
+          "zz_0_last": 1.0,
+          "norm_err": 2.22e-16,
+          "max_isometry_err": 0.0,
+          "oracle_passed": true,
+          "solver_ms": 0.1842,
+          "wall_ms": 0.238,
+          "passed": true
+        },
+        "qaoa_maxcut": {
+          "rc": 0,
+          "graph": "Petersen_10",
+          "graph_id": 0,
+          "p_layers": 2,
+          "expected_cut": 11.10532,
+          "opt_cut": 12.0,
+          "approx_ratio": 0.925443,
+          "oracle_passed": true,
+          "solver_ms": 41.3884,
+          "wall_ms": 41.473,
+          "passed": true
+        },
+        "shor_factor": {
+          "N_targets": [
+            15,
+            21
+          ],
+          "cases": [
+            {
+              "N": 15,
+              "t_ancilla": 8,
+              "rc": 0,
+              "base_a": 2,
+              "period_r": 4,
+              "factor_p": 3,
+              "factor_q": 5,
+              "oracle_passed": true,
+              "solver_ms": 0.2214,
+              "wall_ms": 0.239,
+              "passed": true
+            },
+            {
+              "N": 21,
+              "t_ancilla": 10,
+              "rc": 0,
+              "base_a": 2,
+              "period_r": 6,
+              "factor_p": 3,
+              "factor_q": 7,
+              "oracle_passed": true,
+              "solver_ms": 6.7136,
+              "wall_ms": 6.745,
+              "passed": true
+            }
+          ],
+          "wall_ms": 6.984,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

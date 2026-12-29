@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v3.0.0 — Live HTTP Control-Plane End-to-End Test.
+NorthStar-Suite v4.0.0 — Live HTTP Control-Plane End-to-End Test.
 
 Spawns `northstar_suite.server.create_server` on an ephemeral port (port=0),
-exercises all 5 HTTP endpoints via `urllib.request`:
+exercises all 7 HTTP endpoints via `urllib.request`:
   1. GET /
   2. GET /health
   3. GET /api/bundle
   4. GET /api/runtime
-  5. GET /api/proof/<repo>/<oracle_basename>
+  5. GET /api/engines
+  6. GET /api/summary
+  7. GET /api/proof/<repo>/<oracle_basename>
 Verifies a live O(log N) RFC-6962 Merkle inclusion proof returned by the server
 passes `verify_inclusion_proof` AND a tampered proof fails, then cleanly shuts
 down the server.
@@ -51,15 +53,16 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with urlopen(f"{self.base_url}{path}", timeout=5.0) as resp:
             return resp.status, resp.headers.get("Content-Type", ""), resp.read()
 
-    def test_all_five_endpoints_and_live_merkle_proof(self) -> None:
+    def test_all_seven_endpoints_and_live_merkle_proof(self) -> None:
         # 1. GET / -> Zero-CDN interactive portal
         status, ctype, raw_html = self._get("/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", ctype)
         html_text = raw_html.decode("utf-8")
-        self.assertIn("NorthStar-Suite v3.0.0", html_text)
+        self.assertIn("NorthStar-Suite v4.0.0", html_text)
         self.assertIn("Merkle Inclusion Verifier", html_text)
         self.assertIn("NorthStar-Quantum", html_text)
+        self.assertIn("Live C-ABI Engine Latency Breakdown", html_text)
         self.assertIsNone(re.search(r"https?://", html_text, re.IGNORECASE))
 
         # 2. GET /health
@@ -68,7 +71,7 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertIn("application/json", ctype)
         health = json.loads(raw_health.decode("utf-8"))
         self.assertEqual(health["status"], "ok")
-        self.assertEqual(health["suite_version"], "3.0.0")
+        self.assertEqual(health["suite_version"], "4.0.0")
         self.assertEqual(health["overall_status"], "PASS")
         self.assertRegex(health["merkle_root"], r"^[0-9a-f]{64}$")
         self.assertGreaterEqual(health["oracles_passed"], 1)
@@ -82,8 +85,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         bundle = json.loads(raw_bundle.decode("utf-8"))
-        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v3")
-        self.assertEqual(bundle["suite_version"], "3.0.0")
+        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v4")
+        self.assertEqual(bundle["suite_version"], "4.0.0")
         self.assertEqual(bundle["summary"]["merkle_root"], health["merkle_root"])
         self.assertTrue(len(bundle["oracle_registry"]) >= 1)
 
@@ -92,11 +95,44 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         runtime = json.loads(raw_rt.decode("utf-8"))
-        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v3")
+        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v4")
+        self.assertEqual(runtime["suite_version"], "4.0.0")
         self.assertEqual(runtime["overall_status"], "PASS")
         self.assertEqual(runtime["engines_total"], 6)
 
-        # 5. GET /api/proof/<repo>/<oracle_basename>
+        # 5. GET /api/engines
+        status, ctype, raw_eng = self._get("/api/engines")
+        self.assertEqual(status, 200)
+        self.assertIn("application/json", ctype)
+        eng_payload = json.loads(raw_eng.decode("utf-8"))
+        self.assertEqual(eng_payload["suite_version"], "4.0.0")
+        self.assertEqual(eng_payload["overall_status"], "PASS")
+        self.assertEqual(eng_payload["engines_total"], 6)
+        self.assertEqual(len(eng_payload["engines"]), 6)
+        for e in eng_payload["engines"]:
+            if e["loaded"]:
+                self.assertEqual(e["status"], "PASS")
+                self.assertRegex(e["library_sha256"], r"^[0-9a-f]{64}$")
+                self.assertGreaterEqual(e["latency_ms"], 0.0)
+                self.assertGreaterEqual(e["checks_passed"], 1)
+                self.assertEqual(e["checks_passed"], e["checks_total"])
+
+        # 6. GET /api/summary
+        status, ctype, raw_sum = self._get("/api/summary")
+        self.assertEqual(status, 200)
+        self.assertIn("application/json", ctype)
+        summary = json.loads(raw_sum.decode("utf-8"))
+        self.assertEqual(summary["suite_version"], "4.0.0")
+        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v4")
+        self.assertEqual(summary["overall_status"], "PASS")
+        self.assertEqual(summary["repos_total"], 6)
+        self.assertEqual(summary["frozen_oracles_failed"], 0)
+        self.assertGreaterEqual(summary["frozen_oracles_passed"], 1)
+        self.assertGreater(summary["verified_checks"], 0)
+        self.assertEqual(summary["merkle_root"], health["merkle_root"])
+        self.assertGreater(summary["total_live_pipeline_ms"], 0.0)
+
+        # 7. GET /api/proof/<repo>/<oracle_basename>
         target = bundle["oracle_registry"][0]
         repo = target["repo"]
         oracle_base = Path(str(target["oracle_file"])).name

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v3.0.0 — Dynamic 6-Repo Cryptographic Proof-Bundle Auditor.
+NorthStar-Suite v4.0.0 — Dynamic 6-Repo Cryptographic Proof-Bundle Auditor.
 
 Pure Python 3.12 stdlib. Strictly READ-ONLY on sibling NorthStar repositories.
 Dynamically discovers all ORACLE*.sha256 manifests and verified results/*.json
 files across northstar-{kernel,cae,grid,verify,mat,quantum}, ingests live C ABI
-runtime telemetry from results/cross_domain_runtime_v3.json, runs `sha256sum -c`
+runtime telemetry from results/cross_domain_runtime_v4.json, runs `sha256sum -c`
 on every frozen oracle manifest, extracts real measured metrics, computes an
 RFC-6962 domain-separated SHA-256 Binary Merkle Tree with verifiable leaf_index
 for every frozen oracle, and emits:
@@ -1589,8 +1589,8 @@ def audit_ecosystem(
     repos_failed = sum(1 for r in repos_report if r["status"] == "FAIL")
 
     bundle = {
-        "schema": "northstar_master_proof_bundle.v3",
-        "suite_version": "3.0.0",
+        "schema": "northstar_master_proof_bundle.v4",
+        "suite_version": "4.0.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "overall_status": "PASS" if all_passed else "FAIL",
         "measured_on_silicon": True,
@@ -1627,11 +1627,15 @@ def audit_ecosystem(
 
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent
-    default_rt = suite_root / "results" / "cross_domain_runtime_v3.json"
-    if not default_rt.is_file() and (suite_root / "results" / "cross_domain_runtime_v2.json").is_file():
-        default_rt = suite_root / "results" / "cross_domain_runtime_v2.json"
+    default_rt = suite_root / "results" / "cross_domain_runtime_v4.json"
+    if not default_rt.is_file():
+        for fallback_name in ("cross_domain_runtime_v3.json", "cross_domain_runtime_v2.json"):
+            cand = suite_root / "results" / fallback_name
+            if cand.is_file():
+                default_rt = cand
+                break
 
-    parser = argparse.ArgumentParser(description="NorthStar-Suite v3.0.0 6-Repo Cryptographic Proof-Bundle Auditor")
+    parser = argparse.ArgumentParser(description="NorthStar-Suite v4.0.0 6-Repo Cryptographic Proof-Bundle Auditor")
     parser.add_argument(
         "--base-dir",
         type=Path,
@@ -1642,7 +1646,7 @@ def main(argv: list[str] | None = None) -> int:
         "--runtime-json",
         type=Path,
         default=default_rt,
-        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v3.json)",
+        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v4.json)",
     )
     parser.add_argument(
         "--output",
@@ -1657,7 +1661,7 @@ def main(argv: list[str] | None = None) -> int:
     args.output.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
 
     s = bundle["summary"]
-    print(f"[NorthStar-Suite Auditor v3.0.0] Status: {bundle['overall_status']}")
+    print(f"[NorthStar-Suite Auditor v4.0.0] Status: {bundle['overall_status']}")
     print(f"  Repositories   : {s['repos_passed']}/{s['total_repos']} PASS ({s['repos_pending']} pending, {s['repos_failed']} failed)")
     print(f"  Frozen Oracles : {s['oracles_passed']}/{s['total_frozen_oracles']} PASS ({s['oracles_failed']} FAIL)")
     print(f"  Live C-ABI     : {s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} loaded PASS ({s['live_cabi_engines_pending']} pending, {s['live_cabi_status']})")

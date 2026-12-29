@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v3.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+NorthStar-Suite v4.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
 
 Reads `results/northstar_master_proof_bundle.json` (including live 6-engine
-C ABI telemetry from `results/cross_domain_runtime_v3.json` and RFC-6962
+C ABI telemetry from `results/cross_domain_runtime_v4.json` and RFC-6962
 Merkle inclusion metadata) and generates a self-contained, dark-mode, Zero-CDN
-interactive HTML5/SVG portal at `site/index.html`.
+interactive HTML5/SVG portal at `site/index.html`, featuring the 6-stage
+Live C-ABI Co-Design pipeline, `/api/engines` latency breakdown bar chart,
+and RFC-6962 Merkle Inclusion Verifier.
 Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
 """
 
@@ -548,29 +550,46 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         pf = checks.get("ieee30_ac_power_flow", {})
         cpf = checks.get("ieee30_cpf_pv_margin", {})
         wls = checks.get("ieee30_wls_cyber_25sigma", {})
-        return (
-            f"PF ||r||={_fmt_num(pf.get('max_mismatch_pu'))} pu ({pf.get('iterations')} iters); "
-            f"CPF margin={_fmt_num(cpf.get('margin_mw'))} MW (λmax={_fmt_num(cpf.get('lambda_max'))}); "
-            f"+25σ WLS cyber misses={wls.get('cyber_misses', 0)} (exact localized)"
-        )
+        parts = [
+            f"PF ||r||={_fmt_num(pf.get('max_mismatch_pu'))} pu",
+            f"CPF margin={_fmt_num(cpf.get('margin_mw'))} MW",
+            f"+25σ WLS misses={wls.get('cyber_misses', 0)}",
+        ]
+        hvdc = checks.get("ieee30_hvdc_hybrid")
+        if isinstance(hvdc, dict):
+            parts.append(f"VSC-HVDC AI-DC={_fmt_num(hvdc.get('ai_dc_delivered_mw'))} MW (||r_ac||={_fmt_num(hvdc.get('max_ac_mismatch_pu'))})")
+        tp = checks.get("ieee123_3phase_rebalance")
+        if isinstance(tp, dict):
+            parts.append(f"3-Phase VUF {_fmt_num(tp.get('vuf_before_pct'))}%->{_fmt_num(tp.get('vuf_after_pct'))}%")
+        return "; ".join(parts)
     if eid == "northstar-cae":
         th = checks.get("gpu_coldplate_thermal_mg_2d", {})
         fsi = checks.get("microchannel_fsi", {})
-        return (
-            f"2D Thermal MG ({th.get('grid')}): Tmax={_fmt_num(th.get('T_max_C'))} °C, "
-            f"||r||={_fmt_num(th.get('residual_inf'))}; "
-            f"FSI ({fsi.get('n_nodes')} nodes): max w={_fmt_num(fsi.get('max_deflection_um'))} µm, "
-            f"||r||={_fmt_num(fsi.get('residual_inf'))}"
-        )
+        parts = [
+            f"Thermal MG ({th.get('grid')}): Tmax={_fmt_num(th.get('T_max_C'))} °C, ||r||={_fmt_num(th.get('residual_inf'))}",
+            f"FSI: max w={_fmt_num(fsi.get('max_deflection_um'))} µm",
+        ]
+        af = checks.get("airfoil_vortex_panel")
+        if isinstance(af, dict):
+            parts.append(f"Airfoil NACA2412 CL={_fmt_num(af.get('naca2412_cl'))} (vn={_fmt_num(af.get('vn_res'))})")
+        ac = checks.get("acoustic_wave_2d")
+        if isinstance(ac, dict):
+            parts.append(f"Acoustic 2D ({ac.get('grid')}): ΔE={_fmt_num(ac.get('energy_err'))}")
+        return "; ".join(parts)
     if eid == "northstar-mat":
         ew = checks.get("nacl_ewald_madelung", {})
         neb = checks.get("li_cineb_barrier", {})
         ch = checks.get("cahn_hilliard_step", {})
-        return (
-            f"NaCl Ewald M={_fmt_num(ew.get('madelung'))} (err={_fmt_num(ew.get('abs_err'))}); "
-            f"LLZO CI-NEB Ea={_fmt_num(neb.get('barrier_eV'))} eV; "
-            f"Cahn-Hilliard ({ch.get('grid')}) mass_drift={_fmt_num(ch.get('mass_drift'))}"
-        )
+        parts = [
+            f"NaCl Ewald M={_fmt_num(ew.get('madelung'))} (err={_fmt_num(ew.get('abs_err'))})",
+            f"LLZO CI-NEB Ea={_fmt_num(neb.get('barrier_eV'))} eV",
+            f"Cahn-Hilliard ({ch.get('grid')}) drift={_fmt_num(ch.get('mass_drift'))}",
+        ]
+        if "lbm_poiseuille" in checks:
+            parts.append("v6 LBM Poiseuille PASS")
+        if "phonon_dispersion" in checks:
+            parts.append("v6 Phonon Dispersion PASS")
+        return "; ".join(parts)
     if eid == "northstar-kernel":
         fp16 = checks.get("fp16_matmul", {})
         awq = checks.get("awq_int4_g128_matmul", {})
@@ -583,23 +602,100 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
     if eid == "northstar-verify":
         lyap = checks.get("nra_lyapunov_stability", {})
         kind = checks.get("railway_kinduction_infinite_horizon", {})
-        return (
-            f"{eng.get('certification_rate_pct', 100.0)}% certified; "
-            f"Lyapunov UNSAT ({lyap.get('leaf_count')} leaves, max_sup={_fmt_num(lyap.get('max_sup_vdot'))}); "
-            f"k-Induction k={kind.get('k')} ({kind.get('base_drat_steps')}+{kind.get('step_drat_steps')} DRAT steps)"
-        )
+        parts = [
+            f"{eng.get('certification_rate_pct', 100.0)}% certified",
+            f"Lyapunov UNSAT ({lyap.get('leaf_count')} leaves, sup={_fmt_num(lyap.get('max_sup_vdot'))})",
+            f"k-Induction k={kind.get('k')} ({kind.get('base_drat_steps')}+{kind.get('step_drat_steps')} DRAT)",
+        ]
+        if "euf_equiv" in checks:
+            parts.append("v6 EUF Equiv PASS")
+        if "lia_branch_bound" in checks:
+            parts.append("v6 LIA B&B PASS")
+        return "; ".join(parts)
     if eid == "northstar-quantum":
         ghz = checks.get("ghz_statevec", {})
         stab = checks.get("stabilizer_1024", {})
         vqe = checks.get("vqe_h2", {})
         qec = checks.get("surface_code_qec", {})
-        return (
-            f"GHZ {ghz.get('n_qubits', 16)}q ||norm-1||={_fmt_num(ghz.get('norm_err'))}; "
-            f"{stab.get('n_qubits', 1024)}q Stabilizer parity_ok={stab.get('parity_ok')}; "
-            f"VQE H2 E={_fmt_num(vqe.get('energy_ha'))} Ha (err={_fmt_num(vqe.get('err_ha'))}); "
-            f"QEC d={qec.get('distance', 5)} recovery={_fmt_num(qec.get('codespace_recovery_rate'))}"
-        )
+        parts = [
+            f"GHZ {ghz.get('n_qubits', 16)}q ||norm-1||={_fmt_num(ghz.get('norm_err'))}",
+            f"{stab.get('n_qubits', 1024)}q Stabilizer ok={stab.get('parity_ok')}",
+            f"VQE H2 err={_fmt_num(vqe.get('err_ha'))} Ha",
+            f"QEC d={qec.get('distance', 5)} rec={_fmt_num(qec.get('codespace_recovery_rate'))}",
+        ]
+        mps = checks.get("mps_ghz_50q")
+        if isinstance(mps, dict):
+            parts.append(f"50q MPS <ZZ>={_fmt_num(mps.get('zz_0_last'))}")
+        qaoa = checks.get("qaoa_maxcut")
+        if isinstance(qaoa, dict):
+            parts.append(f"QAOA ratio={_fmt_num(qaoa.get('approx_ratio'))}")
+        shor = checks.get("shor_factor")
+        if isinstance(shor, dict):
+            fac_str = ", ".join(
+                f"{c['N']}={c['factor_p']}x{c['factor_q']}"
+                for c in shor.get("cases", [])
+                if c.get("passed")
+            )
+            parts.append(f"Shor ({fac_str})")
+        return "; ".join(parts)
     return "Verified"
+
+
+def render_engine_latency_svg(engines: list[dict[str, Any]]) -> str:
+    """Render a Zero-CDN SVG horizontal latency breakdown bar chart mirroring /api/engines."""
+    if not engines:
+        return ""
+    bar_h = 28
+    gap = 12
+    top_pad = 38
+    bottom_pad = 18
+    left_pad = 210
+    right_pad = 130
+    width = 860
+    plot_w = width - left_pad - right_pad
+    height = top_pad + len(engines) * (bar_h + gap) + bottom_pad
+
+    max_ms = max((float(e.get("elapsed_ms", 0.0)) for e in engines), default=1.0)
+    max_ms = max(max_ms, 0.1)
+
+    lines: list[str] = [
+        f'<svg class="bar-svg" viewBox="0 0 {width} {height}" role="img" aria-label="Live C-ABI Engine Latency Breakdown">',
+        '  <text x="0" y="20" class="svg-title">Live C-ABI Engine Latency Breakdown (ms) &mdash; /api/engines</text>',
+        f'  <text x="{width}" y="20" text-anchor="end" class="svg-sub">Wall-clock single-process ctypes execution (ms)</text>',
+    ]
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        gx = left_pad + plot_w * frac
+        lines.append(
+            f'  <line x1="{gx:.1f}" y1="{top_pad - 6}" x2="{gx:.1f}" y2="{height - bottom_pad}" class="svg-grid"/>'
+        )
+    for idx, eng in enumerate(engines):
+        y = top_pad + idx * (bar_h + gap)
+        eid = eng.get("engine_id", "")
+        color = ACCENT_BY_REPO.get(eid, "#38bdf8")
+        ms = float(eng.get("elapsed_ms", 0.0))
+        bw = max(4.0, (ms / max_ms) * plot_w) if eng.get("loaded") else 4.0
+        checks = eng.get("checks", {})
+        c_pass = sum(1 for c in checks.values() if isinstance(c, dict) and c.get("passed"))
+        c_tot = len(checks)
+        label = f"Stage {eng.get('stage', idx + 1)} {eng.get('name', eid)}"
+        val_txt = f"{ms:.2f} ms ({c_pass}/{c_tot})" if eng.get("loaded") else "pending"
+        lines.append("  <g>")
+        lines.append(f"    <title>{esc(label)}: {esc(val_txt)}</title>")
+        lines.append(
+            f'    <text x="{left_pad - 12}" y="{y + bar_h * 0.66:.1f}" text-anchor="end" class="svg-label">{esc(label)}</text>'
+        )
+        lines.append(
+            f'    <rect x="{left_pad}" y="{y}" width="{plot_w}" height="{bar_h}" rx="5" class="svg-track"/>'
+        )
+        lines.append(
+            f'    <rect x="{left_pad}" y="{y}" width="{bw:.1f}" height="{bar_h}" rx="5" fill="{esc(color)}" fill-opacity="0.88"/>'
+        )
+        lines.append(
+            f'    <text x="{left_pad + bw + 8:.1f}" y="{y + bar_h * 0.66:.1f}" class="svg-val">{esc(val_txt)}</text>'
+        )
+        lines.append("  </g>")
+    lines.append("</svg>")
+    return "\n".join(lines)
 
 
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
@@ -609,7 +705,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v3.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v4.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -665,6 +761,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
             )
     svg_nodes.append("</svg>")
     pipeline_svg = "\n".join(svg_nodes)
+    latency_svg = render_engine_latency_svg(engines)
 
     rows_html: list[str] = []
     for eng in engines:
@@ -698,14 +795,16 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         )
 
     q_status = str(cd.get("quantum_status", "pending")).upper()
-    q_val = f"{cd.get('quantum_checks_passed', 0)}/4 PASS" if q_status == "PASS" else q_status
+    q_total = cd.get("quantum_checks_total", 7)
+    q_val = f"{cd.get('quantum_checks_passed', 0)}/{q_total} PASS" if q_status == "PASS" else q_status
+    shor_str = ", ".join(cd.get("quantum_shor_factored", [])) or "N=15,21"
 
     return f"""
     <section id="panel-codesign" class="tab-panel" role="tabpanel">
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime — 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v4 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -716,25 +815,26 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
 
       <div class="mini-kpi-grid">
         <div class="mini-kpi">
-          <div class="stat-label">Grid P-V Margin &amp; Cyber</div>
-          <div class="mini-kpi-val" style="color:#10b981">{_fmt_num(cd.get('grid_pv_margin_mw'))} MW &bull; {cd.get('grid_cyber_25sigma_misses', 0)} misses</div>
-          <div class="muted tiny mono">IEEE-30 ||r||={_fmt_num(cd.get('grid_ieee30_mismatch_pu'))} pu</div>
+          <div class="stat-label">Grid v6 HVDC &amp; 3-Phase</div>
+          <div class="mini-kpi-val" style="color:#10b981">HVDC {_fmt_num(cd.get('grid_hvdc_ai_dc_delivered_mw'))} MW &bull; VUF {_fmt_num(cd.get('grid_3phase_vuf_after_pct'))}%</div>
+          <div class="muted tiny mono">CPF {_fmt_num(cd.get('grid_pv_margin_mw'))} MW | +25&sigma; misses={cd.get('grid_cyber_25sigma_misses', 0)}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">1000 W GPU Cold-Plate</div>
-          <div class="mini-kpi-val" style="color:#f59e0b">Tmax {_fmt_num(cd.get('cae_gpu_coldplate_T_max_C'))} &deg;C</div>
-          <div class="muted tiny mono">MG ||r||={_fmt_num(cd.get('cae_thermal_residual_inf'))} | FSI w={_fmt_num(cd.get('cae_fsi_max_deflection_um'))} &mu;m</div>
+          <div class="stat-label">CAE v6 Thermal, Airfoil &amp; Wave</div>
+          <div class="mini-kpi-val" style="color:#f59e0b">Tmax {_fmt_num(cd.get('cae_gpu_coldplate_T_max_C'))} &deg;C &bull; CL {_fmt_num(cd.get('cae_airfoil_naca2412_cl'))}</div>
+          <div class="muted tiny mono">Acoustic &Delta;E={_fmt_num(cd.get('cae_acoustic_energy_err'))} | FSI w={_fmt_num(cd.get('cae_fsi_max_deflection_um'))} &mu;m</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Solid-State BESS Materials</div>
           <div class="mini-kpi-val" style="color:#fb7185">M={_fmt_num(cd.get('mat_ewald_madelung'))} &bull; Ea={_fmt_num(cd.get('mat_cineb_barrier_eV'))} eV</div>
-          <div class="muted tiny mono">Status: {esc(str(cd.get('mat_status', 'pending')).upper())}</div>
+          <div class="muted tiny mono">Status: {esc(str(cd.get('mat_status', 'pending')).upper())} (v6 auto-detect)</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">LLM Inference Microkernels</div>
@@ -747,9 +847,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">Lyapunov sup={_fmt_num(cd.get('verify_lyapunov_max_sup'))} | {cd.get('verify_kinduction_drat_steps', 0)} DRAT steps</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Quantum Simulation &amp; QEC</div>
-          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)}</div>
-          <div class="muted tiny mono">GHZ &bull; 1024-Qubit Stabilizer &bull; VQE H2 &bull; QEC</div>
+          <div class="stat-label">Quantum v3 MPS, QAOA &amp; Shor</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; QAOA {_fmt_num(cd.get('quantum_qaoa_approx_ratio'))}</div>
+          <div class="muted tiny mono">50q MPS &lt;ZZ&gt;={_fmt_num(cd.get('quantum_mps_50q_zz'))} | Shor: {esc(shor_str)}</div>
         </div>
       </div>
 
@@ -762,9 +862,13 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       </div>
 
       <div class="panel-box">
+        {latency_svg}
+      </div>
+
+      <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v3.json</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v4.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>

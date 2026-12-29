@@ -289,8 +289,8 @@ class TestNorthStarAuditor(unittest.TestCase):
             # northstar-quantum does not exist yet -> audit must still PASS with 1 pending repo
             bundle, ok = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
             self.assertTrue(ok)
-            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v3")
-            self.assertEqual(bundle["suite_version"], "3.0.0")
+            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v4")
+            self.assertEqual(bundle["suite_version"], "4.0.0")
             self.assertEqual(bundle["summary"]["repos_passed"], 1)
             self.assertEqual(bundle["summary"]["repos_pending"], 1)
             self.assertEqual(bundle["summary"]["repos_failed"], 0)

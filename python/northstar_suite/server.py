@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v3.0.0 — Zero-Dependency Live HTTP Control-Plane Server.
+NorthStar-Suite v4.0.0 — Zero-Dependency Live HTTP Control-Plane Server.
 
 Pure Python 3.12 stdlib (`http.server.ThreadingHTTPServer`). Zero pip deps.
 Zero external CDN links.
@@ -9,7 +9,9 @@ Endpoints:
   GET /                                -> Zero-CDN interactive portal (site/index.html)
   GET /health                          -> JSON health, loaded engines, Merkle root & oracle counts
   GET /api/bundle                      -> Full results/northstar_master_proof_bundle.json
-  GET /api/runtime                     -> Full results/cross_domain_runtime_v3.json (fallback v2)
+  GET /api/runtime                     -> Full results/cross_domain_runtime_v4.json (fallback v3/v2)
+  GET /api/engines                     -> Structured JSON summary of all 6 live C-ABI engines
+  GET /api/summary                     -> Compact executive KPI JSON
   GET /api/proof/<repo>/<oracle_base>  -> Live O(log N) RFC-6962 Merkle inclusion proof JSON
 """
 
@@ -30,16 +32,100 @@ from .merkle import (
 
 
 def _find_runtime_path(suite_root: Path) -> Path:
-    v3 = suite_root / "results" / "cross_domain_runtime_v3.json"
-    if v3.is_file():
-        return v3
-    return suite_root / "results" / "cross_domain_runtime_v2.json"
+    for name in (
+        "cross_domain_runtime_v4.json",
+        "cross_domain_runtime_v3.json",
+        "cross_domain_runtime_v2.json",
+    ):
+        cand = suite_root / "results" / name
+        if cand.is_file():
+            return cand
+    return suite_root / "results" / "cross_domain_runtime_v4.json"
 
 
 def _load_json(path: Path) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def build_engines_response(runtime: dict[str, Any]) -> dict[str, Any]:
+    """Build a structured JSON summary of all 6 live C-ABI engines."""
+    engines_out: list[dict[str, Any]] = []
+    for e in runtime.get("engines", []):
+        checks = e.get("checks", {})
+        checks_total = len(checks) if isinstance(checks, dict) else 0
+        checks_passed = (
+            sum(1 for c in checks.values() if isinstance(c, dict) and c.get("passed"))
+            if isinstance(checks, dict)
+            else 0
+        )
+        engines_out.append(
+            {
+                "stage": e.get("stage"),
+                "engine_id": e.get("engine_id"),
+                "name": e.get("name"),
+                "role": e.get("role"),
+                "version": e.get("version"),
+                "abi_version": e.get("abi_version"),
+                "library_sha256": e.get("library_sha256"),
+                "latency_ms": float(e.get("elapsed_ms", 0.0)),
+                "checks_passed": checks_passed,
+                "checks_total": checks_total,
+                "symbols_invoked_count": len(e.get("symbols_invoked", [])),
+                "loaded": bool(e.get("loaded")),
+                "status": e.get("status"),
+            }
+        )
+    return {
+        "suite_version": runtime.get("suite_version", "4.0.0"),
+        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v4"),
+        "overall_status": runtime.get("overall_status"),
+        "engines_total": int(runtime.get("engines_total", len(engines_out))),
+        "engines_loaded": int(runtime.get("engines_loaded", 0)),
+        "engines_passed": int(runtime.get("engines_passed", 0)),
+        "engines_pending": int(runtime.get("engines_pending", 0)),
+        "engines_failed": int(runtime.get("engines_failed", 0)),
+        "total_pipeline_ms": float(runtime.get("total_pipeline_ms", 0.0)),
+        "engines": engines_out,
+    }
+
+
+def build_summary_response(
+    bundle: dict[str, Any],
+    runtime: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build a compact executive KPI JSON summary."""
+    s = bundle.get("summary", {})
+    total_pipeline_ms = float(
+        runtime.get("total_pipeline_ms", s.get("live_cabi_pipeline_ms", 0.0))
+        if runtime
+        else s.get("live_cabi_pipeline_ms", 0.0)
+    )
+    return {
+        "suite_version": bundle.get("suite_version", "4.0.0"),
+        "schema": bundle.get("schema", "northstar_master_proof_bundle.v4"),
+        "overall_status": bundle.get("overall_status"),
+        "repos_passed": int(s.get("repos_passed", 0)),
+        "repos_total": int(s.get("total_repos", 6)),
+        "repos_pending": int(s.get("repos_pending", 0)),
+        "repos_failed": int(s.get("repos_failed", 0)),
+        "frozen_oracles_passed": int(s.get("oracles_passed", 0)),
+        "frozen_oracles_total": int(s.get("total_frozen_oracles", 0)),
+        "frozen_oracles_failed": int(s.get("oracles_failed", 0)),
+        "verified_checks": int(s.get("total_verified_checks", 0)),
+        "ingested_result_jsons": int(s.get("total_ingested_result_jsons", 0)),
+        "merkle_algorithm": s.get("merkle_algorithm"),
+        "merkle_root": s.get("merkle_root"),
+        "merkle_leaf_count": int(s.get("merkle_leaf_count", 0)),
+        "merkle_tree_height": int(s.get("merkle_tree_height", 0)),
+        "live_cabi_engines_passed": int(s.get("live_cabi_engines_passed", 0)),
+        "live_cabi_engines_loaded": int(s.get("live_cabi_engines_loaded", 0)),
+        "live_cabi_engines_total": int(s.get("live_cabi_engines_total", 6)),
+        "total_live_pipeline_ms": round(total_pipeline_ms, 3),
+        "measured_on_silicon": bool(bundle.get("measured_on_silicon", True)),
+        "gpu_measured": bool(bundle.get("gpu_measured", False)),
+    }
 
 
 def build_oracle_proof_response(
@@ -177,7 +263,7 @@ def create_server(
                     HTTPStatus.OK,
                     {
                         "status": "ok" if bundle.get("overall_status") == "PASS" else "degraded",
-                        "suite_version": bundle.get("suite_version", "3.0.0"),
+                        "suite_version": bundle.get("suite_version", "4.0.0"),
                         "overall_status": bundle.get("overall_status"),
                         "merkle_algorithm": s.get("merkle_algorithm"),
                         "merkle_root": s.get("merkle_root"),
@@ -226,7 +312,32 @@ def create_server(
                 )
                 return
 
-            # 5. GET /api/proof/<repo>/<oracle_basename>
+            # 5. GET /api/engines
+            if path == "/api/engines":
+                runtime = _load_json(_find_runtime_path(root))
+                if runtime is None:
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"error": "Cross-domain runtime telemetry not found"},
+                    )
+                    return
+                self._send_json(HTTPStatus.OK, build_engines_response(runtime))
+                return
+
+            # 6. GET /api/summary
+            if path == "/api/summary":
+                bundle = _load_json(root / "results" / "northstar_master_proof_bundle.json")
+                if bundle is None:
+                    self._send_json(
+                        HTTPStatus.SERVICE_UNAVAILABLE,
+                        {"error": "Master proof bundle not available"},
+                    )
+                    return
+                runtime = _load_json(_find_runtime_path(root))
+                self._send_json(HTTPStatus.OK, build_summary_response(bundle, runtime))
+                return
+
+            # 7. GET /api/proof/<repo>/<oracle_basename>
             if path.startswith("/api/proof/"):
                 rest = path[len("/api/proof/"):]
                 parts = [unquote(p) for p in rest.split("/") if p]
@@ -273,7 +384,7 @@ def create_server(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v3.0.0 Zero-Dep Live HTTP Control-Plane Server"
+        description="NorthStar-Suite v4.0.0 Zero-Dep Live HTTP Control-Plane Server"
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
@@ -287,8 +398,8 @@ def main(argv: list[str] | None = None) -> int:
 
     server = create_server(args.suite_root, host=args.host, port=args.port)
     bind_host, bind_port = server.server_address
-    print(f"[NorthStar-Suite Control Plane v3.0.0] Serving http://{bind_host}:{bind_port}")
-    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/proof/<repo>/<oracle_basename>")
+    print(f"[NorthStar-Suite Control Plane v4.0.0] Serving http://{bind_host}:{bind_port}")
+    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

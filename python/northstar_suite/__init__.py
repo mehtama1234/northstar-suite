@@ -1,4 +1,4 @@
-"""NorthStar-Suite v3.0.0 — Unified 6-Engine C ABI Runtime, Merkle Proof & Control-Plane Package."""
+"""NorthStar-Suite v4.0.0 — Unified 6-Engine C ABI Runtime, Merkle Proof & Control-Plane Package."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from .merkle import (
 )
 from .runtime import CrossDomainRuntime, run_co_design_pipeline
 
-__version__ = "3.0.0"
+__version__ = "4.0.0"
 
 __all__ = [
     "CrossDomainRuntime",

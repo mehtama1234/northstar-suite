@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v3.0.0 — Live 6-Engine Cross-Domain C ABI Integration Test.
+NorthStar-Suite v4.0.0 — Live 6-Engine Cross-Domain C ABI Integration Test.
 
 Runs the unified End-to-End AI Data-Center & Quantum Co-Design Pipeline in a
 single Python process against the compiled sibling .so libraries and asserts
 that every loaded engine returns exit 0 and satisfies exact mathematical,
 physics, quantum, and formal verification bounds:
-  - Grid:    ||r|| < 1e-11 (PF & CPF), margin_mw > 0, 0 cyber misses (+25σ WLS)
-  - CAE:     ||r|| < 1e-11 (2D Thermal MG & Micro-Channel FSI), oracle_pass=True
-  - Mat:     auto-detected (PASS with NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard if .so built)
-  - Kernel:  FP16 < 1e-5, AWQ INT4 g128 < 1e-4, StreamingLLM < 1e-5 & sinks intact
-  - Verify:  100.0% formal certification (Lyapunov UNSAT & k-Induction Base+Step DRAT)
-  - Quantum: auto-detected (PASS with GHZ, Stabilizer-1024, VQE H2, Surface-Code QEC if .so built, else pending)
+  - Grid v6:    PF/CPF ||r|| < 1e-11, +25σ WLS 0 misses, VSC-HVDC hybrid AC/DC, 3-Phase IEEE-123 VUF <= 2%
+  - CAE v6:     2D Thermal MG & Micro-Channel FSI ||r|| < 1e-11, NACA 0012/2412 Airfoil CL, 2D Acoustic Wave
+  - Mat:        NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard (+ auto-detected v6 LBM & Phonon when ABI >= 6)
+  - Kernel:     FP16 < 1e-5, AWQ INT4 g128 < 1e-4, StreamingLLM < 1e-5 & sinks intact
+  - Verify:     100.0% formal certification (Lyapunov UNSAT & k-Induction DRAT + auto-detected v6 EUF & LIA B&B)
+  - Quantum v3: GHZ, 1024q Stabilizer, VQE H2, Surface-Code QEC, 50q MPS, QAOA Max-Cut, Shor N=15,21
 """
 
 from __future__ import annotations
@@ -30,14 +30,14 @@ from northstar_suite.runtime import run_co_design_pipeline  # noqa: E402
 
 class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v3.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v4.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v3")
-        self.assertEqual(persisted["suite_version"], "3.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v4")
+        self.assertEqual(persisted["suite_version"], "4.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -64,7 +64,7 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertEqual(eng["status"], "PASS", f"{eng['engine_id']} status != PASS")
                 self.assertRegex(eng["library_sha256"], r"^[0-9a-f]{64}$")
 
-        # 1. Grid assertions
+        # 1. Grid v6 assertions
         grid = by_id["northstar-grid"]
         self.assertTrue(grid["loaded"])
         pf = grid["checks"]["ieee30_ac_power_flow"]
@@ -87,7 +87,23 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertTrue(wls["exact_localized"])
         self.assertEqual(wls["cyber_misses"], 0)
 
-        # 2. CAE assertions
+        if grid["abi_version"] >= 6:
+            hvdc = grid["checks"]["ieee30_hvdc_hybrid"]
+            self.assertEqual(hvdc["rc"], 0)
+            self.assertTrue(hvdc["converged"])
+            self.assertTrue(hvdc["oracle_ok"])
+            self.assertLess(hvdc["max_ac_mismatch_pu"], 1e-11)
+            self.assertLess(hvdc["max_dc_mismatch_pu"], 1e-11)
+            self.assertGreater(hvdc["ai_dc_delivered_mw"], 0.0)
+
+            tp = grid["checks"]["ieee123_3phase_rebalance"]
+            self.assertEqual(tp["rc"], 0)
+            self.assertTrue(tp["oracle_ok"])
+            self.assertLessEqual(tp["vuf_after_pct"], 2.0)
+            self.assertLess(tp["vuf_after_pct"], tp["vuf_before_pct"])
+            self.assertLess(tp["max_mismatch_pu"], 1e-10)
+
+        # 2. CAE v6 assertions
         cae = by_id["northstar-cae"]
         self.assertTrue(cae["loaded"])
         th = cae["checks"]["gpu_coldplate_thermal_mg_2d"]
@@ -102,7 +118,20 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertLess(fsi["residual_inf"], 1e-11)
         self.assertGreater(fsi["max_deflection_um"], 0.0)
 
-        # 3. Mat assertions (auto-detected)
+        if cae["abi_version"] >= 6:
+            af = cae["checks"]["airfoil_vortex_panel"]
+            self.assertEqual(af["rc"], 0)
+            self.assertTrue(af["oracle_pass"])
+            self.assertLess(af["vn_res"], 1e-11)
+            self.assertGreater(af["naca2412_cl"], af["naca0012_cl"])
+
+            ac = cae["checks"]["acoustic_wave_2d"]
+            self.assertEqual(ac["rc"], 0)
+            self.assertTrue(ac["oracle_pass"])
+            self.assertLess(ac["energy_err"], 1e-11)
+            self.assertLess(ac["bc_err"], 1e-11)
+
+        # 3. Mat assertions (v5 + auto-detected v6)
         mat = by_id["northstar-mat"]
         mat_so = BASE_DIR / "northstar-mat" / "lib" / "libnorthstar_mat.so"
         if mat_so.is_file():
@@ -130,7 +159,7 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertTrue(kern["checks"]["streaming_sink_attn_step"]["sinks_preserved"])
         self.assertLess(kern["checks"]["streaming_sink_attn_step"]["max_abs_err_vs_fp64"], 1e-5)
 
-        # 5. Verify assertions
+        # 5. Verify assertions (v5 + auto-detected v6)
         ver = by_id["northstar-verify"]
         self.assertTrue(ver["loaded"])
         self.assertEqual(ver["certification_rate_pct"], 100.0)
@@ -146,7 +175,7 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertGreater(kind["base_drat_steps"], 0)
         self.assertGreater(kind["step_drat_steps"], 0)
 
-        # 6. Quantum assertions (auto-detected)
+        # 6. Quantum v3 assertions
         quantum = by_id["northstar-quantum"]
         quantum_so = BASE_DIR / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"
         if quantum_so.is_file():
@@ -156,6 +185,18 @@ class TestCrossDomainE2E(unittest.TestCase):
             for k in ("ghz_statevec", "stabilizer_1024", "vqe_h2", "surface_code_qec"):
                 self.assertIn(k, quantum["checks"])
                 self.assertTrue(quantum["checks"][k]["passed"], f"Quantum check {k} failed")
+            if quantum["abi_version"] >= 2:
+                self.assertTrue(quantum["checks"]["mps_ghz_50q"]["passed"])
+                self.assertAlmostEqual(quantum["checks"]["mps_ghz_50q"]["zz_0_last"], 1.0, places=10)
+                self.assertTrue(quantum["checks"]["qaoa_maxcut"]["passed"])
+                self.assertGreaterEqual(quantum["checks"]["qaoa_maxcut"]["approx_ratio"], 0.85)
+            if quantum["abi_version"] >= 3:
+                shor = quantum["checks"]["shor_factor"]
+                self.assertTrue(shor["passed"])
+                self.assertEqual(len(shor["cases"]), 2)
+                for case in shor["cases"]:
+                    self.assertTrue(case["passed"])
+                    self.assertEqual(case["factor_p"] * case["factor_q"], case["N"])
         else:
             self.assertFalse(quantum["loaded"])
             self.assertEqual(quantum["status"], "pending")

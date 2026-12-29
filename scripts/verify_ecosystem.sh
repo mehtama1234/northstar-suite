@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "================================================================"
-echo " NorthStar-Suite v3.0.0 — 6-Engine, Merkle-Proof & Control-Plane Gate"
+echo " NorthStar-Suite v4.0.0 — 6-Engine, Merkle-Proof & Control-Plane Gate"
 echo "================================================================"
 
 echo "[1/6] Running auditor & RFC-6962 Merkle proof unit tests (tests/test_auditor.py)..."
@@ -33,7 +33,7 @@ from northstar_suite.merkle import (
 )
 
 bundle_path = Path("results/northstar_master_proof_bundle.json")
-runtime_path = Path("results/cross_domain_runtime_v3.json")
+runtime_path = Path("results/cross_domain_runtime_v4.json")
 html_path = Path("site/index.html")
 
 for p in (bundle_path, runtime_path, html_path):
@@ -48,9 +48,9 @@ for k in (
 ):
     if k not in runtime:
         sys.exit(f"FAIL: Missing key '{k}' in {runtime_path}")
-if runtime["schema"] != "northstar_cross_domain_runtime.v3":
+if runtime["schema"] != "northstar_cross_domain_runtime.v4":
     sys.exit(f"FAIL: Unexpected runtime schema: {runtime['schema']}")
-if runtime["suite_version"] != "3.0.0":
+if runtime["suite_version"] != "4.0.0":
     sys.exit(f"FAIL: Unexpected runtime suite_version: {runtime['suite_version']}")
 if runtime["engines_total"] != 6:
     sys.exit(f"FAIL: Expected 6 engines_total, got {runtime['engines_total']}")
@@ -68,10 +68,10 @@ for k in required_top:
     if k not in bundle:
         sys.exit(f"FAIL: Missing top-level key '{k}' in proof bundle")
 
-if bundle["schema"] != "northstar_master_proof_bundle.v3":
+if bundle["schema"] != "northstar_master_proof_bundle.v4":
     sys.exit(f"FAIL: Unexpected bundle schema: {bundle['schema']}")
-if bundle["suite_version"] != "3.0.0":
-    sys.exit(f"FAIL: Expected suite_version 3.0.0, got {bundle['suite_version']}")
+if bundle["suite_version"] != "4.0.0":
+    sys.exit(f"FAIL: Expected suite_version 4.0.0, got {bundle['suite_version']}")
 if bundle["overall_status"] != "PASS":
     sys.exit(f"FAIL: Proof bundle overall_status is {bundle['overall_status']}")
 if not isinstance(bundle["cross_domain_runtime"], dict):
@@ -102,7 +102,13 @@ cdn_hits = re.findall(r"https?://[^\s\"'<>]+", html_text, flags=re.IGNORECASE)
 if cdn_hits:
     sys.exit(f"FAIL: Zero-CDN violation! Found external URLs in site/index.html: {cdn_hits[:5]}")
 
-for marker in (s["merkle_root"], "Live C-ABI Co-Design", "NorthStar-Quantum", "Merkle Inclusion Verifier"):
+for marker in (
+    s["merkle_root"],
+    "Live C-ABI Co-Design",
+    "Live C-ABI Engine Latency Breakdown",
+    "NorthStar-Quantum",
+    "Merkle Inclusion Verifier",
+):
     if marker not in html_text:
         sys.exit(f"FAIL: Required marker '{marker}' missing from site/index.html")
 
@@ -118,5 +124,5 @@ print(f"PASS: Master Merkle Root ({s['merkle_algorithm']}) = {s['merkle_root']}"
 EOF
 
 echo "================================================================"
-echo " ALL NORTHSTAR-SUITE v3.0.0 VERIFICATION GATES PASSED (EXIT 0)"
+echo " ALL NORTHSTAR-SUITE v4.0.0 VERIFICATION GATES PASSED (EXIT 0)"
 echo "================================================================"
