@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v1.0.0 — Dynamic Cross-Repo Cryptographic Proof-Bundle Auditor.
+NorthStar-Suite v2.0.0 — Dynamic Cross-Repo Cryptographic Proof-Bundle Auditor.
 
 Pure Python 3.12 stdlib. Strictly READ-ONLY on sibling NorthStar repositories.
 Dynamically discovers all ORACLE*.sha256 manifests and verified results/*.json
-files across northstar-{kernel,cae,grid,verify,mat}, runs `sha256sum -c` on
+files across northstar-{kernel,cae,grid,verify,mat}, ingests live C ABI runtime
+telemetry from results/cross_domain_runtime_v2.json, runs `sha256sum -c` on
 every frozen oracle manifest, extracts real measured metrics, computes a
 deterministic SHA-256 Merkle Root, and emits:
     results/northstar_master_proof_bundle.json
 
-Exits non-zero if ANY frozen oracle fails cryptographic verification.
+Exits non-zero if ANY frozen oracle or live C ABI engine fails verification.
 """
 
 from __future__ import annotations
@@ -1299,7 +1300,11 @@ def compute_merkle_tree(leaves: list[dict[str, str]]) -> dict[str, Any]:
     }
 
 
-def audit_ecosystem(base_dir: Path, repo_specs: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], bool]:
+def audit_ecosystem(
+    base_dir: Path,
+    repo_specs: list[dict[str, Any]] | None = None,
+    runtime_json_path: Path | None = None,
+) -> tuple[dict[str, Any], bool]:
     specs = repo_specs if repo_specs is not None else REPO_SPECS
     repos_report: list[dict[str, Any]] = []
     all_oracles: list[dict[str, Any]] = []
@@ -1450,6 +1455,24 @@ def audit_ecosystem(base_dir: Path, repo_specs: list[dict[str, Any]] | None = No
             }
         )
 
+    # Ingest live Cross-Domain C ABI runtime telemetry (v2.0.0) if present
+    cross_domain_runtime: dict[str, Any] | None = None
+    if runtime_json_path is not None and runtime_json_path.is_file():
+        rt_hash = sha256_file(runtime_json_path)
+        rt_data = json.loads(runtime_json_path.read_text(encoding="utf-8"))
+        rt_data["artifact_sha256"] = rt_hash
+        cross_domain_runtime = rt_data
+        merkle_inputs.append(
+            {
+                "kind": "runtime_cabi",
+                "repo": "northstar-suite",
+                "path": f"results/{runtime_json_path.name}",
+                "sha256": rt_hash,
+            }
+        )
+        if rt_data.get("overall_status") != "PASS":
+            all_passed = False
+
     hardware_profile["gpu_measured"] = any_gpu_measured
     merkle = compute_merkle_tree(merkle_inputs)
 
@@ -1458,8 +1481,8 @@ def audit_ecosystem(base_dir: Path, repo_specs: list[dict[str, Any]] | None = No
     failed_oracles = total_oracles - passed_oracles
 
     bundle = {
-        "schema": "northstar_master_proof_bundle.v1",
-        "suite_version": "1.0.0",
+        "schema": "northstar_master_proof_bundle.v2",
+        "suite_version": "2.0.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "overall_status": "PASS" if all_passed else "FAIL",
         "measured_on_silicon": True,
@@ -1475,8 +1498,15 @@ def audit_ecosystem(base_dir: Path, repo_specs: list[dict[str, Any]] | None = No
             "total_verified_checks": total_verified_checks,
             "merkle_root": merkle["merkle_root"],
             "merkle_leaf_count": merkle["leaf_count"],
+            "live_cabi_status": cross_domain_runtime["overall_status"] if cross_domain_runtime else "NOT_RUN",
+            "live_cabi_engines_loaded": int(cross_domain_runtime.get("engines_loaded", 0)) if cross_domain_runtime else 0,
+            "live_cabi_engines_passed": int(cross_domain_runtime.get("engines_passed", 0)) if cross_domain_runtime else 0,
+            "live_cabi_engines_pending": int(cross_domain_runtime.get("engines_pending", 0)) if cross_domain_runtime else 0,
+            "live_cabi_engines_total": int(cross_domain_runtime.get("engines_total", 5)) if cross_domain_runtime else 5,
+            "live_cabi_pipeline_ms": float(cross_domain_runtime.get("total_pipeline_ms", 0.0)) if cross_domain_runtime else 0.0,
         },
         "merkle": merkle,
+        "cross_domain_runtime": cross_domain_runtime,
         "repositories": repos_report,
         "oracle_registry": all_oracles,
     }
@@ -1484,7 +1514,8 @@ def audit_ecosystem(base_dir: Path, repo_specs: list[dict[str, Any]] | None = No
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="NorthStar-Suite Cross-Repo Cryptographic Proof-Bundle Auditor")
+    suite_root = Path(__file__).resolve().parent.parent
+    parser = argparse.ArgumentParser(description="NorthStar-Suite v2.0.0 Cross-Repo Cryptographic Proof-Bundle Auditor")
     parser.add_argument(
         "--base-dir",
         type=Path,
@@ -1492,28 +1523,35 @@ def main(argv: list[str] | None = None) -> int:
         help="Parent directory containing the 5 sibling northstar-* repositories",
     )
     parser.add_argument(
+        "--runtime-json",
+        type=Path,
+        default=suite_root / "results" / "cross_domain_runtime_v2.json",
+        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v2.json)",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
-        default=Path(__file__).resolve().parent.parent / "results" / "northstar_master_proof_bundle.json",
+        default=suite_root / "results" / "northstar_master_proof_bundle.json",
         help="Output path for northstar_master_proof_bundle.json",
     )
     args = parser.parse_args(argv)
 
-    bundle, ok = audit_ecosystem(args.base_dir)
+    bundle, ok = audit_ecosystem(args.base_dir, runtime_json_path=args.runtime_json)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
 
     s = bundle["summary"]
-    print(f"[NorthStar-Suite Auditor] Status: {bundle['overall_status']}")
-    print(f"  Repositories : {s['repos_passed']}/{s['total_repos']} PASS")
-    print(f"  Frozen Oracles: {s['oracles_passed']}/{s['total_frozen_oracles']} PASS ({s['oracles_failed']} FAIL)")
-    print(f"  Result JSONs : {s['total_ingested_result_jsons']} ingested")
+    print(f"[NorthStar-Suite Auditor v2.0.0] Status: {bundle['overall_status']}")
+    print(f"  Repositories   : {s['repos_passed']}/{s['total_repos']} PASS")
+    print(f"  Frozen Oracles : {s['oracles_passed']}/{s['total_frozen_oracles']} PASS ({s['oracles_failed']} FAIL)")
+    print(f"  Live C-ABI     : {s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} loaded PASS ({s['live_cabi_engines_pending']} pending, {s['live_cabi_status']})")
+    print(f"  Result JSONs   : {s['total_ingested_result_jsons']} ingested")
     print(f"  Verified Checks: {s['total_verified_checks']}")
-    print(f"  Merkle Root  : {s['merkle_root']}")
-    print(f"  Written to   : {args.output}")
+    print(f"  Merkle Root    : {s['merkle_root']}")
+    print(f"  Written to     : {args.output}")
 
     if not ok:
-        print("ERROR: One or more frozen oracle hashes failed cryptographic verification!", file=sys.stderr)
+        print("ERROR: One or more frozen oracle hashes or live C ABI engines failed verification!", file=sys.stderr)
         for o in bundle["oracle_registry"]:
             if o["status"] != "PASS":
                 print(f"  FAIL [{o['repo']}] {o['oracle_file']}: {o.get('error', 'mismatch')}", file=sys.stderr)

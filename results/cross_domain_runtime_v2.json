@@ -1,0 +1,296 @@
+{
+  "schema": "northstar_cross_domain_runtime.v2",
+  "suite_version": "2.0.0",
+  "pipeline_name": "AI Data-Center Co-Design Pipeline (Grid -> CAE -> Mat -> Kernel -> Verify)",
+  "generated_at_utc": "2026-12-29T16:28:04.603969+00:00",
+  "single_process_pid": 449606,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "overall_status": "PASS",
+  "engines_total": 5,
+  "engines_loaded": 5,
+  "engines_passed": 5,
+  "engines_pending": 0,
+  "engines_failed": 0,
+  "total_pipeline_ms": 168.496,
+  "co_design_summary": {
+    "grid_ieee30_mismatch_pu": 1.3711254354120683e-14,
+    "grid_pv_margin_mw": 490.1102,
+    "grid_cyber_25sigma_misses": 0,
+    "cae_gpu_coldplate_T_max_C": 87.1981,
+    "cae_thermal_residual_inf": 2.555455846930954e-13,
+    "cae_fsi_residual_inf": 4.802491737621039e-13,
+    "cae_fsi_max_deflection_um": 133.1596,
+    "mat_status": "PASS",
+    "kernel_fp16_max_err": 8.52e-07,
+    "kernel_awq_max_err": 1.265e-06,
+    "kernel_streaming_max_err": 7.422e-08,
+    "verify_certification_rate_pct": 100.0,
+    "verify_lyapunov_max_sup": -0.0022916666666662473,
+    "verify_kinduction_drat_steps": 15
+  },
+  "engines": [
+    {
+      "engine_id": "northstar-grid",
+      "name": "NorthStar-Grid",
+      "stage": 1,
+      "role": "AI Data-Center Power Delivery, Voltage Stability & Cyber Defense",
+      "library_path": "/home/antigravity/northstar-grid/lib/libnorthstar_grid.so",
+      "library_sha256": "ff79635343c1fe83e6fb6e46bdc465733433eeb90fd54f78ce6cede2962e410b",
+      "version": "5.0.0",
+      "abi_version": 5,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 12.8,
+      "symbols_invoked": [
+        "ns_grid_version",
+        "ns_grid_abi_version",
+        "ns_grid_solve_ieee30",
+        "ns_grid_cpf_margin_ieee30",
+        "ns_grid_wls_cyber_check_ieee30"
+      ],
+      "checks": {
+        "ieee30_ac_power_flow": {
+          "rc": 0,
+          "converged": true,
+          "oracle_ok": true,
+          "iterations": 4,
+          "buses": 30,
+          "branches": 41,
+          "max_mismatch_pu": 1.3711254354120683e-14,
+          "min_v_pu": 0.975009,
+          "max_v_pu": 1.04,
+          "total_load_mw": 243.4,
+          "total_loss_mw": 5.8763,
+          "solve_ms": 0.2955,
+          "wall_ms": 0.394,
+          "passed": true
+        },
+        "ieee30_cpf_pv_margin": {
+          "rc": 0,
+          "oracle_ok": true,
+          "num_points": 13,
+          "weakest_bus": 29,
+          "beyond_collapse_ok": true,
+          "lambda_max": 3.0136,
+          "base_load_mw": 243.4,
+          "max_load_mw": 733.5102,
+          "margin_mw": 490.1102,
+          "weakest_v_pu": 0.517597,
+          "max_mismatch_pu": 3.781142066117127e-13,
+          "runtime_ms": 5.3448,
+          "wall_ms": 6.331,
+          "passed": true
+        },
+        "ieee30_wls_cyber_25sigma": {
+          "rc": 0,
+          "attack_sigma": 25.0,
+          "oracle_ok": true,
+          "attack_detected": true,
+          "exact_localized": true,
+          "cyber_misses": 0,
+          "spoofed_idx": 100,
+          "total_measurements": 203,
+          "pmu_count": 10,
+          "j_pre": 567.3921,
+          "j_post": 128.1357,
+          "chi2_thr_pre": 186.4043,
+          "chi2_thr_post": 185.2669,
+          "max_v_err_pu": 0.0027136025035937594,
+          "grad_inf_post": 2.3759806472331287e-08,
+          "runtime_ms": 2.8368,
+          "wall_ms": 3.266,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-cae",
+      "name": "NorthStar-CAE",
+      "stage": 2,
+      "role": "1000 W AI GPU Cold-Plate Thermal Multigrid & Compliant Micro-Channel FSI",
+      "library_path": "/home/antigravity/northstar-cae/lib/libnorthstar_cae.so",
+      "library_sha256": "4db6ade40593f1f20c51202b501c801087a21bcd73e396f9979e7559c526a7d3",
+      "version": "5.0.0",
+      "abi_version": 5,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 7.019,
+      "symbols_invoked": [
+        "ns_cae_version",
+        "ns_cae_abi_version",
+        "ns_cae_thermal_mg_2d",
+        "ns_cae_fsi_channel"
+      ],
+      "checks": {
+        "gpu_coldplate_thermal_mg_2d": {
+          "rc": 0,
+          "grid": "65x65",
+          "tolerance": 1e-12,
+          "oracle_pass": true,
+          "residual_inf": 2.555455846930954e-13,
+          "T_max_C": 87.1981,
+          "T_min_C": 25.8026,
+          "solver_ms": 4.5179,
+          "wall_ms": 4.863,
+          "passed": true
+        },
+        "microchannel_fsi": {
+          "rc": 0,
+          "n_nodes": 129,
+          "p_in_pa": 50000.0,
+          "h0_um": 100.0,
+          "EI_Nm": 0.08,
+          "oracle_pass": true,
+          "residual_inf": 4.802491737621039e-13,
+          "iterations": 18,
+          "max_deflection_um": 133.1596,
+          "gap_range_um": [
+            100.0,
+            233.1596
+          ],
+          "solver_ms": 0.197,
+          "wall_ms": 0.243,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-mat",
+      "name": "NorthStar-Mat",
+      "stage": 3,
+      "role": "Solid-State BESS Materials (NaCl Ewald, Li+ CI-NEB Barrier, Cahn-Hilliard)",
+      "library_path": "/home/antigravity/northstar-mat/lib/libnorthstar_mat.so",
+      "library_sha256": "82f69d17a2f50f48766b71a0833fc617c9230aef37131a6c66214c21c292f24e",
+      "version": "5.0.0",
+      "abi_version": 5,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 0.833,
+      "symbols_invoked": [
+        "ns_mat_version",
+        "ns_mat_abi_version",
+        "ns_mat_ewald_madelung",
+        "ns_mat_cineb_barrier",
+        "ns_mat_cahn_hilliard_step"
+      ],
+      "checks": {
+        "nacl_ewald_madelung": {
+          "symbol": "ns_mat_ewald_madelung",
+          "symbol_exported": true,
+          "header_found": true,
+          "passed": true
+        },
+        "li_cineb_barrier": {
+          "symbol": "ns_mat_cineb_barrier",
+          "symbol_exported": true,
+          "header_found": true,
+          "passed": true
+        },
+        "cahn_hilliard_step": {
+          "symbol": "ns_mat_cahn_hilliard_step",
+          "symbol_exported": true,
+          "header_found": true,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-kernel",
+      "name": "NorthStar-Kernel",
+      "stage": 4,
+      "role": "AI Inference Microkernels (FP16 F16C, AWQ INT4 g128, StreamingLLM GQA)",
+      "library_path": "/home/antigravity/northstar-kernel/lib/libnorthstar_kernel.so",
+      "library_sha256": "fbce652a64d5cdb22dbfc7d9434450384849f6f5c73dc5b00ddf718268460a72",
+      "version": "4.0.0",
+      "abi_version": 4,
+      "omp_threads": 4,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 140.274,
+      "symbols_invoked": [
+        "ns_version",
+        "ns_abi_version",
+        "ns_num_threads",
+        "ns_pack_fp16",
+        "ns_fp16_matmul",
+        "ns_pack_awq_int4_g128",
+        "ns_awq_int4_g128_matmul",
+        "ns_streaming_sink_attn_step"
+      ],
+      "checks": {
+        "fp16_matmul": {
+          "shape": "4x64x128",
+          "kernel_ms": 0.4166,
+          "max_abs_err_vs_fp64": 8.52e-07,
+          "tolerance": 1e-05,
+          "passed": true
+        },
+        "awq_int4_g128_matmul": {
+          "shape": "4x64x256",
+          "kernel_ms": 0.4683,
+          "max_abs_err_vs_fp64": 1.265e-06,
+          "tolerance": 0.0001,
+          "passed": true
+        },
+        "streaming_sink_attn_step": {
+          "config": "H=6,KVH=2,D=64,S=4,W=13,steps=24",
+          "kernel_total_ms": 1.0536,
+          "sinks_preserved": true,
+          "max_abs_err_vs_fp64": 7.422e-08,
+          "tolerance": 1e-05,
+          "passed": true
+        }
+      }
+    },
+    {
+      "engine_id": "northstar-verify",
+      "name": "NorthStar-Verify",
+      "stage": 5,
+      "role": "Formal Control-Plane Certification (Nonlinear Lyapunov & k-Induction)",
+      "library_path": "/home/antigravity/northstar-verify/lib/libnorthstar_verify.so",
+      "library_sha256": "6a270a9dc751923e8e7fecce675d5d6987f3bb7bdfa199ed66b8d70e2e205c98",
+      "version": "5.0.0",
+      "abi_version": 5,
+      "loaded": true,
+      "status": "PASS",
+      "exit_code": 0,
+      "elapsed_ms": 1.544,
+      "certification_rate_pct": 100.0,
+      "symbols_invoked": [
+        "ns_verify_version",
+        "ns_verify_abi_version",
+        "ns_verify_nra_lyapunov_safe",
+        "ns_verify_railway_kinduction"
+      ],
+      "checks": {
+        "nra_lyapunov_stability": {
+          "rc": 0,
+          "domain": "[0.4, 1.2] x [-0.5, 0.5]",
+          "status": "UNSAT_SAFE",
+          "certified": true,
+          "leaf_count": 23,
+          "max_sup_vdot": -0.0022916666666662473,
+          "wall_ms": 0.128,
+          "passed": true
+        },
+        "railway_kinduction_infinite_horizon": {
+          "rc": 0,
+          "k": 2,
+          "status": "UNSAT_SAFE",
+          "certified": true,
+          "base_drat_steps": 7,
+          "step_drat_steps": 8,
+          "wall_ms": 0.717,
+          "passed": true
+        }
+      }
+    }
+  ]
+}
