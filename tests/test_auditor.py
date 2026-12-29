@@ -200,7 +200,113 @@ class TestNorthStarAuditor(unittest.TestCase):
             self.assertIn(bundle["summary"]["merkle_root"], html_doc)
             self.assertIn("gpu_measured: false", html_doc)
             self.assertIn("Oracle Registry", html_doc)
+            self.assertIn("Merkle Inclusion Verifier", html_doc)
             self.assertIn("NorthStar-Kernel", html_doc)
+            self.assertIn("NorthStar-Quantum", html_doc)
+
+    def test_rfc6962_merkle_inclusion_proofs_and_tamper_detection(self) -> None:
+        sys.path.insert(0, str(SUITE_ROOT / "python"))
+        from northstar_suite.merkle import (
+            build_merkle_tree,
+            generate_inclusion_proof,
+            hash_leaf,
+            hash_node,
+            verify_inclusion_proof,
+        )
+
+        # Verify RFC-6962 domain separation: H(0x00 || x) != H(0x01 || left || right)
+        leaf_d = hash_leaf(b"northstar-oracle")
+        self.assertEqual(leaf_d, hashlib.sha256(b"\x00northstar-oracle").digest())
+        node_d = hash_node(leaf_d, leaf_d)
+        self.assertEqual(node_d, hashlib.sha256(b"\x01" + leaf_d + leaf_d).digest())
+
+        # Test across tree sizes N = 1, 2, 3, 7, 16
+        for n in (1, 2, 3, 7, 16):
+            leaves = [f"oracle-leaf-{i}" for i in range(n)]
+            tree = build_merkle_tree(leaves)
+            root = tree["merkle_root"]
+            self.assertEqual(tree["leaf_count"], n)
+
+            for idx in range(n):
+                proof = generate_inclusion_proof(leaves, idx)
+                self.assertEqual(proof["merkle_root"], root)
+                self.assertEqual(proof["leaf_index"], idx)
+                self.assertEqual(proof["tree_size"], n)
+                self.assertTrue(
+                    verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], root),
+                    f"Valid proof failed for N={n}, idx={idx}",
+                )
+
+                # Tampered leaf hash MUST fail
+                bad_leaf = ("0" if proof["leaf_hash"][0] != "0" else "1") + proof["leaf_hash"][1:]
+                self.assertFalse(verify_inclusion_proof(bad_leaf, proof["proof_path"], root))
+
+                # Tampered root MUST fail
+                bad_root = ("0" if root[0] != "0" else "1") + root[1:]
+                self.assertFalse(verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], bad_root))
+
+                # Tampered sibling hash in proof path MUST fail (when N > 1)
+                if proof["proof_path"]:
+                    tampered_path = [dict(step) for step in proof["proof_path"]]
+                    h0 = tampered_path[0]["hash"]
+                    tampered_path[0]["hash"] = ("0" if h0[0] != "0" else "1") + h0[1:]
+                    self.assertFalse(verify_inclusion_proof(proof["leaf_hash"], tampered_path, root))
+
+    def test_audited_oracle_leaf_index_and_optional_pending_quantum(self) -> None:
+        sys.path.insert(0, str(SUITE_ROOT / "python"))
+        from northstar_suite.merkle import (
+            generate_inclusion_proof_from_hashes,
+            verify_inclusion_proof,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            specs = [
+                {
+                    "id": "northstar-cae",
+                    "name": "NorthStar-CAE",
+                    "domain": "Multiphysics PDE",
+                    "result_patterns": ["cae_v*_results.json"],
+                },
+                {
+                    "id": "northstar-quantum",
+                    "name": "NorthStar-Quantum",
+                    "domain": "Quantum",
+                    "result_patterns": ["quantum_v*_results.json"],
+                    "optional_pending": True,
+                },
+            ]
+            _init_mock_repo(
+                base,
+                "northstar-cae",
+                "oracle/pde_oracle.hpp",
+                b"// pde oracle\n",
+                "ORACLE.sha256",
+                "cae_v1_results.json",
+                {"version": "1.0.0", "gpu_measured": False, "thermal_solver_benchmarks": []},
+            )
+
+            # northstar-quantum does not exist yet -> audit must still PASS with 1 pending repo
+            bundle, ok = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
+            self.assertTrue(ok)
+            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v3")
+            self.assertEqual(bundle["suite_version"], "3.0.0")
+            self.assertEqual(bundle["summary"]["repos_passed"], 1)
+            self.assertEqual(bundle["summary"]["repos_pending"], 1)
+            self.assertEqual(bundle["summary"]["repos_failed"], 0)
+
+            # Every audited oracle has a verifiable leaf_index
+            oracle = bundle["oracle_registry"][0]
+            self.assertIsInstance(oracle["leaf_index"], int)
+            leaf_hashes = [lf["leaf_hash"] for lf in bundle["merkle"]["leaves"]]
+            proof = generate_inclusion_proof_from_hashes(leaf_hashes, oracle["leaf_index"])
+            self.assertTrue(
+                verify_inclusion_proof(
+                    proof["leaf_hash"],
+                    proof["proof_path"],
+                    bundle["merkle"]["merkle_root"],
+                )
+            )
 
 
 if __name__ == "__main__":

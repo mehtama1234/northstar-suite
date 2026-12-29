@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""
+NorthStar-Suite v3.0.0 — Zero-Dependency Live HTTP Control-Plane Server.
+
+Pure Python 3.12 stdlib (`http.server.ThreadingHTTPServer`). Zero pip deps.
+Zero external CDN links.
+
+Endpoints:
+  GET /                                -> Zero-CDN interactive portal (site/index.html)
+  GET /health                          -> JSON health, loaded engines, Merkle root & oracle counts
+  GET /api/bundle                      -> Full results/northstar_master_proof_bundle.json
+  GET /api/runtime                     -> Full results/cross_domain_runtime_v3.json (fallback v2)
+  GET /api/proof/<repo>/<oracle_base>  -> Live O(log N) RFC-6962 Merkle inclusion proof JSON
+"""
+
+from __future__ import annotations
+
+import argparse
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+from typing import Any
+from urllib.parse import unquote, urlparse
+
+from .merkle import (
+    generate_inclusion_proof_from_hashes,
+    verify_inclusion_proof,
+)
+
+
+def _find_runtime_path(suite_root: Path) -> Path:
+    v3 = suite_root / "results" / "cross_domain_runtime_v3.json"
+    if v3.is_file():
+        return v3
+    return suite_root / "results" / "cross_domain_runtime_v2.json"
+
+
+def _load_json(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def build_oracle_proof_response(
+    bundle: dict[str, Any],
+    repo: str,
+    oracle_basename: str,
+) -> dict[str, Any] | None:
+    """
+    Look up an audited frozen oracle by (repo, oracle_basename) and generate +
+    verify its O(log N) Merkle inclusion proof against the Master Merkle Root.
+    """
+    oracles = bundle.get("oracle_registry", [])
+    matched: dict[str, Any] | None = None
+    for o in oracles:
+        if o.get("repo") != repo:
+            continue
+        ofile = str(o.get("oracle_file", ""))
+        if Path(ofile).name == oracle_basename or ofile == oracle_basename:
+            matched = o
+            break
+
+    if matched is None:
+        return None
+
+    merkle = bundle.get("merkle", {})
+    leaves = merkle.get("leaves", [])
+    leaf_hashes = [str(lf["leaf_hash"]) for lf in leaves]
+    expected_root = str(merkle.get("merkle_root", ""))
+
+    leaf_index = matched.get("leaf_index")
+    if not isinstance(leaf_index, int) or leaf_index < 0 or leaf_index >= len(leaf_hashes):
+        return None
+
+    proof = generate_inclusion_proof_from_hashes(leaf_hashes, leaf_index)
+    verified = verify_inclusion_proof(
+        proof["leaf_hash"],
+        proof["proof_path"],
+        expected_root,
+    )
+
+    return {
+        "repo": matched["repo"],
+        "manifest": matched.get("manifest"),
+        "oracle_file": matched["oracle_file"],
+        "oracle_basename": Path(str(matched["oracle_file"])).name,
+        "expected_sha256": matched.get("expected_sha256"),
+        "actual_sha256": matched.get("actual_sha256"),
+        "oracle_status": matched.get("status"),
+        "algorithm": proof["algorithm"],
+        "leaf_index": proof["leaf_index"],
+        "tree_size": proof["tree_size"],
+        "leaf_hash": proof["leaf_hash"],
+        "merkle_root": expected_root,
+        "proof_length": proof["proof_length"],
+        "proof_path": proof["proof_path"],
+        "verified": verified,
+    }
+
+
+def create_server(
+    suite_root: Path | str,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    quiet: bool = False,
+) -> ThreadingHTTPServer:
+    root = Path(suite_root).resolve()
+
+    class NorthStarControlPlaneHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, fmt: str, *args: Any) -> None:
+            if not quiet:
+                super().log_message(fmt, *args)
+
+        def _send_bytes(self, status: int, content_type: str, body: bytes) -> None:
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _send_json(self, status: int, payload: Any) -> None:
+            raw = (json.dumps(payload, indent=2) + "\n").encode("utf-8")
+            self._send_bytes(status, "application/json; charset=utf-8", raw)
+
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            path = parsed.path
+
+            # 1. GET / -> Zero-CDN interactive portal
+            if path in ("/", "/index.html"):
+                html_path = root / "site" / "index.html"
+                if not html_path.is_file():
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"error": "Portal not built yet", "expected": str(html_path)},
+                    )
+                    return
+                self._send_bytes(
+                    HTTPStatus.OK,
+                    "text/html; charset=utf-8",
+                    html_path.read_bytes(),
+                )
+                return
+
+            # 2. GET /health
+            if path == "/health":
+                bundle = _load_json(root / "results" / "northstar_master_proof_bundle.json")
+                runtime = _load_json(_find_runtime_path(root))
+                if bundle is None:
+                    self._send_json(
+                        HTTPStatus.SERVICE_UNAVAILABLE,
+                        {"status": "degraded", "error": "Master proof bundle not generated yet"},
+                    )
+                    return
+
+                s = bundle.get("summary", {})
+                loaded_engines = []
+                if runtime and isinstance(runtime.get("engines"), list):
+                    loaded_engines = [
+                        {
+                            "engine_id": e.get("engine_id"),
+                            "name": e.get("name"),
+                            "stage": e.get("stage"),
+                            "version": e.get("version"),
+                            "abi_version": e.get("abi_version"),
+                            "status": e.get("status"),
+                            "loaded": bool(e.get("loaded")),
+                        }
+                        for e in runtime["engines"]
+                    ]
+
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "status": "ok" if bundle.get("overall_status") == "PASS" else "degraded",
+                        "suite_version": bundle.get("suite_version", "3.0.0"),
+                        "overall_status": bundle.get("overall_status"),
+                        "merkle_algorithm": s.get("merkle_algorithm"),
+                        "merkle_root": s.get("merkle_root"),
+                        "merkle_leaf_count": s.get("merkle_leaf_count", 0),
+                        "oracles_passed": s.get("oracles_passed", 0),
+                        "oracles_total": s.get("total_frozen_oracles", 0),
+                        "oracles_failed": s.get("oracles_failed", 0),
+                        "engines_total": s.get("live_cabi_engines_total", 6),
+                        "engines_loaded": s.get("live_cabi_engines_loaded", 0),
+                        "engines_passed": s.get("live_cabi_engines_passed", 0),
+                        "engines_pending": s.get("live_cabi_engines_pending", 0),
+                        "loaded_engines": loaded_engines,
+                    },
+                )
+                return
+
+            # 3. GET /api/bundle
+            if path == "/api/bundle":
+                bundle_path = root / "results" / "northstar_master_proof_bundle.json"
+                if not bundle_path.is_file():
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"error": "Proof bundle not found"},
+                    )
+                    return
+                self._send_bytes(
+                    HTTPStatus.OK,
+                    "application/json; charset=utf-8",
+                    bundle_path.read_bytes(),
+                )
+                return
+
+            # 4. GET /api/runtime
+            if path == "/api/runtime":
+                rt_path = _find_runtime_path(root)
+                if not rt_path.is_file():
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"error": "Cross-domain runtime telemetry not found"},
+                    )
+                    return
+                self._send_bytes(
+                    HTTPStatus.OK,
+                    "application/json; charset=utf-8",
+                    rt_path.read_bytes(),
+                )
+                return
+
+            # 5. GET /api/proof/<repo>/<oracle_basename>
+            if path.startswith("/api/proof/"):
+                rest = path[len("/api/proof/"):]
+                parts = [unquote(p) for p in rest.split("/") if p]
+                if len(parts) < 2:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "Expected /api/proof/<repo>/<oracle_basename>"},
+                    )
+                    return
+                repo = parts[0]
+                oracle_basename = "/".join(parts[1:])
+
+                bundle = _load_json(root / "results" / "northstar_master_proof_bundle.json")
+                if bundle is None:
+                    self._send_json(
+                        HTTPStatus.SERVICE_UNAVAILABLE,
+                        {"error": "Master proof bundle not available"},
+                    )
+                    return
+
+                proof_resp = build_oracle_proof_response(bundle, repo, oracle_basename)
+                if proof_resp is None:
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {
+                            "error": "Audited frozen oracle not found",
+                            "repo": repo,
+                            "oracle_basename": oracle_basename,
+                        },
+                    )
+                    return
+
+                self._send_json(HTTPStatus.OK, proof_resp)
+                return
+
+            self._send_json(
+                HTTPStatus.NOT_FOUND,
+                {"error": "Not found", "path": path},
+            )
+
+    return ThreadingHTTPServer((host, port), NorthStarControlPlaneHandler)
+
+
+def main(argv: list[str] | None = None) -> int:
+    suite_root = Path(__file__).resolve().parent.parent.parent
+    parser = argparse.ArgumentParser(
+        description="NorthStar-Suite v3.0.0 Zero-Dep Live HTTP Control-Plane Server"
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
+    parser.add_argument(
+        "--suite-root",
+        type=Path,
+        default=suite_root,
+        help="Path to northstar-suite root directory",
+    )
+    args = parser.parse_args(argv)
+
+    server = create_server(args.suite_root, host=args.host, port=args.port)
+    bind_host, bind_port = server.server_address
+    print(f"[NorthStar-Suite Control Plane v3.0.0] Serving http://{bind_host}:{bind_port}")
+    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/proof/<repo>/<oracle_basename>")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>NorthStar-Suite v2.0.0 — Cryptographic Proof-Bundle Command Portal</title>
+  <title>NorthStar-Suite v3.0.0 — Cryptographic Proof-Bundle Command Portal</title>
   <style>
     :root {
       --bg: #0b101b;
@@ -317,6 +317,14 @@
       color: var(--accent);
       font-size: 0.84rem;
       word-break: break-all;
+      white-space: pre-wrap;
+    }
+    .verifier-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
     }
     footer {
       margin-top: 28px;
@@ -350,43 +358,43 @@
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
-        <h1>NorthStar-Suite v2.0.0 — Executive Command Portal</h1>
+        <h1>NorthStar-Suite v3.0.0 — Executive Command Portal</h1>
         <p>Cross-Ecosystem Cryptographic Proof-Bundle Auditor &bull; Zero-CDN &bull; Read-Only Verified Telemetry</p>
       </div>
       <div class="header-status">
         <span class="badge badge-pass">ECOSYSTEM AUDIT: PASS</span>
-        <span class="pill mono">UTC 2026-12-29 16:28:05</span>
+        <span class="pill mono">UTC 2026-12-29 17:12:40</span>
       </div>
     </header>
 
     <section class="kpi-strip" aria-label="Ecosystem KPIs">
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
-        <div class="kpi-val">5 / 5</div>
-        <div class="kpi-sub">Kernel, CAE, Grid, Verify, Mat</div>
+        <div class="kpi-val">6 / 6</div>
+        <div class="kpi-sub">Kernel, CAE, Grid, Verify, Mat, Quantum (0 pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>
-        <div class="kpi-val" style="color: var(--pass)">21 / 21</div>
+        <div class="kpi-val" style="color: var(--pass)">22 / 22</div>
         <div class="kpi-sub">100% sha256sum -c verified (0 failed)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Live C-ABI Runtime</div>
-        <div class="kpi-val" style="color: var(--accent)">5 / 5 PASS</div>
-        <div class="kpi-sub">0 pending &bull; 168.5 ms E2E</div>
+        <div class="kpi-val" style="color: var(--accent)">6 / 6 PASS</div>
+        <div class="kpi-sub">0 pending &bull; 390.1 ms E2E</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Verified Checks &amp; Rows</div>
-        <div class="kpi-val">647</div>
-        <div class="kpi-sub">21 ingested result JSON receipts</div>
+        <div class="kpi-val">654</div>
+        <div class="kpi-sub">22 ingested result JSON receipts</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Master Merkle Root (43 leaves)</div>
-        <button class="merkle-click" type="button" data-copy="bfc6562bb1567556435f39463973cea2826239d81a576549605ae876b8fa7194" title="bfc6562bb1567556435f39463973cea2826239d81a576549605ae876b8fa7194">
-          <span>bfc6562bb1567556...e876b8fa7194</span>
+        <div class="kpi-label">Master Merkle Root (45 leaves)</div>
+        <button class="merkle-click" type="button" data-copy="83124416e068c71f4ba7d23fe2bbedc3702d1290e730b2bce0477a26928a7624" title="83124416e068c71f4ba7d23fe2bbedc3702d1290e730b2bce0477a26928a7624">
+          <span>83124416e068c71f...7a26928a7624</span>
           <span>Copy</span>
         </button>
-        <div class="kpi-sub">SHA-256 over oracles + results + C-ABI</div>
+        <div class="kpi-sub">RFC-6962 SHA-256 (O(log N) proofs)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Hardware Profile</div>
@@ -403,6 +411,7 @@
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="northstar-grid">NorthStar-Grid</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="northstar-verify">NorthStar-Verify</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="northstar-mat">NorthStar-Mat</button>
+      <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="northstar-quantum">NorthStar-Quantum</button>
       <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="oracles">Oracle Registry</button>
     </nav>
 
@@ -420,8 +429,8 @@
                 <span class="badge badge-pass">PASS</span>
               </div>
               <div class="card-meta">
-                <span class="pill">v17.0.0</span>
-                <span class="pill mono">48d9e6e</span>
+                <span class="pill">v18.0.0</span>
+                <span class="pill mono">35fe272</span>
                 <span class="badge badge-clean">CLEAN</span>
               </div>
               <div class="card-stats">
@@ -431,11 +440,11 @@
                 </div>
                 <div>
                   <div class="stat-label">Verified Checks</div>
-                  <div class="stat-num">26</div>
+                  <div class="stat-num">33</div>
                 </div>
                 <div>
                   <div class="stat-label">Headline Speedup</div>
-                  <div class="stat-num" style="color:#38bdf8">473.90x</div>
+                  <div class="stat-num" style="color:#38bdf8">393.50x</div>
                 </div>
               </div>
               <div class="card-foot">
@@ -576,50 +585,90 @@
               </div>
             </article>
             
+            <article class="domain-card" style="border-top: 3px solid #22d3ee">
+              <div class="card-head">
+                <div>
+                  <h3>NorthStar-Quantum</h3>
+                  <div class="domain-sub">Quantum Statevector, 1024-Qubit Stabilizer, VQE &amp; Surface-Code QEC</div>
+                </div>
+                <span class="badge badge-pass">PASS</span>
+              </div>
+              <div class="card-meta">
+                <span class="pill">v1.0.0</span>
+                <span class="pill mono">a7c4282</span>
+                <span class="badge badge-clean">CLEAN</span>
+              </div>
+              <div class="card-stats">
+                <div>
+                  <div class="stat-label">Frozen Oracles</div>
+                  <div class="stat-num">1/1 PASS</div>
+                </div>
+                <div>
+                  <div class="stat-label">Verified Checks</div>
+                  <div class="stat-num">0</div>
+                </div>
+                <div>
+                  <div class="stat-label">Headline Speedup</div>
+                  <div class="stat-num" style="color:#22d3ee">6.48x</div>
+                </div>
+              </div>
+              <div class="card-foot">
+                <span class="muted small">statevector_benchmarks: statevector_benchmarks[2]</span>
+                <button class="btn-link" type="button" data-jump-tab="northstar-quantum">Inspect &rarr;</button>
+              </div>
+            </article>
+            
       </div>
 
       <div class="panel-box">
-        <svg class="bar-svg" viewBox="0 0 860 254" role="img" aria-label="Cross-Ecosystem Peak Verified Speedups (Measured on 4-Core x86_64 AVX2+FMA)">
+        <svg class="bar-svg" viewBox="0 0 860 294" role="img" aria-label="Cross-Ecosystem Peak Verified Speedups (Measured on 4-Core x86_64 AVX2+FMA)">
   <text x="0" y="20" class="svg-title">Cross-Ecosystem Peak Verified Speedups (Measured on 4-Core x86_64 AVX2+FMA)</text>
   <text x="860" y="20" text-anchor="end" class="svg-sub">log10 scale (exact measured values labeled)</text>
-  <line x1="378.8" y1="30" x2="378.8" y2="236" class="svg-grid"/>
-  <line x1="502.5" y1="30" x2="502.5" y2="236" class="svg-grid"/>
-  <line x1="626.2" y1="30" x2="626.2" y2="236" class="svg-grid"/>
-  <line x1="750.0" y1="30" x2="750.0" y2="236" class="svg-grid"/>
+  <line x1="378.8" y1="30" x2="378.8" y2="276" class="svg-grid"/>
+  <line x1="502.5" y1="30" x2="502.5" y2="276" class="svg-grid"/>
+  <line x1="626.2" y1="30" x2="626.2" y2="276" class="svg-grid"/>
+  <line x1="750.0" y1="30" x2="750.0" y2="276" class="svg-grid"/>
   <g>
-    <title>NorthStar-Kernel — v41 Streaming Sink Attn 128K (W=512): 473.90x (KV RAM 254.02x smaller)</title>
+    <title>NorthStar-Kernel — v41 Streaming Sink Attn 128K (W=512): 393.50x (KV RAM 254.02x smaller)</title>
     <text x="243" y="54.5" text-anchor="end" class="svg-label">NorthStar-Kernel — v41 Streaming ...</text>
     <rect x="255" y="36" width="495" height="28" rx="5" class="svg-track"/>
     <rect x="255" y="36" width="495.0" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="758.0" y="54.5" class="svg-val">473.90x</text>
+    <text x="758.0" y="54.5" class="svg-val">393.50x</text>
   </g>
   <g>
     <title>NorthStar-Mat — LJ MD NVE Verlet AVX2 (N=8192): 367.92x (1.60 ms/step)</title>
     <text x="243" y="94.5" text-anchor="end" class="svg-label">NorthStar-Mat — LJ MD NVE Verlet ...</text>
     <rect x="255" y="76" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="76" width="474.7" height="28" rx="5" fill="#fb7185" fill-opacity="0.88"/>
-    <text x="737.7" y="94.5" class="svg-val">367.92x</text>
+    <rect x="255" y="76" width="489.4" height="28" rx="5" fill="#fb7185" fill-opacity="0.88"/>
+    <text x="752.4" y="94.5" class="svg-val">367.92x</text>
   </g>
   <g>
     <title>NorthStar-CAE — 3D Thermal Multigrid (65x65x65): 75.66x (230.98 ms (13 V-cycles))</title>
     <text x="243" y="134.5" text-anchor="end" class="svg-label">NorthStar-CAE — 3D Thermal Multig...</text>
     <rect x="255" y="116" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="116" width="348.5" height="28" rx="5" fill="#f59e0b" fill-opacity="0.88"/>
-    <text x="611.5" y="134.5" class="svg-val">75.66x</text>
+    <rect x="255" y="116" width="359.3" height="28" rx="5" fill="#f59e0b" fill-opacity="0.88"/>
+    <text x="622.3" y="134.5" class="svg-val">75.66x</text>
   </g>
   <g>
     <title>NorthStar-Grid — AC Power Flow RCM-LU (Synthetic-1000): 44.46x (1000 buses, 5 iters)</title>
     <text x="243" y="174.5" text-anchor="end" class="svg-label">NorthStar-Grid — AC Power Flow RC...</text>
     <rect x="255" y="156" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="156" width="306.6" height="28" rx="5" fill="#10b981" fill-opacity="0.88"/>
-    <text x="569.6" y="174.5" class="svg-val">44.46x</text>
+    <rect x="255" y="156" width="316.1" height="28" rx="5" fill="#10b981" fill-opacity="0.88"/>
+    <text x="579.1" y="174.5" class="svg-val">44.46x</text>
   </g>
   <g>
     <title>NorthStar-Verify — parallel_drat_portfolio: PHP-8: 10.40x (speedup)</title>
     <text x="243" y="214.5" text-anchor="end" class="svg-label">NorthStar-Verify — parallel_drat_...</text>
     <rect x="255" y="196" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="196" width="195.5" height="28" rx="5" fill="#a78bfa" fill-opacity="0.88"/>
-    <text x="458.5" y="214.5" class="svg-val">10.40x</text>
+    <rect x="255" y="196" width="201.5" height="28" rx="5" fill="#a78bfa" fill-opacity="0.88"/>
+    <text x="464.5" y="214.5" class="svg-val">10.40x</text>
+  </g>
+  <g>
+    <title>NorthStar-Quantum — statevector_benchmarks: statevector_benchmarks[2]: 6.48x (speedup)</title>
+    <text x="243" y="254.5" text-anchor="end" class="svg-label">NorthStar-Quantum — statevector_b...</text>
+    <rect x="255" y="236" width="495" height="28" rx="5" class="svg-track"/>
+    <rect x="255" y="236" width="166.6" height="28" rx="5" fill="#22d3ee" fill-opacity="0.88"/>
+    <text x="429.6" y="254.5" class="svg-val">6.48x</text>
   </g>
 </svg>
       </div>
@@ -627,7 +676,7 @@
       <div class="panel-box">
         <div class="box-header">
           <h3>Ecosystem Cryptographic Verification Matrix</h3>
-          <span class="muted small">All 5 sibling repos audited read-only via sha256sum -c</span>
+          <span class="muted small">All 6 sibling repos audited read-only via sha256sum -c</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -647,12 +696,12 @@
               
             <tr>
               <td><strong>NorthStar-Kernel</strong></td>
-              <td><span class="pill">v17.0.0</span></td>
-              <td class="mono">48d9e6e</td>
+              <td><span class="pill">v18.0.0</span></td>
+              <td class="mono">35fe272</td>
               <td><span class="badge badge-clean">CLEAN</span></td>
               <td>2/2</td>
               <td>1</td>
-              <td>26</td>
+              <td>33</td>
               <td><span class="badge badge-pass">PASS</span></td>
             </tr>
             
@@ -700,6 +749,17 @@
               <td><span class="badge badge-pass">PASS</span></td>
             </tr>
             
+            <tr>
+              <td><strong>NorthStar-Quantum</strong></td>
+              <td><span class="pill">v1.0.0</span></td>
+              <td class="mono">a7c4282</td>
+              <td><span class="badge badge-clean">CLEAN</span></td>
+              <td>1/1</td>
+              <td>1</td>
+              <td>0</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
             </tbody>
           </table>
         </div>
@@ -710,18 +770,18 @@
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime — AI Data-Center Pipeline</h2>
-            <p class="muted">AI Data-Center Co-Design Pipeline (Grid -&gt; CAE -&gt; Mat -&gt; Kernel -&gt; Verify)</p>
+            <h2>Live C-ABI Co-Design Runtime — 6-Engine Pipeline</h2>
+            <p class="muted">AI Data-Center &amp; Quantum Co-Design Pipeline (Grid -&gt; CAE -&gt; Mat -&gt; Kernel -&gt; Verify -&gt; Quantum)</p>
           </div>
           <div class="banner-badges">
-            <span class="pill mono">PID 449606</span>
-            <span class="pill mono">168.50 ms total</span>
-            <span class="badge badge-pass">5/5 LOADED PASS (0 PENDING)</span>
+            <span class="pill mono">PID 484048</span>
+            <span class="pill mono">390.06 ms total</span>
+            <span class="badge badge-pass">6/6 LOADED PASS (0 PENDING)</span>
           </div>
         </div>
         <div class="mono tiny muted">
           Single Python 3.12.16 process via ctypes &bull;
-          Receipt SHA-256: 78af137995a7c9cad26e7b6b42cfa69ebdc87d8cbc2320f883ed16bc74d84483
+          Receipt SHA-256: c9ba432f22c1a30ed45455b00060f5fe11c1276de8380f3bc99521de201af920
         </div>
       </div>
 
@@ -737,6 +797,11 @@
           <div class="muted tiny mono">MG ||r||=2.555e-13 | FSI w=133.2 &mu;m</div>
         </div>
         <div class="mini-kpi">
+          <div class="stat-label">Solid-State BESS Materials</div>
+          <div class="mini-kpi-val" style="color:#fb7185">M=1.748 &bull; Ea=0.4057 eV</div>
+          <div class="muted tiny mono">Status: PASS</div>
+        </div>
+        <div class="mini-kpi">
           <div class="stat-label">LLM Inference Microkernels</div>
           <div class="mini-kpi-val" style="color:#38bdf8">FP16 8.520e-07 err</div>
           <div class="muted tiny mono">AWQ 1.265e-06 | Stream 7.422e-08</div>
@@ -746,59 +811,72 @@
           <div class="mini-kpi-val" style="color:#a78bfa">100% Certified</div>
           <div class="muted tiny mono">Lyapunov sup=-0.002292 | 15 DRAT steps</div>
         </div>
+        <div class="mini-kpi">
+          <div class="stat-label">Quantum Simulation &amp; QEC</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">4/4 PASS</div>
+          <div class="muted tiny mono">GHZ &bull; 1024-Qubit Stabilizer &bull; VQE H2 &bull; QEC</div>
+        </div>
       </div>
 
       <div class="panel-box">
         <div class="box-header">
-          <h3>Single-Process Multi-Engine C ABI Execution Flow</h3>
+          <h3>Single-Process 6-Engine C ABI Execution Flow</h3>
           <span class="muted small">Direct ctypes calls to compiled .so shared libraries (zero pip deps)</span>
         </div>
-        <svg class="bar-svg" viewBox="0 0 920 130" role="img" aria-label="AI Data-Center Co-Design 5-Engine Pipeline">
-  <rect x="12" y="14" width="160" height="100" rx="10" fill="#182236" stroke="#10b981" stroke-width="2"/>
-  <text x="24" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 1</text>
-  <text x="160" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
-  <text x="24" y="58" fill="#e6edf7" font-size="13" font-weight="700">NorthStar-Grid</text>
-  <text x="24" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
-  <text x="24" y="98" fill="#10b981" font-size="11" font-weight="700" font-family="monospace">12.80 ms</text>
-  <line x1="175" y1="64" x2="192" y2="64" stroke="#64748b" stroke-width="2"/>
-  <polygon points="192,64 186,59 186,69" fill="#64748b"/>
-  <rect x="196" y="14" width="160" height="100" rx="10" fill="#182236" stroke="#f59e0b" stroke-width="2"/>
-  <text x="208" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 2</text>
-  <text x="344" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
-  <text x="208" y="58" fill="#e6edf7" font-size="13" font-weight="700">NorthStar-CAE</text>
-  <text x="208" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
-  <text x="208" y="98" fill="#f59e0b" font-size="11" font-weight="700" font-family="monospace">7.02 ms</text>
-  <line x1="359" y1="64" x2="376" y2="64" stroke="#64748b" stroke-width="2"/>
-  <polygon points="376,64 370,59 370,69" fill="#64748b"/>
-  <rect x="380" y="14" width="160" height="100" rx="10" fill="#182236" stroke="#fb7185" stroke-width="2"/>
-  <text x="392" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 3</text>
-  <text x="528" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
-  <text x="392" y="58" fill="#e6edf7" font-size="13" font-weight="700">NorthStar-Mat</text>
-  <text x="392" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
-  <text x="392" y="98" fill="#fb7185" font-size="11" font-weight="700" font-family="monospace">0.83 ms</text>
-  <line x1="543" y1="64" x2="560" y2="64" stroke="#64748b" stroke-width="2"/>
-  <polygon points="560,64 554,59 554,69" fill="#64748b"/>
-  <rect x="564" y="14" width="160" height="100" rx="10" fill="#182236" stroke="#38bdf8" stroke-width="2"/>
-  <text x="576" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 4</text>
-  <text x="712" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
-  <text x="576" y="58" fill="#e6edf7" font-size="13" font-weight="700">NorthStar-Kernel</text>
-  <text x="576" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v4.0.0 / ABI v4</text>
-  <text x="576" y="98" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">140.27 ms</text>
-  <line x1="727" y1="64" x2="744" y2="64" stroke="#64748b" stroke-width="2"/>
-  <polygon points="744,64 738,59 738,69" fill="#64748b"/>
-  <rect x="748" y="14" width="160" height="100" rx="10" fill="#182236" stroke="#a78bfa" stroke-width="2"/>
-  <text x="760" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 5</text>
-  <text x="896" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
-  <text x="760" y="58" fill="#e6edf7" font-size="13" font-weight="700">NorthStar-Verify</text>
-  <text x="760" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
-  <text x="760" y="98" fill="#a78bfa" font-size="11" font-weight="700" font-family="monospace">1.54 ms</text>
+        <svg class="bar-svg" viewBox="0 0 1082 130" role="img" aria-label="AI Data-Center and Quantum Co-Design 6-Engine Pipeline">
+  <rect x="12" y="14" width="158" height="100" rx="10" fill="#182236" stroke="#10b981" stroke-width="2"/>
+  <text x="23" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 1</text>
+  <text x="159" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
+  <text x="23" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">NorthStar-Grid</text>
+  <text x="23" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
+  <text x="23" y="98" fill="#10b981" font-size="11" font-weight="700" font-family="monospace">12.78 ms</text>
+  <line x1="173" y1="64" x2="188" y2="64" stroke="#64748b" stroke-width="2"/>
+  <polygon points="188,64 182,59 182,69" fill="#64748b"/>
+  <rect x="192" y="14" width="158" height="100" rx="10" fill="#182236" stroke="#f59e0b" stroke-width="2"/>
+  <text x="203" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 2</text>
+  <text x="339" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
+  <text x="203" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">NorthStar-CAE</text>
+  <text x="203" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
+  <text x="203" y="98" fill="#f59e0b" font-size="11" font-weight="700" font-family="monospace">6.83 ms</text>
+  <line x1="353" y1="64" x2="368" y2="64" stroke="#64748b" stroke-width="2"/>
+  <polygon points="368,64 362,59 362,69" fill="#64748b"/>
+  <rect x="372" y="14" width="158" height="100" rx="10" fill="#182236" stroke="#fb7185" stroke-width="2"/>
+  <text x="383" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 3</text>
+  <text x="519" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
+  <text x="383" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">NorthStar-Mat</text>
+  <text x="383" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
+  <text x="383" y="98" fill="#fb7185" font-size="11" font-weight="700" font-family="monospace">36.02 ms</text>
+  <line x1="533" y1="64" x2="548" y2="64" stroke="#64748b" stroke-width="2"/>
+  <polygon points="548,64 542,59 542,69" fill="#64748b"/>
+  <rect x="552" y="14" width="158" height="100" rx="10" fill="#182236" stroke="#38bdf8" stroke-width="2"/>
+  <text x="563" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 4</text>
+  <text x="699" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
+  <text x="563" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">NorthStar-Kernel</text>
+  <text x="563" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v4.0.0 / ABI v4</text>
+  <text x="563" y="98" fill="#38bdf8" font-size="11" font-weight="700" font-family="monospace">151.94 ms</text>
+  <line x1="713" y1="64" x2="728" y2="64" stroke="#64748b" stroke-width="2"/>
+  <polygon points="728,64 722,59 722,69" fill="#64748b"/>
+  <rect x="732" y="14" width="158" height="100" rx="10" fill="#182236" stroke="#a78bfa" stroke-width="2"/>
+  <text x="743" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 5</text>
+  <text x="879" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
+  <text x="743" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">NorthStar-Verify</text>
+  <text x="743" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v5.0.0 / ABI v5</text>
+  <text x="743" y="98" fill="#a78bfa" font-size="11" font-weight="700" font-family="monospace">1.23 ms</text>
+  <line x1="893" y1="64" x2="908" y2="64" stroke="#64748b" stroke-width="2"/>
+  <polygon points="908,64 902,59 902,69" fill="#64748b"/>
+  <rect x="912" y="14" width="158" height="100" rx="10" fill="#182236" stroke="#22d3ee" stroke-width="2"/>
+  <text x="923" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE 6</text>
+  <text x="1059" y="36" text-anchor="end" fill="#10b981" font-size="10" font-weight="700">PASS</text>
+  <text x="923" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">NorthStar-Quantum</text>
+  <text x="923" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">v1.0.0 / ABI v1</text>
+  <text x="923" y="98" fill="#22d3ee" font-size="11" font-weight="700" font-family="monospace">174.35 ms</text>
 </svg>
       </div>
 
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v2.json</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v3.json</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -820,7 +898,7 @@
               <td><strong>NorthStar-Grid</strong><div class="tiny muted">AI Data-Center Power Delivery, Voltage Stability &amp; Cyber Defense</div></td>
               <td class="mono small">v5.0.0 (ABI v5)</td>
               <td><span class="badge badge-pass">PASS</span></td>
-              <td class="mono small">12.80 ms</td>
+              <td class="mono small">12.78 ms</td>
               <td class="mono small"><span>ff79635343c1fe83...</span><button class="copy-mini" type="button" data-copy="ff79635343c1fe83e6fb6e46bdc465733433eeb90fd54f78ce6cede2962e410b" title="Copy .so SHA-256">Copy</button></td>
               <td class="small">PF ||r||=1.371e-14 pu (4 iters); CPF margin=490.1 MW (λmax=3.014); +25σ WLS cyber misses=0 (exact localized)<div class="tiny mono muted">ns_grid_version, ns_grid_abi_version, ns_grid_solve_ieee30, ns_grid_cpf_margin_ieee30, ns_grid_wls_cyber_check_ieee30</div></td>
             </tr>
@@ -830,7 +908,7 @@
               <td><strong>NorthStar-CAE</strong><div class="tiny muted">1000 W AI GPU Cold-Plate Thermal Multigrid &amp; Compliant Micro-Channel FSI</div></td>
               <td class="mono small">v5.0.0 (ABI v5)</td>
               <td><span class="badge badge-pass">PASS</span></td>
-              <td class="mono small">7.02 ms</td>
+              <td class="mono small">6.83 ms</td>
               <td class="mono small"><span>4db6ade40593f1f2...</span><button class="copy-mini" type="button" data-copy="4db6ade40593f1f20c51202b501c801087a21bcd73e396f9979e7559c526a7d3" title="Copy .so SHA-256">Copy</button></td>
               <td class="small">2D Thermal MG (65x65): Tmax=87.2 °C, ||r||=2.555e-13; FSI (129 nodes): max w=133.2 µm, ||r||=4.802e-13<div class="tiny mono muted">ns_cae_version, ns_cae_abi_version, ns_cae_thermal_mg_2d, ns_cae_fsi_channel</div></td>
             </tr>
@@ -840,9 +918,9 @@
               <td><strong>NorthStar-Mat</strong><div class="tiny muted">Solid-State BESS Materials (NaCl Ewald, Li+ CI-NEB Barrier, Cahn-Hilliard)</div></td>
               <td class="mono small">v5.0.0 (ABI v5)</td>
               <td><span class="badge badge-pass">PASS</span></td>
-              <td class="mono small">0.83 ms</td>
+              <td class="mono small">36.02 ms</td>
               <td class="mono small"><span>82f69d17a2f50f48...</span><button class="copy-mini" type="button" data-copy="82f69d17a2f50f48766b71a0833fc617c9230aef37131a6c66214c21c292f24e" title="Copy .so SHA-256">Copy</button></td>
-              <td class="small">nacl_ewald_madelung: PASS; li_cineb_barrier: PASS; cahn_hilliard_step: PASS<div class="tiny mono muted">ns_mat_version, ns_mat_abi_version, ns_mat_ewald_madelung, ns_mat_cineb_barrier, ns_mat_cahn_hilliard_step</div></td>
+              <td class="small">NaCl Ewald M=1.748 (err=4.553e-10); LLZO CI-NEB Ea=0.4057 eV; Cahn-Hilliard (32x32) mass_drift=0.0<div class="tiny mono muted">ns_mat_version, ns_mat_abi_version, ns_mat_ewald_madelung, ns_mat_cineb_barrier, ns_mat_cahn_hilliard_step</div></td>
             </tr>
             
             <tr>
@@ -850,9 +928,9 @@
               <td><strong>NorthStar-Kernel</strong><div class="tiny muted">AI Inference Microkernels (FP16 F16C, AWQ INT4 g128, StreamingLLM GQA)</div></td>
               <td class="mono small">v4.0.0 (ABI v4)</td>
               <td><span class="badge badge-pass">PASS</span></td>
-              <td class="mono small">140.27 ms</td>
+              <td class="mono small">151.94 ms</td>
               <td class="mono small"><span>fbce652a64d5cdb2...</span><button class="copy-mini" type="button" data-copy="fbce652a64d5cdb22dbfc7d9434450384849f6f5c73dc5b00ddf718268460a72" title="Copy .so SHA-256">Copy</button></td>
-              <td class="small">FP16 err=8.520e-07 (0.4166 ms); AWQ INT4 err=1.265e-06 (0.4683 ms); StreamingLLM err=7.422e-08 (sinks intact)<div class="tiny mono muted">ns_version, ns_abi_version, ns_num_threads, ns_pack_fp16, ns_fp16_matmul, ns_pack_awq_int4_g128, ns_awq_int4_g128_matmul, ns_streaming_sink_attn_step</div></td>
+              <td class="small">FP16 err=8.520e-07 (1.143 ms); AWQ INT4 err=1.265e-06 (5.611 ms); StreamingLLM err=7.422e-08 (sinks intact)<div class="tiny mono muted">ns_version, ns_abi_version, ns_num_threads, ns_pack_fp16, ns_fp16_matmul, ns_pack_awq_int4_g128, ns_awq_int4_g128_matmul, ns_streaming_sink_attn_step</div></td>
             </tr>
             
             <tr>
@@ -860,9 +938,19 @@
               <td><strong>NorthStar-Verify</strong><div class="tiny muted">Formal Control-Plane Certification (Nonlinear Lyapunov &amp; k-Induction)</div></td>
               <td class="mono small">v5.0.0 (ABI v5)</td>
               <td><span class="badge badge-pass">PASS</span></td>
-              <td class="mono small">1.54 ms</td>
+              <td class="mono small">1.23 ms</td>
               <td class="mono small"><span>6a270a9dc751923e...</span><button class="copy-mini" type="button" data-copy="6a270a9dc751923e8e7fecce675d5d6987f3bb7bdfa199ed66b8d70e2e205c98" title="Copy .so SHA-256">Copy</button></td>
               <td class="small">100.0% certified; Lyapunov UNSAT (23 leaves, max_sup=-0.002292); k-Induction k=2 (7+8 DRAT steps)<div class="tiny mono muted">ns_verify_version, ns_verify_abi_version, ns_verify_nra_lyapunov_safe, ns_verify_railway_kinduction</div></td>
+            </tr>
+            
+            <tr>
+              <td class="mono">#6</td>
+              <td><strong>NorthStar-Quantum</strong><div class="tiny muted">Quantum Simulation &amp; QEC (GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface Code)</div></td>
+              <td class="mono small">v1.0.0 (ABI v1)</td>
+              <td><span class="badge badge-pass">PASS</span></td>
+              <td class="mono small">174.35 ms</td>
+              <td class="mono small"><span>ebc3ffaf844d0b95...</span><button class="copy-mini" type="button" data-copy="ebc3ffaf844d0b95755a4d9cf3f236c0ea5c65d0f4fe6bf38b47f1b9ad854312" title="Copy .so SHA-256">Copy</button></td>
+              <td class="small">GHZ 16q ||norm-1||=2.220e-16; 1024q Stabilizer parity_ok=True; VQE H2 E=-1.137 Ha (err=4.441e-16); QEC d=5 recovery=1<div class="tiny mono muted">ns_quantum_version, ns_quantum_abi_version, ns_quantum_ghz_statevec, ns_quantum_stabilizer_1024, ns_quantum_vqe_h2, ns_quantum_surface_code_qec</div></td>
             </tr>
             
             </tbody>
@@ -879,19 +967,19 @@
             <p class="muted">LLM Inference &amp; SIMD Microkernels</p>
           </div>
           <div class="banner-badges">
-            <span class="pill">v17.0.0</span>
-            <span class="pill mono">HEAD 48d9e6e</span>
+            <span class="pill">v18.0.0</span>
+            <span class="pill mono">HEAD 35fe272</span>
             <span class="badge badge-pass">ORACLES 2/2 PASS</span>
           </div>
         </div>
-        <div class="mono tiny muted">Full Commit: 48d9e6e15f50e65836e8785bd52aae614703f974 | Branch: main | Result JSONs in Repo: 44</div>
+        <div class="mono tiny muted">Full Commit: 35fe27268e0fe383b0c6bab16ecd8c48d700d7ba | Branch: main | Result JSONs in Repo: 46</div>
       </div>
 
       <div class="mini-kpi-grid">
         
         <div class="mini-kpi">
           <div class="stat-label">Peak Verified Speedup</div>
-          <div class="mini-kpi-val">473.9x (v41 Streaming 128K)</div>
+          <div class="mini-kpi-val">393.5x (v41 Streaming 128K)</div>
           <div class="muted tiny mono">silicon_receipt_x86_avx2.json</div>
         </div>
         
@@ -909,7 +997,7 @@
         
         <div class="mini-kpi">
           <div class="stat-label">Peak AWQ INT4 Throughput</div>
-          <div class="mini-kpi-val">160.34 GFLOP/s</div>
+          <div class="mini-kpi-val">91.31 GFLOP/s</div>
           <div class="muted tiny mono">silicon_receipt_x86_avx2.json</div>
         </div>
         
@@ -924,46 +1012,46 @@
   <line x1="626.2" y1="30" x2="626.2" y2="276" class="svg-grid"/>
   <line x1="750.0" y1="30" x2="750.0" y2="276" class="svg-grid"/>
   <g>
-    <title>v41 Streaming Sink Attn 128K (W=512): 473.90x (KV RAM 254.02x smaller)</title>
+    <title>v41 Streaming Sink Attn 128K (W=512): 393.50x (KV RAM 254.02x smaller)</title>
     <text x="243" y="54.5" text-anchor="end" class="svg-label">v41 Streaming Sink Attn 128K (W=512)</text>
     <rect x="255" y="36" width="495" height="28" rx="5" class="svg-track"/>
     <rect x="255" y="36" width="495.0" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="758.0" y="54.5" class="svg-val">473.90x</text>
+    <text x="758.0" y="54.5" class="svg-val">393.50x</text>
   </g>
   <g>
-    <title>v41 Streaming Sink Attn 128K (W=1024): 316.18x (KV RAM 127.5x smaller)</title>
+    <title>v41 Streaming Sink Attn 128K (W=1024): 295.83x (KV RAM 127.5x smaller)</title>
     <text x="243" y="94.5" text-anchor="end" class="svg-label">v41 Streaming Sink Attn 128K (W=1...</text>
     <rect x="255" y="76" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="76" width="462.6" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="725.6" y="94.5" class="svg-val">316.18x</text>
+    <rect x="255" y="76" width="471.4" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
+    <text x="734.4" y="94.5" class="svg-val">295.83x</text>
   </g>
   <g>
     <title>v35 DeepSeek NSA Tri-Branch 16K: 14.45x (0.3699 ms, top-16 100.0%)</title>
     <text x="243" y="134.5" text-anchor="end" class="svg-label">v35 DeepSeek NSA Tri-Branch 16K</text>
     <rect x="255" y="116" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="116" width="219.9" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="482.9" y="134.5" class="svg-val">14.45x</text>
+    <rect x="255" y="116" width="226.7" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
+    <text x="489.7" y="134.5" class="svg-val">14.45x</text>
   </g>
   <g>
     <title>v36 OCP MXFP4 Decode (N=11008): 7.32x (172.26 GFLOP/s prefill)</title>
     <text x="243" y="174.5" text-anchor="end" class="svg-label">v36 OCP MXFP4 Decode (N=11008)</text>
     <rect x="255" y="156" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="156" width="170.2" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="433.2" y="174.5" class="svg-val">7.32x</text>
+    <rect x="255" y="156" width="175.4" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
+    <text x="438.4" y="174.5" class="svg-val">7.32x</text>
   </g>
   <g>
-    <title>v40 AWQ INT4 g128 Decode vs FP32: 4.02x (160.34 GFLOP/s (5/7 shapes &gt; OpenBLAS))</title>
-    <text x="243" y="214.5" text-anchor="end" class="svg-label">v40 AWQ INT4 g128 Decode vs FP32</text>
+    <title>v39 FP16 F16C Decode vs FP32: 2.88x (95.67 GFLOP/s peak)</title>
+    <text x="243" y="214.5" text-anchor="end" class="svg-label">v39 FP16 F16C Decode vs FP32</text>
     <rect x="255" y="196" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="196" width="129.6" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="392.6" y="214.5" class="svg-val">4.02x</text>
+    <rect x="255" y="196" width="112.3" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
+    <text x="375.3" y="214.5" class="svg-val">2.88x</text>
   </g>
   <g>
-    <title>v39 FP16 F16C Decode vs FP32: 2.99x (143.94 GFLOP/s peak)</title>
-    <text x="243" y="254.5" text-anchor="end" class="svg-label">v39 FP16 F16C Decode vs FP32</text>
+    <title>v40 AWQ INT4 g128 Decode vs FP32: 2.34x (91.31 GFLOP/s (7/7 shapes &gt; OpenBLAS))</title>
+    <text x="243" y="254.5" text-anchor="end" class="svg-label">v40 AWQ INT4 g128 Decode vs FP32</text>
     <rect x="255" y="236" width="495" height="28" rx="5" class="svg-track"/>
-    <rect x="255" y="236" width="111.1" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
-    <text x="374.1" y="254.5" class="svg-val">2.99x</text>
+    <rect x="255" y="236" width="99.9" height="28" rx="5" fill="#38bdf8" fill-opacity="0.88"/>
+    <text x="362.9" y="254.5" class="svg-val">2.34x</text>
   </g>
 </svg>
       </div>
@@ -1087,8 +1175,8 @@
               <tbody>
         <tr>
           <td class="mono small">results/silicon_receipt_x86_avx2.json</td>
-          <td class="mono small">14,204 B</td>
-          <td class="mono hash-cell">1d4f6a03874faefc801c53a431ba3285744cd9a8b758dd4788810c9a8844c450</td>
+          <td class="mono small">15,530 B</td>
+          <td class="mono hash-cell">8a57d1b0d50a65d49f790b9945c53959484110f5b09f3a299789136c30bf0df5</td>
         </tr>
         </tbody>
             </table>
@@ -2408,6 +2496,135 @@
       </div>
     </section>
     
+    <section id="panel-northstar-quantum" class="tab-panel" role="tabpanel">
+      <div class="panel-box repo-banner" style="border-left: 4px solid #22d3ee">
+        <div class="banner-row">
+          <div>
+            <h2>NorthStar-Quantum</h2>
+            <p class="muted">Quantum Statevector, 1024-Qubit Stabilizer, VQE &amp; Surface-Code QEC</p>
+          </div>
+          <div class="banner-badges">
+            <span class="pill">v1.0.0</span>
+            <span class="pill mono">HEAD a7c4282</span>
+            <span class="badge badge-pass">ORACLES 1/1 PASS</span>
+          </div>
+        </div>
+        <div class="mono tiny muted">Full Commit: a7c4282b000c731f8fbec7f3fb74f4422d6077ef | Branch: main | Result JSONs in Repo: 1</div>
+      </div>
+
+      <div class="mini-kpi-grid">
+        
+        <div class="mini-kpi">
+          <div class="stat-label">Peak Verified Speedup</div>
+          <div class="mini-kpi-val">6.48x (statevector_benchmarks: statevector_benchmarks[2])</div>
+          <div class="muted tiny mono">quantum_v1_results.json</div>
+        </div>
+        
+        <div class="mini-kpi">
+          <div class="stat-label">Verified Quantum Checks</div>
+          <div class="mini-kpi-val">0 oracle-verified quantum checks</div>
+          <div class="muted tiny mono">quantum_v1..latest</div>
+        </div>
+        
+      </div>
+
+      <div class="panel-box">
+        <svg class="bar-svg" viewBox="0 0 860 174" role="img" aria-label="NorthStar-Quantum — Verified Speedups (x over Scalar/Baseline)">
+  <text x="0" y="20" class="svg-title">NorthStar-Quantum — Verified Speedups (x over Scalar/Baseline)</text>
+  <line x1="378.8" y1="30" x2="378.8" y2="156" class="svg-grid"/>
+  <line x1="502.5" y1="30" x2="502.5" y2="156" class="svg-grid"/>
+  <line x1="626.2" y1="30" x2="626.2" y2="156" class="svg-grid"/>
+  <line x1="750.0" y1="30" x2="750.0" y2="156" class="svg-grid"/>
+  <g>
+    <title>statevector_benchmarks: statevector_benchmarks[2]: 6.48x (speedup)</title>
+    <text x="243" y="54.5" text-anchor="end" class="svg-label">statevector_benchmarks: statevect...</text>
+    <rect x="255" y="36" width="495" height="28" rx="5" class="svg-track"/>
+    <rect x="255" y="36" width="495.0" height="28" rx="5" fill="#22d3ee" fill-opacity="0.88"/>
+    <text x="758.0" y="54.5" class="svg-val">6.48x</text>
+  </g>
+  <g>
+    <title>statevector_benchmarks: statevector_benchmarks[0]: 6.06x (speedup)</title>
+    <text x="243" y="94.5" text-anchor="end" class="svg-label">statevector_benchmarks: statevect...</text>
+    <rect x="255" y="76" width="495" height="28" rx="5" class="svg-track"/>
+    <rect x="255" y="76" width="462.9" height="28" rx="5" fill="#22d3ee" fill-opacity="0.88"/>
+    <text x="725.9" y="94.5" class="svg-val">6.06x</text>
+  </g>
+  <g>
+    <title>statevector_benchmarks: statevector_benchmarks[1]: 3.74x (speedup)</title>
+    <text x="243" y="134.5" text-anchor="end" class="svg-label">statevector_benchmarks: statevect...</text>
+    <rect x="255" y="116" width="495" height="28" rx="5" class="svg-track"/>
+    <rect x="255" y="116" width="285.7" height="28" rx="5" fill="#22d3ee" fill-opacity="0.88"/>
+    <text x="548.7" y="134.5" class="svg-val">3.74x</text>
+  </g>
+</svg>
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <h3>Verified Precision, Residual &amp; Certification Table</h3>
+          <span class="muted small">0 measured rows</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Benchmark / Verification Suite</th>
+                <th>Source Artifact</th>
+                <th>Metric</th>
+                <th>Measured Value</th>
+                <th>Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel-box">
+          <div class="box-header">
+            <h3>Frozen Oracles (1/1)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Manifest</th><th>Oracle File</th><th>SHA-256</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+        <tr>
+          <td class="mono small">ORACLE.sha256</td>
+          <td class="mono small">oracle/quantum_oracle.hpp</td>
+          <td class="mono hash-cell">aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4</td>
+          <td><span class="badge badge-pass">PASS</span></td>
+        </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="box-header">
+            <h3>Ingested Result JSONs (1)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Result File</th><th>Size</th><th>SHA-256</th></tr>
+              </thead>
+              <tbody>
+        <tr>
+          <td class="mono small">results/quantum_v1_results.json</td>
+          <td class="mono small">5,400 B</td>
+          <td class="mono hash-cell">555e02a4f2ca08d42f714db2bab01336465b0cd7003ae4cd2689b726ea3a06f5</td>
+        </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    
     <section id="panel-oracles" class="tab-panel" role="tabpanel">
       <div class="panel-box">
         <div class="box-header">
@@ -2421,6 +2638,7 @@
           <table id="oracle-table">
             <thead>
               <tr>
+                <th>Leaf #</th>
                 <th>Repository</th>
                 <th>Manifest</th>
                 <th>Frozen Oracle File</th>
@@ -2431,6 +2649,7 @@
             <tbody>
               
             <tr data-search="northstar-kernel oracle/oracle.sha256 oracle/oracle_ref.hpp 9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca">
+              <td class="mono small">#10</td>
               <td><strong>northstar-kernel</strong></td>
               <td class="mono small">oracle/ORACLE.sha256</td>
               <td class="mono small">oracle/oracle_ref.hpp</td>
@@ -2442,6 +2661,7 @@
             </tr>
             
             <tr data-search="northstar-kernel oracle/oracle.sha256 oracle/bench_harness.cpp b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607">
+              <td class="mono small">#9</td>
               <td><strong>northstar-kernel</strong></td>
               <td class="mono small">oracle/ORACLE.sha256</td>
               <td class="mono small">oracle/bench_harness.cpp</td>
@@ -2453,6 +2673,7 @@
             </tr>
             
             <tr data-search="northstar-cae oracle.sha256 oracle/pde_oracle.hpp 265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55">
+              <td class="mono small">#4</td>
               <td><strong>northstar-cae</strong></td>
               <td class="mono small">ORACLE.sha256</td>
               <td class="mono small">oracle/pde_oracle.hpp</td>
@@ -2464,6 +2685,7 @@
             </tr>
             
             <tr data-search="northstar-cae oracle_v2.sha256 oracle/cfd_modal_oracle.hpp 2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091">
+              <td class="mono small">#3</td>
               <td><strong>northstar-cae</strong></td>
               <td class="mono small">ORACLE_V2.sha256</td>
               <td class="mono small">oracle/cfd_modal_oracle.hpp</td>
@@ -2475,6 +2697,7 @@
             </tr>
             
             <tr data-search="northstar-cae oracle_v3.sha256 oracle/cae_v3_oracle.hpp ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd">
+              <td class="mono small">#0</td>
               <td><strong>northstar-cae</strong></td>
               <td class="mono small">ORACLE_V3.sha256</td>
               <td class="mono small">oracle/cae_v3_oracle.hpp</td>
@@ -2486,6 +2709,7 @@
             </tr>
             
             <tr data-search="northstar-cae oracle_v4.sha256 oracle/cae_v4_oracle.hpp 851e6e5e6a6235ae2ab6b23c83907a7899b2b762b0ade2491a2a66fd80458668">
+              <td class="mono small">#1</td>
               <td><strong>northstar-cae</strong></td>
               <td class="mono small">ORACLE_V4.sha256</td>
               <td class="mono small">oracle/cae_v4_oracle.hpp</td>
@@ -2497,6 +2721,7 @@
             </tr>
             
             <tr data-search="northstar-cae oracle_v5.sha256 oracle/cae_v5_oracle.hpp 5e5970967cca617d384a3768d88640caec8556361b99a7a6a91609e3752f646b">
+              <td class="mono small">#2</td>
               <td><strong>northstar-cae</strong></td>
               <td class="mono small">ORACLE_V5.sha256</td>
               <td class="mono small">oracle/cae_v5_oracle.hpp</td>
@@ -2508,6 +2733,7 @@
             </tr>
             
             <tr data-search="northstar-grid oracle/oracle.sha256 oracle/ac_powerflow_oracle.hpp 73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3">
+              <td class="mono small">#5</td>
               <td><strong>northstar-grid</strong></td>
               <td class="mono small">oracle/ORACLE.sha256</td>
               <td class="mono small">oracle/ac_powerflow_oracle.hpp</td>
@@ -2519,6 +2745,7 @@
             </tr>
             
             <tr data-search="northstar-grid oracle/oracle_v3.sha256 oracle/grid_v3_oracle.hpp 3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16">
+              <td class="mono small">#6</td>
               <td><strong>northstar-grid</strong></td>
               <td class="mono small">oracle/ORACLE_V3.sha256</td>
               <td class="mono small">oracle/grid_v3_oracle.hpp</td>
@@ -2530,6 +2757,7 @@
             </tr>
             
             <tr data-search="northstar-grid oracle/oracle_v4.sha256 oracle/grid_v4_oracle.hpp 3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240">
+              <td class="mono small">#7</td>
               <td><strong>northstar-grid</strong></td>
               <td class="mono small">oracle/ORACLE_V4.sha256</td>
               <td class="mono small">oracle/grid_v4_oracle.hpp</td>
@@ -2541,6 +2769,7 @@
             </tr>
             
             <tr data-search="northstar-grid oracle/oracle_v5.sha256 oracle/grid_v5_oracle.hpp 17228515e9b4ceb12a1148f991733c0b854391075bff7ecbecc4eeda01677f4e">
+              <td class="mono small">#8</td>
               <td><strong>northstar-grid</strong></td>
               <td class="mono small">oracle/ORACLE_V5.sha256</td>
               <td class="mono small">oracle/grid_v5_oracle.hpp</td>
@@ -2552,6 +2781,7 @@
             </tr>
             
             <tr data-search="northstar-verify oracle/oracle.sha256 oracle/sat_oracle.hpp e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e">
+              <td class="mono small">#21</td>
               <td><strong>northstar-verify</strong></td>
               <td class="mono small">oracle/ORACLE.sha256</td>
               <td class="mono small">oracle/sat_oracle.hpp</td>
@@ -2563,6 +2793,7 @@
             </tr>
             
             <tr data-search="northstar-verify oracle/oracle_v2.sha256 oracle/drat_checker.hpp 805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1">
+              <td class="mono small">#17</td>
               <td><strong>northstar-verify</strong></td>
               <td class="mono small">oracle/ORACLE_V2.sha256</td>
               <td class="mono small">oracle/drat_checker.hpp</td>
@@ -2574,6 +2805,7 @@
             </tr>
             
             <tr data-search="northstar-verify oracle/oracle_v3.sha256 oracle/maxsat_oracle.hpp e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746">
+              <td class="mono small">#19</td>
               <td><strong>northstar-verify</strong></td>
               <td class="mono small">oracle/ORACLE_V3.sha256</td>
               <td class="mono small">oracle/maxsat_oracle.hpp</td>
@@ -2585,6 +2817,7 @@
             </tr>
             
             <tr data-search="northstar-verify oracle/oracle_v4.sha256 oracle/farkas_oracle.hpp 03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9">
+              <td class="mono small">#18</td>
               <td><strong>northstar-verify</strong></td>
               <td class="mono small">oracle/ORACLE_V4.sha256</td>
               <td class="mono small">oracle/farkas_oracle.hpp</td>
@@ -2596,6 +2829,7 @@
             </tr>
             
             <tr data-search="northstar-verify oracle/oracle_v5.sha256 oracle/nra_kinduction_oracle.hpp 6166b049f283296f64c900c319491bbd87f350a75b82c7b91d13d07c5bc22b0d">
+              <td class="mono small">#20</td>
               <td><strong>northstar-verify</strong></td>
               <td class="mono small">oracle/ORACLE_V5.sha256</td>
               <td class="mono small">oracle/nra_kinduction_oracle.hpp</td>
@@ -2607,6 +2841,7 @@
             </tr>
             
             <tr data-search="northstar-mat oracle.sha256 oracle/md_oracle.hpp 8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b">
+              <td class="mono small">#14</td>
               <td><strong>northstar-mat</strong></td>
               <td class="mono small">ORACLE.sha256</td>
               <td class="mono small">oracle/md_oracle.hpp</td>
@@ -2618,6 +2853,7 @@
             </tr>
             
             <tr data-search="northstar-mat oracle_v2.sha256 oracle/mlip_dock_oracle.hpp 8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939">
+              <td class="mono small">#15</td>
               <td><strong>northstar-mat</strong></td>
               <td class="mono small">ORACLE_V2.sha256</td>
               <td class="mono small">oracle/mlip_dock_oracle.hpp</td>
@@ -2629,6 +2865,7 @@
             </tr>
             
             <tr data-search="northstar-mat oracle_v3.sha256 oracle/mat_v3_oracle.hpp 5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6">
+              <td class="mono small">#11</td>
               <td><strong>northstar-mat</strong></td>
               <td class="mono small">ORACLE_V3.sha256</td>
               <td class="mono small">oracle/mat_v3_oracle.hpp</td>
@@ -2640,6 +2877,7 @@
             </tr>
             
             <tr data-search="northstar-mat oracle_v4.sha256 oracle/mat_v4_oracle.hpp d134804822b9bb28a115051c1c64e2ca80bf2f4abd8c6e824a385f34dc6184dc">
+              <td class="mono small">#12</td>
               <td><strong>northstar-mat</strong></td>
               <td class="mono small">ORACLE_V4.sha256</td>
               <td class="mono small">oracle/mat_v4_oracle.hpp</td>
@@ -2651,12 +2889,25 @@
             </tr>
             
             <tr data-search="northstar-mat oracle_v5.sha256 oracle/mat_v5_oracle.hpp 8e738d5449035e11d23a35686820c41b65e88d091a25d15b3ff121638acfbaf4">
+              <td class="mono small">#13</td>
               <td><strong>northstar-mat</strong></td>
               <td class="mono small">ORACLE_V5.sha256</td>
               <td class="mono small">oracle/mat_v5_oracle.hpp</td>
               <td class="mono hash-cell">
                 <span>8e738d5449035e11d23a35686820c41b65e88d091a25d15b3ff121638acfbaf4</span>
                 <button class="copy-mini" type="button" data-copy="8e738d5449035e11d23a35686820c41b65e88d091a25d15b3ff121638acfbaf4" title="Copy SHA-256">Copy</button>
+              </td>
+              <td><span class="badge badge-pass">PASS</span></td>
+            </tr>
+            
+            <tr data-search="northstar-quantum oracle.sha256 oracle/quantum_oracle.hpp aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4">
+              <td class="mono small">#16</td>
+              <td><strong>northstar-quantum</strong></td>
+              <td class="mono small">ORACLE.sha256</td>
+              <td class="mono small">oracle/quantum_oracle.hpp</td>
+              <td class="mono hash-cell">
+                <span>aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4</span>
+                <button class="copy-mini" type="button" data-copy="aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4" title="Copy SHA-256">Copy</button>
               </td>
               <td><span class="badge badge-pass">PASS</span></td>
             </tr>
@@ -2669,16 +2920,35 @@
       <div class="panel-box">
         <div class="box-header">
           <div>
-            <h3>Master Merkle Tree Provenance (43 Leaves)</h3>
-            <span class="muted small">Algorithm: SHA-256-Binary-Merkle-v1</span>
+            <h3>Merkle Inclusion Verifier (RFC-6962 O(log N))</h3>
+            <span class="muted small">Domain-separated SHA-256 (0x00 || leaf, 0x01 || left || right) &bull; Tree Height: 6 hops &bull; Live API: /api/proof/&lt;repo&gt;/&lt;oracle&gt;</span>
           </div>
-          <button class="copy-btn" type="button" data-copy="bfc6562bb1567556435f39463973cea2826239d81a576549605ae876b8fa7194">Copy Merkle Root</button>
+          <span class="badge badge-pass">RFC-6962 VERIFIABLE</span>
         </div>
-        <div class="merkle-banner mono">bfc6562bb1567556435f39463973cea2826239d81a576549605ae876b8fa7194</div>
+        <div class="verifier-controls">
+          <select id="merkle-oracle-select" class="filter-input" aria-label="Select audited oracle to verify">
+            <option value="10" data-repo="northstar-kernel" data-base="oracle_ref.hpp">#10 &mdash; northstar-kernel / oracle_ref.hpp</option><option value="9" data-repo="northstar-kernel" data-base="bench_harness.cpp">#9 &mdash; northstar-kernel / bench_harness.cpp</option><option value="4" data-repo="northstar-cae" data-base="pde_oracle.hpp">#4 &mdash; northstar-cae / pde_oracle.hpp</option><option value="3" data-repo="northstar-cae" data-base="cfd_modal_oracle.hpp">#3 &mdash; northstar-cae / cfd_modal_oracle.hpp</option><option value="0" data-repo="northstar-cae" data-base="cae_v3_oracle.hpp">#0 &mdash; northstar-cae / cae_v3_oracle.hpp</option><option value="1" data-repo="northstar-cae" data-base="cae_v4_oracle.hpp">#1 &mdash; northstar-cae / cae_v4_oracle.hpp</option><option value="2" data-repo="northstar-cae" data-base="cae_v5_oracle.hpp">#2 &mdash; northstar-cae / cae_v5_oracle.hpp</option><option value="5" data-repo="northstar-grid" data-base="ac_powerflow_oracle.hpp">#5 &mdash; northstar-grid / ac_powerflow_oracle.hpp</option><option value="6" data-repo="northstar-grid" data-base="grid_v3_oracle.hpp">#6 &mdash; northstar-grid / grid_v3_oracle.hpp</option><option value="7" data-repo="northstar-grid" data-base="grid_v4_oracle.hpp">#7 &mdash; northstar-grid / grid_v4_oracle.hpp</option><option value="8" data-repo="northstar-grid" data-base="grid_v5_oracle.hpp">#8 &mdash; northstar-grid / grid_v5_oracle.hpp</option><option value="21" data-repo="northstar-verify" data-base="sat_oracle.hpp">#21 &mdash; northstar-verify / sat_oracle.hpp</option><option value="17" data-repo="northstar-verify" data-base="drat_checker.hpp">#17 &mdash; northstar-verify / drat_checker.hpp</option><option value="19" data-repo="northstar-verify" data-base="maxsat_oracle.hpp">#19 &mdash; northstar-verify / maxsat_oracle.hpp</option><option value="18" data-repo="northstar-verify" data-base="farkas_oracle.hpp">#18 &mdash; northstar-verify / farkas_oracle.hpp</option><option value="20" data-repo="northstar-verify" data-base="nra_kinduction_oracle.hpp">#20 &mdash; northstar-verify / nra_kinduction_oracle.hpp</option><option value="14" data-repo="northstar-mat" data-base="md_oracle.hpp">#14 &mdash; northstar-mat / md_oracle.hpp</option><option value="15" data-repo="northstar-mat" data-base="mlip_dock_oracle.hpp">#15 &mdash; northstar-mat / mlip_dock_oracle.hpp</option><option value="11" data-repo="northstar-mat" data-base="mat_v3_oracle.hpp">#11 &mdash; northstar-mat / mat_v3_oracle.hpp</option><option value="12" data-repo="northstar-mat" data-base="mat_v4_oracle.hpp">#12 &mdash; northstar-mat / mat_v4_oracle.hpp</option><option value="13" data-repo="northstar-mat" data-base="mat_v5_oracle.hpp">#13 &mdash; northstar-mat / mat_v5_oracle.hpp</option><option value="16" data-repo="northstar-quantum" data-base="quantum_oracle.hpp">#16 &mdash; northstar-quantum / quantum_oracle.hpp</option>
+          </select>
+          <button id="merkle-verify-btn" class="copy-btn" type="button">Verify Inclusion Proof</button>
+        </div>
+        <pre id="merkle-proof-output" class="merkle-banner mono small">Select any frozen oracle above and click "Verify Inclusion Proof" to compute &amp; verify its O(log N) path against the Master Merkle Root.</pre>
+        <script id="merkle-tree-data" type="application/json">{"algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3", "merkle_root": "83124416e068c71f4ba7d23fe2bbedc3702d1290e730b2bce0477a26928a7624", "tree_size": 45, "tree_height": 6, "leaf_hashes": ["8c179eb9a3c749db6430a77019143c89392bc573cc94f7d687bbc6b4286768d7", "207747423a616d525980dbec3755b4f795accf63a688540e2f8b1669f83f2fd5", "b96993119e2ada46d8b7c9790ffdf00e4cd89da16e915a48334f5b0b576f356a", "f64a46243f8ad1900e43dc1f22b8782b3d041dc97b28d7b7954e828520cf8186", "78bea344999d69a65c6ef9eb7fc50e41431b1ce4701afeac5da1439dfec0042c", "103bfd2b3e15c0e8da4fd3d2a5f4710f6dbb205dacda45d4fa3bdacca97fcc76", "465efd40ab6d69d805c38b90d705e3703bbb182995d57b1f1bd1eb1799d8621e", "2de79f9bdf094b158c2ee9ba6448b1518da986d49fc8b9eb8dcfc5577e7f47cd", "09820bd4aeedbadcf2e048cabfcd222c988151c752daf191705debbfbf6511fc", "b0ca07892f00f9caa70d1f228d8811dcbe48d8dc50cb3a3184259d0ce5b3db81", "94349e3bbc02607bdbdf8606fc7f63a1f32674421af4b5f5d42c7cc0ff5b7b1c", "aa9f47709183f108b68a4d1dc34dbffe0d189f1ac518d816bef6c52ed43d5487", "acac6f2301a13e0203f729454587008bf2c2b4d374973be5c6c3fad7d6550257", "83245dc325d5cd393a3c15ae53a3d33457ffba485e3a737f1b67531e60639893", "a1b527f75a12cd799a6946def40bb2f5b5154f561332297bb154549f4c1c25a6", "8b18364d7165b8fc933b8fad7aadca105c1e0d40f4a8d8792899ffb9f0cf840d", "14a5e14bd139e9689abb43e75d3bb33d9af06e621a097b9f6d1f2f877df97c69", "efca2e6f5b0dcb3a73c64432e7deae147f704201f94bd770c8bc4cea4dfcecf2", "2a356654ea135445963e80056ecc0b7523baf5d813e19dcfce249fce998700ba", "181ebb2bebdbfa89cb73a56e405e9ac96f202a4f29c962fd7d705b42fb313ab1", "a8221c49bbd8796483fdf73add829419efa8e60a275f6789c1b20cf46abbf843", "537441d51a0bab5b10581f70361f5156f64bcc566281c49a1c8f0e048b072053", "0aca3b6aa8bfe54ebe9c1d67bd3955cac552ebd1067ece690440b6e61ae85cf4", "815712a1a4973eb3d602d1433f9df3ef0bd4eedfa902376ea9fe925167d99b90", "036fe23d911dcc181758a8a0a187e6c2ad7ab77be39872f576e63f37039e769c", "248bb43542297015334159619f5d5b5e3a3782bf45ec965de2c08b2f22abaf46", "9a479ee9f003c7f59cb5952092cf68af85b9069007f0abed3a799fc0b75743ec", "58e5db04e78a0e06eace309bb2c335ef918a41776b7590ffd925551cd1ac390b", "42834982cf9bc5eb12ca7a1930f8be512fa32fb22af6e614fc3f0c818e0608e3", "a0107c4434035dce6e11ac1e7c8f994ba6a450954807c0c3c22ef3fd33992d74", "7f0cad830233e29ba6eb3f50820018b791a7df4eb3f6604557b82c3920b06adb", "a62b177e67b945c6906b78ede0af46e4a2a06d833ed6cef1328efb92f28f458d", "061f56eec8bc07b491e24042c4c12c9d8829f30670568d9460a75e991f8a3ec1", "3f869f96928c91bd388c7e93d3a5d39a1190760f7b9cbca4489ff45f33d872f2", "1c2a1c50bb4f2c170c4e9413cb2873dd55cbf79dc3b9ed9dd222ddd2550c2ddd", "d8ad24722d034988bc2e316f9f0b5fb59ef1b6e32718c4c5ed73d95c6344812a", "4042bac5e1499da7fd84c7de7575017b5c5609e9cb069b08250940fa8263fab7", "6dc8319b73797ca076dc4c1ccc16962047ae427f3319fbd5c7a8e9216b90c6f7", "f3223c7107714144316b20af01044138f900e9afff72f7d96c8f597fdfdfe2ee", "241bac230a7b6b8047a27a889e3ecd4a85a7c529eac3ce365652884973c40523", "ea5b413c5ca416eb49a3271822946d2de2ef15899c2870ae0acb96985548fd12", "3dd8a736d9505c664925e529729730998b4c54d98f4eff51dcdc5976909fe71a", "07cb88fa6514602ce47cf6e6d6bb0de684b367343357a3b6e4f83bfacfc44e13", "5819ad976566259ac8a9cf9599dc5bf051c64329899a6739effd7dd750f25996", "f61bfdcfa4b1524f9e8e3585efc993f6c3669dfd8caf8101bc9e9bb011e3311e"]}</script>
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <div>
+            <h3>Master Merkle Tree Provenance (45 Leaves)</h3>
+            <span class="muted small">Algorithm: RFC-6962-SHA-256-Binary-Merkle-v3</span>
+          </div>
+          <button class="copy-btn" type="button" data-copy="83124416e068c71f4ba7d23fe2bbedc3702d1290e730b2bce0477a26928a7624">Copy Merkle Root</button>
+        </div>
+        <div class="merkle-banner mono">83124416e068c71f4ba7d23fe2bbedc3702d1290e730b2bce0477a26928a7624</div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th>Idx</th>
                 <th>Kind</th>
                 <th>Repository</th>
                 <th>Artifact Path</th>
@@ -2689,347 +2959,408 @@
             <tbody>
               
             <tr>
+              <td class="mono small">#0</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">oracle/cae_v3_oracle.hpp</td>
               <td class="mono hash-cell">ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd</td>
-              <td class="mono hash-cell">d7b633e14abec9fdfc26756b1ec9b1925905a927c3c4069676260a30ef423b3a</td>
+              <td class="mono hash-cell">8c179eb9a3c749db6430a77019143c89392bc573cc94f7d687bbc6b4286768d7</td>
             </tr>
             
             <tr>
+              <td class="mono small">#1</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">oracle/cae_v4_oracle.hpp</td>
               <td class="mono hash-cell">851e6e5e6a6235ae2ab6b23c83907a7899b2b762b0ade2491a2a66fd80458668</td>
-              <td class="mono hash-cell">1e8964fd28e0eb1a01ef0e8352b6549347049f28fe95e9327651a114db8f8192</td>
+              <td class="mono hash-cell">207747423a616d525980dbec3755b4f795accf63a688540e2f8b1669f83f2fd5</td>
             </tr>
             
             <tr>
+              <td class="mono small">#2</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">oracle/cae_v5_oracle.hpp</td>
               <td class="mono hash-cell">5e5970967cca617d384a3768d88640caec8556361b99a7a6a91609e3752f646b</td>
-              <td class="mono hash-cell">f11e10132314ae9dc1286ee54cf35262e8ee9e954fc917a34faa60ceebe2b60b</td>
+              <td class="mono hash-cell">b96993119e2ada46d8b7c9790ffdf00e4cd89da16e915a48334f5b0b576f356a</td>
             </tr>
             
             <tr>
+              <td class="mono small">#3</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">oracle/cfd_modal_oracle.hpp</td>
               <td class="mono hash-cell">2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091</td>
-              <td class="mono hash-cell">42f5616fbf315cc3995fc451373fa8c1b52868d4c7428de1047aade0f2183a2c</td>
+              <td class="mono hash-cell">f64a46243f8ad1900e43dc1f22b8782b3d041dc97b28d7b7954e828520cf8186</td>
             </tr>
             
             <tr>
+              <td class="mono small">#4</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">oracle/pde_oracle.hpp</td>
               <td class="mono hash-cell">265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55</td>
-              <td class="mono hash-cell">070bfeb5aca5b9dae19e89b3c800c65a3f666769eb6acf078016a111d6090ade</td>
+              <td class="mono hash-cell">78bea344999d69a65c6ef9eb7fc50e41431b1ce4701afeac5da1439dfec0042c</td>
             </tr>
             
             <tr>
+              <td class="mono small">#5</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">oracle/ac_powerflow_oracle.hpp</td>
               <td class="mono hash-cell">73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3</td>
-              <td class="mono hash-cell">2324d87ff8e1c089a96432427fd5125e7672b820f14305922edced0e4809f815</td>
+              <td class="mono hash-cell">103bfd2b3e15c0e8da4fd3d2a5f4710f6dbb205dacda45d4fa3bdacca97fcc76</td>
             </tr>
             
             <tr>
+              <td class="mono small">#6</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">oracle/grid_v3_oracle.hpp</td>
               <td class="mono hash-cell">3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16</td>
-              <td class="mono hash-cell">790213968733dc89e7f03edff0ae4602477dcf6e2c9d3aa084ccead54b684cef</td>
+              <td class="mono hash-cell">465efd40ab6d69d805c38b90d705e3703bbb182995d57b1f1bd1eb1799d8621e</td>
             </tr>
             
             <tr>
+              <td class="mono small">#7</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">oracle/grid_v4_oracle.hpp</td>
               <td class="mono hash-cell">3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240</td>
-              <td class="mono hash-cell">35946e5acaa50f4af10b3722fd8655d31f376498d56882d519323d6f3f12c07d</td>
+              <td class="mono hash-cell">2de79f9bdf094b158c2ee9ba6448b1518da986d49fc8b9eb8dcfc5577e7f47cd</td>
             </tr>
             
             <tr>
+              <td class="mono small">#8</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">oracle/grid_v5_oracle.hpp</td>
               <td class="mono hash-cell">17228515e9b4ceb12a1148f991733c0b854391075bff7ecbecc4eeda01677f4e</td>
-              <td class="mono hash-cell">4dd734228b4fb5fa076f77bbc98e080dceb32a361b97d7ed865aaf2c7cacbc82</td>
+              <td class="mono hash-cell">09820bd4aeedbadcf2e048cabfcd222c988151c752daf191705debbfbf6511fc</td>
             </tr>
             
             <tr>
+              <td class="mono small">#9</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-kernel</td>
               <td class="mono small">oracle/bench_harness.cpp</td>
               <td class="mono hash-cell">b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607</td>
-              <td class="mono hash-cell">9cebbc29fcf0491c4b9c8cc3d4dc163bed36970b8293c32c46f7fb2d26b3b85c</td>
+              <td class="mono hash-cell">b0ca07892f00f9caa70d1f228d8811dcbe48d8dc50cb3a3184259d0ce5b3db81</td>
             </tr>
             
             <tr>
+              <td class="mono small">#10</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-kernel</td>
               <td class="mono small">oracle/oracle_ref.hpp</td>
               <td class="mono hash-cell">9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca</td>
-              <td class="mono hash-cell">2453be1d5230c1cd6ad09665fa3084aecfd905a4256af9f96e9093a558f4a4ef</td>
+              <td class="mono hash-cell">94349e3bbc02607bdbdf8606fc7f63a1f32674421af4b5f5d42c7cc0ff5b7b1c</td>
             </tr>
             
             <tr>
+              <td class="mono small">#11</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">oracle/mat_v3_oracle.hpp</td>
               <td class="mono hash-cell">5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6</td>
-              <td class="mono hash-cell">4f3056d4a705908c967dd9bc42294c1e338371f03a61b89e3c4347f57ca895de</td>
+              <td class="mono hash-cell">aa9f47709183f108b68a4d1dc34dbffe0d189f1ac518d816bef6c52ed43d5487</td>
             </tr>
             
             <tr>
+              <td class="mono small">#12</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">oracle/mat_v4_oracle.hpp</td>
               <td class="mono hash-cell">d134804822b9bb28a115051c1c64e2ca80bf2f4abd8c6e824a385f34dc6184dc</td>
-              <td class="mono hash-cell">bc238f63ec167ce8c752f22368822fd9ca3ea6264ee79d8520f3bd479b267b98</td>
+              <td class="mono hash-cell">acac6f2301a13e0203f729454587008bf2c2b4d374973be5c6c3fad7d6550257</td>
             </tr>
             
             <tr>
+              <td class="mono small">#13</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">oracle/mat_v5_oracle.hpp</td>
               <td class="mono hash-cell">8e738d5449035e11d23a35686820c41b65e88d091a25d15b3ff121638acfbaf4</td>
-              <td class="mono hash-cell">3d0bd29fd2ee7aa737512651e6f924d9f670fbe7939381ae825b477be2c228e0</td>
+              <td class="mono hash-cell">83245dc325d5cd393a3c15ae53a3d33457ffba485e3a737f1b67531e60639893</td>
             </tr>
             
             <tr>
+              <td class="mono small">#14</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">oracle/md_oracle.hpp</td>
               <td class="mono hash-cell">8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b</td>
-              <td class="mono hash-cell">2bd81722447a6a49151824c4c7edccc56130a1d76ee745240aa17d7ec7a95db3</td>
+              <td class="mono hash-cell">a1b527f75a12cd799a6946def40bb2f5b5154f561332297bb154549f4c1c25a6</td>
             </tr>
             
             <tr>
+              <td class="mono small">#15</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">oracle/mlip_dock_oracle.hpp</td>
               <td class="mono hash-cell">8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939</td>
-              <td class="mono hash-cell">a0ae7b9d0d9c6e433575790fb867914fdd308fb776eb8e0c4b49a815f62062c0</td>
+              <td class="mono hash-cell">8b18364d7165b8fc933b8fad7aadca105c1e0d40f4a8d8792899ffb9f0cf840d</td>
             </tr>
             
             <tr>
+              <td class="mono small">#16</td>
+              <td><span class="pill">oracle</span></td>
+              <td class="mono small">northstar-quantum</td>
+              <td class="mono small">oracle/quantum_oracle.hpp</td>
+              <td class="mono hash-cell">aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4</td>
+              <td class="mono hash-cell">14a5e14bd139e9689abb43e75d3bb33d9af06e621a097b9f6d1f2f877df97c69</td>
+            </tr>
+            
+            <tr>
+              <td class="mono small">#17</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">oracle/drat_checker.hpp</td>
               <td class="mono hash-cell">805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1</td>
-              <td class="mono hash-cell">cf2e19505ec2b44848b84ff36c11fea912de44fe6a649140ad89a01eb9e0a8dd</td>
+              <td class="mono hash-cell">efca2e6f5b0dcb3a73c64432e7deae147f704201f94bd770c8bc4cea4dfcecf2</td>
             </tr>
             
             <tr>
+              <td class="mono small">#18</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">oracle/farkas_oracle.hpp</td>
               <td class="mono hash-cell">03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9</td>
-              <td class="mono hash-cell">b25590b565732a4c6ad5a663ecf4bc33f77bb59d712bd52196c35d93e2d74481</td>
+              <td class="mono hash-cell">2a356654ea135445963e80056ecc0b7523baf5d813e19dcfce249fce998700ba</td>
             </tr>
             
             <tr>
+              <td class="mono small">#19</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">oracle/maxsat_oracle.hpp</td>
               <td class="mono hash-cell">e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746</td>
-              <td class="mono hash-cell">f91e463cabe3f8484c4fd68ad000de48fb91d2e6855a8013f8096daf2fab7a89</td>
+              <td class="mono hash-cell">181ebb2bebdbfa89cb73a56e405e9ac96f202a4f29c962fd7d705b42fb313ab1</td>
             </tr>
             
             <tr>
+              <td class="mono small">#20</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">oracle/nra_kinduction_oracle.hpp</td>
               <td class="mono hash-cell">6166b049f283296f64c900c319491bbd87f350a75b82c7b91d13d07c5bc22b0d</td>
-              <td class="mono hash-cell">0ac4e47b9df0107986aad8b9e8052911d997e13034a608759d1653713a325e09</td>
+              <td class="mono hash-cell">a8221c49bbd8796483fdf73add829419efa8e60a275f6789c1b20cf46abbf843</td>
             </tr>
             
             <tr>
+              <td class="mono small">#21</td>
               <td><span class="pill">oracle</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">oracle/sat_oracle.hpp</td>
               <td class="mono hash-cell">e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e</td>
-              <td class="mono hash-cell">77965eaf0c5dd8369e9f46dc45a9ed4353650af8a79898c0cae00638f9484df7</td>
+              <td class="mono hash-cell">537441d51a0bab5b10581f70361f5156f64bcc566281c49a1c8f0e048b072053</td>
             </tr>
             
             <tr>
+              <td class="mono small">#22</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">results/cae_v1_results.json</td>
               <td class="mono hash-cell">1d4e2877d04185ec11e0ba08884cb09a4c8d113218d3069293c9b628fda9e8e7</td>
-              <td class="mono hash-cell">0e5dec4db185346471462f8fbde3bb0de9ba9f0c9bda70a8afa6de0500ab9acb</td>
+              <td class="mono hash-cell">0aca3b6aa8bfe54ebe9c1d67bd3955cac552ebd1067ece690440b6e61ae85cf4</td>
             </tr>
             
             <tr>
+              <td class="mono small">#23</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">results/cae_v2_results.json</td>
               <td class="mono hash-cell">e9c93f4ff4fcf03ae4c9eaa67b0d2830327db4684e4b7a2e4b7ba681cb083830</td>
-              <td class="mono hash-cell">58b0146ee4a07a9ae9e0c26d3eecd72a87a5e0c765f71833091c895b2f328fb9</td>
+              <td class="mono hash-cell">815712a1a4973eb3d602d1433f9df3ef0bd4eedfa902376ea9fe925167d99b90</td>
             </tr>
             
             <tr>
+              <td class="mono small">#24</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">results/cae_v3_results.json</td>
               <td class="mono hash-cell">f3da94aea536cbbd30f57a423f7a7f7002435a28a58807556eb2ea6a3dd5207b</td>
-              <td class="mono hash-cell">b6fe00156d1c65ee439e6834eddfc94049c989413f3dab101435bc683f1fc435</td>
+              <td class="mono hash-cell">036fe23d911dcc181758a8a0a187e6c2ad7ab77be39872f576e63f37039e769c</td>
             </tr>
             
             <tr>
+              <td class="mono small">#25</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">results/cae_v4_results.json</td>
               <td class="mono hash-cell">cd073f51541ba032e10de6d58abd5c0bf0156648fcec86f927760cb2b4b0a276</td>
-              <td class="mono hash-cell">74e5d3b2b289c750d1b3badc179c4d8ddfdc508500486e854e63936953025a9a</td>
+              <td class="mono hash-cell">248bb43542297015334159619f5d5b5e3a3782bf45ec965de2c08b2f22abaf46</td>
             </tr>
             
             <tr>
+              <td class="mono small">#26</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-cae</td>
               <td class="mono small">results/cae_v5_results.json</td>
               <td class="mono hash-cell">23a5ee99067c686476f2d18d82856aa14f881c6950bb0562406275847ca3a286</td>
-              <td class="mono hash-cell">3535f9c23ee6b84a92d4c4ceabd149e5773f1d405cfd97bf48dca40cff12d16d</td>
+              <td class="mono hash-cell">9a479ee9f003c7f59cb5952092cf68af85b9069007f0abed3a799fc0b75743ec</td>
             </tr>
             
             <tr>
+              <td class="mono small">#27</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">results/grid_receipt.json</td>
               <td class="mono hash-cell">2b06227a1f98cf6d413a56c5928d3e22e55e784e628ae8ef885559a4dbc6762e</td>
-              <td class="mono hash-cell">2f26cc4e5e8b21bc1e5064333dc34f6f03198003d94ee87bd9297ae8c1f599ab</td>
+              <td class="mono hash-cell">58e5db04e78a0e06eace309bb2c335ef918a41776b7590ffd925551cd1ac390b</td>
             </tr>
             
             <tr>
+              <td class="mono small">#28</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">results/grid_v2_results.json</td>
               <td class="mono hash-cell">34ff3775baf51eaa37013ef392b06400b9cb4ef6f8d37ef69ca54359eab8348b</td>
-              <td class="mono hash-cell">f7c94f76c13bfd65c230a623234b8f64adb289bb45eef6c3b514a7ce09d63c12</td>
+              <td class="mono hash-cell">42834982cf9bc5eb12ca7a1930f8be512fa32fb22af6e614fc3f0c818e0608e3</td>
             </tr>
             
             <tr>
+              <td class="mono small">#29</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">results/grid_v3_results.json</td>
               <td class="mono hash-cell">e72c99de1a5278d04bc1c37336cb6db73e5eb02b9bfeda692e83acb78b6766b9</td>
-              <td class="mono hash-cell">641568666f3780116a1544db05e9542ebef214169c7076f86a1696d7e66c7d7f</td>
+              <td class="mono hash-cell">a0107c4434035dce6e11ac1e7c8f994ba6a450954807c0c3c22ef3fd33992d74</td>
             </tr>
             
             <tr>
+              <td class="mono small">#30</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">results/grid_v4_results.json</td>
               <td class="mono hash-cell">432ec41d7bb6fa8e0231763e2b8e694c88ca8c710478609f45c26ee21d340cd6</td>
-              <td class="mono hash-cell">26d83904952922444d006665ca6f25c3abb918e5dff3b48307ec531348924186</td>
+              <td class="mono hash-cell">7f0cad830233e29ba6eb3f50820018b791a7df4eb3f6604557b82c3920b06adb</td>
             </tr>
             
             <tr>
+              <td class="mono small">#31</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-grid</td>
               <td class="mono small">results/grid_v5_results.json</td>
               <td class="mono hash-cell">30858fc13d63b45fd36690ffe13632b2ac0e0e6fa04bfbd0acc011d11765aa44</td>
-              <td class="mono hash-cell">d5d4f5ebd1758799e260e174f7020b0b1af9eaec8aac87b23775a513a79cf3e0</td>
+              <td class="mono hash-cell">a62b177e67b945c6906b78ede0af46e4a2a06d833ed6cef1328efb92f28f458d</td>
             </tr>
             
             <tr>
+              <td class="mono small">#32</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-kernel</td>
               <td class="mono small">results/silicon_receipt_x86_avx2.json</td>
-              <td class="mono hash-cell">1d4f6a03874faefc801c53a431ba3285744cd9a8b758dd4788810c9a8844c450</td>
-              <td class="mono hash-cell">3a9aa5283694b4e02a053c9b2cc60c343fabf69ebe6dd81f2138a20ad1829815</td>
+              <td class="mono hash-cell">8a57d1b0d50a65d49f790b9945c53959484110f5b09f3a299789136c30bf0df5</td>
+              <td class="mono hash-cell">061f56eec8bc07b491e24042c4c12c9d8829f30670568d9460a75e991f8a3ec1</td>
             </tr>
             
             <tr>
+              <td class="mono small">#33</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">results/mat_v1_results.json</td>
               <td class="mono hash-cell">9e701f6a075a7c2b3d6dd7d5ef70eac430503347a6ad4c7e1c5d9103341c02d7</td>
-              <td class="mono hash-cell">675afa6e1441170f4bc2b9635fc1d472a48fc607344804ffd3c4d5c68d78204b</td>
+              <td class="mono hash-cell">3f869f96928c91bd388c7e93d3a5d39a1190760f7b9cbca4489ff45f33d872f2</td>
             </tr>
             
             <tr>
+              <td class="mono small">#34</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">results/mat_v2_results.json</td>
               <td class="mono hash-cell">2513891127024a3865ebe60e0ef20e05601263391f76e0071f2d6590682ecd2a</td>
-              <td class="mono hash-cell">c4a90d3d11a03a39b439d36bfdab823bbd43c319d8d0acca3730bb58a7777760</td>
+              <td class="mono hash-cell">1c2a1c50bb4f2c170c4e9413cb2873dd55cbf79dc3b9ed9dd222ddd2550c2ddd</td>
             </tr>
             
             <tr>
+              <td class="mono small">#35</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">results/mat_v3_results.json</td>
               <td class="mono hash-cell">b35cf5417e290eeac9b6a09a2ed1f189469ff8dd51afed11c62d5e979f69435f</td>
-              <td class="mono hash-cell">2767b01583b77713f88c9eb8743f72a643ad878db3a0db34daf5227d1b2b7708</td>
+              <td class="mono hash-cell">d8ad24722d034988bc2e316f9f0b5fb59ef1b6e32718c4c5ed73d95c6344812a</td>
             </tr>
             
             <tr>
+              <td class="mono small">#36</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">results/mat_v4_results.json</td>
               <td class="mono hash-cell">d750a49331bcb0aa9b968742e42d8491cf1417d97f5fb3d1b7f251abfec74253</td>
-              <td class="mono hash-cell">a8e283ad77e971f2d7460b7e3f6f56cc5693c66d0e760eedee75596a6ede165a</td>
+              <td class="mono hash-cell">4042bac5e1499da7fd84c7de7575017b5c5609e9cb069b08250940fa8263fab7</td>
             </tr>
             
             <tr>
+              <td class="mono small">#37</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-mat</td>
               <td class="mono small">results/mat_v5_results.json</td>
               <td class="mono hash-cell">54a6309ca43c640ad73a73dff297e67452118ba4d5af09d7cec8f60fc67719f8</td>
-              <td class="mono hash-cell">b6026144fdcc8b0f434b29ad0032020d99794700b79948a467f4aade31c7547f</td>
+              <td class="mono hash-cell">6dc8319b73797ca076dc4c1ccc16962047ae427f3319fbd5c7a8e9216b90c6f7</td>
             </tr>
             
             <tr>
+              <td class="mono small">#38</td>
+              <td><span class="pill">result_json</span></td>
+              <td class="mono small">northstar-quantum</td>
+              <td class="mono small">results/quantum_v1_results.json</td>
+              <td class="mono hash-cell">555e02a4f2ca08d42f714db2bab01336465b0cd7003ae4cd2689b726ea3a06f5</td>
+              <td class="mono hash-cell">f3223c7107714144316b20af01044138f900e9afff72f7d96c8f597fdfdfe2ee</td>
+            </tr>
+            
+            <tr>
+              <td class="mono small">#39</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">results/verify_receipt.json</td>
               <td class="mono hash-cell">1f1eb65322df1fa5393db3b5e00cbd66ccfd3d8ddf423c9b3eb37b67e865841e</td>
-              <td class="mono hash-cell">62f96ca0b4f3bedf3343431c28a19468fde52ed6bafc5eda43d13c35deaf4b8d</td>
+              <td class="mono hash-cell">241bac230a7b6b8047a27a889e3ecd4a85a7c529eac3ce365652884973c40523</td>
             </tr>
             
             <tr>
+              <td class="mono small">#40</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">results/verify_v2_results.json</td>
               <td class="mono hash-cell">69d4c0562361ff0304b204290416068321211adee8e0276ede3bfbd05766aa29</td>
-              <td class="mono hash-cell">2bb53b0a87474ec8f3b248af2fe28dd00ee81938383c558d960d7b58739d4764</td>
+              <td class="mono hash-cell">ea5b413c5ca416eb49a3271822946d2de2ef15899c2870ae0acb96985548fd12</td>
             </tr>
             
             <tr>
+              <td class="mono small">#41</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">results/verify_v3_results.json</td>
               <td class="mono hash-cell">ca0b0b1cd7e36830820d84b0f136bba32f9edd6656879b8b8a18d73ca7fd12f0</td>
-              <td class="mono hash-cell">1f211d4e73574c54060f2aa4c5757096ccf79b6bd012de0fc64dd026203f1862</td>
+              <td class="mono hash-cell">3dd8a736d9505c664925e529729730998b4c54d98f4eff51dcdc5976909fe71a</td>
             </tr>
             
             <tr>
+              <td class="mono small">#42</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">results/verify_v4_results.json</td>
               <td class="mono hash-cell">6ca9009d4694945b8eb065926db57c721bbf7507afd0265026258d9067bcd515</td>
-              <td class="mono hash-cell">3386ff152b631e985a341f365da3b5f11b111f5ad85a530e01c1999eca20e510</td>
+              <td class="mono hash-cell">07cb88fa6514602ce47cf6e6d6bb0de684b367343357a3b6e4f83bfacfc44e13</td>
             </tr>
             
             <tr>
+              <td class="mono small">#43</td>
               <td><span class="pill">result_json</span></td>
               <td class="mono small">northstar-verify</td>
               <td class="mono small">results/verify_v5_results.json</td>
               <td class="mono hash-cell">a812a8659157eed4ca59026df9b3d6db353335e594891641a2ee68674f7e499d</td>
-              <td class="mono hash-cell">bdea35cdb9f2bdf6fce9b780ff89f1884bb68cac9ca417077b4e4a9f6ba2fafa</td>
+              <td class="mono hash-cell">5819ad976566259ac8a9cf9599dc5bf051c64329899a6739effd7dd750f25996</td>
             </tr>
             
             <tr>
+              <td class="mono small">#44</td>
               <td><span class="pill">runtime_cabi</span></td>
               <td class="mono small">northstar-suite</td>
-              <td class="mono small">results/cross_domain_runtime_v2.json</td>
-              <td class="mono hash-cell">78af137995a7c9cad26e7b6b42cfa69ebdc87d8cbc2320f883ed16bc74d84483</td>
-              <td class="mono hash-cell">226ef93f1f9f2d32e221e305b902094beddaefbd266cd0d981f2b771a5521be5</td>
+              <td class="mono small">results/cross_domain_runtime_v3.json</td>
+              <td class="mono hash-cell">c9ba432f22c1a30ed45455b00060f5fe11c1276de8380f3bc99521de201af920</td>
+              <td class="mono hash-cell">f61bfdcfa4b1524f9e8e3585efc993f6c3669dfd8caf8101bc9e9bb011e3311e</td>
             </tr>
             
             </tbody>
@@ -3041,7 +3372,7 @@
     </main>
 
     <footer>
-      <span>NorthStar-Suite v2.0.0 &bull; Schema: northstar_master_proof_bundle.v2</span>
+      <span>NorthStar-Suite v3.0.0 &bull; Schema: northstar_master_proof_bundle.v3</span>
       <span>Zero-CDN Self-Contained HTML5/SVG &bull; Pure Python 3.12 Stdlib</span>
     </footer>
   </div>
@@ -3109,6 +3440,101 @@
             const hay = tr.getAttribute('data-search') || '';
             tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
           });
+        });
+      }
+
+      // RFC-6962 O(log N) Merkle Inclusion Verifier (Zero-CDN)
+      const verifyBtn = document.getElementById('merkle-verify-btn');
+      const selectEl = document.getElementById('merkle-oracle-select');
+      const outputEl = document.getElementById('merkle-proof-output');
+      const treeDataEl = document.getElementById('merkle-tree-data');
+
+      function hexToBytes(hex) {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+      }
+      function bytesToHex(buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) {
+          return b.toString(16).padStart(2, '0');
+        }).join('');
+      }
+      async function sha256Node(leftBytes, rightBytes) {
+        const buf = new Uint8Array(1 + leftBytes.length + rightBytes.length);
+        buf[0] = 0x01;
+        buf.set(leftBytes, 1);
+        buf.set(rightBytes, 1 + leftBytes.length);
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return new Uint8Array(digest);
+      }
+
+      async function verifyLocally(treeData, leafIndex) {
+        let level = treeData.leaf_hashes.map(hexToBytes);
+        const proofPath = [];
+        let idx = leafIndex;
+        while (level.length > 1) {
+          if (level.length % 2 === 1) level.push(level[level.length - 1]);
+          const isLeft = (idx % 2 === 0);
+          const sib = isLeft ? level[idx + 1] : level[idx - 1];
+          proofPath.push({ position: isLeft ? 'right' : 'left', hash: bytesToHex(sib) });
+          const next = [];
+          for (let i = 0; i < level.length; i += 2) {
+            next.push(await sha256Node(level[i], level[i + 1]));
+          }
+          level = next;
+          idx = Math.floor(idx / 2);
+        }
+        let cur = hexToBytes(treeData.leaf_hashes[leafIndex]);
+        for (let i = 0; i < proofPath.length; i++) {
+          const sib = hexToBytes(proofPath[i].hash);
+          cur = proofPath[i].position === 'left' ? await sha256Node(sib, cur) : await sha256Node(cur, sib);
+        }
+        const computedRoot = bytesToHex(cur);
+        return {
+          leaf_index: leafIndex,
+          tree_size: treeData.tree_size,
+          leaf_hash: treeData.leaf_hashes[leafIndex],
+          proof_length: proofPath.length,
+          proof_path: proofPath,
+          computed_root: computedRoot,
+          expected_root: treeData.merkle_root,
+          verified: computedRoot === treeData.merkle_root
+        };
+      }
+
+      if (verifyBtn && selectEl && outputEl && treeDataEl) {
+        const treeData = JSON.parse(treeDataEl.textContent || '{}');
+        verifyBtn.addEventListener('click', async function () {
+          const opt = selectEl.options[selectEl.selectedIndex];
+          if (!opt) return;
+          const leafIdx = parseInt(opt.value, 10);
+          const repo = opt.getAttribute('data-repo');
+          const base = opt.getAttribute('data-base');
+          try {
+            let res = null;
+            if (window.location.protocol !== 'file:') {
+              const resp = await fetch('/api/proof/' + encodeURIComponent(repo) + '/' + encodeURIComponent(base));
+              if (resp.ok) res = await resp.json();
+            }
+            if (!res && window.crypto && window.crypto.subtle) {
+              res = await verifyLocally(treeData, leafIdx);
+            }
+            if (res) {
+              const lines = [
+                'VERIFICATION: ' + (res.verified ? 'PASS (RFC-6962 Root Match)' : 'FAIL'),
+                'Oracle      : ' + repo + ' / ' + base + ' (leaf #' + res.leaf_index + ' of ' + res.tree_size + ')',
+                'Leaf Hash   : ' + res.leaf_hash,
+                'Proof Hops  : ' + res.proof_length + ' (O(log N))',
+                'Merkle Root : ' + (res.merkle_root || res.expected_root),
+                'Proof Path  : ' + JSON.stringify(res.proof_path)
+              ];
+              outputEl.textContent = lines.join('\n');
+            }
+          } catch (err) {
+            outputEl.textContent = 'Verification error: ' + String(err);
+          }
         });
       }
     })();

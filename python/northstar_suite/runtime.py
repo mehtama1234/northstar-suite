@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v2.0.0 — Unified Cross-Domain C ABI Runtime Orchestrator.
+NorthStar-Suite v3.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
-on the 5 sibling NorthStar repositories (/home/antigravity/northstar-*).
+on the 6 sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Loads the compiled .so shared libraries via ctypes in a single Python process
-and executes an End-to-End AI Data-Center Co-Design Pipeline:
-  1. Grid   (libnorthstar_grid.so)   — IEEE-30 AC Power Flow, P-V CPF Margin, +25σ WLS Cyber Defense
-  2. CAE    (libnorthstar_cae.so)    — 1000 W AI GPU Cold-Plate 2D Thermal MG & Micro-Channel FSI
-  3. Mat    (libnorthstar_mat.so)    — Auto-detected: NaCl Ewald Madelung, Li+ CI-NEB, Cahn-Hilliard
-  4. Kernel (libnorthstar_kernel.so) — Live FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attention
-  5. Verify (libnorthstar_verify.so) — Nonlinear Lyapunov Stability & Infinite-Horizon k-Induction
+and executes an End-to-End AI Data-Center & Quantum Co-Design Pipeline:
+  1. Grid    (libnorthstar_grid.so)    — IEEE-30 AC Power Flow, P-V CPF Margin, +25σ WLS Cyber Defense
+  2. CAE     (libnorthstar_cae.so)     — 1000 W AI GPU Cold-Plate 2D Thermal MG & Micro-Channel FSI
+  3. Mat     (libnorthstar_mat.so)     — Auto-detected: NaCl Ewald Madelung, Li+ CI-NEB, Cahn-Hilliard
+  4. Kernel  (libnorthstar_kernel.so)  — Live FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attention
+  5. Verify  (libnorthstar_verify.so)  — Nonlinear Lyapunov Stability & Infinite-Horizon k-Induction
+  6. Quantum (libnorthstar_quantum.so) — Auto-detected: GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface-Code QEC
 
 Writes structured live execution telemetry to:
-    results/cross_domain_runtime_v2.json
+    results/cross_domain_runtime_v3.json
 """
 
 from __future__ import annotations
@@ -637,20 +638,109 @@ class CrossDomainRuntime:
         lib: ctypes.CDLL,
         header_path: Path,
     ) -> dict[str, Any]:
-        """Invoke NorthStar-Mat v5.0.0 C ABI functions via read-only SDK or header-parsed ctypes."""
-        sdk_init = repo_dir / "python" / "northstar_mat" / "__init__.py"
-        if sdk_init.is_file():
-            spec = importlib.util.spec_from_file_location("_ns_mat_sdk", str(sdk_init))
-            if spec and spec.loader:
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                sdk_cls = getattr(mod, "NorthStarMat", None)
-                if sdk_cls is not None:
-                    inst = sdk_cls(str(lib_path))
-                    return self._run_mat_via_sdk(inst)
+        """Invoke NorthStar-Mat v5.0.0 C ABI functions directly via ctypes."""
+        c_dbl_p = ctypes.POINTER(ctypes.c_double)
 
-        # Fallback: parse cabi/northstar_mat_cabi.h if SDK wasn't found
-        return self._run_mat_via_header_fallback(lib, header_path)
+        lib.ns_mat_ewald_madelung.argtypes = [ctypes.c_int, c_dbl_p, c_dbl_p]
+        lib.ns_mat_ewald_madelung.restype = ctypes.c_int
+
+        lib.ns_mat_cineb_barrier.argtypes = [ctypes.c_int, c_dbl_p, c_dbl_p]
+        lib.ns_mat_cineb_barrier.restype = ctypes.c_int
+
+        lib.ns_mat_cahn_hilliard_step.argtypes = [
+            ctypes.c_int,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_double,
+            ctypes.c_int,
+            c_dbl_p,
+            c_dbl_p,
+            c_dbl_p,
+        ]
+        lib.ns_mat_cahn_hilliard_step.restype = ctypes.c_int
+
+        # 3a. NaCl Ewald Madelung constant (reps=2)
+        madelung = ctypes.c_double(0.0)
+        madelung_err = ctypes.c_double(0.0)
+        t0 = time.perf_counter()
+        rc_ew = int(lib.ns_mat_ewald_madelung(2, ctypes.byref(madelung), ctypes.byref(madelung_err)))
+        ew_ms = (time.perf_counter() - t0) * 1000.0
+        ew_ok = rc_ew == 0 and math.isfinite(madelung.value) and abs(madelung_err.value) < 1e-8
+
+        # 3b. Li+ CI-NEB migration barrier (electrolyte_id=0: LLZO Garnet)
+        barrier_ev = ctypes.c_double(0.0)
+        saddle_grad = ctypes.c_double(0.0)
+        t0 = time.perf_counter()
+        rc_neb = int(lib.ns_mat_cineb_barrier(0, ctypes.byref(barrier_ev), ctypes.byref(saddle_grad)))
+        neb_ms = (time.perf_counter() - t0) * 1000.0
+        neb_ok = (
+            rc_neb == 0
+            and math.isfinite(barrier_ev.value)
+            and barrier_ev.value > 0.0
+            and math.isfinite(saddle_grad.value)
+        )
+
+        # 3c. 2D Cahn-Hilliard phase-field step (N=32, 20 steps)
+        n_ch = 32
+        rng = random.Random(20263)
+        c_buf = (ctypes.c_double * (n_ch * n_ch))(
+            *(0.5 + 0.05 * (rng.random() * 2.0 - 1.0) for _ in range(n_ch * n_ch))
+        )
+        init_mean = sum(c_buf) / (n_ch * n_ch)
+        free_energy = ctypes.c_double(0.0)
+        mean_c = ctypes.c_double(0.0)
+        t0 = time.perf_counter()
+        rc_ch = int(
+            lib.ns_mat_cahn_hilliard_step(
+                n_ch,
+                1.0,
+                1.0,
+                1.0,
+                0.01,
+                20,
+                c_buf,
+                ctypes.byref(free_energy),
+                ctypes.byref(mean_c),
+            )
+        )
+        ch_ms = (time.perf_counter() - t0) * 1000.0
+        mass_drift = abs(float(mean_c.value) - init_mean)
+        ch_ok = (
+            rc_ch == 0
+            and math.isfinite(free_energy.value)
+            and math.isfinite(mean_c.value)
+            and mass_drift < 1e-10
+        )
+
+        return {
+            "nacl_ewald_madelung": {
+                "rc": rc_ew,
+                "reps": 2,
+                "madelung": round(float(madelung.value), 10),
+                "abs_err": float(f"{madelung_err.value:.3e}"),
+                "wall_ms": round(ew_ms, 3),
+                "passed": ew_ok,
+            },
+            "li_cineb_barrier": {
+                "rc": rc_neb,
+                "electrolyte": "LLZO_Garnet",
+                "barrier_eV": round(float(barrier_ev.value), 6),
+                "saddle_grad_linf": float(f"{saddle_grad.value:.3e}"),
+                "wall_ms": round(neb_ms, 3),
+                "passed": neb_ok,
+            },
+            "cahn_hilliard_step": {
+                "rc": rc_ch,
+                "grid": f"{n_ch}x{n_ch}",
+                "n_steps": 20,
+                "free_energy": round(float(free_energy.value), 6),
+                "mean_c": round(float(mean_c.value), 8),
+                "mass_drift": float(f"{mass_drift:.3e}"),
+                "wall_ms": round(ch_ms, 3),
+                "passed": ch_ok,
+            },
+        }
 
     @staticmethod
     def _to_plain_dict(obj: Any) -> dict[str, Any]:
@@ -668,76 +758,20 @@ class CrossDomainRuntime:
         kwargs: dict[str, Any] = {}
         for pname, param in sig.parameters.items():
             if param.default is inspect.Parameter.empty:
-                # Provide sensible physics defaults if required
-                if "nx" in pname or "ny" in pname or "grid" in pname:
+                low = pname.lower()
+                if "qubit" in low or "n_q" in low:
+                    kwargs[pname] = 8
+                elif "dist" in low or low == "d":
+                    kwargs[pname] = 3
+                elif "shot" in low or "trial" in low:
+                    kwargs[pname] = 100
+                elif "nx" in low or "ny" in low or "grid" in low:
                     kwargs[pname] = 32
-                elif "step" in pname:
-                    kwargs[pname] = 50
-                elif "cell" in pname or "rep" in pname or "n_" in pname:
+                elif "step" in low:
+                    kwargs[pname] = 20
+                elif "cell" in low or "rep" in low or "n_" in low:
                     kwargs[pname] = 2
         return fn(**kwargs)
-
-    def _run_mat_via_sdk(self, inst: Any) -> dict[str, Any]:
-        checks: dict[str, Any] = {}
-
-        def _find_method(candidates: tuple[str, ...]) -> Any:
-            for name in candidates:
-                fn = getattr(inst, name, None)
-                if callable(fn):
-                    return fn
-            for name in dir(inst):
-                low = name.lower()
-                if any(c in low for c in candidates) and callable(getattr(inst, name)):
-                    return getattr(inst, name)
-            return None
-
-        ewald_fn = _find_method(("ewald_madelung", "madelung", "ewald"))
-        cineb_fn = _find_method(("cineb_barrier", "cineb", "neb"))
-        ch_fn = _find_method(("cahn_hilliard_step", "cahn_hilliard", "phase_field"))
-
-        for key, fn in [
-            ("nacl_ewald_madelung", ewald_fn),
-            ("li_cineb_barrier", cineb_fn),
-            ("cahn_hilliard_step", ch_fn),
-        ]:
-            if fn is None:
-                checks[key] = {"passed": False, "error": f"SDK method not found for {key}"}
-                continue
-            t0 = time.perf_counter()
-            res = self._call_with_defaults(fn)
-            wall_ms = (time.perf_counter() - t0) * 1000.0
-            d = self._to_plain_dict(res)
-            # Strip large array fields if any to keep JSON concise
-            clean: dict[str, Any] = {}
-            for k, v in d.items():
-                if isinstance(v, (list, tuple)) and len(v) > 16:
-                    clean[f"{k}_len"] = len(v)
-                elif isinstance(v, (int, float, bool, str, type(None), list, dict)):
-                    clean[k] = v
-            ok = bool(
-                clean.get("oracle_pass", clean.get("oracle_ok", clean.get("verified", True)))
-            )
-            clean["wall_ms"] = round(wall_ms, 3)
-            clean["passed"] = ok
-            checks[key] = clean
-        return checks
-
-    def _run_mat_via_header_fallback(self, lib: ctypes.CDLL, header_path: Path) -> dict[str, Any]:
-        """Minimal fallback when libnorthstar_mat.so exists without Python SDK."""
-        header_text = header_path.read_text(encoding="utf-8") if header_path.is_file() else ""
-        checks: dict[str, Any] = {}
-        for key, sym in [
-            ("nacl_ewald_madelung", "ns_mat_ewald_madelung"),
-            ("li_cineb_barrier", "ns_mat_cineb_barrier"),
-            ("cahn_hilliard_step", "ns_mat_cahn_hilliard_step"),
-        ]:
-            checks[key] = {
-                "symbol": sym,
-                "symbol_exported": hasattr(lib, sym),
-                "header_found": bool(header_text and sym in header_text),
-                "passed": hasattr(lib, sym),
-            }
-        return checks
 
     # ---- Stage 4: Kernel (libnorthstar_kernel.so) ----
     def run_kernel_stage(self) -> dict[str, Any]:
@@ -1039,6 +1073,225 @@ class CrossDomainRuntime:
             },
         }
 
+    # ---- Stage 6: Quantum (libnorthstar_quantum.so, auto-detected) ----
+    def run_quantum_stage(self) -> dict[str, Any]:
+        repo_dir = self.base_dir / "northstar-quantum"
+        lib_path = repo_dir / "lib" / "libnorthstar_quantum.so"
+        header_path = repo_dir / "cabi" / "northstar_quantum_cabi.h"
+        expected_symbols = [
+            "ns_quantum_version",
+            "ns_quantum_abi_version",
+            "ns_quantum_ghz_statevec",
+            "ns_quantum_stabilizer_1024",
+            "ns_quantum_vqe_h2",
+            "ns_quantum_surface_code_qec",
+        ]
+
+        if not lib_path.is_file():
+            return {
+                "engine_id": "northstar-quantum",
+                "name": "NorthStar-Quantum",
+                "stage": 6,
+                "role": "Quantum Simulation & QEC (GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface Code)",
+                "library_path": str(lib_path),
+                "loaded": False,
+                "status": "pending",
+                "exit_code": None,
+                "elapsed_ms": 0.0,
+                "message": "libnorthstar_quantum.so not built yet (NorthStar-Quantum v1.0.0 pending); auto-detected gracefully.",
+                "expected_symbols": expected_symbols,
+                "checks": {},
+            }
+
+        t_stage = time.perf_counter()
+        lib = ctypes.CDLL(str(lib_path))
+
+        missing_syms = [s for s in expected_symbols if not hasattr(lib, s)]
+        if missing_syms:
+            return {
+                "engine_id": "northstar-quantum",
+                "name": "NorthStar-Quantum",
+                "stage": 6,
+                "role": "Quantum Simulation & QEC (GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface Code)",
+                "library_path": str(lib_path),
+                "library_sha256": _sha256_file(lib_path),
+                "loaded": True,
+                "status": "FAIL",
+                "exit_code": -2,
+                "elapsed_ms": round((time.perf_counter() - t_stage) * 1000.0, 3),
+                "error": f"Missing required C ABI symbols in libnorthstar_quantum.so: {missing_syms}",
+                "checks": {},
+            }
+
+        lib.ns_quantum_version.argtypes = []
+        lib.ns_quantum_version.restype = ctypes.c_char_p
+        lib.ns_quantum_abi_version.argtypes = []
+        lib.ns_quantum_abi_version.restype = ctypes.c_int
+
+        version = lib.ns_quantum_version().decode("utf-8")
+        abi_version = int(lib.ns_quantum_abi_version())
+
+        checks = self._invoke_quantum_live(repo_dir, lib_path, lib, header_path)
+        stage_ms = (time.perf_counter() - t_stage) * 1000.0
+
+        all_ok = bool(checks) and all(bool(c.get("passed")) for c in checks.values())
+        return {
+            "engine_id": "northstar-quantum",
+            "name": "NorthStar-Quantum",
+            "stage": 6,
+            "role": "Quantum Simulation & QEC (GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface Code)",
+            "library_path": str(lib_path),
+            "library_sha256": _sha256_file(lib_path),
+            "version": version,
+            "abi_version": abi_version,
+            "loaded": True,
+            "status": "PASS" if all_ok else "FAIL",
+            "exit_code": 0 if all_ok else 1,
+            "elapsed_ms": round(stage_ms, 3),
+            "symbols_invoked": expected_symbols,
+            "checks": checks,
+        }
+
+    def _invoke_quantum_live(
+        self,
+        repo_dir: Path,
+        lib_path: Path,
+        lib: ctypes.CDLL,
+        header_path: Path,
+    ) -> dict[str, Any]:
+        """Invoke NorthStar-Quantum v1.0.0 C ABI functions directly via ctypes."""
+        c_dbl_p = ctypes.POINTER(ctypes.c_double)
+        c_i32_p = ctypes.POINTER(ctypes.c_int32)
+
+        lib.ns_quantum_ghz_statevec.argtypes = [
+            ctypes.c_int32, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+        ]
+        lib.ns_quantum_ghz_statevec.restype = ctypes.c_int32
+
+        lib.ns_quantum_stabilizer_1024.argtypes = [
+            ctypes.c_int32, ctypes.c_int32, ctypes.c_uint64, c_i32_p, c_dbl_p,
+        ]
+        lib.ns_quantum_stabilizer_1024.restype = ctypes.c_int32
+
+        lib.ns_quantum_vqe_h2.argtypes = [
+            ctypes.c_double, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+        ]
+        lib.ns_quantum_vqe_h2.restype = ctypes.c_int32
+
+        lib.ns_quantum_surface_code_qec.argtypes = [
+            ctypes.c_int32, ctypes.c_double, ctypes.c_int32, ctypes.c_uint64,
+            c_dbl_p, c_dbl_p, c_i32_p,
+        ]
+        lib.ns_quantum_surface_code_qec.restype = ctypes.c_int32
+
+        # 6a. 16-Qubit GHZ Statevector (AVX2+OpenMP)
+        p0 = ctypes.c_double(0.0)
+        p1 = ctypes.c_double(0.0)
+        norm_err = ctypes.c_double(0.0)
+        ghz_ms = ctypes.c_double(0.0)
+        t0 = time.perf_counter()
+        rc_ghz = int(
+            lib.ns_quantum_ghz_statevec(
+                16, ctypes.byref(p0), ctypes.byref(p1), ctypes.byref(norm_err), ctypes.byref(ghz_ms)
+            )
+        )
+        ghz_wall_ms = (time.perf_counter() - t0) * 1000.0
+        ghz_ok = (
+            rc_ghz == 0
+            and abs(p0.value - 0.5) < 1e-11
+            and abs(p1.value - 0.5) < 1e-11
+            and abs(norm_err.value) < 1e-11
+        )
+
+        # 6b. 1024-Qubit Bit-Packed CHP Stabilizer (depth=10)
+        parity_ok = ctypes.c_int32(0)
+        stab_ms = ctypes.c_double(0.0)
+        t0 = time.perf_counter()
+        rc_stab = int(
+            lib.ns_quantum_stabilizer_1024(
+                1024, 10, 20261, ctypes.byref(parity_ok), ctypes.byref(stab_ms)
+            )
+        )
+        stab_wall_ms = (time.perf_counter() - t0) * 1000.0
+        stab_ok = rc_stab == 0 and bool(parity_ok.value)
+
+        # 6c. 4-Qubit H2 Jordan-Wigner VQE at equilibrium R=0.735 Å
+        energy_ha = ctypes.c_double(0.0)
+        exact_ha = ctypes.c_double(0.0)
+        err_ha = ctypes.c_double(0.0)
+        vqe_oracle_ok = ctypes.c_int32(0)
+        t0 = time.perf_counter()
+        rc_vqe = int(
+            lib.ns_quantum_vqe_h2(
+                0.735,
+                ctypes.byref(energy_ha),
+                ctypes.byref(exact_ha),
+                ctypes.byref(err_ha),
+                ctypes.byref(vqe_oracle_ok),
+            )
+        )
+        vqe_wall_ms = (time.perf_counter() - t0) * 1000.0
+        vqe_ok = rc_vqe == 0 and bool(vqe_oracle_ok.value) and abs(err_ha.value) < 1e-3
+
+        # 6d. Planar Surface-Code QEC (distance=5, p_err=0.01, 200 shots)
+        logical_err = ctypes.c_double(0.0)
+        recovery_rate = ctypes.c_double(0.0)
+        qec_oracle_ok = ctypes.c_int32(0)
+        t0 = time.perf_counter()
+        rc_qec = int(
+            lib.ns_quantum_surface_code_qec(
+                5, 0.01, 200, 20262,
+                ctypes.byref(logical_err),
+                ctypes.byref(recovery_rate),
+                ctypes.byref(qec_oracle_ok),
+            )
+        )
+        qec_wall_ms = (time.perf_counter() - t0) * 1000.0
+        qec_ok = rc_qec == 0 and bool(qec_oracle_ok.value) and recovery_rate.value >= 0.999999
+
+        return {
+            "ghz_statevec": {
+                "rc": rc_ghz,
+                "n_qubits": 16,
+                "prob_0": round(float(p0.value), 12),
+                "prob_all1": round(float(p1.value), 12),
+                "norm_err": float(f"{norm_err.value:.3e}"),
+                "solver_ms": round(float(ghz_ms.value), 4),
+                "wall_ms": round(ghz_wall_ms, 3),
+                "passed": ghz_ok,
+            },
+            "stabilizer_1024": {
+                "rc": rc_stab,
+                "n_qubits": 1024,
+                "depth": 10,
+                "parity_ok": bool(parity_ok.value),
+                "solver_ms": round(float(stab_ms.value), 4),
+                "wall_ms": round(stab_wall_ms, 3),
+                "passed": stab_ok,
+            },
+            "vqe_h2": {
+                "rc": rc_vqe,
+                "bond_length_angstrom": 0.735,
+                "energy_ha": round(float(energy_ha.value), 8),
+                "exact_ha": round(float(exact_ha.value), 8),
+                "err_ha": float(f"{err_ha.value:.3e}"),
+                "oracle_passed": bool(vqe_oracle_ok.value),
+                "wall_ms": round(vqe_wall_ms, 3),
+                "passed": vqe_ok,
+            },
+            "surface_code_qec": {
+                "rc": rc_qec,
+                "distance": 5,
+                "p_err": 0.01,
+                "shots": 200,
+                "logical_err_rate": round(float(logical_err.value), 6),
+                "codespace_recovery_rate": round(float(recovery_rate.value), 6),
+                "oracle_passed": bool(qec_oracle_ok.value),
+                "wall_ms": round(qec_wall_ms, 3),
+                "passed": qec_ok,
+            },
+        }
+
     def run_all(self) -> dict[str, Any]:
         t_start = time.perf_counter()
         engines = [
@@ -1047,6 +1300,7 @@ class CrossDomainRuntime:
             self.run_mat_stage(),
             self.run_kernel_stage(),
             self.run_verify_stage(),
+            self.run_quantum_stage(),
         ]
         total_ms = (time.perf_counter() - t_start) * 1000.0
 
@@ -1055,13 +1309,19 @@ class CrossDomainRuntime:
         pending_engines = [e for e in engines if e.get("status") == "pending"]
         failed_engines = [e for e in engines if e.get("status") == "FAIL"]
 
-        overall_pass = len(failed_engines) == 0 and len(passed_engines) == len(loaded_engines) and len(loaded_engines) >= 4
+        overall_pass = (
+            len(failed_engines) == 0
+            and len(passed_engines) == len(loaded_engines)
+            and len(loaded_engines) >= 4
+        )
 
         by_id = {e["engine_id"]: e for e in engines}
         grid_c = by_id["northstar-grid"].get("checks", {})
         cae_c = by_id["northstar-cae"].get("checks", {})
+        mat_c = by_id["northstar-mat"].get("checks", {})
         kern_c = by_id["northstar-kernel"].get("checks", {})
         ver_c = by_id["northstar-verify"].get("checks", {})
+        q_c = by_id["northstar-quantum"].get("checks", {})
 
         co_design_summary = {
             "grid_ieee30_mismatch_pu": grid_c.get("ieee30_ac_power_flow", {}).get("max_mismatch_pu"),
@@ -1072,6 +1332,8 @@ class CrossDomainRuntime:
             "cae_fsi_residual_inf": cae_c.get("microchannel_fsi", {}).get("residual_inf"),
             "cae_fsi_max_deflection_um": cae_c.get("microchannel_fsi", {}).get("max_deflection_um"),
             "mat_status": by_id["northstar-mat"].get("status"),
+            "mat_ewald_madelung": mat_c.get("nacl_ewald_madelung", {}).get("madelung"),
+            "mat_cineb_barrier_eV": mat_c.get("li_cineb_barrier", {}).get("barrier_eV"),
             "kernel_fp16_max_err": kern_c.get("fp16_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_awq_max_err": kern_c.get("awq_int4_g128_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_streaming_max_err": kern_c.get("streaming_sink_attn_step", {}).get("max_abs_err_vs_fp64"),
@@ -1081,12 +1343,14 @@ class CrossDomainRuntime:
                 int(ver_c.get("railway_kinduction_infinite_horizon", {}).get("base_drat_steps", 0))
                 + int(ver_c.get("railway_kinduction_infinite_horizon", {}).get("step_drat_steps", 0))
             ),
+            "quantum_status": by_id["northstar-quantum"].get("status"),
+            "quantum_checks_passed": sum(1 for c in q_c.values() if isinstance(c, dict) and c.get("passed")),
         }
 
         return {
-            "schema": "northstar_cross_domain_runtime.v2",
-            "suite_version": "2.0.0",
-            "pipeline_name": "AI Data-Center Co-Design Pipeline (Grid -> CAE -> Mat -> Kernel -> Verify)",
+            "schema": "northstar_cross_domain_runtime.v3",
+            "suite_version": "3.0.0",
+            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline (Grid -> CAE -> Mat -> Kernel -> Verify -> Quantum)",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "single_process_pid": os.getpid(),
             "python_version": platform.python_version(),
@@ -1121,24 +1385,24 @@ def run_co_design_pipeline(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v2.0.0 Unified Cross-Domain C ABI Runtime Orchestrator"
+        description="NorthStar-Suite v3.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
     )
     parser.add_argument(
         "--base-dir",
         type=Path,
         default=Path("/home/antigravity"),
-        help="Parent directory containing the 5 sibling northstar-* repositories",
+        help="Parent directory containing the 6 sibling northstar-* repositories",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v2.json",
+        default=suite_root / "results" / "cross_domain_runtime_v3.json",
         help="Output JSON path for live cross-domain execution telemetry",
     )
     args = parser.parse_args(argv)
 
     telemetry = run_co_design_pipeline(base_dir=args.base_dir, output_path=args.output)
-    print(f"[NorthStar-Suite Runtime v2.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
+    print(f"[NorthStar-Suite Runtime v3.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
     print(
         f"  Engines: {telemetry['engines_passed']}/{telemetry['engines_loaded']} loaded PASS "
         f"({telemetry['engines_pending']} pending, {telemetry['engines_failed']} failed) "

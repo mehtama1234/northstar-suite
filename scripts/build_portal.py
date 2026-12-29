@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v2.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+NorthStar-Suite v3.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
 
-Reads `results/northstar_master_proof_bundle.json` (including live cross-domain
-C ABI telemetry from `results/cross_domain_runtime_v2.json`) and generates a
-self-contained, dark-mode, Zero-CDN interactive HTML5/SVG portal at `site/index.html`.
+Reads `results/northstar_master_proof_bundle.json` (including live 6-engine
+C ABI telemetry from `results/cross_domain_runtime_v3.json` and RFC-6962
+Merkle inclusion metadata) and generates a self-contained, dark-mode, Zero-CDN
+interactive HTML5/SVG portal at `site/index.html`.
 Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
 """
 
@@ -24,6 +25,7 @@ ACCENT_BY_REPO = {
     "northstar-grid": "#10b981",
     "northstar-verify": "#a78bfa",
     "northstar-mat": "#fb7185",
+    "northstar-quantum": "#22d3ee",
 }
 
 
@@ -122,11 +124,16 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
         rid = r["id"]
         accent = ACCENT_BY_REPO.get(rid, "#38bdf8")
         git_info = r.get("git", {})
-        status_cls = "badge-pass" if r["status"] == "PASS" else "badge-fail"
+        st_upper = str(r["status"]).upper()
+        status_cls = "badge-pass" if st_upper == "PASS" else ("badge-dirty" if st_upper == "PENDING" else "badge-fail")
         clean_badge = (
-            '<span class="badge badge-clean">CLEAN</span>'
-            if git_info.get("clean")
-            else f'<span class="badge badge-dirty">ACTIVE ({git_info.get("dirty_count", 0)} mod)</span>'
+            '<span class="badge badge-dirty">PENDING</span>'
+            if st_upper == "PENDING"
+            else (
+                '<span class="badge badge-clean">CLEAN</span>'
+                if git_info.get("clean")
+                else f'<span class="badge badge-dirty">ACTIVE ({git_info.get("dirty_count", 0)} mod)</span>'
+            )
         )
         sp_list = r["metrics"]["speedups"]
         top_sp = max(sp_list, key=lambda x: x["speedup_x"]) if sp_list else None
@@ -140,8 +147,8 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
                 }
             )
 
-        peak_str = f"{top_sp['speedup_x']:.2f}x" if top_sp else "Formal Proof"
-        peak_sub = top_sp["label"] if top_sp else "Zero-false-positive certification"
+        peak_str = f"{top_sp['speedup_x']:.2f}x" if top_sp else ("Pending" if st_upper == "PENDING" else "Formal Proof")
+        peak_sub = top_sp["label"] if top_sp else (r.get("message", "Awaiting build & oracle seal") if st_upper == "PENDING" else "Zero-false-positive certification")
 
         cards_html.append(
             f"""
@@ -151,7 +158,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
                   <h3>{esc(r['name'])}</h3>
                   <div class="domain-sub">{esc(r['domain'])}</div>
                 </div>
-                <span class="badge {status_cls}">{esc(r['status'])}</span>
+                <span class="badge {status_cls}">{esc(st_upper)}</span>
               </div>
               <div class="card-meta">
                 <span class="pill">{esc(git_info.get('latest_tag', 'untagged'))}</span>
@@ -161,7 +168,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
               <div class="card-stats">
                 <div>
                   <div class="stat-label">Frozen Oracles</div>
-                  <div class="stat-num">{r['oracles_passed']}/{r['oracles_total']} PASS</div>
+                  <div class="stat-num">{r['oracles_passed']}/{r['oracles_total']} {esc(st_upper)}</div>
                 </div>
                 <div>
                   <div class="stat-label">Verified Checks</div>
@@ -190,7 +197,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
               <td>{r['oracles_passed']}/{r['oracles_total']}</td>
               <td>{len(r.get('ingested_result_artifacts', []))}</td>
               <td>{r['metrics']['verified_checks_count']:,}</td>
-              <td><span class="badge {status_cls}">{esc(r['status'])}</span></td>
+              <td><span class="badge {status_cls}">{esc(st_upper)}</span></td>
             </tr>
             """
         )
@@ -215,7 +222,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Ecosystem Cryptographic Verification Matrix</h3>
-          <span class="muted small">All 5 sibling repos audited read-only via sha256sum -c</span>
+          <span class="muted small">All {len(repos)} sibling repos audited read-only via sha256sum -c</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -245,7 +252,8 @@ def render_repo_panel(repo: dict[str, Any]) -> str:
     rid = repo["id"]
     accent = ACCENT_BY_REPO.get(rid, "#38bdf8")
     git_info = repo.get("git", {})
-    status_cls = "badge-pass" if repo["status"] == "PASS" else "badge-fail"
+    st_upper = str(repo["status"]).upper()
+    status_cls = "badge-pass" if st_upper == "PASS" else ("badge-dirty" if st_upper == "PENDING" else "badge-fail")
 
     highlights_html = "".join(
         f"""
@@ -385,12 +393,21 @@ def render_repo_panel(repo: dict[str, Any]) -> str:
 
 def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
     oracle_rows: list[str] = []
+    verifier_options: list[str] = []
     for o in bundle["oracle_registry"]:
         st_cls = "badge-pass" if o["status"] == "PASS" else "badge-fail"
         sha = o["expected_sha256"]
+        lidx = o.get("leaf_index", "")
+        obase = Path(str(o["oracle_file"])).name
+        if isinstance(lidx, int):
+            verifier_options.append(
+                f'<option value="{lidx}" data-repo="{esc(o["repo"])}" data-base="{esc(obase)}">'
+                f'#{lidx} &mdash; {esc(o["repo"])} / {esc(obase)}</option>'
+            )
         oracle_rows.append(
             f"""
             <tr data-search="{esc((o['repo'] + ' ' + o['manifest'] + ' ' + o['oracle_file'] + ' ' + sha).lower())}">
+              <td class="mono small">#{esc(lidx)}</td>
               <td><strong>{esc(o['repo'])}</strong></td>
               <td class="mono small">{esc(o['manifest'])}</td>
               <td class="mono small">{esc(o['oracle_file'])}</td>
@@ -408,6 +425,7 @@ def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
         leaf_rows.append(
             f"""
             <tr>
+              <td class="mono small">#{esc(lf.get('leaf_index', ''))}</td>
               <td><span class="pill">{esc(lf['kind'])}</span></td>
               <td class="mono small">{esc(lf['repo'])}</td>
               <td class="mono small">{esc(lf['path'])}</td>
@@ -418,6 +436,17 @@ def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
         )
 
     mroot = bundle["merkle"]["merkle_root"]
+    tree_height = bundle["merkle"].get("tree_height", 0)
+    merkle_client_payload = json.dumps(
+        {
+            "algorithm": bundle["merkle"]["algorithm"],
+            "merkle_root": mroot,
+            "tree_size": bundle["merkle"]["leaf_count"],
+            "tree_height": tree_height,
+            "leaf_hashes": [lf["leaf_hash"] for lf in bundle["merkle"]["leaves"]],
+        }
+    )
+
     return f"""
     <section id="panel-oracles" class="tab-panel" role="tabpanel">
       <div class="panel-box">
@@ -432,6 +461,7 @@ def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
           <table id="oracle-table">
             <thead>
               <tr>
+                <th>Leaf #</th>
                 <th>Repository</th>
                 <th>Manifest</th>
                 <th>Frozen Oracle File</th>
@@ -449,6 +479,24 @@ def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <div>
+            <h3>Merkle Inclusion Verifier (RFC-6962 O(log N))</h3>
+            <span class="muted small">Domain-separated SHA-256 (0x00 || leaf, 0x01 || left || right) &bull; Tree Height: {tree_height} hops &bull; Live API: /api/proof/&lt;repo&gt;/&lt;oracle&gt;</span>
+          </div>
+          <span class="badge badge-pass">RFC-6962 VERIFIABLE</span>
+        </div>
+        <div class="verifier-controls">
+          <select id="merkle-oracle-select" class="filter-input" aria-label="Select audited oracle to verify">
+            {"".join(verifier_options)}
+          </select>
+          <button id="merkle-verify-btn" class="copy-btn" type="button">Verify Inclusion Proof</button>
+        </div>
+        <pre id="merkle-proof-output" class="merkle-banner mono small">Select any frozen oracle above and click "Verify Inclusion Proof" to compute &amp; verify its O(log N) path against the Master Merkle Root.</pre>
+        <script id="merkle-tree-data" type="application/json">{merkle_client_payload}</script>
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <div>
             <h3>Master Merkle Tree Provenance ({bundle['merkle']['leaf_count']} Leaves)</h3>
             <span class="muted small">Algorithm: {esc(bundle['merkle']['algorithm'])}</span>
           </div>
@@ -459,6 +507,7 @@ def render_oracle_registry_panel(bundle: dict[str, Any]) -> str:
           <table>
             <thead>
               <tr>
+                <th>Idx</th>
                 <th>Kind</th>
                 <th>Repository</th>
                 <th>Artifact Path</th>
@@ -514,11 +563,14 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
             f"||r||={_fmt_num(fsi.get('residual_inf'))}"
         )
     if eid == "northstar-mat":
-        parts = []
-        for k, v in checks.items():
-            if isinstance(v, dict):
-                parts.append(f"{k}: {'PASS' if v.get('passed') else 'FAIL'}")
-        return "; ".join(parts) if parts else "Loaded & verified"
+        ew = checks.get("nacl_ewald_madelung", {})
+        neb = checks.get("li_cineb_barrier", {})
+        ch = checks.get("cahn_hilliard_step", {})
+        return (
+            f"NaCl Ewald M={_fmt_num(ew.get('madelung'))} (err={_fmt_num(ew.get('abs_err'))}); "
+            f"LLZO CI-NEB Ea={_fmt_num(neb.get('barrier_eV'))} eV; "
+            f"Cahn-Hilliard ({ch.get('grid')}) mass_drift={_fmt_num(ch.get('mass_drift'))}"
+        )
     if eid == "northstar-kernel":
         fp16 = checks.get("fp16_matmul", {})
         awq = checks.get("awq_int4_g128_matmul", {})
@@ -536,6 +588,17 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
             f"Lyapunov UNSAT ({lyap.get('leaf_count')} leaves, max_sup={_fmt_num(lyap.get('max_sup_vdot'))}); "
             f"k-Induction k={kind.get('k')} ({kind.get('base_drat_steps')}+{kind.get('step_drat_steps')} DRAT steps)"
         )
+    if eid == "northstar-quantum":
+        ghz = checks.get("ghz_statevec", {})
+        stab = checks.get("stabilizer_1024", {})
+        vqe = checks.get("vqe_h2", {})
+        qec = checks.get("surface_code_qec", {})
+        return (
+            f"GHZ {ghz.get('n_qubits', 16)}q ||norm-1||={_fmt_num(ghz.get('norm_err'))}; "
+            f"{stab.get('n_qubits', 1024)}q Stabilizer parity_ok={stab.get('parity_ok')}; "
+            f"VQE H2 E={_fmt_num(vqe.get('energy_ha'))} Ha (err={_fmt_num(vqe.get('err_ha'))}); "
+            f"QEC d={qec.get('distance', 5)} recovery={_fmt_num(qec.get('codespace_recovery_rate'))}"
+        )
     return "Verified"
 
 
@@ -546,7 +609,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v2.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v3.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -555,39 +618,41 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
     cd = rt.get("co_design_summary", {})
     status_cls = "badge-pass" if rt.get("overall_status") == "PASS" else "badge-fail"
 
-    # Build inline SVG 5-stage pipeline diagram
-    svg_nodes: list[str] = [
-        '<svg class="bar-svg" viewBox="0 0 920 130" role="img" aria-label="AI Data-Center Co-Design 5-Engine Pipeline">'
-    ]
-    box_w = 160
-    gap = 24
+    # Build inline SVG 6-stage pipeline diagram
+    n_eng = max(len(engines), 1)
+    box_w = 158
+    gap = 22
     start_x = 12
+    svg_w = start_x * 2 + n_eng * box_w + max(0, n_eng - 1) * gap
+    svg_nodes: list[str] = [
+        f'<svg class="bar-svg" viewBox="0 0 {svg_w} 130" role="img" aria-label="AI Data-Center and Quantum Co-Design 6-Engine Pipeline">'
+    ]
     for idx, eng in enumerate(engines):
         x = start_x + idx * (box_w + gap)
         eid = eng.get("engine_id", "")
         accent = ACCENT_BY_REPO.get(eid, "#38bdf8")
         st = str(eng.get("status", "pending")).upper()
         st_color = "#10b981" if st == "PASS" else ("#f59e0b" if st == "PENDING" else "#ef4444")
-        ver_str = f"v{eng.get('version')} / ABI v{eng.get('abi_version')}" if eng.get("loaded") else "Pending v5 .so"
+        ver_str = f"v{eng.get('version')} / ABI v{eng.get('abi_version')}" if eng.get("loaded") else "Pending .so"
         ms_str = f"{eng.get('elapsed_ms', 0.0):.2f} ms" if eng.get("loaded") else "auto-detect"
 
         svg_nodes.append(
             f'  <rect x="{x}" y="14" width="{box_w}" height="100" rx="10" fill="#182236" stroke="{esc(accent)}" stroke-width="2"/>'
         )
         svg_nodes.append(
-            f'  <text x="{x + 12}" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE {eng.get("stage", idx + 1)}</text>'
+            f'  <text x="{x + 11}" y="36" fill="#93a4bf" font-size="10" font-weight="700">STAGE {eng.get("stage", idx + 1)}</text>'
         )
         svg_nodes.append(
-            f'  <text x="{x + box_w - 12}" y="36" text-anchor="end" fill="{st_color}" font-size="10" font-weight="700">{esc(st)}</text>'
+            f'  <text x="{x + box_w - 11}" y="36" text-anchor="end" fill="{st_color}" font-size="10" font-weight="700">{esc(st)}</text>'
         )
         svg_nodes.append(
-            f'  <text x="{x + 12}" y="58" fill="#e6edf7" font-size="13" font-weight="700">{esc(eng.get("name", eid))}</text>'
+            f'  <text x="{x + 11}" y="58" fill="#e6edf7" font-size="12.5" font-weight="700">{esc(eng.get("name", eid))}</text>'
         )
         svg_nodes.append(
-            f'  <text x="{x + 12}" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">{esc(ver_str)}</text>'
+            f'  <text x="{x + 11}" y="78" fill="#cbd5e1" font-size="11" font-family="monospace">{esc(ver_str)}</text>'
         )
         svg_nodes.append(
-            f'  <text x="{x + 12}" y="98" fill="{esc(accent)}" font-size="11" font-weight="700" font-family="monospace">{esc(ms_str)}</text>'
+            f'  <text x="{x + 11}" y="98" fill="{esc(accent)}" font-size="11" font-weight="700" font-family="monospace">{esc(ms_str)}</text>'
         )
         if idx < len(engines) - 1:
             ax1 = x + box_w + 3
@@ -632,12 +697,15 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
             """
         )
 
+    q_status = str(cd.get("quantum_status", "pending")).upper()
+    q_val = f"{cd.get('quantum_checks_passed', 0)}/4 PASS" if q_status == "PASS" else q_status
+
     return f"""
     <section id="panel-codesign" class="tab-panel" role="tabpanel">
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime — AI Data-Center Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime — 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -664,6 +732,11 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">MG ||r||={_fmt_num(cd.get('cae_thermal_residual_inf'))} | FSI w={_fmt_num(cd.get('cae_fsi_max_deflection_um'))} &mu;m</div>
         </div>
         <div class="mini-kpi">
+          <div class="stat-label">Solid-State BESS Materials</div>
+          <div class="mini-kpi-val" style="color:#fb7185">M={_fmt_num(cd.get('mat_ewald_madelung'))} &bull; Ea={_fmt_num(cd.get('mat_cineb_barrier_eV'))} eV</div>
+          <div class="muted tiny mono">Status: {esc(str(cd.get('mat_status', 'pending')).upper())}</div>
+        </div>
+        <div class="mini-kpi">
           <div class="stat-label">LLM Inference Microkernels</div>
           <div class="mini-kpi-val" style="color:#38bdf8">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} err</div>
           <div class="muted tiny mono">AWQ {_fmt_num(cd.get('kernel_awq_max_err'))} | Stream {_fmt_num(cd.get('kernel_streaming_max_err'))}</div>
@@ -673,11 +746,16 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_certification_rate_pct'))}% Certified</div>
           <div class="muted tiny mono">Lyapunov sup={_fmt_num(cd.get('verify_lyapunov_max_sup'))} | {cd.get('verify_kinduction_drat_steps', 0)} DRAT steps</div>
         </div>
+        <div class="mini-kpi">
+          <div class="stat-label">Quantum Simulation &amp; QEC</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)}</div>
+          <div class="muted tiny mono">GHZ &bull; 1024-Qubit Stabilizer &bull; VQE H2 &bull; QEC</div>
+        </div>
       </div>
 
       <div class="panel-box">
         <div class="box-header">
-          <h3>Single-Process Multi-Engine C ABI Execution Flow</h3>
+          <h3>Single-Process 6-Engine C ABI Execution Flow</h3>
           <span class="muted small">Direct ctypes calls to compiled .so shared libraries (zero pip deps)</span>
         </div>
         {pipeline_svg}
@@ -686,7 +764,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v2.json</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v3.json</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -726,6 +804,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
         ("northstar-grid", "NorthStar-Grid"),
         ("northstar-verify", "NorthStar-Verify"),
         ("northstar-mat", "NorthStar-Mat"),
+        ("northstar-quantum", "NorthStar-Quantum"),
         ("oracles", "Oracle Registry"),
     ]
     tab_buttons = "\n".join(
@@ -1058,6 +1137,14 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       color: var(--accent);
       font-size: 0.84rem;
       word-break: break-all;
+      white-space: pre-wrap;
+    }}
+    .verifier-controls {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
     }}
     footer {{
       margin-top: 28px;
@@ -1104,7 +1191,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
         <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
-        <div class="kpi-sub">Kernel, CAE, Grid, Verify, Mat</div>
+        <div class="kpi-sub">Kernel, CAE, Grid, Verify, Mat, Quantum ({s.get('repos_pending', 0)} pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>
@@ -1127,7 +1214,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
           <span>{esc(mroot_short)}</span>
           <span>Copy</span>
         </button>
-        <div class="kpi-sub">SHA-256 over oracles + results + C-ABI</div>
+        <div class="kpi-sub">RFC-6962 SHA-256 (O(log N) proofs)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Hardware Profile</div>
@@ -1213,6 +1300,101 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             const hay = tr.getAttribute('data-search') || '';
             tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
           }});
+        }});
+      }}
+
+      // RFC-6962 O(log N) Merkle Inclusion Verifier (Zero-CDN)
+      const verifyBtn = document.getElementById('merkle-verify-btn');
+      const selectEl = document.getElementById('merkle-oracle-select');
+      const outputEl = document.getElementById('merkle-proof-output');
+      const treeDataEl = document.getElementById('merkle-tree-data');
+
+      function hexToBytes(hex) {{
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) {{
+          out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+        }}
+        return out;
+      }}
+      function bytesToHex(buf) {{
+        return Array.from(new Uint8Array(buf)).map(function (b) {{
+          return b.toString(16).padStart(2, '0');
+        }}).join('');
+      }}
+      async function sha256Node(leftBytes, rightBytes) {{
+        const buf = new Uint8Array(1 + leftBytes.length + rightBytes.length);
+        buf[0] = 0x01;
+        buf.set(leftBytes, 1);
+        buf.set(rightBytes, 1 + leftBytes.length);
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return new Uint8Array(digest);
+      }}
+
+      async function verifyLocally(treeData, leafIndex) {{
+        let level = treeData.leaf_hashes.map(hexToBytes);
+        const proofPath = [];
+        let idx = leafIndex;
+        while (level.length > 1) {{
+          if (level.length % 2 === 1) level.push(level[level.length - 1]);
+          const isLeft = (idx % 2 === 0);
+          const sib = isLeft ? level[idx + 1] : level[idx - 1];
+          proofPath.push({{ position: isLeft ? 'right' : 'left', hash: bytesToHex(sib) }});
+          const next = [];
+          for (let i = 0; i < level.length; i += 2) {{
+            next.push(await sha256Node(level[i], level[i + 1]));
+          }}
+          level = next;
+          idx = Math.floor(idx / 2);
+        }}
+        let cur = hexToBytes(treeData.leaf_hashes[leafIndex]);
+        for (let i = 0; i < proofPath.length; i++) {{
+          const sib = hexToBytes(proofPath[i].hash);
+          cur = proofPath[i].position === 'left' ? await sha256Node(sib, cur) : await sha256Node(cur, sib);
+        }}
+        const computedRoot = bytesToHex(cur);
+        return {{
+          leaf_index: leafIndex,
+          tree_size: treeData.tree_size,
+          leaf_hash: treeData.leaf_hashes[leafIndex],
+          proof_length: proofPath.length,
+          proof_path: proofPath,
+          computed_root: computedRoot,
+          expected_root: treeData.merkle_root,
+          verified: computedRoot === treeData.merkle_root
+        }};
+      }}
+
+      if (verifyBtn && selectEl && outputEl && treeDataEl) {{
+        const treeData = JSON.parse(treeDataEl.textContent || '{{}}');
+        verifyBtn.addEventListener('click', async function () {{
+          const opt = selectEl.options[selectEl.selectedIndex];
+          if (!opt) return;
+          const leafIdx = parseInt(opt.value, 10);
+          const repo = opt.getAttribute('data-repo');
+          const base = opt.getAttribute('data-base');
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/proof/' + encodeURIComponent(repo) + '/' + encodeURIComponent(base));
+              if (resp.ok) res = await resp.json();
+            }}
+            if (!res && window.crypto && window.crypto.subtle) {{
+              res = await verifyLocally(treeData, leafIdx);
+            }}
+            if (res) {{
+              const lines = [
+                'VERIFICATION: ' + (res.verified ? 'PASS (RFC-6962 Root Match)' : 'FAIL'),
+                'Oracle      : ' + repo + ' / ' + base + ' (leaf #' + res.leaf_index + ' of ' + res.tree_size + ')',
+                'Leaf Hash   : ' + res.leaf_hash,
+                'Proof Hops  : ' + res.proof_length + ' (O(log N))',
+                'Merkle Root : ' + (res.merkle_root || res.expected_root),
+                'Proof Path  : ' + JSON.stringify(res.proof_path)
+              ];
+              outputEl.textContent = lines.join('\\n');
+            }}
+          }} catch (err) {{
+            outputEl.textContent = 'Verification error: ' + String(err);
+          }}
         }});
       }}
     }})();

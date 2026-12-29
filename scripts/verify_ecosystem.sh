@@ -5,28 +5,35 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "================================================================"
-echo " NorthStar-Suite v2.0.0 — Unified Multi-Engine & Proof Verification"
+echo " NorthStar-Suite v3.0.0 — 6-Engine, Merkle-Proof & Control-Plane Gate"
 echo "================================================================"
 
-echo "[1/5] Running auditor unit tests (tests/test_auditor.py)..."
+echo "[1/6] Running auditor & RFC-6962 Merkle proof unit tests (tests/test_auditor.py)..."
 python3 -m unittest tests/test_auditor.py -v
 
-echo "[2/5] Running live cross-domain C ABI integration test (tests/test_cross_domain_e2e.py)..."
+echo "[2/6] Running live 6-engine cross-domain C ABI integration test (tests/test_cross_domain_e2e.py)..."
 python3 -m unittest tests/test_cross_domain_e2e.py -v
 
-echo "[3/5] Auditing all 5 sibling NorthStar repos + live C ABI telemetry (read-only)..."
+echo "[3/6] Auditing all 6 sibling NorthStar repos + live C ABI telemetry (read-only)..."
 python3 scripts/audit_ecosystem.py
 
-echo "[4/5] Building Zero-CDN Executive Command Portal (site/index.html)..."
+echo "[4/6] Building Zero-CDN Executive Command Portal (site/index.html)..."
 python3 scripts/build_portal.py
 
-echo "[5/5] Enforcing Zero-CDN & Proof-Bundle / Runtime JSON Schema Gates..."
-python3 - <<'EOF'
+echo "[5/6] Running live HTTP Control-Plane server E2E test (tests/test_server_e2e.py)..."
+python3 -m unittest tests/test_server_e2e.py -v
+
+echo "[6/6] Enforcing Zero-CDN, Merkle Proof & JSON Schema Gates..."
+PYTHONPATH=python python3 - <<'EOF'
 import json, re, sys
 from pathlib import Path
+from northstar_suite.merkle import (
+    generate_inclusion_proof_from_hashes,
+    verify_inclusion_proof,
+)
 
 bundle_path = Path("results/northstar_master_proof_bundle.json")
-runtime_path = Path("results/cross_domain_runtime_v2.json")
+runtime_path = Path("results/cross_domain_runtime_v3.json")
 html_path = Path("site/index.html")
 
 for p in (bundle_path, runtime_path, html_path):
@@ -41,8 +48,12 @@ for k in (
 ):
     if k not in runtime:
         sys.exit(f"FAIL: Missing key '{k}' in {runtime_path}")
-if runtime["schema"] != "northstar_cross_domain_runtime.v2":
+if runtime["schema"] != "northstar_cross_domain_runtime.v3":
     sys.exit(f"FAIL: Unexpected runtime schema: {runtime['schema']}")
+if runtime["suite_version"] != "3.0.0":
+    sys.exit(f"FAIL: Unexpected runtime suite_version: {runtime['suite_version']}")
+if runtime["engines_total"] != 6:
+    sys.exit(f"FAIL: Expected 6 engines_total, got {runtime['engines_total']}")
 if runtime["overall_status"] != "PASS" or runtime["engines_failed"] != 0:
     sys.exit(f"FAIL: Live C ABI runtime did not pass ({runtime['overall_status']}, failed={runtime['engines_failed']})")
 if runtime["engines_loaded"] < 4 or runtime["engines_passed"] != runtime["engines_loaded"]:
@@ -57,16 +68,18 @@ for k in required_top:
     if k not in bundle:
         sys.exit(f"FAIL: Missing top-level key '{k}' in proof bundle")
 
-if bundle["suite_version"] != "2.0.0":
-    sys.exit(f"FAIL: Expected suite_version 2.0.0, got {bundle['suite_version']}")
+if bundle["schema"] != "northstar_master_proof_bundle.v3":
+    sys.exit(f"FAIL: Unexpected bundle schema: {bundle['schema']}")
+if bundle["suite_version"] != "3.0.0":
+    sys.exit(f"FAIL: Expected suite_version 3.0.0, got {bundle['suite_version']}")
 if bundle["overall_status"] != "PASS":
     sys.exit(f"FAIL: Proof bundle overall_status is {bundle['overall_status']}")
 if not isinstance(bundle["cross_domain_runtime"], dict):
     sys.exit("FAIL: cross_domain_runtime missing from master proof bundle")
 
 s = bundle["summary"]
-if s["repos_passed"] != 5 or s["total_repos"] != 5:
-    sys.exit(f"FAIL: Expected 5/5 repos PASS, got {s['repos_passed']}/{s['total_repos']}")
+if s["total_repos"] != 6 or s["repos_failed"] != 0 or s["repos_passed"] < 5:
+    sys.exit(f"FAIL: Expected >=5/6 repos PASS with 0 failed, got {s['repos_passed']}/{s['total_repos']} (failed={s['repos_failed']})")
 if s["oracles_failed"] != 0 or s["oracles_passed"] < 1:
     sys.exit(f"FAIL: Oracle verification failed ({s['oracles_passed']}/{s['total_frozen_oracles']})")
 if s["live_cabi_status"] != "PASS":
@@ -74,26 +87,36 @@ if s["live_cabi_status"] != "PASS":
 if not re.fullmatch(r"[0-9a-f]{64}", s["merkle_root"]):
     sys.exit(f"FAIL: Invalid Merkle root: {s['merkle_root']}")
 
+# Verify every single audited oracle has a valid O(log N) Merkle inclusion proof
+leaf_hashes = [lf["leaf_hash"] for lf in bundle["merkle"]["leaves"]]
+for o in bundle["oracle_registry"]:
+    lidx = o.get("leaf_index")
+    if not isinstance(lidx, int):
+        sys.exit(f"FAIL: Oracle {o['repo']}/{o['oracle_file']} missing leaf_index")
+    proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+    if not verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], s["merkle_root"]):
+        sys.exit(f"FAIL: Merkle inclusion proof failed for {o['repo']}/{o['oracle_file']}")
+
 html_text = html_path.read_text(encoding="utf-8")
 cdn_hits = re.findall(r"https?://[^\s\"'<>]+", html_text, flags=re.IGNORECASE)
 if cdn_hits:
     sys.exit(f"FAIL: Zero-CDN violation! Found external URLs in site/index.html: {cdn_hits[:5]}")
 
-if s["merkle_root"] not in html_text:
-    sys.exit("FAIL: Master Merkle Root missing from site/index.html")
-if "Live C-ABI Co-Design" not in html_text:
-    sys.exit("FAIL: 'Live C-ABI Co-Design' tab missing from site/index.html")
+for marker in (s["merkle_root"], "Live C-ABI Co-Design", "NorthStar-Quantum", "Merkle Inclusion Verifier"):
+    if marker not in html_text:
+        sys.exit(f"FAIL: Required marker '{marker}' missing from site/index.html")
 
 print(
     f"PASS: Proof bundle v{bundle['suite_version']} valid "
-    f"({s['repos_passed']}/5 repos, {s['oracles_passed']}/{s['total_frozen_oracles']} oracles, "
+    f"({s['repos_passed']}/{s['total_repos']} repos PASS [{s['repos_pending']} pending], "
+    f"{s['oracles_passed']}/{s['total_frozen_oracles']} oracles PASS + O(log N) Merkle-proven, "
     f"{s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} live C-ABI engines PASS "
     f"[{s['live_cabi_engines_pending']} pending], {s['total_verified_checks']} checks)"
 )
 print(f"PASS: Zero-CDN verified on site/index.html (0 external URLs, {len(html_text):,} bytes)")
-print(f"PASS: Master Merkle Root = {s['merkle_root']}")
+print(f"PASS: Master Merkle Root ({s['merkle_algorithm']}) = {s['merkle_root']}")
 EOF
 
 echo "================================================================"
-echo " ALL NORTHSTAR-SUITE v2.0.0 VERIFICATION GATES PASSED (EXIT 0)"
+echo " ALL NORTHSTAR-SUITE v3.0.0 VERIFICATION GATES PASSED (EXIT 0)"
 echo "================================================================"

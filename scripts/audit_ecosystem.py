@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v2.0.0 — Dynamic Cross-Repo Cryptographic Proof-Bundle Auditor.
+NorthStar-Suite v3.0.0 — Dynamic 6-Repo Cryptographic Proof-Bundle Auditor.
 
 Pure Python 3.12 stdlib. Strictly READ-ONLY on sibling NorthStar repositories.
 Dynamically discovers all ORACLE*.sha256 manifests and verified results/*.json
-files across northstar-{kernel,cae,grid,verify,mat}, ingests live C ABI runtime
-telemetry from results/cross_domain_runtime_v2.json, runs `sha256sum -c` on
-every frozen oracle manifest, extracts real measured metrics, computes a
-deterministic SHA-256 Merkle Root, and emits:
+files across northstar-{kernel,cae,grid,verify,mat,quantum}, ingests live C ABI
+runtime telemetry from results/cross_domain_runtime_v3.json, runs `sha256sum -c`
+on every frozen oracle manifest, extracts real measured metrics, computes an
+RFC-6962 domain-separated SHA-256 Binary Merkle Tree with verifiable leaf_index
+for every frozen oracle, and emits:
     results/northstar_master_proof_bundle.json
 
-Exits non-zero if ANY frozen oracle or live C ABI engine fails verification.
+Exits non-zero if ANY audited frozen oracle or live C ABI engine fails verification.
 """
 
 from __future__ import annotations
@@ -25,6 +26,15 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+_SUITE_ROOT = Path(__file__).resolve().parent.parent
+if str(_SUITE_ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(_SUITE_ROOT / "python"))
+
+from northstar_suite.merkle import (  # noqa: E402
+    build_merkle_tree,
+    canonicalize_leaf_records,
+)
 
 
 REPO_SPECS = [
@@ -57,6 +67,13 @@ REPO_SPECS = [
         "name": "NorthStar-Mat",
         "domain": "Molecular Dynamics, MLIP, Ewald & Materials Design",
         "result_patterns": ["mat_v*_results.json"],
+    },
+    {
+        "id": "northstar-quantum",
+        "name": "NorthStar-Quantum",
+        "domain": "Quantum Statevector, 1024-Qubit Stabilizer, VQE & Surface-Code QEC",
+        "result_patterns": ["quantum_v*_results.json"],
+        "optional_pending": True,
     },
 ]
 
@@ -1245,59 +1262,67 @@ def extract_mat_metrics(loaded: list[tuple[str, dict[str, Any]]]) -> dict[str, A
     }
 
 
+def extract_quantum_metrics(loaded: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    speedups: list[dict[str, Any]] = []
+    precision_rows: list[dict[str, Any]] = []
+    highlights: list[dict[str, Any]] = []
+    checks = 0
+    hardware: dict[str, Any] = {}
+    gpu_measured = False
+
+    known: set[str] = set()
+    for fname, data in loaded:
+        if "hardware" in data and isinstance(data["hardware"], dict):
+            hardware = data["hardware"]
+        gpu_measured = gpu_measured or bool(data.get("gpu_measured", False))
+        checks += _extract_generic_v4_plus(fname, data, known, speedups, precision_rows, highlights)
+
+    if speedups:
+        top = max(speedups, key=lambda x: x["speedup_x"])
+        highlights.insert(
+            0,
+            {
+                "label": "Peak Verified Speedup",
+                "value": f"{top['speedup_x']}x ({top['label']})",
+                "source_file": top["source_file"],
+            },
+        )
+    if loaded:
+        highlights.append(
+            {
+                "label": "Verified Quantum Checks",
+                "value": f"{checks} oracle-verified quantum checks",
+                "source_file": "quantum_v1..latest",
+            }
+        )
+
+    return {
+        "speedups": speedups,
+        "precision_rows": precision_rows,
+        "highlights": highlights,
+        "verified_checks_count": checks,
+        "hardware": hardware,
+        "gpu_measured": gpu_measured,
+    }
+
+
 EXTRACTORS = {
     "northstar-kernel": extract_kernel_metrics,
     "northstar-cae": extract_cae_metrics,
     "northstar-grid": extract_grid_metrics,
     "northstar-verify": extract_verify_metrics,
     "northstar-mat": extract_mat_metrics,
+    "northstar-quantum": extract_quantum_metrics,
 }
 
 
 def compute_merkle_tree(leaves: list[dict[str, str]]) -> dict[str, Any]:
     """
-    Compute a deterministic binary SHA-256 Merkle root over canonical leaf records.
-    Each leaf dict must contain: kind, repo, path, sha256.
+    Compute a deterministic RFC-6962 domain-separated binary SHA-256 Merkle tree
+    over canonical leaf records. Each leaf dict must contain: kind, repo, path, sha256.
     """
-    canonical = sorted(
-        leaves,
-        key=lambda x: (x["kind"], x["repo"], x["path"], x["sha256"]),
-    )
-
-    leaf_records: list[dict[str, str]] = []
-    level: list[bytes] = []
-    for item in canonical:
-        descriptor = f"leaf:{item['kind']}:{item['repo']}:{item['path']}:{item['sha256']}"
-        digest = hashlib.sha256(descriptor.encode("utf-8")).digest()
-        level.append(digest)
-        leaf_records.append(
-            {
-                "kind": item["kind"],
-                "repo": item["repo"],
-                "path": item["path"],
-                "sha256": item["sha256"],
-                "leaf_hash": digest.hex(),
-            }
-        )
-
-    if not level:
-        root_hex = hashlib.sha256(b"empty").hexdigest()
-    else:
-        while len(level) > 1:
-            if len(level) % 2 == 1:
-                level.append(level[-1])
-            next_level: list[bytes] = []
-            for i in range(0, len(level), 2):
-                next_level.append(hashlib.sha256(b"node:" + level[i] + level[i + 1]).digest())
-            level = next_level
-        root_hex = level[0].hex()
-
-    return {
-        "algorithm": "SHA-256-Binary-Merkle-v1",
-        "leaf_count": len(leaf_records),
-        "merkle_root": root_hex,
-        "leaves": leaf_records,
-    }
+    canonical = canonicalize_leaf_records(leaves)
+    return build_merkle_tree(canonical)
 
 
 def audit_ecosystem(
@@ -1324,7 +1349,37 @@ def audit_ecosystem(
     for spec in specs:
         repo_id = spec["id"]
         repo_dir = base_dir / repo_id
+        optional_pending = bool(spec.get("optional_pending", False))
+
         if not repo_dir.is_dir():
+            if optional_pending:
+                repos_report.append(
+                    {
+                        "id": repo_id,
+                        "name": spec["name"],
+                        "domain": spec["domain"],
+                        "path": str(repo_dir),
+                        "exists": False,
+                        "status": "pending",
+                        "message": f"{spec['name']} repository not built yet; auto-detected gracefully.",
+                        "git": {"head": "PENDING", "head_short": "pending", "latest_tag": "pending", "branch": "pending", "clean": True, "dirty_count": 0},
+                        "oracle_manifests_count": 0,
+                        "oracles_total": 0,
+                        "oracles_passed": 0,
+                        "oracles_failed": 0,
+                        "oracles": [],
+                        "total_result_json_files_in_repo": 0,
+                        "ingested_result_artifacts": [],
+                        "metrics": {
+                            "speedups": [],
+                            "precision_rows": [],
+                            "highlights": [],
+                            "verified_checks_count": 0,
+                        },
+                    }
+                )
+                continue
+
             all_passed = False
             repos_report.append(
                 {
@@ -1335,8 +1390,44 @@ def audit_ecosystem(
                     "exists": False,
                     "status": "FAIL",
                     "error": f"Repository directory not found: {repo_dir}",
+                    "oracles_total": 0,
+                    "oracles_passed": 0,
+                    "oracles_failed": 0,
                     "oracles": [],
-                    "result_artifacts": [],
+                    "ingested_result_artifacts": [],
+                    "metrics": {
+                        "speedups": [],
+                        "precision_rows": [],
+                        "highlights": [],
+                        "verified_checks_count": 0,
+                    },
+                }
+            )
+            continue
+
+        manifests = discover_oracle_manifests(repo_dir)
+        if not manifests and optional_pending:
+            git_meta = get_git_metadata(repo_dir) if (repo_dir / ".git").exists() else {
+                "head": "PENDING", "head_short": "pending", "latest_tag": "pending",
+                "branch": "pending", "clean": True, "dirty_count": 0,
+            }
+            repos_report.append(
+                {
+                    "id": repo_id,
+                    "name": spec["name"],
+                    "domain": spec["domain"],
+                    "path": str(repo_dir),
+                    "exists": True,
+                    "status": "pending",
+                    "message": f"{spec['name']} ORACLE*.sha256 not sealed yet; auto-detected gracefully.",
+                    "git": git_meta,
+                    "oracle_manifests_count": 0,
+                    "oracles_total": 0,
+                    "oracles_passed": 0,
+                    "oracles_failed": 0,
+                    "oracles": [],
+                    "total_result_json_files_in_repo": 0,
+                    "ingested_result_artifacts": [],
                     "metrics": {
                         "speedups": [],
                         "precision_rows": [],
@@ -1348,7 +1439,6 @@ def audit_ecosystem(
             continue
 
         git_meta = get_git_metadata(repo_dir)
-        manifests = discover_oracle_manifests(repo_dir)
         repo_oracles: list[dict[str, Any]] = []
         if not manifests:
             all_passed = False
@@ -1455,7 +1545,7 @@ def audit_ecosystem(
             }
         )
 
-    # Ingest live Cross-Domain C ABI runtime telemetry (v2.0.0) if present
+    # Ingest live Cross-Domain C ABI runtime telemetry (v3.0.0) if present
     cross_domain_runtime: dict[str, Any] | None = None
     if runtime_json_path is not None and runtime_json_path.is_file():
         rt_hash = sha256_file(runtime_json_path)
@@ -1476,13 +1566,31 @@ def audit_ecosystem(
     hardware_profile["gpu_measured"] = any_gpu_measured
     merkle = compute_merkle_tree(merkle_inputs)
 
+    # Attach verifiable Merkle leaf_index & leaf_hash onto every audited frozen oracle
+    oracle_leaf_map: dict[tuple[str, str, str], tuple[int, str]] = {}
+    for lf in merkle["leaves"]:
+        if lf.get("kind") == "oracle":
+            key = (str(lf["repo"]), str(lf["path"]), str(lf["sha256"]))
+            oracle_leaf_map[key] = (int(lf["leaf_index"]), str(lf["leaf_hash"]))
+
+    for o in all_oracles:
+        key = (str(o["repo"]), str(o["oracle_file"]), str(o["actual_sha256"] or "MISSING"))
+        if key in oracle_leaf_map:
+            leaf_idx, leaf_hash = oracle_leaf_map[key]
+            o["leaf_index"] = leaf_idx
+            o["leaf_hash"] = leaf_hash
+
     total_oracles = len(all_oracles)
     passed_oracles = sum(1 for o in all_oracles if o["status"] == "PASS")
     failed_oracles = total_oracles - passed_oracles
 
+    repos_passed = sum(1 for r in repos_report if r["status"] == "PASS")
+    repos_pending = sum(1 for r in repos_report if r["status"] == "pending")
+    repos_failed = sum(1 for r in repos_report if r["status"] == "FAIL")
+
     bundle = {
-        "schema": "northstar_master_proof_bundle.v2",
-        "suite_version": "2.0.0",
+        "schema": "northstar_master_proof_bundle.v3",
+        "suite_version": "3.0.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "overall_status": "PASS" if all_passed else "FAIL",
         "measured_on_silicon": True,
@@ -1490,19 +1598,23 @@ def audit_ecosystem(
         "hardware": hardware_profile,
         "summary": {
             "total_repos": len(specs),
-            "repos_passed": sum(1 for r in repos_report if r["status"] == "PASS"),
+            "repos_passed": repos_passed,
+            "repos_pending": repos_pending,
+            "repos_failed": repos_failed,
             "total_frozen_oracles": total_oracles,
             "oracles_passed": passed_oracles,
             "oracles_failed": failed_oracles,
             "total_ingested_result_jsons": sum(len(r.get("ingested_result_artifacts", [])) for r in repos_report),
             "total_verified_checks": total_verified_checks,
+            "merkle_algorithm": merkle["algorithm"],
             "merkle_root": merkle["merkle_root"],
             "merkle_leaf_count": merkle["leaf_count"],
+            "merkle_tree_height": merkle["tree_height"],
             "live_cabi_status": cross_domain_runtime["overall_status"] if cross_domain_runtime else "NOT_RUN",
             "live_cabi_engines_loaded": int(cross_domain_runtime.get("engines_loaded", 0)) if cross_domain_runtime else 0,
             "live_cabi_engines_passed": int(cross_domain_runtime.get("engines_passed", 0)) if cross_domain_runtime else 0,
             "live_cabi_engines_pending": int(cross_domain_runtime.get("engines_pending", 0)) if cross_domain_runtime else 0,
-            "live_cabi_engines_total": int(cross_domain_runtime.get("engines_total", 5)) if cross_domain_runtime else 5,
+            "live_cabi_engines_total": int(cross_domain_runtime.get("engines_total", 6)) if cross_domain_runtime else 6,
             "live_cabi_pipeline_ms": float(cross_domain_runtime.get("total_pipeline_ms", 0.0)) if cross_domain_runtime else 0.0,
         },
         "merkle": merkle,
@@ -1515,18 +1627,22 @@ def audit_ecosystem(
 
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent
-    parser = argparse.ArgumentParser(description="NorthStar-Suite v2.0.0 Cross-Repo Cryptographic Proof-Bundle Auditor")
+    default_rt = suite_root / "results" / "cross_domain_runtime_v3.json"
+    if not default_rt.is_file() and (suite_root / "results" / "cross_domain_runtime_v2.json").is_file():
+        default_rt = suite_root / "results" / "cross_domain_runtime_v2.json"
+
+    parser = argparse.ArgumentParser(description="NorthStar-Suite v3.0.0 6-Repo Cryptographic Proof-Bundle Auditor")
     parser.add_argument(
         "--base-dir",
         type=Path,
         default=Path("/home/antigravity"),
-        help="Parent directory containing the 5 sibling northstar-* repositories",
+        help="Parent directory containing the 6 sibling northstar-* repositories",
     )
     parser.add_argument(
         "--runtime-json",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v2.json",
-        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v2.json)",
+        default=default_rt,
+        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v3.json)",
     )
     parser.add_argument(
         "--output",
@@ -1541,13 +1657,13 @@ def main(argv: list[str] | None = None) -> int:
     args.output.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
 
     s = bundle["summary"]
-    print(f"[NorthStar-Suite Auditor v2.0.0] Status: {bundle['overall_status']}")
-    print(f"  Repositories   : {s['repos_passed']}/{s['total_repos']} PASS")
+    print(f"[NorthStar-Suite Auditor v3.0.0] Status: {bundle['overall_status']}")
+    print(f"  Repositories   : {s['repos_passed']}/{s['total_repos']} PASS ({s['repos_pending']} pending, {s['repos_failed']} failed)")
     print(f"  Frozen Oracles : {s['oracles_passed']}/{s['total_frozen_oracles']} PASS ({s['oracles_failed']} FAIL)")
     print(f"  Live C-ABI     : {s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} loaded PASS ({s['live_cabi_engines_pending']} pending, {s['live_cabi_status']})")
     print(f"  Result JSONs   : {s['total_ingested_result_jsons']} ingested")
     print(f"  Verified Checks: {s['total_verified_checks']}")
-    print(f"  Merkle Root    : {s['merkle_root']}")
+    print(f"  Merkle Root    : {s['merkle_root']} ({s['merkle_algorithm']}, height={s['merkle_tree_height']})")
     print(f"  Written to     : {args.output}")
 
     if not ok:
