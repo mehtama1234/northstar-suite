@@ -30,6 +30,8 @@ from northstar_suite.runtime import run_co_design_pipeline  # noqa: E402
 
 class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
+        if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
+            self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
         out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v5.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 

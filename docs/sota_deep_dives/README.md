@@ -1,12 +1,12 @@
-# NorthStar SOTA Deep-Dive Library — Complete Master Index (39 Briefs · 16 Decks)
+# NorthStar SOTA Deep-Dive Library — Complete Master Index (63 Briefs · 47 Decks)
 
-Plain-English, zero-cliché, zero-unexplained-jargon engineering research briefs and interactive Zero-CDN keynote decks spanning all **7 physical engineering domains** plus **Unified Multi-Domain Co-Design & Tamper-Proof Receipts**. Every claim is grounded in 2024–2026 primary literature and hardware-verified local builds across the 8 NorthStar repositories (`measured_on_silicon: true`; unmodified third-party tools on `NorthStar-EDA`; frozen SHA-256 oracles + RFC-6962 Master Merkle Root on `NorthStar-Suite`).
+Plain-English, zero-cliché, zero-unexplained-jargon engineering research briefs and interactive Zero-CDN keynote decks spanning all **7 physical engineering domains**, **Unified Multi-Domain Co-Design & Tamper-Proof Receipts**, and **Domain 8: Verifiable AI Swarms & Proof-Carrying Control Plane (`verifiable-swarm-kit v15.0.0`)**. Every claim is grounded in 2024–2026 primary literature and verified local builds across the 9 NorthStar repositories (`measured_on_silicon: true` on the 7 physical solver repos; unmodified third-party tools on `NorthStar-EDA`; frozen SHA-256 oracles + RFC-6962 Master Merkle Root on `NorthStar-Suite`; 25 deterministic CI gates + exhaustive BFS model checking + `100%` AST security mutant-kill score on `verifiable-swarm-kit`).
 
 ---
 
-## Verified Ecosystem Summary (8 Repositories)
+## Verified Ecosystem Summary (9 Repositories)
 
-| # | Repository | Version | Scope & Locked Referees | Headline Verified Silicon Proof |
+| # | Repository | Version | Scope & Locked Referees | Headline Verified Proof |
 | :-: | :--- | :---: | :--- | :--- |
 | **1** | **`northstar-eda`** | `v15.0.0` | 28 solvers, 4 PDKs (NG45, ASAP7, Sky130, IHP `sg13g2`), Tier-A OpenSTA/KLayout/Magic/Netgen-LVS/Yosys | 103,303-cell 10-core RISC-V; Sky130 transistor GDSII (`5,651` MOSFETs) & `PicoRV32`; IHP `sg13g2` 6-tool flow |
 | **2** | **`northstar-kernel`** | `v21.0.0` | `v0–v54` (55 subsystems), frozen FP64 oracles, `94/94` SHA-256 receipt | `55.48 GF/s` Grouped MoE (`30.90×`); `24/24` bit-exact Speculative Tree-Attn; `26/26` odd-shape ASan+UBSan PASS |
@@ -15,18 +15,20 @@ Plain-English, zero-cliché, zero-unexplained-jargon engineering research briefs
 | **5** | **`northstar-verify`** | `v7.0.0` | `v0–v18`, 7 frozen FP64/logic oracles, C ABI v7 | Certified `QF_AUFLIA` (`7/7`); IEEE-754 affine `15.73×` / `61.81×` tighter with `0%` unsoundness; `20/20` gates |
 | **6** | **`northstar-mat`** | `v7.0.0` | `v0–v18`, 7 frozen FP64 oracles, C ABI v7 (10 symbols) | Graphene `5.3–11.8×` (`7.55×` class); Silicon $sp^3$ `3.1–4.2×` (`4.03×` class); RTD `T=1.0` / NDR `8.59×`; LBM `118 MLUPS` |
 | **7** | **`northstar-quantum`** | `v4.0.0` | `v0–v12`, 4 frozen FP64 oracles, `72/72` oracle tests, C ABI v4 | QML `6.78×`; Clifford+T `< 1e-6`; Lindblad `7.26e-12`; 1,024q stabilizer; 50q MPS (`0.088 ms`) |
-| **8** | **`northstar-suite`** | `v4.0.0` | 6 live C-ABI engines, `28/28` audited frozen oracles, RFC-6962 Master Merkle Root | `563.867 ms` end-to-end 6-engine pipeline (`6/6` PASS), `677` verified checks, 7-endpoint HTTP Control Plane |
+| **8** | **`northstar-suite`** | `v5.0.0` | 6 live C-ABI engines, `34/34` audited frozen oracles, RFC-6962 Master Merkle Root | `563.867 ms` end-to-end 6-engine pipeline (`6/6` PASS), `677` verified checks, 7-endpoint HTTP Control Plane |
+| **9** | **`verifiable-swarm-kit`** | `v15.0.0` | 92 stdlib modules, 44 synced guard engines, 31 formal invariants, 25 deterministic CI gates | `475/475` verifier & red-team tests PASS; exhaustive BFS model checker (`1,048` states, `0` counterexamples); `14/14` (`100%`) AST security mutant kill score |
 
 ---
 
-## Part I — New Suite Library (`northstar-suite/docs/`: 12 Briefs · 5 Decks)
+## Part I — Suite Library (`northstar-suite/docs/`: 15 Briefs · 6 Decks)
 
-### Flagship & Trend 6 Keynote Decks (`../keynote_decks/`)
-- **Flagship Master Keynote (17 Slides, All 8 Pillars, Zero-CDN Coffee & Cream):** [One Playbook, Eight Hard-Math Worlds](../keynote_decks/master_northstar_all7_visionary_keynote.html)
+### Flagship, Trend 6 & Domain 5–8 Keynote Decks (`../keynote_decks/`)
+- **Flagship Master Keynote (17 Slides, Zero-CDN Coffee & Cream):** [One Playbook, Eight Hard-Math Worlds](../keynote_decks/master_northstar_all7_visionary_keynote.html)
 - **Trend 6 Keynote (12 Slides, Zero-CDN Coffee & Cream):** [Unified Multi-Domain Co-Design & Tamper-Proof Engineering Receipts](../keynote_decks/trend6_unified_codesign_deck.html)
 - **Domain 5 Keynote (Zero-CDN):** [Multiphysics CAE & Coupled Conservation](../keynote_decks/domain5_multiphysics_cae_deck.html)
 - **Domain 6 Keynote (Zero-CDN):** [Materials, Batteries & The Lab-to-Factory Wall](../keynote_decks/domain6_materials_and_batteries_deck.html)
 - **Domain 7 Keynote (Zero-CDN):** [Quantum Simulation, Error Correction & Honest Limits](../keynote_decks/domain7_quantum_simulation_qec_deck.html)
+- **Domain 8 Keynote (16 Slides, Zero-CDN Coffee & Cream):** [Verifiable AI Swarms & Proof-Carrying Control Plane (`verifiable-swarm-kit v15.0.0`)](../keynote_decks/domain8_verifiable_ai_swarms_deck.html)
 
 ### Trend 6: Unified Multi-Domain Co-Design & Tamper-Proof Engineering Receipts
 - `U.1` [Why Siloed Engineering Tools Break on Modern Hardware](trend6_unified_codesign/u_1_why_siloed_tools_break_modern_hardware.md)
@@ -47,6 +49,11 @@ Plain-English, zero-cliché, zero-unexplained-jargon engineering research briefs
 - `Q.1` [Simulating Large Quantum Systems on Everyday CPUs](domain7_quantum_simulation_qec/q_1_simulating_large_quantum_systems_on_cpus.md)
 - `Q.2` [Fighting Noise — Error Correction, Open Systems & Gate Compression](domain7_quantum_simulation_qec/q_2_fighting_noise_qec_and_gate_compression.md)
 - `Q.3` [Where Quantum Actually Helps—and Where It Doesn't](domain7_quantum_simulation_qec/q_3_where_quantum_beats_classical_honestly.md)
+
+### Domain 8: Verifiable AI Swarms & Zero-Trust Autonomous Control Plane (`verifiable-swarm-kit v15.0.0`)
+- `S.1` [Proof-Carrying Autonomous Actions, Prompt Isolation & Self-Modification Confinement](domain8_verifiable_ai_swarms/s_1_autonomous_agents_and_proof_carrying_actions.md)
+- `S.2` [Byzantine Multi-Agent Consensus, GPU KV-Cache Isolation & Cryptographic Erasure](domain8_verifiable_ai_swarms/s_2_multi_agent_consensus_gpu_isolation_and_erasure.md)
+- `S.3` [Browser Computer-Use Guards, Agent-to-Agent Commerce Escrow & Cyber-Physical Simplex Safety Envelopes](domain8_verifiable_ai_swarms/s_3_browser_commerce_and_cyber_physical_simplex_safety.md)
 
 ---
 
@@ -94,3 +101,24 @@ Cross-referenced directly to sibling repository `../../../northstar-eda/docs/`:
   - `G.1` [Solving Nonlinear AC Optimal Power Flow in Milliseconds](../../../northstar-eda/docs/sota_deep_dives/domain4_power_grids/g_1_nonlinear_ac_opf_milliseconds.md)
   - `G.2` [N-1 Contingency Safety & Audited Verification](../../../northstar-eda/docs/sota_deep_dives/domain4_power_grids/g_2_n1_contingency_safety_and_verification.md)
   - `G.3` [Unit Commitment, AI Data Centers & The Utility Deployment Wall](../../../northstar-eda/docs/sota_deep_dives/domain4_power_grids/g_3_unit_commitment_and_utility_deployment.md)
+
+---
+
+## Part III — Verifiable AI Swarms Library (`verifiable-swarm-kit/docs/`: 21 Briefs · 30 Decks)
+
+Cross-referenced directly to sibling repository `../../../verifiable-swarm-kit/docs/`:
+
+- **Flagship & Interactive Suite Artifacts:**
+  - [Flagship Visionary Keynote (20 Slides, 100% Illustrated)](../../../verifiable-swarm-kit/docs/keynote_decks/flagship_visionary_keynote_verifiable_ai_swarms.html)
+  - [All-30-Decks Single-File Interactive Hub (`408` Slides)](../../../verifiable-swarm-kit/docs/keynote_decks/all_25_keynotes_interactive_hub.html)
+  - [Interactive Break-the-Swarm Live Exploit vs. Proof-Kernel Simulator (`14` Live Scenarios)](../../../verifiable-swarm-kit/docs/simulator/break_the_swarm_live_simulator.html)
+  - [Day-1 MCP / LangGraph Wiring & CISO 30-60-90 Day Rollout Playbooks](../../../verifiable-swarm-kit/docs/integration_playbooks/README.md)
+- **7 Autonomous Swarm Engineering Trends (`21` Deep-Dive Briefs · `28` Trend & Subtrend Decks):**
+  - **Trend 1 — Stopping Hidden Instructions & Keeping Secrets Out of Prompts (`1.1–1.3`):** [Trend 1 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend1_prompt_injection_and_authority_isolation_deck.html) · [Master Swarm Index](../../../verifiable-swarm-kit/docs/sota_deep_dives/README.md)
+  - **Trend 2 — Controlling External Tools & Code That Writes Code (`2.1–2.3`):** [Trend 2 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend2_controlling_tools_and_code_that_writes_code_deck.html)
+  - **Trend 3 — Getting Multiple AI Agents to Agree Without Cheating (`3.1–3.3`):** [Trend 3 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend3_multi_agent_agreement_without_cheating_deck.html)
+  - **Trend 4 — Keeping Shared State Honest Across Crashes & Retries (`4.1–4.3`):** [Trend 4 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend4_keeping_shared_state_honest_across_crashes_deck.html)
+  - **Trend 5 — Isolating Shared GPUs, Models & Token Budgets (`5.1–5.3`):** [Trend 5 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend5_isolating_shared_gpus_models_and_budgets_deck.html)
+  - **Trend 6 — Proving Deletion, Privacy & Regulatory Compliance (`6.1–6.3`):** [Trend 6 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend6_proving_deletion_privacy_and_compliance_deck.html)
+  - **Trend 7 — Multimodal Browser Guards, Agent-to-Agent Commerce & Cyber-Physical Simplex Safety (`7.1–7.3`):** [Trend 7 Deck](../../../verifiable-swarm-kit/docs/keynote_decks/trend7_multimodal_browser_commerce_and_physical_safety_deck.html)
+
