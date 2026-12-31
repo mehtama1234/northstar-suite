@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend M.1 Keynote — From Slow Quantum Math to Fast Atomic &amp; Electronic Solvers</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 18px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.5px; color: var(--muted); max-width: 880px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 22px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 15px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 5px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(168, 87, 40, 0.10); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(252, 248, 240, 0.12); color: #F4CFA8; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 11.9px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 8px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 11px 15px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 12.8px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend M.1 Keynote</span>
+        <span class="brand-title">From Slow Quantum Math to Fast Atomic &amp; Electronic Solvers</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Erasing the 40-year fork between O(N^3) quantum DFT and fragile spring force fields">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 6 · Subtrend M.1 · Fast Atomic &amp; Electronic Solvers</span>
+            <h1 class="serif" style="margin-top:12px;">
+              Quantum DFT Waits Weeks.<br />
+              <span class="accent">Verified Vector &amp; MLIP Solvers Run in Milliseconds.</span>
+            </h1>
+            <p class="lead">
+              For forty years, materials engineering faced a painful fork: first-principles Density Functional Theory (<code>O(N^3)</code>) gave trusted quantum forces at supercomputer cost, while classical ball-and-spring models ran millions of times faster yet broke whenever chemical bonds stretched or polarized. Subtrend M.1 closes that fork—pairing equivariant atomic potentials and vector-aligned C++20 electronic kernels with frozen 64-bit conservation oracles.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-alert">O(N^3) Cubic DFT Scaling Wall</span>
+              <span class="tag tag-pass">209.2x AVX2 NVE Speedup (8,192 Atoms)</span>
+              <span class="tag tag-pass">10^-13 to 10^-16 FP64 Oracle Bounds</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Closing the 40-year materials speed versus accuracy fork">
+              <rect x="14" y="14" width="192" height="84" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="110" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9B2C2C">RAW KOHN-SHAM DFT</text>
+              <text x="110" y="54" text-anchor="middle" font-size="10" fill="#241914">O(N^3) matrix diagonalization</text>
+              <text x="110" y="71" text-anchor="middle" font-size="9.5" fill="#6B594B">2x box edge = 512x compute wait</text>
+              <text x="110" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">10,000-atom grain = weeks</text>
+
+              <rect x="224" y="14" width="192" height="84" rx="9" fill="#EFE0CE" stroke="#A85728" stroke-width="2" />
+              <text x="320" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A85728">BALL &amp; SPRING MODELS</text>
+              <text x="320" y="54" text-anchor="middle" font-size="10" fill="#241914">Fixed pairwise harmonic rules</text>
+              <text x="320" y="71" text-anchor="middle" font-size="9.5" fill="#6B594B">10^6x faster than raw DFT</text>
+              <text x="320" y="87" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">Breaks on bond stretch / charge</text>
+
+              <path d="M 110 100 V 124 H 215 V 140" fill="none" stroke="#241914" stroke-width="2" />
+              <path d="M 320 100 V 124 H 215 V 140" fill="none" stroke="#241914" stroke-width="2" />
+
+              <rect x="16" y="142" width="398" height="74" rx="10" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+              <text x="215" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#E9B88A">SUBTREND M.1 · FAST ATOMIC &amp; ELECTRONIC SOLVERS</text>
+              <text x="215" y="184" text-anchor="middle" font-size="10.1" fill="#FCF8F0">Equivariant MLIPs (MACE / UMA) + AVX2 SoA EAM, Smooth Ewald,</text>
+              <text x="215" y="201" text-anchor="middle" font-size="10.1" fill="#FCF8F0">Pulay-DIIS Quantum SCF &amp; 3D Tight-Binding Band Solvers</text>
+
+              <path d="M 215 218 V 234" stroke="#2E6B4E" stroke-width="2.2" />
+
+              <rect x="16" y="236" width="398" height="52" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="215" y="257" text-anchor="middle" font-size="10.6" font-weight="700" fill="#2E6B4E">NORTHSTAR-MAT v7.0.0 VERIFIED SILICON PROOF (4-CORE CPU)</text>
+              <text x="215" y="275" text-anchor="middle" font-size="9.8" fill="#241914">2.61 ms/step (8,192 atoms) · 11.77 ms Ewald · 7 SHA-256 FP64 Oracles</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>NorthStar-Mat v7.0.0 · 4-Core Intel Xeon AVX2+FMA CPU (gpu_measured: false)</span>
+          <span>Use Arrow Keys or Pills to Navigate · Press G for Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Two physical questions govern every battery, sorbent, solar cell, and chip">
+        <div>
+          <div class="kicker">The Physical &amp; Industrial Starting Line</div>
+          <h2 class="serif">Every Solid Material Reduces to Nuclear Forces and Electron Energy Highways</h2>
+          <p class="lead">
+            Before manufacturing a solid-state separator, a carbon-capture sponge, or a sub-5 nm transistor channel, R&amp;D teams must compute two foundational quantities across thousands of candidate crystal chemistries without burning months of supercomputer queue time.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 245" role="img" aria-label="Atomic force vectors and electronic band highways inside a crystal">
+              <rect x="12" y="14" width="200" height="216" rx="10" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.8" />
+              <text x="112" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A85728">1. INTERATOMIC FORCES F = -∇E</text>
+              <circle cx="72" cy="95" r="15" fill="#2A1D17" />
+              <text x="72" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">Li+</text>
+              <circle cx="152" cy="95" r="18" fill="#3B5566" />
+              <text x="152" y="99" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">S2-</text>
+              <circle cx="112" cy="158" r="16" fill="#2E6B4E" />
+              <text x="112" y="162" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">P5+</text>
+              <line x1="89" y1="95" x2="131" y2="95" stroke="#A85728" stroke-width="2.5" stroke-dasharray="4 3" />
+              <line x1="82" y1="110" x2="102" y2="142" stroke="#A85728" stroke-width="2.5" stroke-dasharray="4 3" />
+              <line x1="142" y1="112" x2="122" y2="142" stroke="#A85728" stroke-width="2.5" stroke-dasharray="4 3" />
+              <text x="112" y="196" text-anchor="middle" font-size="9.6" fill="#241914">Drives vibration, melting,</text>
+              <text x="112" y="212" text-anchor="middle" font-size="9.6" fill="#241914">stress &amp; ion diffusion movies</text>
+
+              <rect x="228" y="14" width="200" height="216" rx="10" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.8" />
+              <text x="328" y="36" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3B5566">2. ELECTRONIC BANDS E(k)</text>
+              <rect x="248" y="54" width="160" height="34" rx="5" fill="#E4ECEF" stroke="#3B5566" stroke-width="1.4" />
+              <text x="328" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3B5566">Conduction Band Highway</text>
+              <rect x="248" y="94" width="160" height="34" rx="4" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.2" stroke-dasharray="3 3" />
+              <text x="328" y="115" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">Forbidden Band Gap E_g</text>
+              <rect x="248" y="134" width="160" height="34" rx="5" fill="#2A1D17" />
+              <text x="328" y="155" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">Filled Valence Electron Sea</text>
+              <text x="328" y="196" text-anchor="middle" font-size="9.6" fill="#241914">Classifies metal, insulator,</text>
+              <text x="328" y="212" text-anchor="middle" font-size="9.6" fill="#241914">Dirac cone &amp; topological edge</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
+            <div class="card-white">
+              <h3>Why Industry Pays ~$200M+/yr for Physics Engines</h3>
+              <ul class="clean">
+                <li><strong>Enterprise Demand Is Proven:</strong> Listed pure-play leader <strong>Schrödinger</strong> posted <strong>$199.5M</strong> FY2025 software revenue (<strong>$255.9M</strong> total), confirming deep R&amp;D willingness to pay for trusted molecular and crystal physics.</li>
+                <li><strong>The Supercell Choke Point:</strong> Real defects, grain boundaries, and disordered battery cathodes span <code>2,000–10,000+</code> atoms—where cubic Kohn-Sham DFT stalls for weeks per trajectory.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>The Subtrend M.1 Engineering Mandate</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                Deliver <strong>10x–200x</strong> faster atomic force, long-range electrostatic, self-consistent field, and Brillouin-zone band calculations without sacrificing exact physical invariants (<code>F = -∇E</code>, Newton's Third Law, symplectic energy, and Madelung sums).
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2" data-sub="The O(N^3) cubic SCF charge-sloshing wall and infinite-range 1/r Ewald electrostatics">
+        <div>
+          <div class="kicker">Why Fast Physics Is Hard · Mathematical Walls 1 &amp; 2</div>
+          <h2 class="serif">Cubic Electron Self-Consistency &amp; Infinite-Range <code>1/r</code> Coulomb Tails</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 1 · Waiting &amp; Charge Sloshing</span>
+            <h3 style="margin-top:8px;">The Cubic Electron Loop &amp; SCF Oscillation</h3>
+            <ul class="clean">
+              <li>Every electron feels the repulsive cloud of every other electron simultaneously, forcing repeated dense matrix diagonalizations (<code>O(N^3)</code>).</li>
+              <li>In narrow-gap graphene ribbons and doped cathodes, naive linear mixing of old and new charge densities triggers long-wavelength <strong>charge sloshing</strong> across <code>300+</code> iterations.</li>
+              <li><strong>Pulay-DIIS</strong> solves a subspace residual minimization over prior density errors to jump straight to self-consistency in ~<code>21</code> iterations.</li>
+            </ul>
+          </div>
+
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 2 · Non-Truncatable 1/r Sums</span>
+            <h3 style="margin-top:8px;">Long-Range Ionic Electrostatics (3D Smooth Ewald)</h3>
+            <ul class="clean">
+              <li>In battery salts and MOFs, Coulomb energy <code>q_i q_j / r</code> decays slower than spherical shell volume grows (<code>4πr^2 dr</code>).</li>
+              <li>Chopping off Coulomb forces at any finite cutoff radius <code>r_c</code> injects severe dipole errors and wrong Madelung constants.</li>
+              <li><strong>3D Smooth Ewald</strong> splits <code>1/r = erfc(αr)/r + erf(αr)/r</code> into a short-range real sum plus a reciprocal Fourier wave sum minus self-energy.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 880 185" role="img" aria-label="Naive SCF oscillation versus Pulay-DIIS convergence and 3D Ewald decomposition">
+            <rect x="12" y="12" width="420" height="161" rx="9" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+            <text x="28" y="34" font-size="11" font-weight="700" fill="#9B2C2C">WALL 1: SCF RESIDUAL CONVERGENCE (AGNR-64 / CATHODE-48)</text>
+            <line x1="44" y1="145" x2="408" y2="145" stroke="#6B594B" stroke-width="1.4" />
+            <line x1="44" y1="48" x2="44" y2="145" stroke="#6B594B" stroke-width="1.4" />
+            <path d="M 48 62 Q 78 110 104 68 T 164 82 T 228 94 T 296 105 T 396 118" fill="none" stroke="#9B2C2C" stroke-width="2.2" />
+            <text x="275" y="76" font-size="10" font-weight="700" fill="#9B2C2C">Linear Mixing: 332 iters (sloshing)</text>
+            <path d="M 48 62 L 72 98 L 96 128 L 122 142" fill="none" stroke="#2E6B4E" stroke-width="2.8" />
+            <circle cx="122" cy="142" r="4.5" fill="#2E6B4E" />
+            <text x="134" y="138" font-size="10" font-weight="700" fill="#2E6B4E">Pulay-DIIS: 21 iters (15.8x–15.95x faster)</text>
+
+            <rect x="448" y="12" width="420" height="161" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+            <text x="466" y="34" font-size="11" font-weight="700" fill="#E9B88A">WALL 2: 3D SMOOTH EWALD EXACT SPLITTING OF 1/r</text>
+            <rect x="466" y="50" width="118" height="96" rx="7" fill="#3A2820" stroke="#E9B88A" stroke-width="1.3" />
+            <text x="525" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#FCF8F0">Real Space</text>
+            <text x="525" y="94" text-anchor="middle" font-size="9.5" fill="#E9B88A">erfc(αr) / r</text>
+            <text x="525" y="114" text-anchor="middle" font-size="9" fill="#D7C8B5">Rapid Gaussian</text>
+            <text x="525" y="128" text-anchor="middle" font-size="9" fill="#D7C8B5">neighbor decay</text>
+
+            <text x="598" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#E9B88A">+</text>
+
+            <rect x="612" y="50" width="118" height="96" rx="7" fill="#3A2820" stroke="#B8D4E3" stroke-width="1.3" />
+            <text x="671" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#FCF8F0">Wave Space</text>
+            <text x="671" y="94" text-anchor="middle" font-size="9.5" fill="#B8D4E3">4π/V Σ exp(-k^2/4α^2)</text>
+            <text x="671" y="114" text-anchor="middle" font-size="9" fill="#D7C8B5">SIMD structure</text>
+            <text x="671" y="128" text-anchor="middle" font-size="9" fill="#D7C8B5">factors S(k)</text>
+
+            <text x="742" y="102" text-anchor="middle" font-size="16" font-weight="700" fill="#E9B88A">−</text>
+
+            <rect x="754" y="50" width="98" height="96" rx="7" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.5" />
+            <text x="803" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">Self Term</text>
+            <text x="803" y="94" text-anchor="middle" font-size="9.5" fill="#241914">(α/√π) Σ q_i^2</text>
+            <text x="803" y="115" text-anchor="middle" font-size="9" font-weight="700" fill="#2E6B4E">NaCl err:</text>
+            <text x="803" y="129" text-anchor="middle" font-size="9" font-weight="700" fill="#2E6B4E">4.55e-10</text>
+          </svg>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4" data-sub="Many-body SE(3) rotational symmetry and CPU memory-bandwidth / Newton-III traps">
+        <div>
+          <div class="kicker">Why Fast Physics Is Hard · Hardware &amp; Symmetry Walls 3 &amp; 4</div>
+          <h2 class="serif">Many-Body <code>SE(3)</code> Equivariance &amp; Hardware Precision-vs-Speed Traps</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 250" role="img" aria-label="SE(3) many-body rotation equivariance and SoA AVX2 SIMD memory layout">
+              <rect x="12" y="12" width="416" height="104" rx="9" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+              <text x="26" y="33" font-size="10.4" font-weight="700" fill="#A85728">WALL 3 · MANY-BODY SE(3) ROTATIONAL EQUIVARIANCE</text>
+              <circle cx="80" cy="74" r="13" fill="#2A1D17" />
+              <circle cx="122" cy="56" r="9" fill="#3B5566" />
+              <circle cx="124" cy="92" r="9" fill="#3B5566" />
+              <line x1="92" y1="69" x2="114" y2="59" stroke="#241914" stroke-width="1.6" />
+              <line x1="92" y1="79" x2="115" y2="89" stroke="#241914" stroke-width="1.6" />
+              <line x1="80" y1="74" x2="46" y2="74" stroke="#2E6B4E" stroke-width="2.6" />
+              <text x="165" y="70" font-size="10" font-weight="700" fill="#241914">Rotate Crystal by R ∈ SO(3):</text>
+              <text x="165" y="87" font-size="9.6" fill="#2E6B4E">Energy E(R·X) = E(X) (Invariant)</text>
+              <text x="165" y="103" font-size="9.6" fill="#A85728">Forces F(R·X) = R·F(X) (Equivariant)</text>
+
+              <rect x="12" y="128" width="416" height="110" rx="9" fill="#2A1D17" stroke="#3B5566" stroke-width="1.8" />
+              <text x="26" y="150" font-size="10.4" font-weight="700" fill="#B8D4E3">WALL 4 · SoA 256-BIT AVX2 SIMD + NEWTON-III CONSERVATION</text>
+              <rect x="26" y="162" width="92" height="26" rx="4" fill="#2E6B4E" />
+              <text x="72" y="179" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">x0 | x1 | x2 | x3</text>
+              <rect x="126" y="162" width="92" height="26" rx="4" fill="#3B5566" />
+              <text x="172" y="179" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">y0 | y1 | y2 | y3</text>
+              <rect x="226" y="162" width="92" height="26" rx="4" fill="#A85728" />
+              <text x="272" y="179" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">z0 | z1 | z2 | z3</text>
+              <rect x="326" y="162" width="88" height="26" rx="4" fill="#443127" stroke="#E9B88A" />
+              <text x="370" y="179" text-anchor="middle" font-size="9.2" font-weight="700" fill="#E9B88A">4x FP64 FMA</text>
+              <text x="26" y="210" font-size="9.6" fill="#FCF8F0">Verlet Neighbor Skin + Thread-Private Reduction: f_ij = -f_ji</text>
+              <text x="26" y="226" font-size="9.5" fill="#E9B88A">Zero race conditions · Newton-III residual = 4.43e-15 (N=8,192)</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
+            <div class="card-white">
+              <h3>Wall 3: Local Crowd Density Changes Bond Strength</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                In metals and covalent solids, the force between atoms A and B shifts when neighbors C and D crowd around A. Capturing this many-body environment—whether via Embedded-Atom Method (<code>EAM</code>) electron density <code>F(Σρ)</code> or equivariant tensor-product GNNs (<code>MACE</code>)—demands exact 3D rotational symmetry so rotated crystals never change energy.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Wall 4: Memory Stalls &amp; Runaway Energy Drift</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                Scalar <code>O(N^2)</code> loops starve modern CPUs waiting on unaligned RAM fetches. Yet careless float32 shortcuts or non-conservative direct-force neural heads break <code>f_AB = -f_BA</code>, pumping phantom heat into molecular dynamics until simulated crystals explode.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024–2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. SOTA 2024–2026" data-sub="MACE, MatterGen, Meta FAIR UMA, OpenDAC 2025, and CuspAI MaGe">
+        <div>
+          <div class="kicker">2024–2026 SOTA Research Landscape</div>
+          <h2 class="serif">Universal Atomic Foundation Models &amp; Generative Crystal Diffusion</h2>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 880 86" role="img" aria-label="2024 to December 2026 timeline of Subtrend M.1 research milestones">
+            <line x1="40" y1="44" x2="840" y2="44" stroke="#A85728" stroke-width="3" />
+            <circle cx="95" cy="44" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="95" y="24" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">2024–25 · MACE-MP-0</text>
+            <text x="95" y="70" text-anchor="middle" font-size="9.2" fill="#6B594B">Cambridge Equivariant MPNN</text>
+
+            <circle cx="285" cy="44" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="285" y="24" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">2025 · MatterGen</text>
+            <text x="285" y="70" text-anchor="middle" font-size="9.2" fill="#6B594B">Microsoft 3D Crystal Diffusion</text>
+
+            <circle cx="475" cy="44" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="475" y="24" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">2025 · Meta FAIR UMA</text>
+            <text x="475" y="70" text-anchor="middle" font-size="9.2" fill="#6B594B">Multi-Head Atomic Foundation</text>
+
+            <circle cx="655" cy="44" r="8" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.5" />
+            <text x="655" y="24" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">2025 · OpenDAC 2025</text>
+            <text x="655" y="70" text-anchor="middle" font-size="9.2" fill="#6B594B">Meta + CuspAI Sorbent DFT</text>
+
+            <circle cx="805" cy="44" r="8" fill="#2E6B4E" stroke="#2A1D17" stroke-width="2.5" />
+            <text x="805" y="24" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2E6B4E">Dec 2026 · CuspAI MaGe</text>
+            <text x="805" y="70" text-anchor="middle" font-size="9.2" fill="#6B594B">Generative Crystal Surrogates</text>
+          </svg>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>System / Paper</th>
+              <th>Group &amp; Year</th>
+              <th>Core Mechanism (Plain English)</th>
+              <th>Verified Scale &amp; Hard Technical Limit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>MACE / MACE-MP-0</strong></td>
+              <td>Univ. of Cambridge (2024–2025)</td>
+              <td>Higher-order <code>SE(3)</code>-equivariant message-passing network reading multi-atom neighborhoods</td>
+              <td>De facto open universal MLIP across solids/liquids; slower than SIMD EAM on CPU and softens high-pressure barriers unless fine-tuned</td>
+            </tr>
+            <tr>
+              <td><strong>MatterGen</strong></td>
+              <td>Microsoft Research (2025)</td>
+              <td>3D equivariant diffusion generating crystal lattices directly from target property prompts</td>
+              <td>Moves beyond fixed catalog screening to inverse design; generated lattices still require Born, phonon &amp; synthesis checks</td>
+            </tr>
+            <tr>
+              <td><strong>UMA</strong> (Universal Model for Atoms)</td>
+              <td>Meta FAIR (2025)</td>
+              <td>Single foundation atomic model across molecules, crystals, catalysts &amp; MOFs via specialized heads</td>
+              <td>Eliminates separate per-chemistry surrogate training; inherits semi-local DFT band-gap and dispersion biases</td>
+            </tr>
+            <tr>
+              <td><strong>OpenDAC 2025</strong></td>
+              <td>Meta FAIR &amp; CuspAI (2025)</td>
+              <td>Large-scale quantum adsorption benchmark linking DFT binding energies to fast MLIP screening</td>
+              <td>Millions of high-value porous-sorbent DFT labels; captures equilibrium adsorption, not multi-year steam degradation</td>
+            </tr>
+            <tr>
+              <td><strong>MaGe</strong></td>
+              <td>CuspAI (Dec 2026)</td>
+              <td>Generative crystal foundation models paired with fast surrogate physics filtration</td>
+              <td>Announced Dec 2026 alongside Kemira filtration funnel; independent peer-reviewed ton-scale track record still forming</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX (SVG #6) -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Comparing DFT, Empirical Force Fields, Foundation MLIPs, and Oracle-Verified Vector Kernels">
+        <div>
+          <div class="kicker">Solver Architecture Trade-Offs</div>
+          <h2 class="serif">Comparing the Four Atomic &amp; Electronic Solver Paradigms</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 420 250" role="img" aria-label="Speed versus physical conservation accuracy trade-off quadrant">
+              <rect x="14" y="14" width="392" height="222" rx="10" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+              <line x1="56" y1="202" x2="386" y2="202" stroke="#241914" stroke-width="1.8" />
+              <line x1="56" y1="202" x2="56" y2="32" stroke="#241914" stroke-width="1.8" />
+              <text x="225" y="226" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">Throughput (Atoms &amp; Steps per Second on 4-Core Silicon) →</text>
+              <text x="22" y="118" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914" transform="rotate(-90 22 118)">Conservation &amp; Quantum Fidelity →</text>
+
+              <circle cx="96" cy="58" r="14" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="116" y="56" font-size="9.8" font-weight="700" fill="#9B2C2C">Plane-Wave DFT</text>
+              <text x="116" y="69" font-size="8.8" fill="#6B594B">Trusted, O(N^3) slow</text>
+
+              <circle cx="344" cy="166" r="14" fill="#EFE0CE" stroke="#A85728" stroke-width="2" />
+              <text x="266" y="188" font-size="9.8" font-weight="700" fill="#A85728">Classical Springs</text>
+
+              <circle cx="232" cy="86" r="14" fill="#E4ECEF" stroke="#3B5566" stroke-width="2" />
+              <text x="175" y="114" font-size="9.8" font-weight="700" fill="#3B5566">Universal GNN MLIPs</text>
+              <text x="175" y="126" font-size="8.8" fill="#6B594B">OOD &amp; 1/r gaps on GPU</text>
+
+              <rect x="278" y="38" width="116" height="52" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2.2" />
+              <text x="336" y="59" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">NorthStar-Mat v7</text>
+              <text x="336" y="74" text-anchor="middle" font-size="8.8" fill="#241914">AVX2 + 7 FP64 Oracles</text>
+            </svg>
+          </div>
+
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Approach</th>
+                <th>Scaling &amp; Speed</th>
+                <th>Conservation Laws</th>
+                <th>Key Limitation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Kohn-Sham DFT</strong><br />(VASP / QE)</td>
+                <td><code>O(N^3)</code>; hours–weeks per large cell</td>
+                <td>Exact quantum variational laws</td>
+                <td>Cannot run 8,192-atom dynamics or broad sweeps</td>
+              </tr>
+              <tr>
+                <td><strong>Classical Springs</strong><br />(Harmonic / LJ)</td>
+                <td><code>O(N)</code>; sub-ms per step</td>
+                <td>Symplectic if conservatively integrated</td>
+                <td>Zero many-body metals, charge flow, or bands</td>
+              </tr>
+              <tr>
+                <td><strong>Foundation MLIPs</strong><br />(MACE / UMA / Orb)</td>
+                <td><code>O(N)</code> graph; GPU-heavy tensor products</td>
+                <td>Broken if direct-force heads skip <code>-∇E</code></td>
+                <td>High-T OOD hallucination; missing <code>1/r</code> &amp; bands</td>
+              </tr>
+              <tr>
+                <td><strong>NorthStar-Mat v7</strong><br />(AVX2 + Oracles)</td>
+                <td><code>2.45–20.5 ms</code> on 4-core CPU</td>
+                <td><code>10^-13..10^-16</code> vs 7 SHA-256 oracles</td>
+                <td>Model/EAM/TB Hamiltonians (not PAW-DFT)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS — WHAT THEY SHIP & WHERE THEY HIT WALLS (SVG #7) -->
+      <article class="slide" data-title="7. Market Teardown" data-sub="Schrödinger, BIOVIA/VASP, Orbital, Periodic Labs ($7.5B), CuspAI ($580M+), and SandboxAQ">
+        <div>
+          <div class="kicker">Incumbents &amp; Startups Teardown (2025–2026 Verified Disclosures)</div>
+          <h2 class="serif">Software Revenue Is Real—Yet Mega-Valuations Outrun Physical Discovery</h2>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 880 88" role="img" aria-label="Comparison of verified capital raised versus commercial materials proof">
+            <rect x="14" y="12" width="205" height="64" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+            <text x="116" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3B5566">SCHRÖDINGER (LISTED)</text>
+            <text x="116" y="51" text-anchor="middle" font-size="10" fill="#241914">$199.5M FY25 SW Rev</text>
+            <text x="116" y="66" text-anchor="middle" font-size="9.2" fill="#9B2C2C">-$103.3M Net Loss (High R&amp;D)</text>
+
+            <rect x="231" y="12" width="205" height="64" rx="8" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.8" />
+            <text x="333" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9B2C2C">PERIODIC LABS ($7.5B VAL)</text>
+            <text x="333" y="51" text-anchor="middle" font-size="10" fill="#241914">$300M Seed → ~$808M Ser A</text>
+            <text x="333" y="66" text-anchor="middle" font-size="9.2" fill="#9B2C2C">0 Published Commercial Hits</text>
+
+            <rect x="448" y="12" width="205" height="64" rx="8" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="550" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2E6B4E">CUSPAI ($580M+ RAISED)</text>
+            <text x="550" y="51" text-anchor="middle" font-size="10" fill="#241914">MaGe + OpenDAC + Kemira</text>
+            <text x="550" y="66" text-anchor="middle" font-size="9.2" fill="#6B594B">300T→20 PFAS; tonnage ahead</text>
+
+            <rect x="665" y="12" width="201" height="64" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="765" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A85728">ORBITAL ($66M+) / SANDBOXAQ</text>
+            <text x="765" y="51" text-anchor="middle" font-size="10" fill="#241914">Open Orb MLIPs / $950M+ LQMs</text>
+            <text x="765" y="66" text-anchor="middle" font-size="9.2" fill="#6B594B">Pivoting models → hardware/OEMs</text>
+          </svg>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Organization</th>
+              <th>Verified Capital / Revenue</th>
+              <th>What They Ship</th>
+              <th>Where They Hit Physical or Commercial Walls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Schrödinger</strong> &amp; <strong>BIOVIA / VASP</strong></td>
+              <td><strong>$199.5M</strong> FY25 SW rev ($255.9M total; -$103.3M net loss)</td>
+              <td>Enterprise MD, FEP+, DFT &amp; workflow suites anchoring daily R&amp;D</td>
+              <td>Proves ~$200M/yr demand, yet scaling physics seats is capital-heavy and compute-bound on large supercells</td>
+            </tr>
+            <tr>
+              <td><strong>Orbital Materials / Industries</strong></td>
+              <td><strong>$66M+</strong> raised</td>
+              <td>Open-source <code>Orb</code> MLIPs + data-center cooling &amp; sorbent hardware</td>
+              <td>Open MLIP weights commoditize quickly against MACE/UMA; industrial hardware scale-up takes years</td>
+            </tr>
+            <tr>
+              <td><strong>Periodic Labs</strong></td>
+              <td><strong>$300M</strong> seed → <strong>~$808M</strong> Series A at <strong>$7.5B</strong> val (2026)</td>
+              <td>AI scientist agents + autonomous simulation/lab loops for superconductors</td>
+              <td>Valuation priced for multiple industrial blockbusters despite <strong>zero published commercial discovery</strong> so far</td>
+            </tr>
+            <tr>
+              <td><strong>CuspAI</strong> &amp; <strong>SandboxAQ</strong></td>
+              <td>CuspAI <strong>$580M+</strong>; SandboxAQ <strong>$950M+</strong> (~$5.75B val)</td>
+              <td>CuspAI: MaGe + OpenDAC; SandboxAQ: GPU Large Quantitative Models</td>
+              <td>CuspAI crossing from 20 Kemira candidates to factory tonnage; SandboxAQ relies on client wet-labs &amp; heavy GPU clusters</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-MAT v7.0.0 SOLVES IT — ARCHITECTURE SVG (SVG #8) -->
+      <article class="slide" data-title="8. NorthStar-Mat Arch" data-sub="Zero-dependency C++20 AVX2+OpenMP atomic &amp; electronic engine with 7 SHA-256 FP64 oracles">
+        <div>
+          <div class="kicker">Production Engineering Architecture · NorthStar-Mat v7.0.0</div>
+          <h2 class="serif">Six Vector-Aligned Atomic &amp; Electronic Solvers Governed by Frozen FP64 Oracles</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 270" role="img" aria-label="NorthStar-Mat v7.0.0 Subtrend M.1 architecture and SHA-256 oracle verification loop">
+              <rect x="14" y="12" width="432" height="52" rx="8" fill="#2A1D17" stroke="#A85728" stroke-width="1.8" />
+              <text x="230" y="33" text-anchor="middle" font-size="10.4" font-weight="700" fill="#E9B88A">MEMORY &amp; SIMD LAYER · 32-BYTE ALIGNED SoA + VERLET SKIN LISTS</text>
+              <text x="230" y="51" text-anchor="middle" font-size="9.4" fill="#FCF8F0">256-bit AVX2+FMA 4-wide FP64 registers + 4-thread OpenMP race-free reductions</text>
+
+              <rect x="14" y="76" width="210" height="114" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+              <text x="119" y="96" text-anchor="middle" font-size="10.2" font-weight="700" fill="#A85728">ATOMIC &amp; IONIC KERNELS</text>
+              <text x="24" y="116" font-size="9.3" fill="#241914">• v2 NVE Symplectic MD (8,192)</text>
+              <text x="24" y="134" font-size="9.3" fill="#241914">• v4 Many-Body EAM/MLIP (4,096)</text>
+              <text x="24" y="152" font-size="9.3" fill="#241914">• v5 BAOAB Langevin NVT Sweep</text>
+              <text x="24" y="170" font-size="9.3" fill="#241914">• v7 3D Smooth Ewald (N=2,048)</text>
+
+              <rect x="236" y="76" width="210" height="114" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.6" />
+              <text x="341" y="96" text-anchor="middle" font-size="10.2" font-weight="700" fill="#3B5566">QUANTUM ELECTRONIC KERNELS</text>
+              <text x="246" y="116" font-size="9.3" fill="#241914">• v10 Pulay-DIIS Quantum SCF</text>
+              <text x="246" y="134" font-size="9.3" fill="#241914">  (AGNR-64 &amp; Cathode-48)</text>
+              <text x="246" y="152" font-size="9.3" fill="#241914">• v17 2D Graphene, 1D SSH Zak</text>
+              <text x="246" y="170" font-size="9.3" fill="#241914">  Topology &amp; 3D Silicon sp^3</text>
+
+              <path d="M 119 190 V 206 H 230" fill="none" stroke="#2E6B4E" stroke-width="2" />
+              <path d="M 341 190 V 206 H 230" fill="none" stroke="#2E6B4E" stroke-width="2" />
+
+              <rect x="14" y="206" width="432" height="52" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="230" y="227" text-anchor="middle" font-size="10.4" font-weight="700" fill="#2E6B4E">NO SELF-GRADING · 7 SHA-256 FROZEN FP64 ORACLES + C ABI v7</text>
+              <text x="230" y="245" text-anchor="middle" font-size="9.4" fill="#241914">ORACLE..ORACLE_V7.sha256 · 122 Adversarial Tests · libnorthstar_mat.so</text>
+            </svg>
+          </div>
+
+          <div class="card-white">
+            <h3>Key Engineering Choices in <code>NorthStar-Mat v7.0.0</code></h3>
+            <ul class="clean">
+              <li><strong>Zero Cloud-GPU Dependency:</strong> Pure C++20 (<code>g++ 13.3.0</code>, <code>AVX2+FMA</code>, OpenMP) running deterministically on a 4-core CPU with a 10-symbol C ABI v7 (<code>libnorthstar_mat.so</code>) and zero-dep Python <code>ctypes</code> SDK.</li>
+              <li><strong>Pulay-DIIS Subspace Extrapolation (<code>v10</code>):</strong> Eliminates linear charge-mixing oscillation on <code>AGNR-64</code> and <code>Cathode-48</code>, converging in <code>21</code> iterations instead of <code>332</code>.</li>
+              <li><strong>Exact Topological &amp; Band Invariants (<code>v17</code>):</strong> Resolves 2D Graphene's massless Dirac cone (<code>2.16e-15 eV</code> gap), 1D Su-Schrieffer-Heeger Zak phase (<code>0</code> vs <code>π</code>), and 3D Silicon's indirect (<code>1.2701 eV</code>) and direct (<code>3.4300 eV</code>) band gaps.</li>
+              <li><strong>Cryptographic Oracle Pinning:</strong> Every solver checks forces, virials, Madelung sums, and eigenvalues against read-only SHA-256 frozen FP64 headers.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #9) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="209.2x NVE, 107.5x EAM/MLIP, 22.5x Smooth Ewald, 15.95x Pulay-DIIS SCF on 4-core Xeon">
+        <div>
+          <div class="kicker">Measured on Real 4-Core x86_64 Intel Xeon AVX2+FMA Silicon · gpu_measured: false</div>
+          <h2 class="serif">10x to 209x Measured Speedups With <code>10^-13</code> to <code>10^-16</code> Physics Precision</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 235" role="img" aria-label="Measured 4-core AVX2+OMP speedup bars across Subtrend M.1 kernels">
+              <text x="16" y="24" font-size="10.5" font-weight="700" fill="#241914">MEASURED SPEEDUP / ITERATION REDUCTION (4-CORE CPU)</text>
+
+              <text x="16" y="54" font-size="9.6" font-weight="700" fill="#241914">v2 NVE MD (8,192)</text>
+              <rect x="132" y="41" width="235" height="18" rx="4" fill="#2E6B4E" />
+              <text x="374" y="54" font-size="9.8" font-weight="700" fill="#2E6B4E">209.2x</text>
+
+              <text x="16" y="88" font-size="9.6" font-weight="700" fill="#241914">v4 EAM/MLIP (4,096)</text>
+              <rect x="132" y="75" width="165" height="18" rx="4" fill="#A85728" />
+              <text x="304" y="88" font-size="9.8" font-weight="700" fill="#A85728">107.5x</text>
+
+              <text x="16" y="122" font-size="9.6" font-weight="700" fill="#241914">v7 3D Ewald (2,048)</text>
+              <rect x="132" y="109" width="92" height="18" rx="4" fill="#3B5566" />
+              <text x="231" y="122" font-size="9.8" font-weight="700" fill="#3B5566">22.5x</text>
+
+              <text x="16" y="156" font-size="9.6" font-weight="700" fill="#241914">v10 DIIS SCF Iters</text>
+              <rect x="132" y="143" width="74" height="18" rx="4" fill="#2A1D17" />
+              <text x="213" y="156" font-size="9.8" font-weight="700" fill="#241914">15.95x</text>
+
+              <text x="16" y="190" font-size="9.6" font-weight="700" fill="#241914">v17 Graphene 256^2</text>
+              <rect x="132" y="177" width="52" height="18" rx="4" fill="#A85728" />
+              <text x="191" y="190" font-size="9.8" font-weight="700" fill="#A85728">9.32x</text>
+
+              <text x="16" y="220" font-size="9.6" font-weight="700" fill="#241914">v17 3D Silicon 8k</text>
+              <rect x="132" y="207" width="32" height="18" rx="4" fill="#3B5566" />
+              <text x="171" y="220" font-size="9.8" font-weight="700" fill="#3B5566">4.16x</text>
+            </svg>
+          </div>
+
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Scalar → AVX2+OMP</th>
+                <th>Oracle-Verified Error Bound</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>v2 Pairwise NVE</strong> (<code>8,192</code>)</td>
+                <td><code>545.40 ms</code> → <strong><code>2.61 ms/step</code></strong></td>
+                <td>Force <code>2.74e-16</code>; drift <code>4.71e-06</code>; Newton III <code>4.43e-15</code></td>
+              </tr>
+              <tr>
+                <td><strong>v4 EAM / MLIP</strong> (<code>4,096</code>)</td>
+                <td><code>263.17 ms</code> → <strong><code>2.45 ms</code></strong></td>
+                <td>Force <code>1.08e-15</code>; virial pressure err <code>1.04e-15</code></td>
+              </tr>
+              <tr>
+                <td><strong>v5 BAOAB NVT</strong> (<code>300–600 K</code>)</td>
+                <td><strong><code>890.76 ms</code></strong> 3-temp sweep</td>
+                <td>Arrhenius <code>R^2 = 0.99949</code>; max temp err <code>1.83%</code></td>
+              </tr>
+              <tr>
+                <td><strong>v7 Smooth Ewald</strong> (<code>2,048</code>)</td>
+                <td><code>264.89 ms</code> → <strong><code>11.77 ms</code></strong></td>
+                <td>NaCl Madelung <code>1.7475645951</code> (err <code>4.55e-10</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>v10 Pulay-DIIS SCF</strong></td>
+                <td><code>314.19 ms</code> → <strong><code>20.49 ms</code></strong> (<code>332→21</code>)</td>
+                <td>Eigenpair err <code>6.26e-15</code> (AGNR) / <code>3.70e-15</code> (Cathode)</td>
+              </tr>
+              <tr>
+                <td><strong>v17 Tight-Binding</strong></td>
+                <td>Graphene <strong><code>4.66 ms</code></strong>; Si <strong><code>99.07 ms</code></strong></td>
+                <td>Dirac <code>2.16e-15 eV</code>; SSH Zak <code>0/π</code>; Si <code>1.2701 eV</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES -->
+      <article class="slide" data-title="10. Honesty Boundaries" data-sub="What NorthStar-Mat v7.0.0 guarantees on CPU versus open MLIP and ab-initio DFT frontiers">
+        <div>
+          <div class="kicker">Engineering Honesty &amp; 2026–2030 Open Frontiers</div>
+          <h2 class="serif">What Our Fast Solvers Guarantee Today—and What Still Needs Solving</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white" style="border-top:4px solid var(--forest);">
+            <span class="tag tag-pass">Mechanically Guaranteed Today (v7.0.0)</span>
+            <h3 style="margin-top:8px;">Machine-Precision Conservation on Commodity CPUs</h3>
+            <ul class="clean">
+              <li><strong>CPU-Only Silicon Truth (<code>gpu_measured: false</code>):</strong> Every timing ran on a 4-core Intel Xeon CPU with zero GPU extrapolation or cloud runtime lock-in.</li>
+              <li><strong>Exact Symplectic, Electrostatic &amp; Eigenpair Invariants:</strong> Newton-III antisymmetry (<code>4.43e-15</code>), 10-digit NaCl Madelung sum (<code>4.55e-10</code>), Pulay-DIIS fixed points (<code>3.70e-15</code>), and DOS band-count integral (<code>8.000000</code>) are locked to 7 SHA-256 frozen FP64 oracles.</li>
+              <li><strong>No Self-Grading:</strong> Optimized AVX2/OpenMP kernels never grade themselves; scalar FP64 reference headers remain immutable on disk.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top:4px solid var(--crimson);">
+            <span class="tag tag-alert">Explicit Honesty Boundaries &amp; Open Field Gaps</span>
+            <h3 style="margin-top:8px;">Four Open Frontiers Across Fast Atomic Solvers</h3>
+            <ul class="clean">
+              <li><strong>1. High-Temperature &amp; Reactive Interface OOD Hallucination:</strong> Universal MLIPs trained near equilibrium soften repulsive cores and predict wild forces during melting or reactive SEI bond breaking.</li>
+              <li><strong>2. Excited States &amp; Spin-Polarized Magnetism:</strong> Ground-state potentials and tight-binding models do not replace all-electron <code>PAW-DFT</code> or <code>GW</code> solvers for strongly correlated <code>d/f</code> magnetism and optical excitations.</li>
+              <li><strong>3. Dynamic Long-Range Charge Transfer:</strong> Self-consistently redistributing ionic charges inside universal GNNs without <code>O(N^3)</code> matrix inversion remains open.</li>
+              <li><strong>4. Field-Wide Self-Grading:</strong> Most published MLIP papers still report validation MAE without symplectic drift or force-curl audits.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #10) -->
+      <article class="slide" data-title="11. Everyday Picture" data-sub="Testing a suspension bridge: hand-calculating bolts vs napkin sketch vs blueprint wind tunnel">
+        <div>
+          <div class="kicker">Everyday Physical Intuition &amp; Aha Insight</div>
+          <h2 class="serif">Why Unverified Speed Is Just a Fast Napkin Sketch</h2>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 880 210" role="img" aria-label="Suspension bridge analogy comparing raw DFT, spring models, and verified fast solvers">
+            <rect x="14" y="14" width="272" height="182" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+            <text x="150" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#9B2C2C">1. PENCIL &amp; EVERY STEEL BOLT</text>
+            <text x="150" y="56" text-anchor="middle" font-size="9.8" font-weight="700" fill="#241914">(Raw Kohn-Sham DFT)</text>
+            <circle cx="115" cy="104" r="16" fill="#2A1D17" />
+            <circle cx="185" cy="104" r="16" fill="#2A1D17" />
+            <line x1="131" y1="104" x2="169" y2="104" stroke="#9B2C2C" stroke-width="4" />
+            <text x="150" y="148" text-anchor="middle" font-size="9.6" fill="#241914">Exact bend on one bolt,</text>
+            <text x="150" y="164" text-anchor="middle" font-size="9.6" fill="#241914">yet checking one bolt/week</text>
+            <text x="150" y="180" text-anchor="middle" font-size="9.6" font-weight="700" fill="#9B2C2C">never tests the full bridge.</text>
+
+            <rect x="304" y="14" width="272" height="182" rx="10" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+            <text x="440" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#A85728">2. LOOSE NAPKIN SKETCH</text>
+            <text x="440" y="56" text-anchor="middle" font-size="9.8" font-weight="700" fill="#241914">(Classical Springs / Unverified GNN)</text>
+            <path d="M 345 120 Q 440 65 535 120" fill="none" stroke="#A85728" stroke-width="3" stroke-dasharray="6 4" />
+            <line x1="345" y1="122" x2="535" y2="122" stroke="#6B594B" stroke-width="2" />
+            <text x="440" y="148" text-anchor="middle" font-size="9.6" fill="#241914">Drawn in two seconds,</text>
+            <text x="440" y="164" text-anchor="middle" font-size="9.6" fill="#241914">yet completely blind to where</text>
+            <text x="440" y="180" text-anchor="middle" font-size="9.6" font-weight="700" fill="#9B2C2C">high-tension cables snap.</text>
+
+            <rect x="594" y="14" width="272" height="182" rx="10" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2.2" />
+            <text x="730" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#2E6B4E">3. BLUEPRINT WIND TUNNEL</text>
+            <text x="730" y="56" text-anchor="middle" font-size="9.8" font-weight="700" fill="#241914">(MLIPs + Vector Physics + Oracles)</text>
+            <line x1="635" y1="122" x2="825" y2="122" stroke="#2A1D17" stroke-width="3" />
+            <line x1="675" y1="76" x2="675" y2="128" stroke="#2A1D17" stroke-width="3.5" />
+            <line x1="785" y1="76" x2="785" y2="128" stroke="#2A1D17" stroke-width="3.5" />
+            <path d="M 635 112 Q 675 78 730 108 Q 785 78 825 112" fill="none" stroke="#2E6B4E" stroke-width="2.6" />
+            <text x="730" y="148" text-anchor="middle" font-size="9.6" fill="#241914">Tests thousands of spans before</text>
+            <text x="730" y="164" text-anchor="middle" font-size="9.6" fill="#241914">lunch while obeying real force,</text>
+            <text x="730" y="180" text-anchor="middle" font-size="9.6" font-weight="700" fill="#2E6B4E">energy &amp; wave conservation.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>The Aha Insight:</strong> Speed without physical conservation laws simply generates wrong trajectories faster. The real unlock of Subtrend M.1 is <strong>verified speed</strong>—compressing atomic dynamics, Ewald electrostatics, Pulay-DIIS quantum SCF, and 3D band structures into milliseconds while locking invariants to 10–15 decimal places of exact physics.
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Disproof Test" data-sub="Executive takeaways and one-command local SHA-256 oracle &amp; C ABI v7 disproof gate">
+        <div class="grid-hero">
+          <div>
+            <span class="tag tag-pass">Falsifiable Engineering Contract</span>
+            <h2 class="serif" style="margin-top:10px;">
+              Audit Every M.1 Speedup &amp; Frozen FP64 Oracle Offline.<br />
+              <span class="accent">Zero Cloud Dependencies.</span>
+            </h2>
+            <p class="lead">
+              Every Subtrend M.1 benchmark is reproducibly wired into the <code>NorthStar-Suite v5.0.0</code> proof bundle and live 6-engine C ABI v7 orchestrator (<code>libnorthstar_mat.so</code>).
+            </p>
+            <div class="card-dark" style="margin-top:14px;">
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-bottom:4px;"># Verify all 7 NorthStar-Mat SHA-256 Oracles &amp; Live C ABI v7 Checks</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">./scripts/verify_ecosystem.sh</div>
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-top:8px; margin-bottom:4px;"># Run Targeted Auditor &amp; Live Cross-Domain C-ABI Unit Tests</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">python3 -m unittest discover -s tests -v</div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <h3>Subtrend M.1 Is Disproven If Any Gate Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. Symplectic or Newton-III Drift:</strong> <code>v2</code> 8,192-atom NVE exceeds <code>1e-5</code> energy drift over 200 steps or breaks <code>f_ij = -f_ji</code> above <code>1e-13</code>.</li>
+              <li><strong>2. Many-Body Virial or Madelung Mismatch:</strong> <code>v4</code> EAM/MLIP virial pressure error exceeds <code>1e-13</code> or <code>v7</code> NaCl Ewald Madelung deviates from <code>1.7475645951</code> by <code>&gt;= 1e-8</code>.</li>
+              <li><strong>3. Electronic Eigenpair or Topology Error:</strong> <code>v10</code> Pulay-DIIS SCF residual exceeds <code>1e-13</code> or <code>v17</code> misses Graphene's Dirac zero gap, SSH Zak phase <code>π</code>, or Silicon's <code>8.000000</code> DOS integral.</li>
+              <li><strong>4. Oracle SHA-256 Tamper:</strong> Any of the 7 frozen manifests (<code>ORACLE.sha256</code> .. <code>ORACLE_V7.sha256</code>) fails <code>sha256sum</code> or RFC-6962 Master Merkle inclusion.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Domain 6 · Subtrend M.1 · Fast Atomic &amp; Electronic Solvers (NorthStar-Mat v7.0.0)</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

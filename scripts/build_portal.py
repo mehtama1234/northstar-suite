@@ -272,29 +272,29 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <div>
-            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (63 Briefs &middot; 47 Decks)</h3>
-            <span class="muted small">Plain-English, Zero-CDN research briefs &amp; interactive keynote decks across all 7 physical domains + Domain 8 Verifiable AI Swarms</span>
+            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (75 Writeups &middot; 62 Decks)</h3>
+            <span class="muted small">1-to-1 plain-English SOTA research writeups &amp; Zero-CDN keynote decks across every Trend, Domain &amp; Subbullet</span>
           </div>
           <span class="badge badge-pass">ZERO-CDN LIBRARY</span>
         </div>
         <div class="mini-kpi-grid" style="margin-bottom:0">
           <div class="mini-kpi">
             <div class="stat-label">Master Index</div>
-            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">63 Briefs &middot; 47 Decks Index &rarr;</a></div>
+            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">75 Writeups &middot; 62 Decks Index &rarr;</a></div>
             <div class="muted tiny mono">docs/sota_deep_dives/README.md</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Flagship Master Keynote</div>
-            <div class="mini-kpi-val"><a href="../docs/keynote_decks/master_northstar_all7_visionary_keynote.html" style="color:#f97316;text-decoration:none">One Playbook, Seven Physical Worlds &rarr;</a></div>
-            <div class="muted tiny mono">17-slide Zero-CDN Coffee &amp; Cream deck</div>
+            <div class="stat-label">All-21-Decks Suite Hub</div>
+            <div class="mini-kpi-val"><a href="../docs/keynote_decks/all_suite_keynotes_interactive_hub.html" style="color:#f97316;text-decoration:none">21 Suite Decks (261 Slides) &rarr;</a></div>
+            <div class="muted tiny mono">Flagship + 5 Trends/Domains + 15 Subtrends</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Trend 6 &amp; Domain 8 Swarms</div>
+            <div class="stat-label">Flagship &amp; Co-Design</div>
             <div class="mini-kpi-val" style="font-size:0.9rem">
-              <a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Co-Design</a> &bull;
-              <a href="../docs/keynote_decks/domain8_verifiable_ai_swarms_deck.html" style="color:#10b981;text-decoration:none">Verifiable Swarms v15 &rarr;</a>
+              <a href="../docs/keynote_decks/master_northstar_all7_visionary_keynote.html" style="color:#f97316;text-decoration:none">Flagship</a> &bull;
+              <a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Trend 6 Co-Design &rarr;</a>
             </div>
-            <div class="muted tiny mono">+ 30 decks &amp; live simulator in verifiable-swarm-kit</div>
+            <div class="muted tiny mono">+ U.1, U.2, U.3 dedicated 12-slide decks</div>
           </div>
           <div class="mini-kpi">
             <div class="stat-label">Domain 5–8 Keynote Decks</div>
@@ -304,7 +304,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
               <a href="../docs/keynote_decks/domain7_quantum_simulation_qec_deck.html" style="color:#22d3ee;text-decoration:none">Quantum</a> &bull;
               <a href="../docs/keynote_decks/domain8_verifiable_ai_swarms_deck.html" style="color:#10b981;text-decoration:none">Swarms</a>
             </div>
-            <div class="muted tiny mono">+ 11 EDA decks &amp; 30 Swarm decks across sibling repos</div>
+            <div class="muted tiny mono">+ 12 C/M/Q/S subtrend decks + 11 EDA + 30 Swarm decks</div>
           </div>
         </div>
       </div>

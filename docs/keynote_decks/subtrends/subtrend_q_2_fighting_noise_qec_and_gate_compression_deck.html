@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend Q.2 Keynote — Fighting Noise: QEC, Open Systems &amp; Gate Compression</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 20px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.5px; color: var(--muted); max-width: 890px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 24px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 16px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 16px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 16px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 6px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 12.1px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 9px 11px; font-size: 10.6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 8px 11px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 12px 16px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 13px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(42, 29, 23, 0.07); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(255, 255, 255, 0.14); color: #FFFDF8; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend Q.2 Keynote</span>
+        <span class="brand-title">Fighting Noise — Error Correction, Open Systems &amp; Gate Compression</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Bridging the 9-order-of-magnitude noise gap via open-system physics, Blossom QEC &amp; Clifford+T synthesis">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 7 · Subtrend Q.2 · NorthStar-Quantum v4.0.0</span>
+            <h1 class="serif" style="margin-top:12px;">
+              Physical Qubits Fail at <i>K</i>110<sup>&minus;3</sup>.<br />
+              <span class="accent">Real-Time QEC &amp; T-Compression Bridge to <i>K</i>110<sup>&minus;12</sup>.</span>
+            </h1>
+            <p class="lead">
+              In 2025–2026, quantum error correction crossed from whiteboard math onto below-threshold silicon (Willow, Helios 48 logical qubits, QuEra 96 logical qubits). Winning fault tolerance now hinges on three coupled engines: honest open-system Kraus/Lindblad decoherence tracking, microsecond parity decoding, and exact cyclotomic Clifford+T gate compression.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-pass">100.0% Surface-Code Recovery (d=5,7,9)</span>
+              <span class="tag tag-pass">12.70x 9q Kraus AVX2 Speedup</span>
+              <span class="tag tag-pass">61 T-Gates @ 9.25e-07 Ross–Selinger</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Three noise-fighting pillars bridging physical 10^-3 error rates to 10^-12 fault tolerance">
+              <rect x="16" y="14" width="398" height="56" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="215" y="34" text-anchor="middle" font-size="10.8" font-weight="700" fill="#9B2C2C">THE 9-ORDER-OF-MAGNITUDE HARDWARE NOISE GAP</text>
+              <text x="215" y="53" text-anchor="middle" font-size="10" fill="#241914">Best Physical Gates: 10^-3 &#8211; 10^-2 &#8594; Chemistry / Shor Need: 10^-12</text>
+
+              <path d="M 215 72 V 92" stroke="#241914" stroke-width="2" />
+
+              <rect x="16" y="94" width="398" height="58" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+              <text x="30" y="116" font-size="10.4" font-weight="700" fill="#E9B88A">PILLAR 1 · OPEN-SYSTEM KRAUS &amp; LINDBLAD RK4 (v4 / v12)</text>
+              <text x="30" y="135" font-size="10.1" fill="#FCF8F0">4^n density matrix rho · T1/T2 decay · 12.70x AVX2 (7.26e-12 exact)</text>
+
+              <rect x="16" y="162" width="398" height="58" rx="9" fill="#2A1D17" stroke="#3B5566" stroke-width="2" />
+              <text x="30" y="184" font-size="10.4" font-weight="700" fill="#B8D4E3">PILLAR 2 · PLANAR SURFACE-CODE BLOSSOM MWPM QEC (v3)</text>
+              <text x="30" y="203" font-size="10.1" fill="#FCF8F0">d = 5, 7, 9 lattices (41&#8211;145 data q) · 100.0% codespace recovery</text>
+
+              <rect x="16" y="230" width="398" height="56" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="30" y="251" font-size="10.4" font-weight="700" fill="#2E6B4E">PILLAR 3 · ROSS&#8211;SELINGER Z[omega] CLIFFORD+T SYNTH (v11)</text>
+              <text x="30" y="269" font-size="10.1" fill="#241914">Exact cyclotomic sde + peephole · ~61 T-gates @ &lt;1e-6 (607.8 ang/s)</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend Q.2 Deep Dive · Fighting Noise, QEC &amp; Fault-Tolerant Compilation</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Why no-cloning and destructive measurement force parity syndromes, density matrices &amp; discrete T-gates">
+        <div>
+          <div class="kicker">Exact Engineering Problem &amp; Three Linked Sub-Problems</div>
+          <h2 class="serif">You Cannot Copy an Unknown Qubit or Peek at It Without Destroying Interference</h2>
+          <p class="lead">
+            Stray microwave photons and thermal flux jitter trigger bit flips (<code>0 &harr; 1</code>) and phase flips in microseconds. Because direct measurement collapses superposition, fault tolerance requires solving three coupled tasks simultaneously.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 445 235" role="img" aria-label="2D planar surface code checkerboard showing data qubits, Z-parity checks, error chain, and Blossom defect matching">
+              <text x="222" y="20" text-anchor="middle" font-size="10.4" font-weight="700" fill="#2A1D17">SURFACE-CODE PARITY SYNDROME &amp; BLOSSOM PAIRING</text>
+              <rect x="28" y="34" width="188" height="170" rx="8" fill="#FFFDF8" stroke="#DACBB2" />
+              <circle cx="65" cy="70" r="9" fill="#2A1D17" /><circle cx="122" cy="70" r="9" fill="#9B2C2C" /><circle cx="179" cy="70" r="9" fill="#2A1D17" />
+              <rect x="85" y="90" width="18" height="18" rx="3" fill="#9B2C2C" /><rect x="142" y="90" width="18" height="18" rx="3" fill="#E3EFE8" stroke="#2E6B4E" />
+              <circle cx="65" cy="128" r="9" fill="#2A1D17" /><circle cx="122" cy="128" r="9" fill="#9B2C2C" /><circle cx="179" cy="128" r="9" fill="#2A1D17" />
+              <rect x="85" y="148" width="18" height="18" rx="3" fill="#E3EFE8" stroke="#2E6B4E" /><rect x="142" y="148" width="18" height="18" rx="3" fill="#9B2C2C" />
+              <circle cx="65" cy="184" r="9" fill="#2A1D17" /><circle cx="122" cy="184" r="9" fill="#2A1D17" /><circle cx="179" cy="184" r="9" fill="#2A1D17" />
+              <path d="M 94 99 Q 122 128 151 157" fill="none" stroke="#A85728" stroke-width="2.5" stroke-dasharray="5,3" />
+              <text x="122" y="220" text-anchor="middle" font-size="9.4" fill="#6B594B">Dark circles: data q · Red squares: parity alarms</text>
+
+              <rect x="232" y="34" width="198" height="52" rx="7" fill="#2A1D17" />
+              <text x="244" y="54" font-size="9.8" font-weight="700" fill="#E9B88A">1. Open-System Noise (rho)</text>
+              <text x="244" y="71" font-size="9.2" fill="#FCF8F0">Kraus kicks &amp; Lindblad T1/T2 decay</text>
+
+              <rect x="232" y="96" width="198" height="52" rx="7" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+              <text x="244" y="116" font-size="9.8" font-weight="700" fill="#A85728">2. Parity QEC + Blossom</text>
+              <text x="244" y="133" font-size="9.2" fill="#241914">Match defect endpoints without peeking</text>
+
+              <rect x="232" y="158" width="198" height="52" rx="7" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+              <text x="244" y="178" font-size="9.8" font-weight="700" fill="#2E6B4E">3. Clifford+T Compression</text>
+              <text x="244" y="195" font-size="9.2" fill="#241914">Compile smooth Rz(theta) &#8594; {H, S, T}</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-white">
+              <h3>1. Honest Decoherence Tomography</h3>
+              <p style="margin:0; font-size:12.6px; color:var(--muted);">Noisy hardware requires a <i>K</i>2^n \times 24<sup><i>n</i></sup> density matrix <i>K</i>\rho<i>K</i> evolved via CPTP Kraus operators or continuous Lindblad master equations (<i>K</i>T_1<i>K</i> energy loss, <i>K</i>T_2<i>K</i> dephasing).</p>
+            </div>
+            <div class="card-white">
+              <h3>2. Non-Destructive Parity Decoding</h3>
+              <p style="margin:0; font-size:12.6px; color:var(--muted);">Surface codes measure only 4-body neighbor parities; Edmonds' Blossom MWPM pairs defect endpoints to undo physical chains.</p>
+            </div>
+            <div class="card-white">
+              <h3>3. Fault-Tolerant Gate Synthesis</h3>
+              <p style="margin:0; font-size:12.6px; color:var(--muted);">Logical patches only run discrete <code>{H, S, CNOT, T}</code> cleanly—every extra <code>T</code>-gate saved shrinks costly magic-state factories.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Silicon Disclosure: <code>measured_on_silicon: true</code> · <code>gpu_measured: false</code></span>
+          <span>Slide 2 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2: Latency &amp; 2d^2" data-sub="The 1-microsecond real-time decoder backlog cliff and quadratic ~2d^2 physical-to-logical qubit tax">
+        <div>
+          <div class="kicker">Why It Is Hard · Real-Time Control &amp; Qubit Overhead (Walls 1 &amp; 2)</div>
+          <h2 class="serif">Decode Under 1 Microsecond or Drown in Syndrome Backlog—While Paying &sim;2<i>d</i><sup>2</sup> Qubits</h2>
+          <p class="lead">
+            High decoder accuracy is worthless if classical matching lags behind the superconducting syndrome clock, and below-threshold scaling demands hundreds of physical qubits per logical qubit.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white" style="border-top:4px solid var(--crimson);">
+            <span class="tag tag-alert">Wall 1 · feedback_or_delay · Backlog Cliff</span>
+            <h3 style="margin-top:8px;">The 1-Microsecond Real-Time Decoder Wall</h3>
+            <ul class="clean">
+              <li>Superconducting surface-code parity rounds finish every <strong>~1 &mu;s</strong>.</li>
+              <li>Non-Clifford <code>T</code>-gate teleportation requires applying a conditional Clifford fix <em>depending on prior decoded syndromes</em>.</li>
+              <li>If average decode latency <i>K</i>\tau_{\text{dec}} &gt; 1\,\mu\text{s}<i>K</i>, queued syndromes grow exponentially until decoherence destroys the logical state.</li>
+            </ul>
+          </div>
+
+          <div class="card-white" style="border-top:4px solid var(--caramel);">
+            <span class="tag">Wall 2 · sample_support · Quadratic Overhead</span>
+            <h3 style="margin-top:8px;">The Physical-to-Logical &sim;2<i>d</i><sup>2</sup> Qubit Tax</h3>
+            <ul class="clean">
+              <li>Surface codes suppress errors only when physical noise <i>K</i>p<i>K</i> sits <strong>below threshold</strong> (~0.5%–1.0% circuit-level).</li>
+              <li>Increasing code distance <i>K</i>d<i>K</i> halves logical error exponentially, but physical qubits per logical patch grow as <i>K</i>d<i>d</i><sup>2</sup> + (<i>d</i>&minus;1)<sup>2</sup> data + checks.</li>
+              <li>Even one planar logical patch takes <code>41</code> (<i>K</i>d<i>d</i>=5), <code>85</code> (<i>K</i>d<i>d</i>=7), or <code>145</code> (<i>K</i>d<i>d</i>=9) data qubits plus parity ancillas.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 820 116" role="img" aria-label="Syndrome backlog divergence when decode exceeds 1 microsecond alongside d=5, 7, 9 planar qubit scaling">
+            <rect x="12" y="10" width="388" height="96" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.5" />
+            <text x="24" y="30" font-size="10.3" font-weight="700" fill="#9B2C2C">SYNDROME QUEUE DYNAMICS (tau_cycle = 1.0 us)</text>
+            <line x1="34" y1="88" x2="372" y2="88" stroke="#6B594B" stroke-width="1.2" />
+            <path d="M 38 82 Q 180 78 360 79" fill="none" stroke="#2E6B4E" stroke-width="2.5" />
+            <text x="255" y="73" font-size="9.3" font-weight="700" fill="#2E6B4E">tau_dec &lt; 1 us (Stable)</text>
+            <path d="M 38 82 Q 170 76 260 32" fill="none" stroke="#9B2C2C" stroke-width="2.5" />
+            <text x="150" y="45" font-size="9.3" font-weight="700" fill="#9B2C2C">tau_dec &gt; 1 us (Exponential Backlog!)</text>
+
+            <rect x="418" y="10" width="390" height="96" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+            <text x="432" y="30" font-size="10.3" font-weight="700" fill="#A85728">PLANAR SURFACE-CODE FOOTPRINT PER 1 LOGICAL QUBIT</text>
+            <rect x="432" y="42" width="108" height="50" rx="6" fill="#EFE0CE" /><text x="486" y="62" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">d = 5</text><text x="486" y="79" text-anchor="middle" font-size="9.2" fill="#6B3918">41 data + 20 Z</text>
+            <rect x="554" y="42" width="112" height="50" rx="6" fill="#EFE0CE" /><text x="610" y="62" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">d = 7</text><text x="610" y="79" text-anchor="middle" font-size="9.2" fill="#6B3918">85 data + 42 Z</text>
+            <rect x="680" y="42" width="114" height="50" rx="6" fill="#2A1D17" /><text x="737" y="62" text-anchor="middle" font-size="10.2" font-weight="700" fill="#E9B88A">d = 9</text><text x="737" y="79" text-anchor="middle" font-size="9.2" fill="#FCF8F0">145 data + 72 Z</text>
+          </svg>
+        </div>
+
+        <div class="footer-bar">
+          <span>Speed and spatial footprint—not just threshold math—govern fault-tolerant economics</span>
+          <span>Slide 3 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4: T-Tax &amp; 4^n" data-sub="Non-transversal magic-state factories and squared 4^n density-matrix CPTP simulation cost">
+        <div>
+          <div class="kicker">Why It Is Hard · Magic States &amp; Open-System Physics (Walls 3 &amp; 4)</div>
+          <h2 class="serif">T-Gates Demand Giant Magic-State Factories; Open Noise Squares Classical RAM to <i>K</i>44<sup><i>n</i></sup></h2>
+          <p class="lead">
+            Eastin–Knill forbids any single quantum error-correcting code from executing a universal gate set transversely, while simulating realistic decoherence squares statevector cost from <i>K</i>24<sup><i>n</i></sup> to <i>K</i>44<sup><i>n</i></sup>.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white" style="border-left:4px solid var(--caramel);">
+              <span class="tag">Wall 3 · boundary_constraint · Magic-State Tax</span>
+              <h3 style="margin-top:6px;">Solovay–Kitaev Waste vs. Cyclotomic Synthesis</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                Every non-Clifford <code>T</code>-gate consumes a distilled <i>K</i>|T\rangle<i>K</i> magic state occupying huge chip area. Naive Solovay–Kitaev synthesis emits hundreds to thousands of <code>T</code>-gates per <i>K</i>R_z(\theta)<i>K</i>; reaching <i>K</i>\approx 3\log_2(1/\varepsilon)<i>K</i> (~61 T-gates at <i>K</i>110<sup>&minus;6</sup>) requires exact number theory over &#8484;[&omega;] (&omega; = <i>e</i><sup><i>i</i>&pi;/4</sup>).
+              </p>
+            </div>
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <span class="tag tag-alert">Wall 4 · boundary_constraint · Squared 4^n Cost</span>
+              <h3 style="margin-top:6px;">Density-Matrix Scaling &amp; CPTP Invariants</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                Tracking mixed states <i>K</i>\rho \in \mathbb{C}^{2^n \times 2^n}<i>K</i> takes <i>K</i>44<sup><i>n</i></sup> entries (<code>9q = 512x512 = 262,144</code> complex numbers). Continuous Lindblad RK4 performs 4 commutator/dissipator sweeps per step and must strictly preserve <i>K</i>\text{Tr}(\rho)=1<i>K</i>, <i>K</i>\rho = \rho^\dagger<i>K</i>, and <i>K</i>\lambda_{\min}(\rho) \ge 0<i>K</i>.
+              </p>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 245" role="img" aria-label="Comparison of Solovay-Kitaev versus Ross-Selinger T-count and 2^n pure versus 4^n noisy density matrix cost">
+              <text x="215" y="20" text-anchor="middle" font-size="10.4" font-weight="700" fill="#2A1D17">COMPILER T-COUNT PER Rz(theta) AT eps = 10^-6</text>
+              <rect x="24" y="34" width="350" height="24" rx="5" fill="#F7E4E4" stroke="#9B2C2C" />
+              <text x="34" y="50" font-size="9.8" font-weight="700" fill="#9B2C2C">Naive Solovay&#8211;Kitaev: ~400&#8211;1,200+ T-gates ( Bloated factories )</text>
+
+              <rect x="24" y="66" width="115" height="24" rx="5" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+              <text x="148" y="82" font-size="9.8" font-weight="700" fill="#2E6B4E">Ross&#8211;Selinger Z[omega] (v11): 60&#8211;64 T-gates!</text>
+
+              <line x1="20" y1="108" x2="410" y2="108" stroke="#DACBB2" stroke-width="1.5" />
+              <text x="215" y="128" text-anchor="middle" font-size="10.4" font-weight="700" fill="#2A1D17">PURE STATEVECTOR (2^n) vs. OPEN DENSITY MATRIX (4^n)</text>
+
+              <rect x="24" y="142" width="182" height="86" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.5" />
+              <text x="115" y="163" text-anchor="middle" font-size="10" font-weight="700" fill="#3B5566">9-Qubit Pure |psi&gt;</text>
+              <text x="115" y="183" text-anchor="middle" font-size="13" font-weight="700" fill="#241914">512 amplitudes</text>
+              <text x="115" y="203" text-anchor="middle" font-size="9.4" fill="#6B594B">8 KiB FP64 (No T1/T2 mix)</text>
+
+              <rect x="222" y="142" width="186" height="86" rx="8" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+              <text x="315" y="163" text-anchor="middle" font-size="10" font-weight="700" fill="#E9B88A">9-Qubit Noisy rho (v4)</text>
+              <text x="315" y="183" text-anchor="middle" font-size="13" font-weight="700" fill="#FCF8F0">262,144 entries</text>
+              <text x="315" y="203" text-anchor="middle" font-size="9.4" fill="#D7C8B5">4 MiB FP64 (512x larger!)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Algebraic gate compression and vectorized <i>K</i>44<sup><i>n</i></sup> solvers attack both walls directly</span>
+          <span>Slide 4 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024-2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. 2024–2026 SOTA" data-sub="Google Willow below-threshold QEC, Riverlane Deltaflow, Magic-State Cultivation, Cat Qubits &amp; 96-Logical-Qubits">
+        <div>
+          <div class="kicker">2024–2026 Peer-Reviewed Fault-Tolerant Breakthroughs</div>
+          <h2 class="serif">2025–2026 Proved Below-Threshold QEC on Silicon &amp; Slashed Magic-State Volume 10x</h2>
+          <p class="lead">
+            Across superconducting, trapped-ion, neutral-atom, and bosonic cat platforms, error correction moved from single-distance demos to multi-distance exponential suppression and sub-microsecond ASIC/FPGA decoding.
+          </p>
+        </div>
+
+        <div class="draft-grid" style="padding:12px 16px;">
+          <svg viewBox="0 0 820 118" role="img" aria-label="2024 to 2026 breakthroughs across Willow, Magic-State Cultivation, Riverlane Deltaflow, Alice and Bob Cat Qubits, and QuEra DOE AI-QEC">
+            <rect x="10" y="14" width="152" height="90" rx="8" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+            <text x="86" y="35" text-anchor="middle" font-size="9.8" font-weight="700" fill="#E9B88A">Google Willow</text>
+            <text x="86" y="52" text-anchor="middle" font-size="9" fill="#FCF8F0">Nature (2024&#8211;2025)</text>
+            <text x="86" y="70" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B7D8C5">d = 3 &#8594; 5 &#8594; 7</text>
+            <text x="86" y="86" text-anchor="middle" font-size="8.8" fill="#D7C8B5">2.14x err cut/step</text>
+
+            <rect x="172" y="14" width="152" height="90" rx="8" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.6" />
+            <text x="248" y="35" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">T-State Cultivation</text>
+            <text x="248" y="52" text-anchor="middle" font-size="9" fill="#6B594B">Gidney et al. (2024&#8211;25)</text>
+            <text x="248" y="70" text-anchor="middle" font-size="9.2" font-weight="700" fill="#241914">~10x Smaller Volume</text>
+            <text x="248" y="86" text-anchor="middle" font-size="8.8" fill="#6B594B">at 10^-9 T-error rate</text>
+
+            <rect x="334" y="14" width="152" height="90" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.6" />
+            <text x="410" y="35" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">Riverlane Deltaflow</text>
+            <text x="410" y="52" text-anchor="middle" font-size="9" fill="#6B594B">Nature Elec. (2025&#8211;26)</text>
+            <text x="410" y="70" text-anchor="middle" font-size="9.2" font-weight="700" fill="#241914">Sub-1 us FPGA/ASIC</text>
+            <text x="410" y="86" text-anchor="middle" font-size="8.8" fill="#6B594B">2026 Megaquop Map</text>
+
+            <rect x="496" y="14" width="152" height="90" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+            <text x="572" y="35" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">Alice &amp; Bob Cats</text>
+            <text x="572" y="52" text-anchor="middle" font-size="9" fill="#6B594B">Bosonic + Unfolded</text>
+            <text x="572" y="70" text-anchor="middle" font-size="9.2" font-weight="700" fill="#241914">&gt;1 Hour Bit-Flip Life</text>
+            <text x="572" y="86" text-anchor="middle" font-size="8.8" fill="#6B594B">Thin 1D phase QEC</text>
+
+            <rect x="658" y="14" width="152" height="90" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+            <text x="734" y="35" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">Harvard / QuEra</text>
+            <text x="734" y="52" text-anchor="middle" font-size="9" fill="#241914">Neutral-Atom QEC</text>
+            <text x="734" y="70" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">96 Logical Qubits</text>
+            <text x="734" y="86" text-anchor="middle" font-size="8.8" fill="#241914"><i>K</i>1$12M DOE AI-QEC ('26)</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Below-Threshold Scaling</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Google's 105-qubit Willow proved making surface-code patches larger (<i>K</i>d=3 \to 5 \to 7<i>K</i>) exponentially halves logical failure while decoding in real time.</p>
+          </div>
+          <div class="card">
+            <h3>Hardware-Biased &amp; Shuttled QEC</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Alice &amp; Bob (&gt;1 hr cat bit-flip lifetime), Quantinuum Helios (48 logical qubits), and QuEra (96 logical qubits) attack the <i>K</i>22<i>d</i><sup>2</sup> overhead via physics and connectivity.</p>
+          </div>
+          <div class="card">
+            <h3>Cultivation + Sub-&mu;s ASICs</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Gidney's magic-state cultivation cuts <code>T</code>-factory cost ~10x while Riverlane's <code>Collision Clustering</code> keeps syndrome decoding below 1 microsecond.</p>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>The question is no longer "does QEC work?"—it is latency, correlated bursts, and T-gate footprint</span>
+          <span>Slide 5 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Comparing Surface Codes, Hardware Clustering Decoders, qLDPC, Bosonic Cats &amp; Cyclotomic Gate Synthesis">
+        <div>
+          <div class="kicker">QEC, Decoding &amp; Compilation Architectures Compared</div>
+          <h2 class="serif">Every Fault-Tolerant Architecture Trades Connectivity Against Physical Qubit Overhead</h2>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Layer / Approach</th>
+              <th>Core Mechanism</th>
+              <th>Physical Overhead</th>
+              <th>Latency / Wiring Demand</th>
+              <th>2026 Engineering Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2D Surface Code + Blossom MWPM</strong> (<code>NorthStar v3</code>, Willow)</td>
+              <td>Nearest-neighbor 2D parity checks + graph shortest-path matching</td>
+              <td>High (&sim;2<i>d</i><sup>2</sup>: 41–145+ data q/patch)</td>
+              <td>2D planar wiring; cubic worst-case serial Blossom spikes</td>
+              <td><span class="tag tag-pass">Silicon Proven</span> Gold-standard 2D baseline.</td>
+            </tr>
+            <tr>
+              <td><strong>FPGA/ASIC Local Clustering</strong> (<code>Riverlane Deltaflow</code>)</td>
+              <td>Parallel hardware union-find / collision clustering near cryostat</td>
+              <td>Same code patch footprint</td>
+              <td>Deterministic <strong>&lt;1 &mu;s</strong>; high cryo-to-FPGA I/O</td>
+              <td><span class="tag tag-pass">Production Hardware</span> Required for megaquop runs.</td>
+            </tr>
+            <tr>
+              <td><strong>High-Rate qLDPC Codes</strong> (Bivariate Bicycle / Hypergraph)</td>
+              <td>Long-range checks encoding multiple logical qubits per block</td>
+              <td><strong>5x–10x lower</strong> than planar surface code</td>
+              <td>Requires shuttling (atoms/ions) or multi-layer couplers</td>
+              <td><span class="tag">Rapidly Maturing</span> Top path to slash qubit count.</td>
+            </tr>
+            <tr>
+              <td><strong>Bosonic Cat + Unfolded 1D</strong> (<code>Alice &amp; Bob</code>)</td>
+              <td>2-photon stabilization kills bit flips (&gt;1 hr); 1D code fixes phase</td>
+              <td><strong>3x–10x lower</strong> physical count</td>
+              <td>Nonlinear bosonic resonators; bias-preserving gates</td>
+              <td><span class="tag tag-pass">Verified Bias</span> Hardware-first overhead cut.</td>
+            </tr>
+            <tr>
+              <td><strong>Ross–Selinger &#8484;[&omega;] + Cultivation</strong> (<code>NorthStar v11</code>, Gidney)</td>
+              <td>Exact cyclotomic <code>{H,S,T}</code> synthesis + post-selected <i>K</i>|T\rangle<i>K</i> growth</td>
+              <td>~61 T-gates @ <i>K</i>110<sup>&minus;6</sup>; ~10x smaller T-factory</td>
+              <td>Standard planar patches; heavy offline number theory</td>
+              <td><span class="tag tag-pass">Mandatory Compiler</span> Cuts runtime directly.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Key Coupling:</strong> Pulse-level error suppression (<code>Q-CTRL</code>) pushes physical gates deeper below threshold <i>K</i>p_{\text{th}}<i>K</i>, shrinking the required distance <i>K</i>d<i>K</i> in <strong>Surface / qLDPC codes</strong>, while <strong>Ross–Selinger</strong> cuts the number of logical cycles the code must survive.
+        </div>
+
+        <div class="footer-bar">
+          <span>Hardware physics, real-time decoding, and algebraic compilers must be co-designed</span>
+          <span>Slide 6 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS — WHAT THEY SHIP & WHERE THEY HIT WALLS -->
+      <article class="slide" data-title="7. Players &amp; Teardown" data-sub="Google Willow, Quantinuum Helios, QuEra, Alice &amp; Bob, Riverlane, Q-CTRL, PsiQuantum &amp; IQM">
+        <div>
+          <div class="kicker">2025–2026 Fault-Tolerant Ecosystem Teardown</div>
+          <h2 class="serif">Who Ships Logical Qubits, Decoders &amp; Pulse Suppression—and Where Each Hits Walls</h2>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Player</th>
+              <th>What They Ship (QEC / Noise Stack)</th>
+              <th>Verified 2025–2026 Signal</th>
+              <th>Primary Technical Wall Ahead</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Google Quantum AI</strong></td>
+              <td>105q <code>Willow</code> 2D surface code + real-time decoder</td>
+              <td>Exponential suppression <i>K</i>d<i>d</i>=3, 5, 7 (<em>Nature</em>)</td>
+              <td><i>K</i>22<i>d</i><sup>2</sup> planar qubit count &amp; <i>K</i>110<sup>&minus;10</sup> cosmic-ray burst floor.</td>
+            </tr>
+            <tr>
+              <td><strong>Quantinuum</strong></td>
+              <td>All-to-all trapped-ion <code>Helios</code> + <code>TKET</code> QEC</td>
+              <td><strong>48 logical qubits</strong>; <strong>June 2026 IPO (~\<i>K</i>1.63B)</strong></td>
+              <td>Millisecond ion-shuttling clock speed on billion-gate jobs.</td>
+            </tr>
+            <tr>
+              <td><strong>QuEra</strong></td>
+              <td>Shuttled neutral-atom transversal QEC arrays</td>
+              <td><strong>96 logical qubits</strong>; <strong>\<i>K</i>1$12M DOE Harvard AI-QEC (Nov '26)</strong></td>
+              <td>Atom-loss reloading &amp; kHz mid-circuit optical readout rates.</td>
+            </tr>
+            <tr>
+              <td><strong>Alice &amp; Bob</strong></td>
+              <td>Hardware-biased bosonic cat qubits + unfolded QEC</td>
+              <td><strong>&gt;1 hour bit-flip lifetimes</strong> verified</td>
+              <td>Preserving extreme noise bias during fast multi-qubit gates.</td>
+            </tr>
+            <tr>
+              <td><strong>Riverlane</strong></td>
+              <td><code>Deltaflow</code> QEC OS &amp; FPGA/ASIC decoders</td>
+              <td><em>Nature Electronics</em> 2025 + <strong>2026 QEC Roadmap</strong></td>
+              <td>Dynamic multi-patch lattice surgery &amp; cryo I/O bandwidth.</td>
+            </tr>
+            <tr>
+              <td><strong>Q-CTRL</strong></td>
+              <td><code>Fire Opal</code> pulse-level suppression &rarr; QEC</td>
+              <td><strong>\<i>K</i>290M Series C (2026 unicorn)</strong>; 100q IBM QFT</td>
+              <td>Non-unitary <i>K</i>T_1<i>K</i> decay still requires active QEC redundancy.</td>
+            </tr>
+            <tr>
+              <td><strong>PsiQuantum / IQM</strong></td>
+              <td>Photonic fusion QEC; superconducting star/square QEC</td>
+              <td><strong>PsiQuantum (\<i>K</i>7B)</strong> &amp; <strong>IQM (&gt;\<i>K</i>1B)</strong></td>
+              <td>Waveguide photon loss budgets (Psi); 3D cryo wiring (IQM).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer-bar">
+          <span>Every modality faces a distinct trade-off between gate clock speed, connectivity, and physical loss</span>
+          <span>Slide 7 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-QUANTUM v4.0.0 SOLVES IT (SVG #6) -->
+      <article class="slide" data-title="8. NorthStar Architecture" data-sub="v3 Blossom MWPM, v4/v12 Kraus &amp; Lindblad RK4, and v11 Ross-Selinger Z[omega] synthesizer">
+        <div>
+          <div class="kicker">How NorthStar-Quantum v4.0.0 Solves It</div>
+          <h2 class="serif">End-to-End Open-System Physics, Planar Blossom QEC &amp; Exact &#8484;[&omega;] Compilation</h2>
+          <p class="lead">
+            Inside <code>libnorthstar_quantum.so</code> (ABI v4), four C++20 solvers verify open decoherence, planar surface-code recovery, and 80-bit-checked cyclotomic Clifford+T compression against frozen SHA-256 oracles.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 820 225" role="img" aria-label="NorthStar-Quantum v4.0.0 noise, QEC, and Clifford+T compiler pipeline">
+            <rect x="14" y="20" width="242" height="186" rx="10" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="135" y="42" text-anchor="middle" font-size="10.4" font-weight="700" fill="#A85728">1. OPEN-SYSTEM NOISE (v4 &amp; v12)</text>
+            <rect x="28" y="54" width="214" height="58" rx="6" fill="#F3EAD9" />
+            <text x="38" y="72" font-size="9.6" font-weight="700" fill="#241914">v4 · 9q Kraus Density Matrix</text>
+            <text x="38" y="88" font-size="9.1" fill="#3E2F26">512&#215;512 rho · 27 CPTP channels</text>
+            <text x="38" y="102" font-size="9" font-weight="700" fill="#2E6B4E">AVX2+OMP: 12.70x (64.41 ms)</text>
+            <rect x="28" y="122" width="214" height="70" rx="6" fill="#F3EAD9" />
+            <text x="38" y="140" font-size="9.6" font-weight="700" fill="#241914">v12 · Continuous Lindblad RK4</text>
+            <text x="38" y="156" font-size="9.1" fill="#3E2F26">-i[H,rho] + gamma_k D[L_k](rho)</text>
+            <text x="38" y="170" font-size="9" fill="#3E2F26">Cyclic Jacobi PSD: min eig &gt;= 0</text>
+            <text x="38" y="184" font-size="9" font-weight="700" fill="#2E6B4E">7.26e-12 vs exact Bloch decay</text>
+
+            <path d="M 258 113 H 286" stroke="#241914" stroke-width="2" />
+
+            <rect x="288" y="20" width="244" height="186" rx="10" fill="#2A1D17" stroke="#3B5566" stroke-width="2" />
+            <text x="410" y="42" text-anchor="middle" font-size="10.4" font-weight="700" fill="#B8D4E3">2. PLANAR BLOSSOM QEC (v3)</text>
+            <rect x="302" y="54" width="216" height="58" rx="6" fill="#443127" />
+            <text x="312" y="72" font-size="9.6" font-weight="700" fill="#FCF8F0">Planar d = 5, 7, 9 Lattices</text>
+            <text x="312" y="88" font-size="9.1" fill="#D7C8B5">41 / 85 / 145 data q + Z-checks</text>
+            <text x="312" y="102" font-size="9" fill="#E9B88A">2,000 Monte Carlo shots / point</text>
+            <rect x="302" y="122" width="216" height="70" rx="6" fill="#443127" />
+            <text x="312" y="140" font-size="9.6" font-weight="700" fill="#FCF8F0">Edmonds Blossom MWPM</text>
+            <text x="312" y="156" font-size="9.1" fill="#D7C8B5">Manhattan defect + boundary graph</text>
+            <text x="312" y="174" font-size="9.3" font-weight="700" fill="#B7D8C5">100.0% Codespace Recovery</text>
+
+            <path d="M 534 113 H 562" stroke="#241914" stroke-width="2" />
+
+            <rect x="564" y="20" width="242" height="186" rx="10" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="685" y="42" text-anchor="middle" font-size="10.4" font-weight="700" fill="#2E6B4E">3. ROSS&#8211;SELINGER SYNTH (v11)</text>
+            <rect x="578" y="54" width="214" height="58" rx="6" fill="#FFFDF8" stroke="#2E6B4E" />
+            <text x="588" y="72" font-size="9.6" font-weight="700" fill="#241914">Cyclotomic Ring Z[omega]</text>
+            <text x="588" y="88" font-size="9.1" fill="#3E2F26">2D ellipse grid + KMM sde descent</text>
+            <text x="588" y="102" font-size="9" font-weight="700" fill="#2E6B4E">Peephole: THSSHT &#8594; HSSH</text>
+            <rect x="578" y="122" width="214" height="70" rx="6" fill="#FFFDF8" stroke="#2E6B4E" />
+            <text x="588" y="140" font-size="9.6" font-weight="700" fill="#241914">80-Bit Extended Verifier</text>
+            <text x="588" y="156" font-size="9.1" fill="#3E2F26">Spectral err &lt; 1e-6 (60&#8211;64 T)</text>
+            <text x="588" y="170" font-size="9.1" fill="#3E2F26">Unitarity &lt;= 1.57e-16</text>
+            <text x="588" y="184" font-size="9" font-weight="700" fill="#2E6B4E">OpenMP Batch: 607.8 angles/s</text>
+          </svg>
+        </div>
+
+        <div class="footer-bar">
+          <span>C ABI Symbols: <code>ns_quantum_surface_code_qec</code> · <code>ns_quantum_lindblad_rk4</code> · <code>ns_quantum_clifford_t_synth</code></span>
+          <span>Slide 8 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #7) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="Below-threshold d=5,7,9 Blossom curves, 12.70x 9q Kraus, 2.67x Lindblad RK4 &amp; 61-T Ross-Selinger">
+        <div>
+          <div class="kicker">Measured Silicon Telemetry · 4-Core x86_64 AVX2/FMA (<code>gpu_measured: false</code>)</div>
+          <h2 class="serif">Below-Threshold Surface-Code Suppression, 12.70x Kraus &amp; 607.8 Angles/s Clifford+T</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card-dark">
+            <div class="kpi" style="color:#E9B88A;">0.00%</div>
+            <div class="kpi-label" style="color:#D7C8B5;"><i>K</i>d<i>d</i>=9 logical error at <i>K</i>p<i>p</i>=2.0% (<code>0.30% &rarr; 0.05% &rarr; 0.00%</code>)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi pass">12.70x</div>
+            <div class="kpi-label">9q Kraus (<code>512x512</code>) AVX2+OMP (<code>817.92 &rarr; 64.41 ms</code>, <code>1.70e-16</code>)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi accent">7.26e-12</div>
+            <div class="kpi-label">Lindblad RK4 match vs. exact Bloch <i>K</i>T_1<i>T</i><sub>1</sub>/<i>T</i><sub>2</sub> (<code>2.67x</code> 3q, <code>2.37x</code> 5q)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi">61 T-Gates</div>
+            <div class="kpi-label"><code>Rz(pi/7)</code> @ <code>9.25e-07</code> err (<code>2.93x</code> batch, <code>607.8 ang/s</code>)</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Phys. Noise (<i>K</i>p<i>K</i>)</th>
+                <th><i>K</i>d<i>d</i>=5 (41q)</th>
+                <th><i>K</i>d<i>d</i>=7 (85q)</th>
+                <th><i>K</i>d<i>d</i>=9 (145q)</th>
+                <th>Recovery</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono"><strong>1.0%</strong> (0.01)</td>
+                <td class="mono">0.00% (0)</td>
+                <td class="mono">0.00% (0)</td>
+                <td class="mono"><strong>0.00% (0)</strong></td>
+                <td class="mono">100.0%</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>2.0%</strong> (0.02)</td>
+                <td class="mono">0.30% (6)</td>
+                <td class="mono">0.05% (1)</td>
+                <td class="mono"><strong>0.00% (0)</strong></td>
+                <td class="mono">100.0%</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>3.0%</strong> (0.03)</td>
+                <td class="mono">1.00% (20)</td>
+                <td class="mono">0.55% (11)</td>
+                <td class="mono"><strong>0.15% (3)</strong></td>
+                <td class="mono">100.0%</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>4.0%</strong> (0.04)</td>
+                <td class="mono">1.50% (30)</td>
+                <td class="mono">0.70% (14)</td>
+                <td class="mono"><strong>0.35% (7)</strong></td>
+                <td class="mono">100.0%</td>
+              </tr>
+              <tr>
+                <td class="mono"><strong>5.0%</strong> (0.05)</td>
+                <td class="mono">3.05% (61)</td>
+                <td class="mono">1.75% (35)</td>
+                <td class="mono"><strong>0.80% (16)</strong></td>
+                <td class="mono">100.0%</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid" style="padding:12px;">
+            <svg viewBox="0 0 385 185" role="img" aria-label="Measured planar surface-code logical error suppression across distances d=5, 7, and 9">
+              <text x="12" y="18" font-size="10.1" font-weight="700" fill="#2A1D17">MEASURED LOGICAL ERROR SUPPRESSION (2,000 SHOTS/PT)</text>
+              <line x1="44" y1="152" x2="365" y2="152" stroke="#6B594B" stroke-width="1.4" />
+              <line x1="44" y1="30" x2="44" y2="152" stroke="#6B594B" stroke-width="1.4" />
+              <text x="44" y="168" text-anchor="middle" font-size="9" fill="#6B594B">p=1%</text>
+              <text x="124" y="168" text-anchor="middle" font-size="9" fill="#6B594B">p=2%</text>
+              <text x="204" y="168" text-anchor="middle" font-size="9" fill="#6B594B">p=3%</text>
+              <text x="284" y="168" text-anchor="middle" font-size="9" fill="#6B594B">p=4%</text>
+              <text x="358" y="168" text-anchor="middle" font-size="9" fill="#6B594B">p=5%</text>
+
+              <polyline points="44,152 124,140 204,114 284,95 358,36" fill="none" stroke="#9B2C2C" stroke-width="2.4" />
+              <text x="315" y="34" font-size="9.4" font-weight="700" fill="#9B2C2C">d=5 (3.05%)</text>
+
+              <polyline points="44,152 124,150 204,131 284,125 358,85" fill="none" stroke="#A85728" stroke-width="2.4" />
+              <text x="315" y="80" font-size="9.4" font-weight="700" fill="#A85728">d=7 (1.75%)</text>
+
+              <polyline points="44,152 124,152 204,146 284,139 358,121" fill="none" stroke="#2E6B4E" stroke-width="2.8" />
+              <text x="315" y="116" font-size="9.4" font-weight="700" fill="#2E6B4E">d=9 (0.80%)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Ross–Selinger <code>v11</code> also verified on <code>Rz(pi/12)</code> (64 T), <code>Rz(1.0)</code> (61 T), <code>Rz(sqrt(2))</code> (64 T), <code>Rz(0.123456)</code> (60 T)</span>
+          <span>Slide 9 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES (SVG #8) -->
+      <article class="slide" data-title="10. Open Frontiers &amp; Honesty" data-sub="Correlated cosmic-ray decoding, qLDPC wiring, drift calibration &amp; code-capacity disclosure">
+        <div>
+          <div class="kicker">Open 2026–2030 Challenges &amp; Explicit Honesty Boundaries</div>
+          <h2 class="serif">Three Unsolved Fault-Tolerant Frontiers—and Exact NorthStar Model Boundaries</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <h3>1. Sub-Microsecond Correlated &amp; Leakage Decoding</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">Standard Blossom assumes independent graph edges, whereas real chips suffer multi-qubit leakage, crosstalk, and cosmic-ray phonon bursts requiring fast FPGA/ASIC hypergraph or ML decoders.</p>
+            </div>
+            <div class="card-white" style="border-left:4px solid var(--caramel);">
+              <h3>2. qLDPC 2D Routing &amp; Live Drift Calibration</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">Wiring non-local qLDPC parity checks onto solid-state chips and feeding live Lindblad/Kraus drift estimates into decoder edge weights over multi-hour runs remain open engineering battles.</p>
+            </div>
+            <div class="card-dark">
+              <h3>3. Explicit NorthStar-Quantum Honesty Boundaries</h3>
+              <p style="margin:0; font-size:12.4px;"><code>v3</code> benchmarks single-round code-capacity planar <i>K</i>Z<i>K</i>-check MWPM (where threshold sits higher than full 3D spacetime circuit-level faulty-ancilla noise ~0.5%–1.0%), and <code>gpu_measured: false</code> across all benchmarks.</p>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 410 240" role="img" aria-label="Comparison of code-capacity planar QEC verified in v3 versus open multi-round spacetime correlated QEC">
+              <rect x="16" y="14" width="378" height="66" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="30" y="35" font-size="10.2" font-weight="700" fill="#2E6B4E">VERIFIED IN NORTHSTAR v3 / v4 / v11 / v12</text>
+              <text x="30" y="53" font-size="9.4" fill="#241914">&#8226; Planar d=5,7,9 exact Edmonds Blossom MWPM (30,000 shots)</text>
+              <text x="30" y="68" font-size="9.4" fill="#241914">&#8226; Exact 9q CPTP Kraus, 5q Lindblad RK4 &amp; 80-bit Ross&#8211;Selinger</text>
+
+              <rect x="16" y="90" width="378" height="66" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="30" y="111" font-size="10.2" font-weight="700" fill="#9B2C2C">NOT CLAIMED (HONEST BOUNDARY)</text>
+              <text x="30" y="129" font-size="9.4" fill="#241914">&#8226; 3D multi-round faulty-syndrome spacetime circuit-level noise</text>
+              <text x="30" y="144" font-size="9.4" fill="#241914">&#8226; Cryogenic FPGA/ASIC hardware latency or GPU acceleration</text>
+
+              <rect x="16" y="166" width="378" height="60" rx="8" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+              <text x="30" y="187" font-size="10.2" font-weight="700" fill="#6B3918">NEXT FRONTIER FOR UTILITY SCALE</text>
+              <text x="30" y="205" font-size="9.4" fill="#241914">Multi-patch lattice surgery + magic-state cultivation + qLDPC</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Stating noise-model scope explicitly prevents false threshold comparisons</span>
+          <span>Slide 10 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #9) -->
+      <article class="slide" data-title="11. Everyday Picture" data-sub="Playing a violin inside a thunderstorm: section neighbor-tuning, conductor &amp; discrete sheet music">
+        <div>
+          <div class="kicker">Everyday Physical Picture &amp; Aha Insight</div>
+          <h2 class="serif">Playing a Violin Inside a Thunderstorm Without Stopping the Symphony</h2>
+          <p class="lead">
+            How do you hold a delicate melody for a billion beats when hailstorms knock individual strings out of tune every millisecond?
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 820 195" role="img" aria-label="Orchestra metaphor for open-system decoherence, surface-code parity checks, real-time decoder, and Clifford+T sheet music">
+            <rect x="14" y="14" width="252" height="166" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+            <text x="140" y="38" text-anchor="middle" font-size="10.6" font-weight="700" fill="#9B2C2C">1. THE HAILSTORM (Kraus / Lindblad)</text>
+            <text x="140" y="56" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">Bare Physical Qubit = Lone Violin</text>
+            <line x1="75" y1="74" x2="62" y2="104" stroke="#9B2C2C" stroke-width="2" />
+            <line x1="115" y1="74" x2="102" y2="104" stroke="#9B2C2C" stroke-width="2" />
+            <line x1="155" y1="74" x2="142" y2="104" stroke="#9B2C2C" stroke-width="2" />
+            <line x1="195" y1="74" x2="182" y2="104" stroke="#9B2C2C" stroke-width="2" />
+            <text x="140" y="128" text-anchor="middle" font-size="9.4" fill="#3E2F26">Thermal &amp; photon gusts (T1/T2)</text>
+            <text x="140" y="143" text-anchor="middle" font-size="9.4" fill="#3E2F26">knock a lone string out of pitch</text>
+            <text x="140" y="158" text-anchor="middle" font-size="9.4" font-weight="700" fill="#9B2C2C">after ~1,000 notes.</text>
+
+            <rect x="284" y="14" width="252" height="166" rx="10" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+            <text x="410" y="38" text-anchor="middle" font-size="10.6" font-weight="700" fill="#3B5566">2. NEIGHBOR PARITY + CONDUCTOR</text>
+            <text x="410" y="56" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">85&#8211;145 Players + Blossom Decoder</text>
+            <circle cx="345" cy="90" r="9" fill="#2A1D17" /><circle cx="388" cy="90" r="9" fill="#9B2C2C" /><circle cx="431" cy="90" r="9" fill="#2A1D17" /><circle cx="474" cy="90" r="9" fill="#2A1D17" />
+            <path d="M 356 90 H 377 M 399 90 H 420" stroke="#A85728" stroke-width="2.5" />
+            <text x="410" y="128" text-anchor="middle" font-size="9.4" fill="#3E2F26">Neighbors report only relative clash;</text>
+            <text x="410" y="143" text-anchor="middle" font-size="9.4" fill="#3E2F26">the conductor retunes the drifted</text>
+            <text x="410" y="158" text-anchor="middle" font-size="9.4" font-weight="700" fill="#3B5566">player inside 1 microsecond.</text>
+
+            <rect x="554" y="14" width="252" height="166" rx="10" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="680" y="38" text-anchor="middle" font-size="10.6" font-weight="700" fill="#2E6B4E">3. DISCRETE SHEET MUSIC (v11)</text>
+            <text x="680" y="56" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">Ross&#8211;Selinger Clifford+T Composer</text>
+            <rect x="590" y="76" width="180" height="28" rx="5" fill="#2A1D17" />
+            <text x="680" y="94" text-anchor="middle" font-size="9.8" font-weight="700" fill="#E9B88A">H &#183; T &#183; H &#183; S &#183; T &#183; H &#8230; (61 T)</text>
+            <text x="680" y="128" text-anchor="middle" font-size="9.4" fill="#3E2F26">Translates smooth curves into the</text>
+            <text x="680" y="143" text-anchor="middle" font-size="9.4" fill="#3E2F26">shortest exact discrete score so</text>
+            <text x="680" y="158" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2E6B4E">the symphony finishes cleanly.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>Aha Insight:</strong> Fault tolerance is a race against clock cycles—every microsecond saved in the decoder and every <code>T</code>-gate shaved by the compiler shrinks the physical quantum computer you have to build.
+        </div>
+
+        <div class="footer-bar">
+          <span>Noise physics + real-time syndrome matching + cyclotomic compilation = fault-tolerant computation</span>
+          <span>Slide 11 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Takeaways &amp; Disproof" data-sub="Evaluating vendor QEC roadmaps by latency &amp; T-budget plus 4 deterministic offline disproof checks">
+        <div>
+          <div class="kicker">Executive Takeaways &amp; Offline Falsification Protocol</div>
+          <h2 class="serif">Judge Every Fault-Tolerant Roadmap by Real-Time Decode Latency &amp; T-Gate Footprint</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-dark">
+            <h3>3 Executive Rules for QEC &amp; Hardware Evaluation</h3>
+            <ul class="clean">
+              <li><strong>1. Stop Counting Raw Physical Qubits:</strong> Ask vendors for below-threshold logical suppression factor &Lambda;, physical-to-logical ratio, and megaquop survival depth.</li>
+              <li><strong>2. Audit the Real-Time Decoder Loop:</strong> Verify that syndrome decoding runs below the hardware cycle clock (&lt;1 &mu;s on superconductors) without offline post-processing.</li>
+              <li><strong>3. Budget T-Gates First:</strong> Compile target algorithms through exact cyclotomic Ross–Selinger synthesis (<code>v11</code>) to price real magic-state spacetime volume.</li>
+            </ul>
+          </div>
+
+          <div class="card-white" style="border-top:4px solid var(--crimson);">
+            <h3>Subtrend Q.2 Is Disproven Offline If Any Test Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. Surface-Code Escape:</strong> <code>v3</code> Blossom MWPM leaves any residual syndrome (&lt;<code>100.0%</code> codespace recovery) or fails monotonic suppression across <i>K</i>d=5 \to 7 \to 9<i>K</i> at <i>K</i>p<i>p</i>=2%.</li>
+              <li><strong>2. CPTP / PSD Breach:</strong> <code>v4</code> Kraus or <code>v12</code> Lindblad RK4 violates <i>K</i>|\text{Tr}(\rho)-1| \le 110<sup>&minus;12</sup>, Hermiticity, or Jacobi <i>K</i>\lambda_{\min}(\rho) \ge -110<sup>&minus;13</sup>.</li>
+              <li><strong>3. Bloch Analytical Miss:</strong> <code>v12</code> 1-qubit <i>K</i>T_1<i>T</i><sub>1</sub>/<i>T</i><sub>2</sub> relaxation diverges from exact closed-form Bloch decay beyond <code>1e-10</code> (measured <code>7.26e-12</code>).</li>
+              <li><strong>4. T-Synthesis Tolerance Breach:</strong> Any <code>v11</code> compiled <code>{H,S,T}</code> string exceeds 80-bit spectral target <code>1e-6</code> or unitarity <code>1e-14</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout mono" style="font-size:11.8px;">
+          Offline Audit Command: <code>./scripts/verify_ecosystem.sh</code> &rarr; executes live C-ABI <code>surface_code_qec</code>, <code>clifford_t_synth</code> &amp; <code>lindblad_rk4</code> checks against <code>ORACLE_V4.sha256</code>.
+        </div>
+
+        <div class="footer-bar">
+          <span>Subtrend Q.2 · Fighting Noise — Error Correction, Open Systems &amp; Gate Compression</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend C.1 Keynote — Breaking the Weeks-Long Simulation Loop</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(42, 29, 23, 0.07); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(252, 248, 240, 0.14); color: #F7DEC4; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 18px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.3px; color: var(--muted); max-width: 900px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 24px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 15px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 5px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 12px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 8px 10px; font-size: 10.6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 11px 15px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 12.8px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend C.1 Keynote</span>
+        <span class="brand-title">Breaking the Weeks-Long Simulation Loop · Domain 5 Multiphysics CAE</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Why legacy physics solvers stall for days, why pure AI surrogates leak energy, and how hardware-tuned exact solvers close the loop">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 5 · Subtrend C.1 · Fast Exact Solvers &amp; Locked Referees</span>
+            <h1 class="serif" style="margin-top:12px;">
+              Hardware Teams Wait Weeks for One Physics Check.<br />
+              <span class="accent">Fix Solver Math &amp; Memory Before Trusting AI Guesses.</span>
+            </h1>
+            <p class="lead">
+              Classic engineering solvers waste 80–90% of silicon bandwidth moving scattered grid structs and re-solving every 2 mm geometry tweak from scratch. Pure neural models guess fields in milliseconds, yet silently violate mass, momentum, and energy balance outside their training distribution. Breaking the loop requires pairing multi-resolution vector-tuned exact solvers with locked <code>FP64</code> conservation oracles.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-alert">$18.3B+ Market Consolidated into 3 Giants</span>
+              <span class="tag tag-pass">280.93× Verified CFD Poisson Speedup</span>
+              <span class="tag tag-pass">10^-12 to 10^-16 Conservation Lock</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Comparison of legacy weeks-long loop, unchecked neural surrogate, and NorthStar-CAE fast exact loop">
+              <rect x="14" y="12" width="402" height="74" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="28" y="32" font-size="10.5" font-weight="700" fill="#9B2C2C">PATH A · LEGACY CAD → MANUAL MESH → SCALAR PDE QUEUE</text>
+              <text x="28" y="51" font-size="10" fill="#241914">Days fixing sliver triangles + O(N^1.5) AoS sweeps → 3–5 designs tested</text>
+              <text x="28" y="69" font-size="9.8" font-weight="700" fill="#9B2C2C">Result: Exact physics, crippling latency &amp; per-core token bottlenecks</text>
+
+              <rect x="14" y="98" width="402" height="74" rx="9" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+              <text x="28" y="118" font-size="10.5" font-weight="700" fill="#6B3918">PATH B · PURE NEURAL SURROGATE (FNO / PCNO / PINN ALONE)</text>
+              <text x="28" y="137" font-size="10" fill="#241914">~5 ms forward pass → unseen fin / cutout leaks 3–8% mass or heat</text>
+              <text x="28" y="155" font-size="9.8" font-weight="700" fill="#A85728">Result: Fast brainstorming, rejected for regulated signoff</text>
+
+              <rect x="14" y="186" width="402" height="100" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+              <text x="28" y="208" font-size="10.6" font-weight="700" fill="#9FE0BF">PATH C · HARDWARE-NATIVE MULTIGRID / SoA + LOCKED FP64 ORACLE</text>
+              <rect x="28" y="220" width="114" height="44" rx="6" fill="#FCF8F0" />
+              <text x="85" y="239" text-anchor="middle" font-size="9.8" font-weight="700" fill="#241914">O(N) Multigrid</text>
+              <text x="85" y="254" text-anchor="middle" font-size="9" fill="#6B594B">Coarse → Fine V-cycle</text>
+              <path d="M 144 242 H 158" stroke="#FCF8F0" stroke-width="2" />
+              <rect x="160" y="220" width="116" height="44" rx="6" fill="#FCF8F0" />
+              <text x="218" y="239" text-anchor="middle" font-size="9.8" font-weight="700" fill="#241914">SoA AVX2+OMP</text>
+              <text x="218" y="254" text-anchor="middle" font-size="9" fill="#6B594B">4-wide FP64 FMA</text>
+              <path d="M 278 242 H 292" stroke="#FCF8F0" stroke-width="2" />
+              <rect x="294" y="220" width="108" height="44" rx="6" fill="#2E6B4E" />
+              <text x="348" y="239" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FCF8F0">SHA-256 Oracle</text>
+              <text x="348" y="254" text-anchor="middle" font-size="9" fill="#E3EFE8">Err &lt; 1e-12..1e-16</text>
+              <text x="28" y="278" font-size="9.6" fill="#E9B88A">Zero training data · 8.3× to 280.9× measured speedup on 4 CPU cores</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.1 Deep Dive · NorthStar-CAE v7.0.0</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Why CAD-to-mesh-to-PDE delays stall hardware R&amp;D and how 2025–2026 M&amp;A reshaped the $18.3B+ market">
+        <div>
+          <div class="kicker">The Real Engineering Bottleneck · Industry Context (2025–2026)</div>
+          <h2 class="serif">Four Serial Hand-Offs Turn a 2 mm CAD Tweak Into an Overnight Wait</h2>
+          <p class="lead">
+            Whether designing a 1,000 W AI server cold plate, a turbine blade, or an EV battery enclosure, mechanical teams spend more calendar time preparing grids and waiting on batch solver licenses than exploring better physics.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 155" role="img" aria-label="Timeline of legacy four-stage CAE simulation bottleneck">
+            <rect x="14" y="22" width="198" height="92" rx="10" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.5" />
+            <text x="28" y="45" font-size="11" font-weight="700" fill="#A85728">STEP 1 · CAD EDIT (15 MIN)</text>
+            <text x="28" y="65" font-size="11.5" font-weight="700" fill="#241914">Move fin channel by 2 mm</text>
+            <text x="28" y="84" font-size="10.2" fill="#6B594B">Parametric B-Rep NURBS update</text>
+            <text x="28" y="100" font-size="10" fill="#6B594B">Creates tiny sliver faces &amp; gaps</text>
+
+            <path d="M 214 68 H 242" stroke="#A85728" stroke-width="2.2" />
+            <polygon points="246,68 238,63 238,73" fill="#A85728" />
+
+            <rect x="248" y="22" width="214" height="92" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+            <text x="262" y="45" font-size="11" font-weight="700" fill="#9B2C2C">STEP 2 · MESH CLEANUP (4–24 HR)</text>
+            <text x="262" y="65" font-size="11.5" font-weight="700" fill="#241914">Defeature &amp; slice millions of cells</text>
+            <text x="262" y="84" font-size="10.2" fill="#6B594B">Specialist repairs non-manifold edges</text>
+            <text x="262" y="100" font-size="10" font-weight="700" fill="#9B2C2C">Biggest hidden human calendar sink</text>
+
+            <path d="M 464 68 H 492" stroke="#9B2C2C" stroke-width="2.2" />
+            <polygon points="496,68 488,63 488,73" fill="#9B2C2C" />
+
+            <rect x="498" y="22" width="206" height="92" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+            <text x="512" y="45" font-size="11" font-weight="700" fill="#9B2C2C">STEP 3 · CLUSTER SOLVE (2–14 HR)</text>
+            <text x="512" y="65" font-size="11.5" font-weight="700" fill="#241914">PDE batch queue + token lock</text>
+            <text x="512" y="84" font-size="10.2" fill="#6B594B">Per-core license metering caps sweeps</text>
+            <text x="512" y="100" font-size="10" font-weight="700" fill="#9B2C2C">80–90% CPU memory-stall waste</text>
+
+            <path d="M 706 68 H 734" stroke="#241914" stroke-width="2.2" />
+            <polygon points="738,68 730,63 730,73" fill="#241914" />
+
+            <rect x="740" y="22" width="166" height="92" rx="10" fill="#2A1D17" stroke="#443127" stroke-width="1.5" />
+            <text x="754" y="45" font-size="11" font-weight="700" fill="#E9B88A">STEP 4 · STALE VERDICT</text>
+            <text x="754" y="65" font-size="11.5" font-weight="700" fill="#FCF8F0">3 shapes checked</text>
+            <text x="754" y="84" font-size="10.2" fill="#D7C8B5">20 better shapes skipped</text>
+            <text x="754" y="100" font-size="10" fill="#E9B88A">Design freezes too early</text>
+
+            <text x="460" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#3A2920">2025–2026 Consolidation: Synopsys+Ansys · Siemens+Altair · Cadence+Hexagon D&amp;E ($18.3B+ CAE Market)</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-white">
+            <h3>Historic Market Concentration</h3>
+            <p style="font-size:12.6px; color:var(--muted); margin:4px 0 0;">Between 2025 and 2026, <strong>Synopsys acquired Ansys</strong>, <strong>Siemens acquired Altair</strong>, and <strong>Cadence acquired Hexagon D&amp;E</strong>, concentrating enterprise CAE into three Silicon-to-Systems stacks.</p>
+          </div>
+          <div class="card-white">
+            <h3>Per-Core License Friction</h3>
+            <p style="font-size:12.6px; color:var(--muted); margin:4px 0 0;">Metered solver tokens penalize parallel exploration. Running 500 concurrent geometry variants overnight is financially blocked for most hardware teams.</p>
+          </div>
+          <div class="card-white">
+            <h3>Compressed AI Hardware Cycles</h3>
+            <p style="font-size:12.6px; color:var(--muted); margin:4px 0 0;">1,000 W AI racks and aerospace airframes rotate thermal-mechanical packaging every 9–12 months—demanding verified physics answers in seconds, not weeks.</p>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_1_breaking_weeks_long_simulation_loop.md (§1)</span>
+          <span>Slide 2 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2" data-sub="Elliptic O(N^1.5) grid propagation blowup and the AoS vs. SoA memory-bandwidth wall">
+        <div>
+          <div class="kicker">First-Principles Math &amp; Silicon Bottlenecks · Part I</div>
+          <h2 class="serif">Wall 1: Elliptic Grid Blowup · Wall 2: Scattered Memory Starves Vector Lanes</h2>
+          <p class="lead">
+            Slow solvers are not merely old UI wrappers; they hit two fundamental scaling barriers on fine meshes and modern SIMD microprocessors.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 1 · Elliptic Global Coupling</span>
+            <h3 style="margin-top:8px;">Point Relaxation Moves Information 1 Cell / Sweep</h3>
+            <p style="font-size:12.6px; color:var(--muted); margin:4px 0 10px;">
+              In heat conduction and incompressible fluid pressure, every node depends on every other node instantly. Local sweeps like <strong>SOR</strong> ripple changes one neighbor at a time: doubling grid resolution jumps cells by 4× (2D) or 8× (3D) AND doubles sweep count—exploding work as <code>O(N^1.5)</code> in 2D (<code>2,525</code> iters on <code>513×513</code>). <strong>Geometric Multigrid</strong> kills global error on coarse grids first in linear <code>O(N)</code> work (<code>19</code> V-cycles).
+            </p>
+            <div class="draft-grid" style="padding:10px;">
+              <svg viewBox="0 0 420 150" role="img" aria-label="Single-grid SOR slow ripple versus Geometric Multigrid V-cycle hierarchy">
+                <rect x="10" y="10" width="185" height="130" rx="8" fill="#FFFDF8" stroke="#9B2C2C" />
+                <text x="102" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#9B2C2C">SOR: 1 CELL PER SWEEP</text>
+                <circle cx="48" cy="82" r="8" fill="#9B2C2C" />
+                <circle cx="48" cy="82" r="20" fill="none" stroke="#9B2C2C" stroke-dasharray="3,3" />
+                <circle cx="48" cy="82" r="34" fill="none" stroke="#DACBB2" stroke-dasharray="3,3" />
+                <text x="132" y="76" text-anchor="middle" font-size="9.5" fill="#6B594B">2,525 sweeps</text>
+                <text x="132" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#9B2C2C">9,203.20 ms</text>
+                <text x="102" y="128" text-anchor="middle" font-size="9.2" fill="#6B594B">513×513 Cold Plate (O(N^1.5))</text>
+
+                <rect x="210" y="10" width="200" height="130" rx="8" fill="#FFFDF8" stroke="#2E6B4E" />
+                <text x="310" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">MULTIGRID V-CYCLE: O(N)</text>
+                <circle cx="242" cy="48" r="6" fill="#2A1D17" />
+                <circle cx="274" cy="78" r="6" fill="#A85728" />
+                <circle cx="310" cy="108" r="7" fill="#2E6B4E" />
+                <circle cx="346" cy="78" r="6" fill="#A85728" />
+                <circle cx="378" cy="48" r="6" fill="#2A1D17" />
+                <path d="M 246 53 L 270 73 M 279 83 L 305 103 M 315 103 L 341 83 M 350 73 L 374 53" stroke="#2E6B4E" stroke-width="2" />
+                <text x="310" y="62" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E6B4E">19 V-cycles → 183.95 ms</text>
+                <text x="310" y="128" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">50.03× Faster · Exact 4.04e-13</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 2 · Memory-Bandwidth Starvation</span>
+            <h3 style="margin-top:8px;">AoS Cache Scattering vs. SoA 4-Wide AVX2+FMA Lanes</h3>
+            <p style="font-size:12.6px; color:var(--muted); margin:4px 0 10px;">
+              PDE stencils are memory-bound. Textbook <strong>Array-of-Structures (AoS)</strong> packs 9 fluid values per cell side by side, forcing 72-byte strided gathers that leave CPUs 85% idle. <strong>Structure-of-Arrays (SoA)</strong> + temporal halo blocking streams contiguous <code>FP64</code> rows directly into 256-bit <code>AVX2+FMA</code> registers.
+            </p>
+            <div class="draft-grid" style="padding:10px;">
+              <svg viewBox="0 0 420 150" role="img" aria-label="AoS scattered memory layout versus SoA contiguous SIMD vector lanes">
+                <text x="12" y="22" font-size="10" font-weight="700" fill="#9B2C2C">AoS LAYOUT (STRIDED GATHER STALLS)</text>
+                <rect x="12" y="30" width="94" height="26" rx="4" fill="#F7E4E4" stroke="#9B2C2C" />
+                <text x="59" y="47" text-anchor="middle" font-size="9.2" fill="#241914">[p0, u0, f0..f8]</text>
+                <rect x="112" y="30" width="94" height="26" rx="4" fill="#F7E4E4" stroke="#9B2C2C" />
+                <text x="159" y="47" text-anchor="middle" font-size="9.2" fill="#241914">[p1, u1, f0..f8]</text>
+                <rect x="212" y="30" width="94" height="26" rx="4" fill="#F7E4E4" stroke="#9B2C2C" />
+                <text x="259" y="47" text-anchor="middle" font-size="9.2" fill="#241914">[p2, u2, f0..f8]</text>
+                <rect x="312" y="30" width="96" height="26" rx="4" fill="#F7E4E4" stroke="#9B2C2C" />
+                <text x="360" y="47" text-anchor="middle" font-size="9.2" fill="#241914">[p3, u3, f0..f8]</text>
+
+                <text x="12" y="84" font-size="10" font-weight="700" fill="#2E6B4E">SoA LAYOUT (1 CACHE LINE = 4 CONTIGUOUS FP64 LANES)</text>
+                <rect x="12" y="92" width="396" height="28" rx="5" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+                <text x="210" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">[ p0 | p1 | p2 | p3 ] → Single 256-bit vmovupd + vfmadd231pd</text>
+                <text x="12" y="138" font-size="9.5" fill="#3A2920">Fused L1 halo blocking reaches 2,771.5 Mcells/s (v16) &amp; 83.95 MLUPS (v17)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.1 · Mathematical &amp; Silicon Walls 1–2</span>
+          <span>Slide 3 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4" data-sub="The explicit CFL wave time-step trap and out-of-distribution conservation drift in pure neural surrogates">
+        <div>
+          <div class="kicker">First-Principles Math &amp; AI Surrogate Bottlenecks · Part II</div>
+          <h2 class="serif">Wall 3: The 16× CFL Time-Step Trap · Wall 4: Silent Neural Energy Leaks</h2>
+          <p class="lead">
+            Refining wave grids multiplies time steps super-linearly, while replacing PDEs with pure neural networks sacrifices physical conservation laws the instant a geometry leaves the training distribution.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 3 · Explicit CFL Stability Trap</span>
+            <h3 style="margin-top:8px;">Halving 3D Cell Size Multiplies Compute by 16×</h3>
+            <p style="font-size:12.6px; color:var(--muted); margin:4px 0 10px;">
+              In radar cavities (<code>Maxwell FDTD</code>), ultrasonic scans, and shock waves, explicit schemes fail violently if a wave crosses more than 1 cell per step (<code>dt &lt;= C * dx / c</code>). Halving <code>dx</code> creates 8× more 3D cells AND cuts <code>dt</code> in half (16× total updates). High-<code>k</code> frequency Helmholtz matrices also turn indefinite, stalling standard smoothers without shifted-Laplacian preconditioning.
+            </p>
+            <div class="callout">
+              <strong>Our Remedy:</strong> 2-row vertically fused L1-wavefront <code>AVX2</code> stencils for unsteady waves (<code>12.64×</code> FDTD, <code>8.30×</code> acoustics) and complex shifted-Laplacian multigrid for Helmholtz (<code>35.36×</code>).
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 250" role="img" aria-label="Wall 4 diagram showing out-of-distribution conservation drift in pure neural operators versus locked oracle verification">
+              <text x="16" y="22" font-size="10.5" font-weight="700" fill="#9B2C2C">WALL 4 · PURE NEURAL SURROGATE OUT-OF-DISTRIBUTION DRIFT</text>
+              <rect x="16" y="34" width="188" height="88" rx="8" fill="#E3EFE8" stroke="#2E6B4E" />
+              <text x="110" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">IN-DISTRIBUTION SHAPES</text>
+              <text x="110" y="73" text-anchor="middle" font-size="9.5" fill="#241914">Smooth straight cooling fins</text>
+              <text x="110" y="90" text-anchor="middle" font-size="9.5" fill="#6B594B">~5 ms inference · ~1% L2 err</text>
+              <text x="110" y="109" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">Good for early screening</text>
+
+              <rect x="224" y="34" width="200" height="88" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="324" y="54" text-anchor="middle" font-size="10" font-weight="700" fill="#9B2C2C">UNSEEN GEOMETRY / CUTOUT</text>
+              <text x="324" y="73" text-anchor="middle" font-size="9.5" fill="#241914">Sharp notch or new inlet speed</text>
+              <text x="324" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">4%–8% mass / heat balance leak!</text>
+              <text x="324" y="109" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9B2C2C">Unsafe for signoff or certification</text>
+
+              <rect x="16" y="138" width="408" height="98" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="1.8" />
+              <text x="30" y="160" font-size="10.4" font-weight="700" fill="#E9B88A">THE HYBRID &amp; HARDWARE-NATIVE RULE FOR TRUSTWORTHY SPEED</text>
+              <text x="30" y="180" font-size="9.8" fill="#FCF8F0">1. Use coarse multigrid (or neural warm-start) only as an initial guess u^(0).</text>
+              <text x="30" y="198" font-size="9.8" fill="#FCF8F0">2. Run exact FP64 multigrid / Krylov cycles until ||Au - b||_inf &lt; 10^-12.</text>
+              <text x="30" y="218" font-size="9.8" font-weight="700" fill="#9FE0BF">3. Audit global flux &amp; divergence in a read-only SHA-256 locked oracle.</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.1 · Mathematical &amp; Trust Walls 3–4</span>
+          <span>Slide 4 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024–2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. 2024–2026 SOTA" data-sub="Evolution from F-FNO and PCNO to May/Oct 2026 Compositional &amp; Operator-Splitting models + SIMD exact solvers">
+        <div>
+          <div class="kicker">2024–2026 Primary Literature &amp; Algorithmic Milestones</div>
+          <h2 class="serif">Two Converging Tracks: Modular Neural Operators &amp; Silicon-Native PDEs</h2>
+          <p class="lead">
+            Between 2024 and late 2026, ML researchers moved from monolithic grid nets toward point-cloud and operator-splitting models, while PDE engineers unlocked 10×–280× exact speedups via SIMD/GPU memory fusion.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 170" role="img" aria-label="2024 to 2026 research timeline across neural operators and hardware-native exact PDE solvers">
+            <line x1="36" y1="84" x2="884" y2="84" stroke="#A85728" stroke-width="2.5" />
+
+            <circle cx="95" cy="84" r="8" fill="#2A1D17" />
+            <rect x="22" y="14" width="154" height="54" rx="7" fill="#FFFDF8" stroke="#DACBB2" />
+            <text x="99" y="33" text-anchor="middle" font-size="10" font-weight="700" fill="#A85728">2024 · F-FNO &amp; Causal PINN</text>
+            <text x="99" y="49" text-anchor="middle" font-size="9.3" fill="#241914">Factorized spectral layers;</text>
+            <text x="99" y="61" text-anchor="middle" font-size="9.3" fill="#6B594B">causal weights tame stiffness</text>
+
+            <circle cx="285" cy="84" r="8" fill="#2A1D17" />
+            <rect x="200" y="100" width="172" height="56" rx="7" fill="#FFFDF8" stroke="#DACBB2" />
+            <text x="286" y="119" text-anchor="middle" font-size="10" font-weight="700" fill="#A85728">2025 · 3D CAD PCNO</text>
+            <text x="286" y="135" text-anchor="middle" font-size="9.3" fill="#241914">Point-Cloud Neural Operators</text>
+            <text x="286" y="148" text-anchor="middle" font-size="9.3" fill="#6B594B">on raw airfoils &amp; car surfaces</text>
+
+            <circle cx="480" cy="84" r="8" fill="#A85728" />
+            <rect x="392" y="14" width="180" height="54" rx="7" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+            <text x="482" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="#A85728">May 2026 · Compositional NO</text>
+            <text x="482" y="48" text-anchor="middle" font-size="9.2" fill="#241914">+ Physics Foundation Models</text>
+            <text x="482" y="60" text-anchor="middle" font-size="9.2" fill="#6B594B">Modular multi-BC transfer</text>
+
+            <circle cx="670" cy="84" r="8" fill="#A85728" />
+            <rect x="582" y="100" width="178" height="56" rx="7" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+            <text x="671" y="119" text-anchor="middle" font-size="10" font-weight="700" fill="#A85728">Oct 2026 · Operator Splitting</text>
+            <text x="671" y="135" text-anchor="middle" font-size="9.2" fill="#241914">Neural Operator Splitting couples</text>
+            <text x="671" y="148" text-anchor="middle" font-size="9.2" fill="#6B594B">sub-physics step by step</text>
+
+            <circle cx="835" cy="84" r="9" fill="#2E6B4E" />
+            <rect x="742" y="12" width="166" height="58" rx="7" fill="#2A1D17" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="825" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#9FE0BF">2026 · SoA MG + Oracles</text>
+            <text x="825" y="47" text-anchor="middle" font-size="9.2" fill="#FCF8F0">NorthStar-CAE v7.0.0: 281×</text>
+            <text x="825" y="60" text-anchor="middle" font-size="9.2" fill="#E9B88A">exact FP64 · 0 training runs</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>May 2026: Compositional &amp; Foundation Models</h3>
+            <p style="font-size:12.4px; color:var(--muted); margin:4px 0 0;"><em>Compositional Neural Operators</em> and <em>Towards a Physics Foundation Model</em> modularize PDE kernels so learned operators generalize better across boundary conditions than single-task FNOs.</p>
+          </div>
+          <div class="card">
+            <h3>Oct 2026: Neural Operator Splitting</h3>
+            <p style="font-size:12.4px; color:var(--muted); margin:4px 0 0;">Splits advection, diffusion, and reaction into separate learned blocks composed per step—reducing monolithic data needs, though rollout drift still requires exact correction.</p>
+          </div>
+          <div class="card">
+            <h3>2025–2026: Fused SoA Multigrid &amp; LBM</h3>
+            <p style="font-size:12.4px; color:var(--muted); margin:4px 0 0;">Cache-blocked <code>SoA</code> Lattice Boltzmann, shifted-Laplacian Krylov, and geometric V-cycles deliver sub-second exact <code>FP64</code> solves without generating a single training dataset.</p>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.1 · 2024–2026 SOTA Research Milestones</span>
+          <span>Slide 5 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Head-to-head comparison of FNO/F-FNO, PCNO, Compositional/Splitting models, PINNs, and Hardware-Native Multigrid/LBM">
+        <div>
+          <div class="kicker">Methodological Trade-Offs · Speed vs. Generalization vs. Conservation</div>
+          <h2 class="serif">Comparing the Five Core Simulation Acceleration Paradigms</h2>
+          <p class="lead">
+            Every acceleration strategy trades upfront training cost against out-of-distribution trustworthiness and geometric flexibility.
+          </p>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Plain-English Mechanism</th>
+              <th>Upfront Training Cost</th>
+              <th>Key Strength</th>
+              <th>Where It Hits a Hard Wall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Fourier Neural Operators (<code>FNO</code> / <code>F-FNO</code>)</strong></td>
+              <td>Maps geometry/loads to fields in FFT frequency space on regular grids.</td>
+              <td>Hundreds–thousands of exact PDE runs.</td>
+              <td>Millisecond inference on uniform grids once trained.</td>
+              <td>Tied to structured grids; silently leaks mass &amp; energy on unseen shapes.</td>
+            </tr>
+            <tr>
+              <td><strong>Point-Cloud Neural Operators (<code>PCNO</code>)</strong></td>
+              <td>Evaluates continuous integral kernels directly on irregular 3D CAD surface points.</td>
+              <td>1,000+ costly 3D CFD/FEM runs per family.</td>
+              <td>Handles curved airfoils &amp; car bodies without voxelization.</td>
+              <td>Heavy training corpus cost; no <code>10^-12</code> discrete conservation lock.</td>
+            </tr>
+            <tr>
+              <td><strong>Compositional &amp; Splitting Nets (2026)</strong></td>
+              <td>Chains modular sub-physics neural operators step by step (May &amp; Oct 2026).</td>
+              <td>Moderate modular PDE trajectories.</td>
+              <td>Better recombination across new BCs than black-box nets.</td>
+              <td>Step-by-step splitting error compounds over long rollouts; needs exact audit.</td>
+            </tr>
+            <tr>
+              <td><strong>Physics-Informed Nets (<code>PINNs</code>)</strong></td>
+              <td>Penalizes symbolic PDE differential residuals directly inside network loss.</td>
+              <td>Retrained per geometry (minutes–hours).</td>
+              <td>Works with sparse sensor data on inverse problems.</td>
+              <td>Slow per-shape retraining; stalls on shocks, high <code>Re</code> &amp; stiff thin layers.</td>
+            </tr>
+            <tr>
+              <td><strong>Hardware-Native MG &amp; <code>SoA</code> <code>LBM</code>/<code>FDTD</code></strong></td>
+              <td>Solves exact discrete PDEs with <code>O(N)</code> V-cycles &amp; SIMD-aligned <code>SoA</code> lattices.</td>
+              <td><strong>Zero training runs (0 bytes data).</strong></td>
+              <td><strong>Exact <code>10^-12..10^-16</code> conservation on any new shape.</strong></td>
+              <td>Requires low-level memory engineering; 3D unstructured turbulence scales with cells.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Engineering Verdict:</strong> Fixing algorithmic complexity (<code>O(N)</code> multigrid) and memory layout (<code>SoA</code> <code>AVX2</code>/GPU) captures <strong>10×–281×</strong> speedups with zero training debt. Neural operators belong upstream as fast warm-start proposals verified by exact <code>FP64</code> cycles.
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_1_breaking_weeks_long_simulation_loop.md (§4)</span>
+          <span>Slide 6 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS (SVG #6) -->
+      <article class="slide" data-title="7. Industry Landscape" data-sub="Synopsys+Ansys, Siemens+Altair, Cadence+Hexagon vs. PhysicsX ($2.4B), Luminary, Flexcompute, BeyondMath &amp; Neural Concept">
+        <div>
+          <div class="kicker">Competitive Map · 2025–2026 Post-Consolidation Teardown</div>
+          <h2 class="serif">Three Consolidated Giants vs. GPU-Native &amp; Physics-AI Challengers</h2>
+          <p class="lead">
+            Incumbents own statutory signoff breadth but carry decades-old meshing and licensing debt; startups attack speed via custom GPU kernels or foundation surrogates.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>What They Ship</th>
+                <th>Where They Hit Walls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Synopsys + Ansys</strong><br /><span class="muted" style="font-size:10.5px;">Consolidated Giant</span></td>
+                <td>EDA + <code>Fluent</code>, <code>Mechanical</code>, <code>HFSS</code>, <code>Icepak</code>.</td>
+                <td>Per-core token cost, multi-tool handoffs &amp; slow manual meshing.</td>
+              </tr>
+              <tr>
+                <td><strong>Siemens + Altair</strong><br /><span class="muted" style="font-size:10.5px;">Consolidated Giant</span></td>
+                <td><code>Simcenter</code>, <code>NX</code> + <code>HyperWorks</code>, <code>OptiStruct</code>, <code>PhysicsAI</code>.</td>
+                <td>Enterprise setup friction; AI surrogates rely on customer run archives.</td>
+              </tr>
+              <tr>
+                <td><strong>Cadence + Hexagon</strong><br /><span class="muted" style="font-size:10.5px;">Consolidated Giant</span></td>
+                <td><code>Fidelity</code>, <code>Celsius</code> + <code>MSC Nastran</code>, <code>Marc</code>, <code>Adams</code>.</td>
+                <td>Multi-year integration across decades-old structural solver decks.</td>
+              </tr>
+              <tr>
+                <td><strong>PhysicsX</strong><br /><span class="muted" style="font-size:10.5px;">$300M Ser. C (Jun '26, $2.4B)</span></td>
+                <td>Temasek-backed physics foundation models &amp; aero/thermal loops.</td>
+                <td>Needs large verified training corpora + exact PDE signoff before flight.</td>
+              </tr>
+              <tr>
+                <td><strong>Luminary &amp; Flexcompute</strong><br /><span class="muted" style="font-size:10.5px;">GPU-Native Solvers</span></td>
+                <td>GPU CFD + self-trained AI (<code>Luminary</code>); <code>Flow360</code> &amp; <code>Tidy3D</code> (<code>Flexcompute</code>).</td>
+                <td>Centered on fluids/photonics rather than full nonlinear structural stacks.</td>
+              </tr>
+              <tr>
+                <td><strong>BeyondMath &amp; Neural Concept</strong></td>
+                <td>3D foundation fields (<code>BeyondMath</code>); CAD-embedded aero AI (<code>NCS</code>).</td>
+                <td>Out-of-distribution conservation proof on unseen safety-critical shapes.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 380 285" role="img" aria-label="2x2 positioning map of CAE incumbents, Physics AI startups, GPU-native solvers, and NorthStar-CAE">
+              <text x="190" y="18" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">SPEED vs. ZERO-SHOT CONSERVATION TRUST</text>
+              <line x1="44" y1="246" x2="358" y2="246" stroke="#241914" stroke-width="1.6" />
+              <line x1="44" y1="246" x2="44" y2="32" stroke="#241914" stroke-width="1.6" />
+              <text x="200" y="268" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6B594B">ITERATION SPEED (HOURS → MILLISECONDS) →</text>
+              <text x="16" y="140" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6B594B" transform="rotate(-90 16 140)">CONSERVATION LOCK →</text>
+
+              <rect x="56" y="42" width="124" height="72" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.5" />
+              <text x="118" y="61" text-anchor="middle" font-size="9.6" font-weight="700" fill="#3B5566">3 Consolidated Giants</text>
+              <text x="118" y="76" text-anchor="middle" font-size="8.8" fill="#241914">Synopsys+Ansys</text>
+              <text x="118" y="89" text-anchor="middle" font-size="8.8" fill="#241914">Siemens+Altair · Cadence</text>
+              <text x="118" y="103" text-anchor="middle" font-size="8.4" fill="#9B2C2C">High trust · Slow loop</text>
+
+              <rect x="214" y="156" width="136" height="74" rx="8" fill="#EFE0CE" stroke="#A85728" stroke-width="1.5" />
+              <text x="282" y="175" text-anchor="middle" font-size="9.6" font-weight="700" fill="#6B3918">Pure Surrogate AI</text>
+              <text x="282" y="190" text-anchor="middle" font-size="8.8" fill="#241914">BeyondMath · NCS</text>
+              <text x="282" y="203" text-anchor="middle" font-size="8.8" fill="#241914">PhysicsX (unverified mode)</text>
+              <text x="282" y="218" text-anchor="middle" font-size="8.4" fill="#A85728">Fast · Needs OOD gate</text>
+
+              <rect x="204" y="40" width="150" height="86" rx="8" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="279" y="59" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9FE0BF">Hardware-Native + Oracle</text>
+              <text x="279" y="75" text-anchor="middle" font-size="8.8" fill="#FCF8F0">Flexcompute · Luminary (GPU)</text>
+              <text x="279" y="91" text-anchor="middle" font-size="9.2" font-weight="700" fill="#E9B88A">NorthStar-CAE v7.0.0 (CPU)</text>
+              <text x="279" y="108" text-anchor="middle" font-size="8.4" fill="#9FE0BF">Sub-sec + 1e-12..1e-16 lock</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Also active: SimScale, Quanscient (cloud multiphysics), Synera (agentic workflows), Emmi AI</span>
+          <span>Slide 7 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-CAE v7.0.0 SOLVES IT — ARCHITECTURE (SVG #7) -->
+      <article class="slide" data-title="8. NorthStar Architecture" data-sub="Zero-dependency C++20 SoA AVX2+OpenMP kernels paired with 7 SHA-256 frozen FP64 physics oracles">
+        <div>
+          <div class="kicker">System Architecture · NorthStar-CAE v7.0.0 ("No Self-Grading" Contract)</div>
+          <h2 class="serif">Four-Layer Verifiable CAE Engine: Fast C++20 Solvers + Locked Referees</h2>
+          <p class="lead">
+            No solver inside <code>NorthStar-CAE v7.0.0</code> is allowed to grade its own accuracy. Every <code>SoA</code> vector kernel hands its output field to an immutable, SHA-256 pinned <code>FP64</code> conservation oracle.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 265" role="img" aria-label="Four-layer architecture of NorthStar-CAE v7.0.0 showing SoA kernels, 7 SHA-256 frozen oracles, C ABI v7, and Suite Merkle root">
+            <!-- Left column: Solver Engine -->
+            <rect x="16" y="16" width="276" height="232" rx="11" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="32" y="40" font-size="11" font-weight="700" fill="#A85728">1 · C++20 SoA SOLVER KERNELS</text>
+            <rect x="30" y="54" width="248" height="44" rx="7" fill="#F3EAD9" stroke="#DACBB2" />
+            <text x="42" y="73" font-size="10.4" font-weight="700" fill="#241914">Geometric Multigrid (v2, v4, v5)</text>
+            <text x="42" y="89" font-size="9.4" fill="#6B594B">Red-Black + SoA AVX2 V-cycles · O(N)</text>
+
+            <rect x="30" y="108" width="248" height="44" rx="7" fill="#F3EAD9" stroke="#DACBB2" />
+            <text x="42" y="127" font-size="10.4" font-weight="700" fill="#241914">Krylov &amp; Shifted-MG (v7, v8, v9)</text>
+            <text x="42" y="143" font-size="9.4" fill="#6B594B">BiCGSTAB CHT · PCG Hex8 · Helmholtz</text>
+
+            <rect x="30" y="162" width="248" height="44" rx="7" fill="#F3EAD9" stroke="#DACBB2" />
+            <text x="42" y="181" font-size="10.4" font-weight="700" fill="#241914">Fused Wave &amp; Lattice (v11, v16, v17)</text>
+            <text x="42" y="197" font-size="9.4" fill="#6B594B">Yee FDTD · Symplectic NDT · D2Q9 LBM</text>
+            <text x="32" y="232" font-size="9.4" font-weight="700" fill="#6B594B">g++ 13.3.0 -O3 -march=native -fopenmp</text>
+
+            <path d="M 294 132 H 326" stroke="#241914" stroke-width="2.2" />
+            <polygon points="330,132 322,127 322,137" fill="#241914" />
+
+            <!-- Center column: 7 Frozen Oracles -->
+            <rect x="332" y="16" width="286" height="232" rx="11" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+            <text x="348" y="40" font-size="11" font-weight="700" fill="#9FE0BF">2 · 7 SHA-256 FROZEN FP64 ORACLES</text>
+            <text x="348" y="60" font-size="9.8" fill="#E9B88A">ORACLE.sha256 .. ORACLE_V7.sha256</text>
+            <rect x="348" y="72" width="254" height="36" rx="6" fill="#3B2A22" />
+            <text x="360" y="88" font-size="9.8" font-weight="700" fill="#FCF8F0">Independent Residual Re-Evaluation</text>
+            <text x="360" y="101" font-size="9" fill="#D7C8B5">||AT - b||_inf &amp; ||HE - f||_inf &lt; 10^-12</text>
+
+            <rect x="348" y="116" width="254" height="36" rx="6" fill="#3B2A22" />
+            <text x="360" y="132" font-size="9.8" font-weight="700" fill="#FCF8F0">Discrete Conservation Ledgers</text>
+            <text x="360" y="145" font-size="9" fill="#D7C8B5">Mass 1.11e-16 · Wave 1.42e-14 · Div &lt; 1e-12</text>
+
+            <rect x="348" y="160" width="254" height="36" rx="6" fill="#3B2A22" />
+            <text x="360" y="176" font-size="9.8" font-weight="700" fill="#FCF8F0">Analytical &amp; Literature Benchmarks</text>
+            <text x="360" y="189" font-size="9" fill="#D7C8B5">Ghia Navier-Stokes · Poiseuille · Strouhal</text>
+            <text x="348" y="226" font-size="9.4" font-weight="700" fill="#9FE0BF">112 Adversarial Tests · ASan + UBSan Clean</text>
+
+            <path d="M 620 132 H 652" stroke="#2E6B4E" stroke-width="2.2" />
+            <polygon points="656,132 648,127 648,137" fill="#2E6B4E" />
+
+            <!-- Right column: C ABI v7 & Suite -->
+            <rect x="658" y="16" width="246" height="232" rx="11" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="674" y="40" font-size="11" font-weight="700" fill="#2E6B4E">3 · C ABI v7 &amp; MERKLE SUITE</text>
+            <rect x="674" y="56" width="214" height="52" rx="7" fill="#FFFDF8" stroke="#B7D8C5" />
+            <text x="686" y="75" font-size="10.2" font-weight="700" fill="#241914">libnorthstar_cae.so (v7.0.0)</text>
+            <text x="686" y="92" font-size="9" fill="#6B594B">Backwards-compatible C ABI + ctypes</text>
+
+            <rect x="674" y="118" width="214" height="56" rx="7" fill="#FFFDF8" stroke="#B7D8C5" />
+            <text x="686" y="137" font-size="10.2" font-weight="700" fill="#241914">Stage 2 Co-Design Pipeline</text>
+            <text x="686" y="153" font-size="9" fill="#6B594B">Grid → CAE (132.6 ms) → Mat →</text>
+            <text x="686" y="166" font-size="9" fill="#6B594B">Kernel → Verify → Quantum</text>
+
+            <rect x="674" y="184" width="214" height="48" rx="7" fill="#2E6B4E" />
+            <text x="781" y="205" text-anchor="middle" font-size="10" font-weight="700" fill="#FCF8F0">RFC-6962 Merkle Root</text>
+            <text x="781" y="220" text-anchor="middle" font-size="9" fill="#E3EFE8">Leaves 0–6 Tamper-Evident</text>
+          </svg>
+        </div>
+        <div class="footer-bar">
+          <span>Zero external BLAS/PETSc/CUDA dependencies · 19/19 C-ABI &amp; Python SDK tests PASS</span>
+          <span>Slide 8 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #8) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="Measured 4-core Intel Xeon AVX2+FMA speedups (2.63× to 280.93×) with gpu_measured: false honesty">
+        <div>
+          <div class="kicker">Measured Silicon Telemetry · 4-Core Intel Xeon x86_64 AVX2+FMA (gpu_measured: false)</div>
+          <h2 class="serif">2.6× to 280.9× Faster Than Clean Scalar C++ With Exact <code>FP64</code> Conservation</h2>
+          <p class="lead">
+            Every timing below was measured on real 4-core CPU silicon (<code>measured_on_silicon: true</code>, <code>gpu_measured: false</code>) against a clean double-precision scalar baseline under identical locked SHA-256 oracles.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Module &amp; Grid</th>
+                <th>Scalar (<code>v0</code>)</th>
+                <th>AVX2+OMP</th>
+                <th>Speedup</th>
+                <th>Locked Oracle Proof</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>v4</code> CFD Poisson</strong> (<code>129²</code>)</td>
+                <td>6,321.96 ms</td>
+                <td><strong>22.50 ms</strong></td>
+                <td><strong class="accent">280.93×</strong></td>
+                <td><code>div &lt; 1e-12</code> (3,664 steps)</td>
+              </tr>
+              <tr>
+                <td><strong><code>v5</code> 3D Thermal MG</strong> (<code>65³</code>)</td>
+                <td>16,858.84 ms</td>
+                <td><strong>239.55 ms</strong></td>
+                <td><strong class="accent">70.38×</strong></td>
+                <td><code>||r|| = 2.28e-13</code>, E <code>&lt; 2e-12</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v7</code> 2D CHT Plate</strong> (<code>129²</code>)</td>
+                <td>9,157.23 ms</td>
+                <td><strong>139.18 ms</strong></td>
+                <td><strong class="accent">65.79×</strong></td>
+                <td><code>||r|| = 5.72e-13</code>, E <code>1.61e-13</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v2</code> 2D Thermal MG</strong> (<code>513²</code>)</td>
+                <td>9,203.20 ms</td>
+                <td><strong>183.95 ms</strong></td>
+                <td><strong class="accent">50.03×</strong></td>
+                <td><code>||AT-b|| = 4.04e-13</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v9</code> 2D Helmholtz</strong> (<code>129²</code>)</td>
+                <td>10,476.74 ms</td>
+                <td><strong>296.32 ms</strong></td>
+                <td><strong class="pass">35.36×</strong></td>
+                <td><code>||HE-f|| = 4.34e-13</code>, BC <code>0</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v11</code> Maxwell FDTD</strong> (<code>256²</code>)</td>
+                <td>176.43 ms</td>
+                <td><strong>13.96 ms</strong></td>
+                <td><strong class="pass">12.64×</strong></td>
+                <td><code>1,878.4 Mc/s</code>, E <code>1.42e-14</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v16</code> Acoustic NDT</strong> (<code>256²</code>)</td>
+                <td>78.55 ms</td>
+                <td><strong>9.46 ms</strong></td>
+                <td><strong class="pass">8.30×</strong></td>
+                <td><code>2,771.5 Mc/s</code>, E <code>1.89e-14</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v17</code> D2Q9 LBM Wake</strong></td>
+                <td>669.54 ms</td>
+                <td><strong>254.56 ms</strong></td>
+                <td><strong class="pass">2.63×</strong></td>
+                <td><code>72.4–83.95 MLUPS</code>, m <code>1.11e-16</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 390 285" role="img" aria-label="Horizontal log-scaled bar chart of NorthStar-CAE v7.0.0 measured CPU speedups">
+              <text x="12" y="20" font-size="10" font-weight="700" fill="#3A2920">VERIFIED 4-CORE AVX2+FMA SPEEDUP (LOG SCALE)</text>
+              <text x="12" y="50" font-size="9.8" font-weight="700" fill="#241914">v4 CFD Poisson</text>
+              <rect x="122" y="37" width="212" height="17" rx="4" fill="#A85728" />
+              <text x="340" y="50" font-size="9.8" font-weight="700" fill="#A85728">280.9×</text>
+
+              <text x="12" y="80" font-size="9.8" font-weight="700" fill="#241914">v5 3D Thermal</text>
+              <rect x="122" y="67" width="164" height="17" rx="4" fill="#2A1D17" />
+              <text x="292" y="80" font-size="9.8" font-weight="700" fill="#2A1D17">70.4×</text>
+
+              <text x="12" y="110" font-size="9.8" font-weight="700" fill="#241914">v7 2D CHT</text>
+              <rect x="122" y="97" width="159" height="17" rx="4" fill="#2A1D17" />
+              <text x="287" y="110" font-size="9.8" font-weight="700" fill="#2A1D17">65.8×</text>
+
+              <text x="12" y="140" font-size="9.8" font-weight="700" fill="#241914">v2 2D Thermal</text>
+              <rect x="122" y="127" width="149" height="17" rx="4" fill="#2A1D17" />
+              <text x="277" y="140" font-size="9.8" font-weight="700" fill="#2A1D17">50.0×</text>
+
+              <text x="12" y="170" font-size="9.8" font-weight="700" fill="#241914">v9 Helmholtz</text>
+              <rect x="122" y="157" width="136" height="17" rx="4" fill="#2E6B4E" />
+              <text x="264" y="170" font-size="9.8" font-weight="700" fill="#2E6B4E">35.4×</text>
+
+              <text x="12" y="200" font-size="9.8" font-weight="700" fill="#241914">v11 Maxwell</text>
+              <rect x="122" y="187" width="99" height="17" rx="4" fill="#2E6B4E" />
+              <text x="227" y="200" font-size="9.8" font-weight="700" fill="#2E6B4E">12.6×</text>
+
+              <text x="12" y="230" font-size="9.8" font-weight="700" fill="#241914">v16 Acoustic</text>
+              <rect x="122" y="217" width="84" height="17" rx="4" fill="#2E6B4E" />
+              <text x="212" y="230" font-size="9.8" font-weight="700" fill="#2E6B4E">8.3×</text>
+
+              <text x="12" y="260" font-size="9.8" font-weight="700" fill="#241914">v17 D2Q9 LBM</text>
+              <rect x="122" y="247" width="46" height="17" rx="4" fill="#3B5566" />
+              <text x="174" y="260" font-size="9.8" font-weight="700" fill="#3B5566">2.63× (83.95 MLUPS peak)</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Telemetry files: results/cae_v1_results.json .. cae_v7_results.json · gpu_measured: false</span>
+          <span>Slide 9 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES (SVG #9) -->
+      <article class="slide" data-title="10. Honesty &amp; Open Walls" data-sub="Explicit scope boundaries (CPU-only, structured grids, zero neural nets) and 4 open industry frontiers">
+        <div>
+          <div class="kicker">Scientific Integrity · What Is Solved vs. What Remains Open</div>
+          <h2 class="serif">Explicit Honesty Boundaries &amp; Four Unsolved Industry Frontiers</h2>
+          <p class="lead">
+            Credible engineering benchmarks state clearly where current silicon measurements stop and where global CAE research still hits hard walls.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 245" role="img" aria-label="Concentric boundary diagram contrasting verified v7.0.0 CPU structured-grid scope with open 3D GPU and unstructured CAD frontiers">
+              <rect x="12" y="12" width="416" height="221" rx="12" fill="#F7E4E4" stroke="#9B2C2C" stroke-dasharray="5,4" stroke-width="1.6" />
+              <text x="26" y="34" font-size="10.2" font-weight="700" fill="#9B2C2C">OUTSIDE v7.0.0 SCOPE (OPEN FRONTIERS &amp; FUTURE WORK)</text>
+              <text x="26" y="53" font-size="9.6" fill="#241914">• CUDA / ROCm GPU execution (gpu_measured: false today)</text>
+              <text x="26" y="70" font-size="9.6" fill="#241914">• Dirty 3D STEP CAD healing &amp; unstructured tet/prism meshing</text>
+              <text x="26" y="87" font-size="9.6" fill="#241914">• High-Re 3D RANS / LES turbulent boundary layers</text>
+              <text x="26" y="104" font-size="9.6" fill="#241914">• Standardized Neural-to-FP64 3D warm-start handoff APIs</text>
+
+              <rect x="26" y="120" width="388" height="98" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="42" y="142" font-size="10.4" font-weight="700" fill="#9FE0BF">VERIFIED ON SILICON IN NORTHSTAR-CAE v7.0.0 TODAY</text>
+              <text x="42" y="161" font-size="9.6" fill="#FCF8F0">• 4-core Xeon AVX2+FMA + OpenMP exact FP64 C++20 solvers</text>
+              <text x="42" y="178" font-size="9.6" fill="#FCF8F0">• Structured 2D/3D Cartesian grids &amp; canonical engineering shapes</text>
+              <text x="42" y="195" font-size="9.6" fill="#E9B88A">• 7 SHA-256 frozen oracles · 112 tests · 10^-12..10^-16 conservation</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white">
+              <h3>Four Industry-Wide Open Challenges</h3>
+              <ul class="clean">
+                <li><strong>1. Zero-Mesh Turbulent Layers:</strong> Cartesian LBM and immersed boundaries avoid manual meshing but struggle on thin high-<code>Re</code> 3D aircraft boundary layers.</li>
+                <li><strong>2. Conservation Drift in Surrogates:</strong> Pure <code>FNO</code>/<code>PCNO</code> models still leak 2–8% flux on out-of-distribution cutouts.</li>
+                <li><strong>3. Neural-to-Exact Handoff APIs:</strong> Projecting 3D point-cloud AI guesses cleanly into 3–5 exact <code>FP64</code> multigrid cycles lacks standard interfaces.</li>
+                <li><strong>4. Million-Element 3D GPU Multiphysics:</strong> Keeping deterministic read-only conservation gates across distributed 3D unstructured GPU meshes.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Zero neural surrogates inside NorthStar-CAE v7.0.0 — 100% algorithmic + SoA vector speedups</span>
+          <span>Slide 10 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #10) -->
+      <article class="slide" data-title="11. Physical Picture" data-sub="The city water-main analogy: street-by-street walking vs. satellite AI guessing vs. highway-to-block map + water meter">
+        <div>
+          <div class="kicker">Plain-English Intuition · The Aha Moment</div>
+          <h2 class="serif">Checking Whether a City's Water Mains Will Burst</h2>
+          <p class="lead">
+            Why does pairing multi-resolution exact math with a locked conservation meter beat both legacy sweeps and standalone AI guesses?
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 215" role="img" aria-label="Three-panel city water-pipe analogy comparing street-by-street relaxation, satellite AI guess, and multigrid map plus locked water meter">
+            <!-- Panel 1 -->
+            <rect x="14" y="14" width="282" height="186" rx="10" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="28" y="38" font-size="10.6" font-weight="700" fill="#9B2C2C">1 · LEGACY SOLVER (STREET WALKER)</text>
+            <g stroke="#DACBB2" stroke-width="1.2">
+              <line x1="40" y1="70" x2="260" y2="70" /><line x1="40" y1="100" x2="260" y2="100" /><line x1="40" y1="130" x2="260" y2="130" />
+              <line x1="70" y1="55" x2="70" y2="145" /><line x1="130" y1="55" x2="130" y2="145" /><line x1="190" y1="55" x2="190" y2="145" /><line x1="240" y1="55" x2="240" y2="145" />
+            </g>
+            <circle cx="70" cy="70" r="6" fill="#9B2C2C" />
+            <path d="M 78 70 H 122" stroke="#9B2C2C" stroke-width="2" />
+            <text x="28" y="168" font-size="10" fill="#241914">Walks one intersection per step.</text>
+            <text x="28" y="185" font-size="9.8" font-weight="700" fill="#9B2C2C">Days for pressure wave to cross town.</text>
+
+            <!-- Panel 2 -->
+            <rect x="318" y="14" width="282" height="186" rx="10" fill="#EFE0CE" stroke="#A85728" stroke-width="1.6" />
+            <text x="332" y="38" font-size="10.6" font-weight="700" fill="#6B3918">2 · PURE AI SURROGATE (SATELLITE GUESS)</text>
+            <rect x="360" y="58" width="198" height="82" rx="8" fill="#FCF8F0" stroke="#A85728" />
+            <text x="459" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="#A85728">5 ms Satellite Photo Guess</text>
+            <text x="459" y="108" text-anchor="middle" font-size="9.6" fill="#9B2C2C">Inflow: 1,000 gal/s · Outflow: 1,062 gal/s</text>
+            <text x="459" y="126" text-anchor="middle" font-size="9.2" fill="#6B594B">(Invents 62 gal/s out of thin air!)</text>
+            <text x="332" y="168" font-size="10" fill="#241914">Instant color map on familiar streets.</text>
+            <text x="332" y="185" font-size="9.8" font-weight="700" fill="#A85728">Dangerous when a new district opens.</text>
+
+            <!-- Panel 3 -->
+            <rect x="622" y="14" width="284" height="186" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="636" y="38" font-size="10.6" font-weight="700" fill="#9FE0BF">3 · MULTIGRID + LOCKED WATER METER</text>
+            <rect x="642" y="56" width="112" height="78" rx="7" fill="#3B2A22" stroke="#E9B88A" />
+            <text x="698" y="82" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FCF8F0">Highway Trunk</text>
+            <text x="698" y="98" text-anchor="middle" font-size="9.2" fill="#E9B88A">→ Parallel Blocks</text>
+            <text x="698" y="116" text-anchor="middle" font-size="9" fill="#D7C8B5">22.5 ms–239 ms</text>
+            <rect x="768" y="56" width="120" height="78" rx="7" fill="#2E6B4E" />
+            <text x="828" y="82" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FCF8F0">Locked Referee</text>
+            <text x="828" y="100" text-anchor="middle" font-size="9.2" fill="#E3EFE8">In == Out</text>
+            <text x="828" y="116" text-anchor="middle" font-size="9" fill="#FCF8F0">to 16 decimals</text>
+            <text x="636" y="168" font-size="10" fill="#FCF8F0">Solves trunk mains first, streets in SIMD.</text>
+            <text x="636" y="185" font-size="9.8" font-weight="700" fill="#9FE0BF">Sub-second feedback you can sign off on.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>The Aha Insight:</strong> You do not have to choose between waiting days for exact conservation or gambling hardware signoff on a black-box guess. Multi-resolution math + contiguous SIMD memory gives you exact physics at interactive speed.
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.1 · Everyday Physical Picture</span>
+          <span>Slide 11 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Takeaways &amp; Disproof" data-sub="Three executive rules and deterministic offline CLI tests that immediately falsify Subtrend C.1 if violated">
+        <div>
+          <div class="kicker">Executive Playbook &amp; Offline Falsification Gate</div>
+          <h2 class="serif">Don't Trust Claims—Run the Locked Oracles Offline in Seconds</h2>
+          <p class="lead">
+            Every Subtrend C.1 speedup and conservation claim is verified continuously by read-only SHA-256 physics manifests, live C-ABI execution, and RFC-6962 Merkle proofs.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+              <h3>Three Executive Takeaways</h3>
+              <ul class="clean">
+                <li><strong>1. Fix Data Layout &amp; Scaling First:</strong> Replace <code>AoS</code> point sweeps with <code>SoA</code> <code>AVX2</code>/GPU multigrid before buying massive AI training runs—capturing <strong>8× to 281×</strong> exact speedups immediately.</li>
+                <li><strong>2. Demote AI Surrogates to Warm-Starts:</strong> Use neural operators to propose initial fields, never as final unverified signoff ledgers.</li>
+                <li><strong>3. Separate Solvers From Referees:</strong> Pin read-only <code>FP64</code> conservation oracles by SHA-256 so faster kernels can never cheat accuracy.</li>
+              </ul>
+            </div>
+            <div class="card-dark">
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-bottom:4px;"># Verify Frozen Oracles &amp; Live C-ABI v7 Solvers Offline</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">python3 -m unittest tests/test_auditor.py tests/test_cross_domain_e2e.py -v</div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <h3>Subtrend C.1 Is Disproven Offline If Any Gate Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. Oracle Hash Tamper Survival:</strong> Altering 1 byte in <code>oracle/pde_oracle.hpp</code>..<code>cae_v7_oracle.hpp</code> fails to break <code>ORACLE*.sha256</code> or RFC-6962 Merkle proof verification.</li>
+              <li><strong>2. Speedup-by-Sloppy-Residual:</strong> Any accelerated multigrid/Krylov solver (<code>v2</code> 50.03×, <code>v4</code> 280.93×, <code>v5</code> 70.38×, <code>v7</code> 65.79×, <code>v9</code> 35.36×) returns discrete operator residual <code>&gt;= 10^-12</code>.</li>
+              <li><strong>3. Mass or Wave-Energy Leak:</strong> <code>v4</code> MAC divergence exceeds <code>10^-12</code> on any of 3,664 steps, <code>v11</code>/<code>v16</code> symplectic energy drifts above <code>10^-13</code>, or <code>v17</code> LBM mass error exceeds <code>10^-14</code> (<code>1.11e-16</code> measured).</li>
+              <li><strong>4. Scalar-vs-SIMD Numerical Drift:</strong> Vectorized <code>AVX2+FMA</code> wave fields diverge from clean scalar <code>FP64</code> evolution beyond machine rounding (<code>8.05e-16</code> measured on <code>v16</code>).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.1 · Breaking the Weeks-Long Simulation Loop · NorthStar-CAE v7.0.0</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>
