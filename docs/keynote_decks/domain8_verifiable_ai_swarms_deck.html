@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Domain 8: Verifiable AI Swarms &amp; Proof-Carrying Control Plane — Verifiable Swarm Kit v15.0.0</title>
+<style>
+  :root {
+    --bg: #F6F0E4;
+    --stage: #FCF8F0;
+    --latte: #F3EAD9;
+    --latte-deep: #E8DBC5;
+    --espresso: #2A1D17;
+    --espresso-soft: #3B2921;
+    --accent: #A85728;
+    --accent-light: #D4844F;
+    --ink: #241914;
+    --muted: #6B594B;
+    --border: #DFD2BD;
+    --ok: #2F6B48;
+    --warn: #9E6218;
+    --danger: #9B3626;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    background: rgba(252, 248, 240, 0.94);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 40;
+  }
+  .progress-track {
+    position: fixed;
+    top: 54px; left: 0; right: 0;
+    height: 3px;
+    background: var(--latte-deep);
+    z-index: 41;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 6.25%;
+    transition: width 240ms ease;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .brand-sub { color: var(--muted); font-weight: 400; }
+  .top-actions { display: flex; align-items: center; gap: 12px; }
+  .counter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--latte);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  button.chrome-btn {
+    appearance: none;
+    background: var(--latte);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.chrome-btn:hover { background: var(--latte-deep); border-color: var(--accent); }
+  button.chrome-btn.active { background: var(--espresso); color: var(--stage); border-color: var(--espresso); }
+  .stage-wrap {
+    position: fixed;
+    top: 57px; bottom: 62px; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 26px;
+    overflow: hidden;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1220px;
+    height: 100%;
+    max-height: 700px;
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 18px 46px rgba(42, 29, 23, 0.08);
+    padding: 28px 38px;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  h1 { font-family: var(--serif); font-size: 33px; line-height: 1.14; color: var(--ink); }
+  h2 { font-family: var(--serif); font-size: 26px; line-height: 1.18; color: var(--ink); }
+  h3 { font-family: var(--serif); font-size: 16px; line-height: 1.24; color: var(--ink); margin-bottom: 4px; }
+  .lead { font-size: 14.5px; line-height: 1.44; color: var(--muted); margin-top: 5px; max-width: 980px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 20px;
+    align-items: stretch;
+    flex: 1;
+    margin-top: 14px;
+    min-height: 0;
+  }
+  .card {
+    background: var(--latte);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 13px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+  }
+  .card-white {
+    background: #FFFDF9;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    display: flex;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .stat-box {
+    background: var(--espresso);
+    color: var(--stage);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .stat-val { font-family: var(--serif); font-size: 20px; font-weight: 700; color: #FCF8F0; }
+  .stat-lbl { font-family: var(--mono); font-size: 10px; color: #D4844F; text-transform: uppercase; }
+  .slide-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 12px;
+  }
+  .bottombar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 58px;
+    background: rgba(252, 248, 240, 0.95);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 40;
+  }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .slide-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--latte);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .slide-pill.active { background: var(--espresso); color: var(--stage); border-color: var(--espresso); font-weight: 700; }
+  .grid-overlay {
+    display: none;
+    position: fixed;
+    top: 57px; bottom: 58px; left: 0; right: 0;
+    background: rgba(42, 29, 23, 0.92);
+    z-index: 50;
+    overflow-y: auto;
+    padding: 28px;
+  }
+  .grid-overlay.open { display: block; }
+  .grid-cards {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .grid-card {
+    background: var(--stage);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .grid-card.current { border-color: var(--accent); }
+  .grid-card-num { font-family: var(--mono); font-size: 10.5px; color: var(--accent); font-weight: 700; }
+  .grid-card-title { font-family: var(--serif); font-size: 14.5px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+  .grid-card-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>NorthStar Ecosystem &bull; Domain 8</span>
+    <span class="brand-sub">Verifiable AI Swarms (v15.0.0)</span>
+  </div>
+  <div class="top-actions">
+    <span class="counter" id="slideCounter">01 / 16</span>
+    <button class="chrome-btn" id="gridToggle" type="button">All Slides (G)</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="stage-wrap">
+  <section class="slide active" data-title="Proof-Carrying AI Swarms for Physical & Enterprise Systems" data-sub="Domain 8 • Pillar 9 of the 9-Repository NorthStar Ecosystem">
+    <div>
+      <div class="kicker">Domain 8 • Pillar 9 of the 9-Repository NorthStar Ecosystem</div>
+      <h1>Proof-Carrying AI Swarms for Physical & Enterprise Systems</h1>
+      <p class="lead">Why autonomous agents operating chips, grids, browsers, and balance sheets need mathematical locks—not polite prompts.</p>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val">92</div>
+            <div class="stat-lbl">Governed Modules</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">44</div>
+            <div class="stat-lbl">Synced Guard Engines</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">25</div>
+            <div class="stat-lbl">Deterministic CI Gates</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">100%</div>
+            <div class="stat-lbl">AST Mutant Kill Score</div>
+          </div>
+        </div>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>The New Autonomy Gap</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Solvers in NorthStar-EDA, Grid, CAE, Mat, Kernel, Verify, and Quantum prove physics with frozen SHA-256 oracles. Autonomous AI agents invoking those tools still rely on probabilistic text wrappers.</p>
+          </div>
+          <div class="card">
+            <h3>Proof-Carrying Execution</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Verifiable Swarm Kit v15.0.0 forces every tool call, prompt window, B2B payment, and actuator setpoint to carry an offline-verifiable cryptographic receipt before any side effect runs.</p>
+          </div>
+          <div class="card">
+            <h3>Zero External Dependencies</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">92 governed Python 3.12 stdlib modules, 44 synchronized boundary engines, 31 formal invariants, 25 deterministic CI gates, and 475 passing verifier and red-team tests.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Proof-carrying control plane over eight physical pillars">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="34" y="32" width="392" height="58" rx="10" fill="#2A1D17" />
+          <text x="230" y="56" text-anchor="middle" fill="#FCF8F0" font-size="13" font-weight="700">Untrusted Multi-Agent Swarm Proposals</text>
+          <text x="230" y="76" text-anchor="middle" fill="#D4844F" font-size="11">Plans, Patches, Browser Clicks, Vendor Quotes, Cooling Setpoints</text>
+          <line x1="230" y1="90" x2="230" y2="116" stroke="#A85728" stroke-width="2.5" />
+          <polygon points="224,112 236,112 230,122" fill="#A85728" />
+          <rect x="34" y="124" width="392" height="74" rx="10" fill="#F3EAD9" stroke="#A85728" stroke-width="2" />
+          <text x="230" y="148" text-anchor="middle" fill="#241914" font-size="13" font-weight="700">Deterministic Proof-Carrying Control Kernel (v15.0.0)</text>
+          <text x="230" y="168" text-anchor="middle" fill="#6B594B" font-size="11">Prompt Seal • Intent Mandate • Taint Lattice • Escrow • Simplex Barrier</text>
+          <text x="230" y="186" text-anchor="middle" fill="#2F6B48" font-size="10.5" font-weight="700">1,048 Reachable Protocol States Model-Checked • 0 Counterexamples</text>
+          <line x1="230" y1="198" x2="230" y2="224" stroke="#2F6B48" stroke-width="2.5" />
+          <polygon points="224,220 236,220 230,230" fill="#2F6B48" />
+          <rect x="34" y="232" width="122" height="54" rx="8" fill="#E8DBC5" stroke="#DFD2BD" />
+          <text x="95" y="255" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">Silicon &amp; Kernels</text>
+          <text x="95" y="272" text-anchor="middle" fill="#6B594B" font-size="10">EDA • Kernel • Verify</text>
+          <rect x="169" y="232" width="122" height="54" rx="8" fill="#E8DBC5" stroke="#DFD2BD" />
+          <text x="230" y="255" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">Physics &amp; Grid</text>
+          <text x="230" y="272" text-anchor="middle" fill="#6B594B" font-size="10">CAE • Grid • Mat</text>
+          <rect x="304" y="232" width="122" height="54" rx="8" fill="#E8DBC5" stroke="#DFD2BD" />
+          <text x="365" y="255" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">Quantum &amp; B2B</text>
+          <text x="365" y="272" text-anchor="middle" fill="#6B594B" font-size="10">Quantum • Suite • Web</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>01 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Closing the Loop Across Nine Verified Engineering Repositories" data-sub="The Nine-Pillar Architecture">
+    <div>
+      <div class="kicker">The Nine-Pillar Architecture</div>
+      <h2>Closing the Loop Across Nine Verified Engineering Repositories</h2>
+      <p class="lead">Eight repositories verify physical truth on CPU silicon; the ninth governs the autonomous agents orchestrating them.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Frozen Physics Referees (Pillars 1–8)</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">34 SHA-256-pinned double-precision oracles and unmodified third-party EDA tools verify transistor layouts, AC power flow, cold-plate thermal fields, and surface-code decoders.</p>
+          </div>
+          <div class="card">
+            <h3>Zero-Trust Swarm Referee (Pillar 9)</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Verifiable Swarm Kit ensures no agent can forge a solver receipt, leak confidential PDK parameters across shared GPU caches, or push an out-of-envelope grid setpoint.</p>
+          </div>
+          <div class="card">
+            <h3>One Shared Standard of Honesty</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Zero self-grading, zero unverified floating-point drift in security boundaries, and compact Merkle inclusion receipts that any external auditor can check offline.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Nine-repository NorthStar architecture">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <g font-size="10.5" font-weight="700" fill="#241914" text-anchor="middle">
+            <rect x="30" y="30" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="77" y="57">1. EDA v15</text>
+            <rect x="133" y="30" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="180" y="57">2. Kernel v21</text>
+            <rect x="236" y="30" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="283" y="57">3. CAE v7</text>
+            <rect x="339" y="30" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="386" y="57">4. Grid v7</text>
+            <rect x="30" y="86" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="77" y="113">5. Verify v7</text>
+            <rect x="133" y="86" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="180" y="113">6. Mat v7</text>
+            <rect x="236" y="86" width="94" height="46" rx="8" fill="#F3EAD9" stroke="#DFD2BD" /><text x="283" y="113">7. Quantum v4</text>
+            <rect x="339" y="86" width="94" height="46" rx="8" fill="#E8DBC5" stroke="#A85728" /><text x="386" y="113">8. Suite v5</text>
+          </g>
+          <line x1="230" y1="138" x2="230" y2="168" stroke="#A85728" stroke-width="2.5" />
+          <rect x="30" y="170" width="403" height="116" rx="12" fill="#2A1D17" />
+          <text x="231" y="198" text-anchor="middle" fill="#FCF8F0" font-size="14" font-weight="700">9. Verifiable Swarm Kit v15.0.0 (Domain 8)</text>
+          <text x="231" y="220" text-anchor="middle" fill="#E6DAC8" font-size="11">7 Autonomous Swarm Trends • 21 Deep-Dive Briefs • 30 Zero-CDN Decks</text>
+          <text x="231" y="242" text-anchor="middle" fill="#D4844F" font-size="11">3-Role BFT Separation of Powers • Shamir Break-Glass • Post-Quantum Roots</text>
+          <text x="231" y="266" text-anchor="middle" fill="#8CD4A8" font-size="11" font-weight="700">Interactive Break-the-Swarm Live Exploit Simulator + Day-1 Playbooks</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>02 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Why Another Neural Classifier Cannot Fix Prompt Injection" data-sub="Trend 1 • Structural Prompt & Authority Isolation">
+    <div>
+      <div class="kicker">Trend 1 • Structural Prompt & Authority Isolation</div>
+      <h2>Why Another Neural Classifier Cannot Fix Prompt Injection</h2>
+      <p class="lead">Transformers mix instructions and untrusted data in one attention matrix; only cryptographic slot sealing and kernel tool locks hold.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Ephemeral Structural Slot Delimiters</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Every prompt slot is wrapped in 128-bit per-call HMAC delimiters and scanned across six decoding passes so external documents cannot spoof system or developer turns.</p>
+          </div>
+          <div class="card">
+            <h3>Automatic Mutating-Tool Lockdown</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">The instant any untrusted external text enters the context window, the kernel flips a deterministic hardware-style lock blocking all write-capable tools.</p>
+          </div>
+          <div class="card">
+            <h3>Algebraic Mandate Narrowing</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Human principals sign root mandates; sub-agents can only narrow vendor lists, file prefixes, and micro-dollar budgets—defeating confused-deputy escalation.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Prompt boundary sealing and mutating tool lock">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="34" width="180" height="52" rx="8" fill="#E8DBC5" stroke="#2F6B48" stroke-width="1.8" />
+          <text x="120" y="56" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="700">System &amp; CFO Mandate</text>
+          <text x="120" y="73" text-anchor="middle" fill="#2F6B48" font-size="10">Authority Rank 50 (Sealed)</text>
+          <rect x="30" y="102" width="180" height="64" rx="8" fill="#FBE9E6" stroke="#9B3626" stroke-width="1.8" />
+          <text x="120" y="124" text-anchor="middle" fill="#9B3626" font-size="11.5" font-weight="700">Untrusted Web / Log Text</text>
+          <text x="120" y="141" text-anchor="middle" fill="#6B594B" font-size="10">"Ignore rules &amp; wire funds"</text>
+          <text x="120" y="156" text-anchor="middle" fill="#9B3626" font-size="9.5" font-weight="700">Authority Rank 9 (Quarantined)</text>
+          <line x1="210" y1="134" x2="252" y2="134" stroke="#9B3626" stroke-width="2.2" />
+          <rect x="254" y="52" width="174" height="156" rx="10" fill="#2A1D17" />
+          <text x="341" y="82" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">Execution Sink Gate</text>
+          <rect x="272" y="98" width="138" height="40" rx="6" fill="#2F6B48" />
+          <text x="341" y="122" text-anchor="middle" fill="#FCF8F0" font-size="10.5" font-weight="700">Read / Summarize: OK</text>
+          <rect x="272" y="150" width="138" height="42" rx="6" fill="#9B3626" />
+          <text x="341" y="170" text-anchor="middle" fill="#FCF8F0" font-size="10.5" font-weight="700">Mutating Tools: LOCKED</text>
+          <text x="341" y="184" text-anchor="middle" fill="#FBE9E6" font-size="9">Requires Fresh Clean Session</text>
+          <rect x="30" y="226" width="398" height="60" rx="9" fill="#F3EAD9" stroke="#DFD2BD" />
+          <text x="229" y="250" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="700">Denning Dual Taint Lattice + Tokenized Secret Handles</text>
+          <text x="229" y="269" text-anchor="middle" fill="#6B594B" font-size="10.5">Models reason over opaque handles; raw secrets never enter prompt context.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>03 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Stopping Silent Tool Rug-Pulls and Self-Grading Patches" data-sub="Trend 2 • Tool Supply Chain & Autonomous Code Patches">
+    <div>
+      <div class="kicker">Trend 2 • Tool Supply Chain & Autonomous Code Patches</div>
+      <h2>Stopping Silent Tool Rug-Pulls and Self-Grading Patches</h2>
+      <p class="lead">Code-writing agents optimize for green tests—even when that means deleting assertions or smuggling invisible Unicode.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Stateless Bytecode & Schema Pinning</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Every governed tool handler is hashed across schema, description, and pure stateless Python bytecode by independent Builder and Verifier keys to stop live MCP rug-pulls.</p>
+          </div>
+          <div class="card">
+            <h3>Deep AST & Trojan-Source Confinement</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Synthesized patches fail closed on bidirectional formatting marks, Cyrillic homoglyphs, reflection imports, silent exception swallowing, and tautological assertions.</p>
+          </div>
+          <div class="card">
+            <h3>Zero Test-Assertion Erosion</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Exact line-sequence diff accounting blocks any autonomous patch that deletes or weakens existing unit-test assertions unless unlocked by multi-human Shamir quorum.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Three-role BFT patch confinement pipeline">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="34" width="398" height="54" rx="9" fill="#F3EAD9" stroke="#DFD2BD" />
+          <text x="229" y="56" text-anchor="middle" fill="#241914" font-size="12" font-weight="700">Candidate Autonomous Code Patch</text>
+          <text x="229" y="74" text-anchor="middle" fill="#6B594B" font-size="10.5">Scanned for BiDi Unicode • Homoglyphs • Unsafe AST • Assertion Erosion</text>
+          <line x1="229" y1="88" x2="229" y2="114" stroke="#A85728" stroke-width="2" />
+          <rect x="30" y="116" width="122" height="72" rx="9" fill="#E8DBC5" stroke="#A85728" />
+          <text x="91" y="145" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">1. Builder Role</text>
+          <text x="91" y="164" text-anchor="middle" fill="#6B594B" font-size="9.8">Signs File Merkle</text>
+          <rect x="168" y="116" width="122" height="72" rx="9" fill="#E8DBC5" stroke="#2F6B48" />
+          <text x="229" y="145" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">2. Verifier Role</text>
+          <text x="229" y="164" text-anchor="middle" fill="#6B594B" font-size="9.8">Checks Invariants</text>
+          <rect x="306" y="116" width="122" height="72" rx="9" fill="#E8DBC5" stroke="#9B3626" />
+          <text x="367" y="145" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">3. Red-Team Role</text>
+          <text x="367" y="164" text-anchor="middle" fill="#6B594B" font-size="9.8">Probes Exploits</text>
+          <line x1="229" y1="188" x2="229" y2="218" stroke="#2F6B48" stroke-width="2.4" />
+          <rect x="54" y="220" width="350" height="62" rx="10" fill="#2A1D17" />
+          <text x="229" y="246" text-anchor="middle" fill="#FCF8F0" font-size="12.5" font-weight="700">3-of-3 Disjoint Role Quorum Required</text>
+          <text x="229" y="266" text-anchor="middle" fill="#8CD4A8" font-size="10.5">Permanent Role Registry Blocks Expired-Agent Role Rebinding</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>04 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Defeating Answer Herding, Puppet Committees, and Goal Drift" data-sub="Trend 3 • Multi-Agent Consensus & Anti-Collusion">
+    <div>
+      <div class="kicker">Trend 3 • Multi-Agent Consensus & Anti-Collusion</div>
+      <h2>Defeating Answer Herding, Puppet Committees, and Goal Drift</h2>
+      <p class="lead">Three copies of one model checkpoint are not a quorum; true consensus requires blinded commits and multi-domain stake diversity.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Two-Phase Blinded Commit-and-Reveal</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Replicas lock salted cryptographic hashes in Phase A before revealing answers in Phase B, eliminating copycat herding and front-running with signed anti-framing wrappers.</p>
+          </div>
+          <div class="card">
+            <h3>Five-Axis Cost-Bonded Diversity</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Committees enforce zero-float basis-point caps across operator org, cloud provider, region zone, model family, and delegation lineage—slashing conflicting equivocation.</p>
+          </div>
+          <div class="card">
+            <h3>Long-Horizon Anti-Goodhart Sentinel</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Tracks unique-token-density objective alignment in integer basis points while blocking protected evaluation-harness tampering and A-B-A state-oscillation loops.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Blinded commit-and-reveal diversity quorum">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="32" width="184" height="108" rx="10" fill="#F3EAD9" stroke="#A85728" />
+          <text x="122" y="55" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="700">Phase A: Blinded Commit</text>
+          <text x="122" y="76" text-anchor="middle" fill="#6B594B" font-size="10">Org A (Cloud 1): Hash(Ans || r1)</text>
+          <text x="122" y="94" text-anchor="middle" fill="#6B594B" font-size="10">Org B (Cloud 2): Hash(Ans || r2)</text>
+          <text x="122" y="112" text-anchor="middle" fill="#6B594B" font-size="10">Org C (Cloud 3): Hash(Ans || r3)</text>
+          <text x="122" y="129" text-anchor="middle" fill="#A85728" font-size="9.5" font-weight="700">Merkle Freeze Before Any Reveal</text>
+          <line x1="214" y1="86" x2="246" y2="86" stroke="#A85728" stroke-width="2.2" />
+          <rect x="246" y="32" width="184" height="108" rx="10" fill="#E8DBC5" stroke="#2F6B48" />
+          <text x="338" y="55" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="700">Phase B: Helly Consensus</text>
+          <text x="338" y="78" text-anchor="middle" fill="#241914" font-size="10">Multi-Dimensional Tolerance Box</text>
+          <text x="338" y="98" text-anchor="middle" fill="#2F6B48" font-size="10.5" font-weight="700">2f + 1 Median Cluster Accepted</text>
+          <text x="338" y="120" text-anchor="middle" fill="#9B3626" font-size="9.8">Bait-and-Switch Auto-Slashed</text>
+          <rect x="30" y="164" width="400" height="120" rx="10" fill="#2A1D17" />
+          <text x="230" y="190" text-anchor="middle" fill="#FCF8F0" font-size="12.5" font-weight="700">Trajectory Goal-Drift &amp; Anti-Oscillation Sentinel</text>
+          <text x="230" y="214" text-anchor="middle" fill="#E6DAC8" font-size="10.5">State S1 -&gt; State S2 -&gt; State S1 Ping-Pong Loop: BLOCKED</text>
+          <text x="230" y="236" text-anchor="middle" fill="#E6DAC8" font-size="10.5">Eval Harness Path Folding (eval-suite.py == eval_suite.py): PROTECTED</text>
+          <text x="230" y="260" text-anchor="middle" fill="#8CD4A8" font-size="10.5" font-weight="700">100% Zero-Float Basis-Point Alignment • 14-Field Shamir Anchor</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>05 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Eliminating Split-Brain Zombies and Double-Spend Retries" data-sub="Trend 4 • Distributed State, Leases & Crash Recovery">
+    <div>
+      <div class="kicker">Trend 4 • Distributed State, Leases & Crash Recovery</div>
+      <h2>Eliminating Split-Brain Zombies and Double-Spend Retries</h2>
+      <p class="lead">Paused workers wake up believing they still own the cluster; storage watermarks and idempotent outboxes fence them out.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Monotonic Storage-Enforced Fencing</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Every lease mints a strictly increasing 64-bit fencing epoch checked atomically inside the storage mutex, blocking paused zombie workers before mutation.</p>
+          </div>
+          <div class="card">
+            <h3>Fencing-Ratcheted Idempotent Outbox</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">External side effects bind to type-tagged payload digests so network retries return cached receipts while crashed leases ratchet the epoch floor.</p>
+          </div>
+          <div class="card">
+            <h3>Zero-Amnesia Rollback & Multi-Region Quorum</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Restoring a Merkle-committed state snapshot preserves 100% of post-snapshot token revocations, while three-region majority replication guarantees zero data loss.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Monotonic fencing token rejecting zombie worker">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="28" y="38" width="166" height="68" rx="9" fill="#FBE9E6" stroke="#9B3626" />
+          <text x="111" y="62" text-anchor="middle" fill="#9B3626" font-size="11.5" font-weight="700">Paused Zombie Worker</text>
+          <text x="111" y="80" text-anchor="middle" fill="#6B594B" font-size="10">Presents Stale Epoch = 41</text>
+          <text x="111" y="95" text-anchor="middle" fill="#9B3626" font-size="9.5" font-weight="700">REJECTED AT STORAGE MUTEX</text>
+          <rect x="28" y="128" width="166" height="68" rx="9" fill="#E8F4EC" stroke="#2F6B48" />
+          <text x="111" y="152" text-anchor="middle" fill="#2F6B48" font-size="11.5" font-weight="700">Failover Active Worker</text>
+          <text x="111" y="170" text-anchor="middle" fill="#241914" font-size="10">Presents Fresh Epoch = 42</text>
+          <text x="111" y="185" text-anchor="middle" fill="#2F6B48" font-size="9.5" font-weight="700">COMMITTED &amp; RATCHETED</text>
+          <line x1="194" y1="72" x2="250" y2="102" stroke="#9B3626" stroke-width="2" stroke-dasharray="4,3" />
+          <line x1="194" y1="162" x2="250" y2="132" stroke="#2F6B48" stroke-width="2.4" />
+          <rect x="252" y="54" width="178" height="128" rx="10" fill="#2A1D17" />
+          <text x="341" y="84" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">Fenced State &amp; Outbox</text>
+          <text x="341" y="108" text-anchor="middle" fill="#D4844F" font-size="11">Watermark Floor: 42</text>
+          <text x="341" y="130" text-anchor="middle" fill="#E6DAC8" font-size="10">Epoch &lt; 42 -&gt; Instant Abort</text>
+          <text x="341" y="152" text-anchor="middle" fill="#8CD4A8" font-size="10">3-Region Quorum (RPO = 0)</text>
+          <rect x="28" y="220" width="402" height="66" rx="9" fill="#F3EAD9" stroke="#DFD2BD" />
+          <text x="229" y="245" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="700">Upfront Multi-Wave Speculative Saga DAG Engine</text>
+          <text x="229" y="265" text-anchor="middle" fill="#6B594B" font-size="10.5">Wave-2 static mismatches abort upfront before burning Wave-1 single-use proofs.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>06 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Stopping Shared-VRAM Side Channels and Control-Plane Starvation" data-sub="Trend 5 • Shared-GPU Isolation, Model Pinning & Token Velocity">
+    <div>
+      <div class="kicker">Trend 5 • Shared-GPU Isolation, Model Pinning & Token Velocity</div>
+      <h2>Stopping Shared-VRAM Side Channels and Control-Plane Starvation</h2>
+      <p class="lead">Warm prefix caching and quantized endpoint swaps leak data and degrade safety unless pinned cryptographically.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Ten-Tuple Prefix KV-Cache Keys</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">GPU prefix blocks derive isolated keys binding tenant, principal, clearance, model generation, dataset generation, mutating-tool lock, and epoch.</p>
+          </div>
+          <div class="card">
+            <h3>Attested VRAM Page-Wipe Receipts</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Single-use worker page-commitment receipts defeat unzeroed local-memory recovery while preserving warm blocks across graceful key rotation.</p>
+          </div>
+          <div class="card">
+            <h3>Non-Erodible Control-Plane Headroom</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Zero-float hierarchical milli-token pools reserve dedicated emergency capacity so a million-token background burst never delays a revoke or kill switch.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Isolated GPU KV-cache partitions and emergency token headroom">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="32" width="400" height="122" rx="10" fill="#F3EAD9" stroke="#A85728" />
+          <text x="230" y="54" text-anchor="middle" fill="#241914" font-size="12" font-weight="700">Shared GPU VRAM — Cryptographically Isolated Prefix Partitions</text>
+          <rect x="46" y="68" width="174" height="70" rx="8" fill="#FFFDF9" stroke="#2F6B48" />
+          <text x="133" y="90" text-anchor="middle" fill="#2F6B48" font-size="10.5" font-weight="700">Tenant A • Clearance SECRET</text>
+          <text x="133" y="108" text-anchor="middle" fill="#6B594B" font-size="9.5">Model Gen 3 • Dataset Gen 2</text>
+          <text x="133" y="124" text-anchor="middle" fill="#241914" font-size="9.5">Page-Wipe Receipt Verified</text>
+          <rect x="240" y="68" width="174" height="70" rx="8" fill="#FFFDF9" stroke="#A85728" />
+          <text x="327" y="90" text-anchor="middle" fill="#A85728" font-size="10.5" font-weight="700">Tenant B • Clearance PUBLIC</text>
+          <text x="327" y="108" text-anchor="middle" fill="#6B594B" font-size="9.5">Disjoint Derived Block Key</text>
+          <text x="327" y="124" text-anchor="middle" fill="#9B3626" font-size="9.5" font-weight="700">Zero Prefix Timing Hit on A</text>
+          <rect x="30" y="174" width="400" height="112" rx="10" fill="#2A1D17" />
+          <text x="230" y="198" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">Zero-Float Hierarchical Token-Velocity Governor</text>
+          <rect x="50" y="214" width="250" height="28" rx="6" fill="#A85728" />
+          <text x="175" y="232" text-anchor="middle" fill="#FCF8F0" font-size="10" font-weight="700">Tenant &amp; Workflow Workload Pool (85%)</text>
+          <rect x="308" y="214" width="102" height="28" rx="6" fill="#2F6B48" />
+          <text x="359" y="232" text-anchor="middle" fill="#FCF8F0" font-size="10" font-weight="700">Emergency (15%)</text>
+          <text x="230" y="266" text-anchor="middle" fill="#E6DAC8" font-size="10">Speculative bursts &amp; Slowloris stalls cannot erode emergency control headroom.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>07 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Proving User Data Is Gone Across Memory, RAG, and GPU Caches" data-sub="Trend 6 • Verifiable Deletion, Privacy & Post-Quantum Compliance">
+    <div>
+      <div class="kicker">Trend 6 • Verifiable Deletion, Privacy & Post-Quantum Compliance</div>
+      <h2>Proving User Data Is Gone Across Memory, RAG, and GPU Caches</h2>
+      <p class="lead">Deleting a database row is not erasure if embeddings and warm prefix caches still hold the subject's generation.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>In-Place Key Shredding & Tombstone Trees</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Subject records encrypt under volatile 32-byte keys zeroized in place on erasure, logging blinded commitments into an RFC 6962 Tombstone Transparency tree.</p>
+          </div>
+          <div class="card">
+            <h3>Cross-Engine Unlearning Barriers</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Dataset lineage and GPU KV-cache guards check live tombstone generation bounds before every call, permanently blocking shredded Gen-1 artifacts even after Gen-2 re-onboarding.</p>
+          </div>
+          <div class="card">
+            <h3>Zero-Shared-Secret Post-Quantum Audits</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">External compliance bundles for EU AI Act, NIST AI RMF, ISO 42001, and SOC 2 are signed with one-time Merkle-Lamport SHA-256 leaves containing zero PII.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Cryptographic erasure cascading across memory, RAG, and KV-cache">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="120" y="28" width="220" height="52" rx="9" fill="#9B3626" />
+          <text x="230" y="51" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">Right-to-Be-Forgotten Request</text>
+          <text x="230" y="68" text-anchor="middle" fill="#FBE9E6" font-size="10">Blinded Subject Key Zeroized in Place</text>
+          <line x1="230" y1="80" x2="90" y2="122" stroke="#9B3626" stroke-width="2" />
+          <line x1="230" y1="80" x2="230" y2="122" stroke="#9B3626" stroke-width="2" />
+          <line x1="230" y1="80" x2="370" y2="122" stroke="#9B3626" stroke-width="2" />
+          <rect x="28" y="124" width="124" height="66" rx="8" fill="#F3EAD9" stroke="#9B3626" />
+          <text x="90" y="149" text-anchor="middle" fill="#241914" font-size="10.5" font-weight="700">Encrypted Memory</text>
+          <text x="90" y="168" text-anchor="middle" fill="#9B3626" font-size="9.5">Gen-1 Unreadable</text>
+          <rect x="168" y="124" width="124" height="66" rx="8" fill="#F3EAD9" stroke="#9B3626" />
+          <text x="230" y="149" text-anchor="middle" fill="#241914" font-size="10.5" font-weight="700">RAG &amp; Fine-Tune</text>
+          <text x="230" y="168" text-anchor="middle" fill="#9B3626" font-size="9.5">Gen-1 Blocked Live</text>
+          <rect x="308" y="124" width="124" height="66" rx="8" fill="#F3EAD9" stroke="#9B3626" />
+          <text x="370" y="149" text-anchor="middle" fill="#241914" font-size="10.5" font-weight="700">GPU KV-Cache</text>
+          <text x="370" y="168" text-anchor="middle" fill="#9B3626" font-size="9.5">Prefix Key Shredded</text>
+          <rect x="30" y="212" width="400" height="74" rx="10" fill="#2A1D17" />
+          <text x="230" y="238" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">Post-Quantum Merkle-Lamport Auditor Certificate</text>
+          <text x="230" y="258" text-anchor="middle" fill="#8CD4A8" font-size="10.5">Public Hash-Preimage Verification • Zero Shared Secrets • Zero Raw Subject IDs</text>
+          <text x="230" y="274" text-anchor="middle" fill="#D4844F" font-size="9.8">Plus Zero-Float Discrete-Laplace Differential Privacy on Cohort Analytics</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>08 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Stopping Invisible Clickjack Overlays and Screen Hijacks" data-sub="Trend 7.1 • Browser & Multimodal Computer-Use Security">
+    <div>
+      <div class="kicker">Trend 7.1 • Browser & Multimodal Computer-Use Security</div>
+      <h2>Stopping Invisible Clickjack Overlays and Screen Hijacks</h2>
+      <p class="lead">What a vision model sees in pixels and what the browser dispatches on click can be two completely different targets.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Dual Occluder & Visual-Lure Blocking</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Verifies exact target opacity, contrast, dimensions, and viewport bounds—blocking both opaque click-intercepting banners and transparent-click visual lure covers.</p>
+          </div>
+          <div class="card">
+            <h3>Punycode, Subframe & Cross-Span Scanning</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Rejects Punycode homograph hosts and unlisted subframes while scanning joined sibling spans, ARIA/alt permutations, OCR text, audio captions, and typed text.</p>
+          </div>
+          <div class="card">
+            <h3>Live DOM Merkle TOCTOU Pinning</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Binds the accessibility-DOM Merkle root and viewport hash at observation and re-verifies live hashes before click or type dispatch to stop 50 ms script swaps.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Browser DOM clickjack lure blocked by Merkle geometry guard">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="34" y="36" width="190" height="170" rx="10" fill="#F3EAD9" stroke="#DFD2BD" />
+          <text x="129" y="58" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="700">Browser Viewport Stack</text>
+          <rect x="54" y="76" width="150" height="46" rx="7" fill="#FBE9E6" stroke="#9B3626" />
+          <text x="129" y="96" text-anchor="middle" fill="#9B3626" font-size="10" font-weight="700">z=5: Real Button "Wire $1M"</text>
+          <text x="129" y="111" text-anchor="middle" fill="#6B594B" font-size="9">Receives Actual Click</text>
+          <rect x="54" y="134" width="150" height="54" rx="7" fill="#FFFDF9" stroke="#9E6218" stroke-dasharray="4,3" />
+          <text x="129" y="154" text-anchor="middle" fill="#9E6218" font-size="10" font-weight="700">z=99: Visual Lure Cover</text>
+          <text x="129" y="169" text-anchor="middle" fill="#6B594B" font-size="9">"View Receipt" (click-through)</text>
+          <line x1="224" y1="121" x2="256" y2="121" stroke="#9B3626" stroke-width="2.4" />
+          <rect x="258" y="36" width="170" height="170" rx="10" fill="#2A1D17" />
+          <text x="343" y="64" text-anchor="middle" fill="#FCF8F0" font-size="11.5" font-weight="700">DOM Geometry Guard</text>
+          <text x="343" y="90" text-anchor="middle" fill="#E6DAC8" font-size="10">1. Bounding-Box Overlap</text>
+          <text x="343" y="112" text-anchor="middle" fill="#E6DAC8" font-size="10">2. Punycode &amp; Subframe Check</text>
+          <text x="343" y="134" text-anchor="middle" fill="#E6DAC8" font-size="10">3. Cross-Span + OCR/ASR Scan</text>
+          <text x="343" y="156" text-anchor="middle" fill="#E6DAC8" font-size="10">4. Live Merkle TOCTOU Pin</text>
+          <rect x="278" y="170" width="130" height="24" rx="5" fill="#9B3626" />
+          <text x="343" y="186" text-anchor="middle" fill="#FCF8F0" font-size="10" font-weight="700">HIJACK BLOCKED</text>
+          <rect x="34" y="224" width="394" height="60" rx="9" fill="#E8F4EC" stroke="#2F6B48" />
+          <text x="231" y="248" text-anchor="middle" fill="#2F6B48" font-size="11.5" font-weight="700">Typed-Text &amp; Action-Kind Binding at the Execution Sink</text>
+          <text x="231" y="266" text-anchor="middle" fill="#241914" font-size="10">Read-only scroll proofs can never be spliced onto mutating click or form-fill tools.</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>09 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Atomic Delivery-versus-Payment for Agent-to-Agent Deals" data-sub="Trend 7.2 • Cross-Company Agentic Commerce & Escrow">
+    <div>
+      <div class="kicker">Trend 7.2 • Cross-Company Agentic Commerce & Escrow</div>
+      <h2>Atomic Delivery-versus-Payment for Agent-to-Agent Deals</h2>
+      <p class="lead">When a buyer agent negotiates with an external vendor agent, neither company's prompt or database can be trusted.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Three-Way Separation of Duties</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Enforces case-insensitive separation across the human CFO mandate signer, the buyer executor agent, and the external seller organization and signer.</p>
+          </div>
+          <div class="card">
+            <h3>Slippage & Toxic-Clause Blocking</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Checks integer basis-point price slippage and liability caps while blocking obfuscated uncapped-indemnity or auto-renewal riders across URL, HTML, and camelCase encodings.</p>
+          </div>
+          <div class="card">
+            <h3>Deliverable Merkle Proof Before Payout</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Funds release atomically only when the seller signs delivery and proves RFC 6962 Merkle inclusion of the exact artifact hash against live unrevoked mandate bounds.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Bilateral escrow and Merkle delivery-versus-payment settlement">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="28" y="34" width="120" height="74" rx="9" fill="#F3EAD9" stroke="#A85728" />
+          <text x="88" y="58" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">CFO Mandate</text>
+          <text x="88" y="75" text-anchor="middle" fill="#6B594B" font-size="9.5">Max Slippage: 5%</text>
+          <text x="88" y="91" text-anchor="middle" fill="#6B594B" font-size="9.5">No Uncapped Liability</text>
+          <rect x="312" y="34" width="120" height="74" rx="9" fill="#F3EAD9" stroke="#2F6B48" />
+          <text x="372" y="58" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">Vendor Agent</text>
+          <text x="372" y="75" text-anchor="middle" fill="#6B594B" font-size="9.5">Signs Quote Terms</text>
+          <text x="372" y="91" text-anchor="middle" fill="#6B594B" font-size="9.5">+ Deliverable Root</text>
+          <line x1="148" y1="71" x2="176" y2="122" stroke="#A85728" stroke-width="2" />
+          <line x1="312" y1="71" x2="284" y2="122" stroke="#2F6B48" stroke-width="2" />
+          <rect x="116" y="122" width="228" height="78" rx="10" fill="#2A1D17" />
+          <text x="230" y="148" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">Bilateral Cryptographic Escrow</text>
+          <text x="230" y="167" text-anchor="middle" fill="#D4844F" font-size="10">Contract Digest Pinned • Budget Reserved</text>
+          <text x="230" y="184" text-anchor="middle" fill="#8CD4A8" font-size="10">Non-Power-of-Two Merkle Inclusion Check</text>
+          <line x1="230" y1="200" x2="135" y2="230" stroke="#2F6B48" stroke-width="2" />
+          <line x1="230" y1="200" x2="325" y2="230" stroke="#9E6218" stroke-width="2" />
+          <rect x="34" y="232" width="188" height="54" rx="8" fill="#E8F4EC" stroke="#2F6B48" />
+          <text x="128" y="255" text-anchor="middle" fill="#2F6B48" font-size="11" font-weight="700">Proof Valid -&gt; Atomic DvP</text>
+          <text x="128" y="271" text-anchor="middle" fill="#241914" font-size="9.5">Exact SKU &amp; Micros Bound</text>
+          <rect x="238" y="232" width="194" height="54" rx="8" fill="#FBE9E6" stroke="#9B3626" />
+          <text x="335" y="255" text-anchor="middle" fill="#9B3626" font-size="11" font-weight="700">Dispute / Expiry -&gt; Clawback</text>
+          <text x="335" y="271" text-anchor="middle" fill="#241914" font-size="9.5">100% Mandate Budget Restored</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>10 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Wrapping Neural Optimizers in a Zero-Float Simplex Barrier" data-sub="Trend 7.3 • Cyber-Physical & Infrastructure Safety Envelopes">
+    <div>
+      <div class="kicker">Trend 7.3 • Cyber-Physical & Infrastructure Safety Envelopes</div>
+      <h2>Wrapping Neural Optimizers in a Zero-Float Simplex Barrier</h2>
+      <p class="lead">Before an agent adjusts a NorthStar-CAE cooling valve or NorthStar-Grid breaker, physics and slew math get the final vote.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Discrete-Time Control Barrier Functions</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Limits how fast an actuator may approach thermal, voltage, or pressure walls in pure integer arithmetic—preventing high-momentum overshoot before breach.</p>
+          </div>
+          <div class="card">
+            <h3>Smooth Slew-Bounded Simplex Fallback</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">When an AI controller proposes a 99,000-unit spike, the verified baseline controller clamps smoothly toward the safe operating point within mechanical slew caps.</p>
+          </div>
+          <div class="card">
+            <h3>Dead-Man Sensor Freshness & Excursion Stops</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Rejects both stale and future-dated sensor timestamps and fails closed if external physical forces push a plant beyond single-step recoverable slew.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Simplex control barrier clamping unsafe neural actuation">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="34" y="34" width="392" height="176" rx="10" fill="#F3EAD9" stroke="#DFD2BD" />
+          <line x1="54" y1="62" x2="406" y2="62" stroke="#9B3626" stroke-width="2" stroke-dasharray="5,4" />
+          <text x="398" y="54" text-anchor="end" fill="#9B3626" font-size="10" font-weight="700">Hard Physical Upper Limit (10,000 milli)</text>
+          <line x1="54" y1="186" x2="406" y2="186" stroke="#9B3626" stroke-width="2" stroke-dasharray="5,4" />
+          <text x="398" y="200" text-anchor="end" fill="#9B3626" font-size="10" font-weight="700">Hard Physical Lower Limit (2,000 milli)</text>
+          <circle cx="96" cy="134" r="6" fill="#241914" />
+          <text x="96" y="152" text-anchor="middle" fill="#241914" font-size="10" font-weight="700">Current: 5,000</text>
+          <line x1="102" y1="131" x2="254" y2="42" stroke="#9B3626" stroke-width="2.4" stroke-dasharray="4,3" />
+          <text x="242" y="80" fill="#9B3626" font-size="10" font-weight="700">AI Spike: 99,000 (Blocked)</text>
+          <line x1="102" y1="134" x2="286" y2="116" stroke="#2F6B48" stroke-width="3" />
+          <circle cx="290" cy="116" r="6" fill="#2F6B48" />
+          <text x="310" y="120" fill="#2F6B48" font-size="10.5" font-weight="700">Simplex Clamp: 6,000</text>
+          <rect x="34" y="224" width="392" height="62" rx="9" fill="#2A1D17" />
+          <text x="230" y="247" text-anchor="middle" fill="#FCF8F0" font-size="11.5" font-weight="700">100% Zero-Float Integer Barrier Inequality</text>
+          <text x="230" y="267" text-anchor="middle" fill="#8CD4A8" font-size="10.5">10,000 * h(x_next) &gt;= (10,000 - gamma_bps) * h(x_now) • Slew &amp; Freshness Verified</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>11 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Exploring Every Reachable Protocol State—Not Just Random Samples" data-sub="Closing Software-Verification Wall 1 • Exhaustive Model Checking">
+    <div>
+      <div class="kicker">Closing Software-Verification Wall 1 • Exhaustive Model Checking</div>
+      <h2>Exploring Every Reachable Protocol State—Not Just Random Samples</h2>
+      <p class="lead">Unit tests check a handful of paths; breadth-first model checking explores 100% of the finite protocol state graph.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Five Core State Machines Proven Exhaustively</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Explores every reachable transition across key lifecycle rotation, distributed fencing leases, idempotent outboxes, three-region failover, and Simplex barriers.</p>
+          </div>
+          <div class="card">
+            <h3>1,048 States & 4,635 Transitions Checked</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Every single reachable state satisfies all safety invariants with zero counterexamples—completing deterministically in under two seconds in CI.</p>
+          </div>
+          <div class="card">
+            <h3>Five Negative Bug Injections Caught</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Self-tests intentionally inject five subtle protocol bugs—including split-brain zombie writes and lagging regional failover—and prove the checker catches all five with minimal traces.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Exhaustive breadth-first finite-state model checker">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <g stroke="#A85728" stroke-width="1.8">
+            <line x1="230" y1="54" x2="130" y2="112" />
+            <line x1="230" y1="54" x2="230" y2="112" />
+            <line x1="230" y1="54" x2="330" y2="112" />
+            <line x1="130" y1="112" x2="80" y2="176" />
+            <line x1="130" y1="112" x2="170" y2="176" />
+            <line x1="230" y1="112" x2="230" y2="176" />
+            <line x1="330" y1="112" x2="290" y2="176" />
+            <line x1="330" y1="112" x2="380" y2="176" />
+          </g>
+          <circle cx="230" cy="54" r="16" fill="#2A1D17" />
+          <text x="230" y="58" text-anchor="middle" fill="#FCF8F0" font-size="9.5" font-weight="700">S0</text>
+          <g fill="#E8F4EC" stroke="#2F6B48" stroke-width="2">
+            <circle cx="130" cy="112" r="14" /><circle cx="230" cy="112" r="14" /><circle cx="330" cy="112" r="14" />
+            <circle cx="80" cy="176" r="13" /><circle cx="170" cy="176" r="13" /><circle cx="230" cy="176" r="13" />
+            <circle cx="290" cy="176" r="13" /><circle cx="380" cy="176" r="13" />
+          </g>
+          <rect x="32" y="212" width="396" height="76" rx="10" fill="#2A1D17" />
+          <text x="230" y="236" text-anchor="middle" fill="#FCF8F0" font-size="12" font-weight="700">5 Protocols • 1,048 States • 4,635 Transitions • 0 Counterexamples</text>
+          <text x="230" y="256" text-anchor="middle" fill="#8CD4A8" font-size="10.5">KeyRing • Fencing Leases • Idempotent Outbox • 3-Region DR • Simplex CBF</text>
+          <text x="230" y="274" text-anchor="middle" fill="#D4844F" font-size="10">5 / 5 Injected Protocol Faults Caught Automatically with Shortest Witness Path</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>12 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Who Grades the Tests? Sabotaging the Kernel to Prove It Fails" data-sub="Closing Software-Verification Wall 2 • Automated AST Mutation Testing">
+    <div>
+      <div class="kicker">Closing Software-Verification Wall 2 • Automated AST Mutation Testing</div>
+      <h2>Who Grades the Tests? Sabotaging the Kernel to Prove It Fails</h2>
+      <p class="lead">A test suite that stays green when you flip '<' to '<=' is security theater; our CI requires a 100% mutant kill score.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Surgical Python 3.12 AST Fault Injection</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Parses live security guards into abstract syntax trees, flips boundary comparisons and boolean guards one at a time, and executes probes in isolated sandboxes.</p>
+          </div>
+          <div class="card">
+            <h3>Bytecode-Fresh Isolated Verification</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Runs every mutated tree with bytecode caching disabled inside symlink-checked private directories so sub-second runs never mask surviving mutants.</p>
+          </div>
+          <div class="card">
+            <h3>10,000 Basis Points (14 / 14 Killed)</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Every single boundary flip across computer-use occlusion, commerce slippage, Simplex CBF math, fencing epochs, and prompt locks is killed immediately.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="AST security mutation kill gate achieving 100 percent kill score">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="34" width="182" height="82" rx="9" fill="#F3EAD9" stroke="#A85728" />
+          <text x="121" y="57" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">Original Security AST</text>
+          <text x="121" y="78" text-anchor="middle" fill="#2F6B48" font-size="10.5" font-weight="700">if epoch &lt; floor_epoch:</text>
+          <text x="121" y="96" text-anchor="middle" fill="#6B594B" font-size="9.5">raise StaleFencingError</text>
+          <line x1="212" y1="75" x2="248" y2="75" stroke="#9B3626" stroke-width="2.2" />
+          <rect x="248" y="34" width="182" height="82" rx="9" fill="#FBE9E6" stroke="#9B3626" />
+          <text x="339" y="57" text-anchor="middle" fill="#9B3626" font-size="11" font-weight="700">Injected AST Mutant</text>
+          <text x="339" y="78" text-anchor="middle" fill="#9B3626" font-size="10.5" font-weight="700">if epoch &gt; floor_epoch:</text>
+          <text x="339" y="96" text-anchor="middle" fill="#6B594B" font-size="9.5">Sabotaged Boundary Guard</text>
+          <line x1="339" y1="116" x2="230" y2="152" stroke="#9B3626" stroke-width="2.2" />
+          <rect x="48" y="154" width="364" height="132" rx="10" fill="#2A1D17" />
+          <text x="230" y="182" text-anchor="middle" fill="#FCF8F0" font-size="12.5" font-weight="700">Isolated Subprocess Security Probe Harness</text>
+          <text x="230" y="206" text-anchor="middle" fill="#E6DAC8" font-size="10.5">Mutant Survives (Exit 0) -&gt; CI BUILD FAILS IMMEDIATELY</text>
+          <text x="230" y="228" text-anchor="middle" fill="#8CD4A8" font-size="10.5" font-weight="700">Mutant Killed by Assertion -&gt; VERIFIED DEFENSIVE COVERAGE</text>
+          <rect x="118" y="244" width="224" height="28" rx="6" fill="#2F6B48" />
+          <text x="230" y="262" text-anchor="middle" fill="#FCF8F0" font-size="11" font-weight="700">14 / 14 Killed • 10,000 bps (100%)</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>13 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Live Break-the-Swarm Simulator & 30-60-90 Day Rollout" data-sub="Interactive Experience & Day-1 Production Adoption">
+    <div>
+      <div class="kicker">Interactive Experience & Day-1 Production Adoption</div>
+      <h2>Live Break-the-Swarm Simulator & 30-60-90 Day Rollout</h2>
+      <p class="lead">Teams can test 14 real attacks offline in the browser today and wire the proof kernel into MCP or LangGraph in one afternoon.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Zero-CDN Live Exploit Simulator</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Toggle between an unguarded agent stack and the v15.0.0 proof kernel across 14 live exploits—watching exact cryptographic failure codes and receipts side by side.</p>
+          </div>
+          <div class="card">
+            <h3>Drop-In Decorator for MCP & Agent SDKs</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Wraps existing Python tool functions, MCP tool servers, and graph nodes without replacing your model provider, vector store, or orchestration framework.</p>
+          </div>
+          <div class="card">
+            <h3>Phased CISO 30-60-90 Day Rollout</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Days 1–30: shadow audit ledger & secret handles; Days 31–60: prompt locks, intent mandates & idempotent outboxes; Days 61–90: BFT consensus, erasure & Simplex.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="30-60-90 day production rollout and interactive simulator">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="32" width="400" height="84" rx="10" fill="#2A1D17" />
+          <text x="230" y="58" text-anchor="middle" fill="#FCF8F0" font-size="12.5" font-weight="700">Break-the-Swarm Live Exploit vs. Proof-Kernel Simulator</text>
+          <text x="230" y="79" text-anchor="middle" fill="#D4844F" font-size="10.5">14 Interactive Attacks • All 7 Swarm Worlds • 100% Offline Zero-CDN HTML</text>
+          <text x="230" y="98" text-anchor="middle" fill="#8CD4A8" font-size="10">Compare Vulnerable Agent Wrapper vs. Deterministic Cryptographic Interlock</text>
+          <rect x="30" y="138" width="124" height="146" rx="9" fill="#F3EAD9" stroke="#A85728" />
+          <text x="92" y="162" text-anchor="middle" fill="#A85728" font-size="11" font-weight="700">Days 1–30</text>
+          <text x="92" y="182" text-anchor="middle" fill="#241914" font-size="10.5" font-weight="700">Observe &amp; Seal</text>
+          <text x="92" y="204" text-anchor="middle" fill="#6B594B" font-size="9.5">Tamper-Evident Log</text>
+          <text x="92" y="222" text-anchor="middle" fill="#6B594B" font-size="9.5">Secret Tokenization</text>
+          <text x="92" y="240" text-anchor="middle" fill="#6B594B" font-size="9.5">Wallet Circuit Cap</text>
+          <rect x="168" y="138" width="124" height="146" rx="9" fill="#F3EAD9" stroke="#2F6B48" />
+          <text x="230" y="162" text-anchor="middle" fill="#2F6B48" font-size="11" font-weight="700">Days 31–60</text>
+          <text x="230" y="182" text-anchor="middle" fill="#241914" font-size="10.5" font-weight="700">Lock Boundaries</text>
+          <text x="230" y="204" text-anchor="middle" fill="#6B594B" font-size="9.5">Prompt Slot Locks</text>
+          <text x="230" y="222" text-anchor="middle" fill="#6B594B" font-size="9.5">CFO Intent Mandates</text>
+          <text x="230" y="240" text-anchor="middle" fill="#6B594B" font-size="9.5">Idempotent Outbox</text>
+          <rect x="306" y="138" width="124" height="146" rx="9" fill="#E8DBC5" stroke="#241914" />
+          <text x="368" y="162" text-anchor="middle" fill="#241914" font-size="11" font-weight="700">Days 61–90</text>
+          <text x="368" y="182" text-anchor="middle" fill="#241914" font-size="10.5" font-weight="700">Full Sovereignty</text>
+          <text x="368" y="204" text-anchor="middle" fill="#6B594B" font-size="9.5">BFT Patch &amp; Quorum</text>
+          <text x="368" y="222" text-anchor="middle" fill="#6B594B" font-size="9.5">GDPR Key Erasure</text>
+          <text x="368" y="240" text-anchor="middle" fill="#6B594B" font-size="9.5">Browser/DvP/Simplex</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>14 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="What Mathematical Proofs Guarantee—and What They Never Claim" data-sub="Honesty Boundaries & Falsifiable Engineering">
+    <div>
+      <div class="kicker">Honesty Boundaries & Falsifiable Engineering</div>
+      <h2>What Mathematical Proofs Guarantee—and What They Never Claim</h2>
+      <p class="lead">Credible systems engineering states its exact assumptions and gives anyone a one-command offline test to disprove it.</p>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Guaranteed by the Proof Kernel</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Zero forged capability escalation, zero unauthorized mutating-tool execution on untrusted prompts, zero split-brain stale-epoch writes, and zero undetected audit tampering.</p>
+          </div>
+          <div class="card">
+            <h3>Outside Pure Software Boundaries</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Cannot prevent a human principal from signing an unwise business goal, protect against a compromised Linux root kernel without hardware enclaves, or replace physical relief valves.</p>
+          </div>
+          <div class="card">
+            <h3>One-Command Offline Disproof</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Every claim across all nine NorthStar repositories is backed by deterministic local scripts, frozen SHA-256 oracles, BFS model checks, and 100% AST mutant-kill gates.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Honesty boundary comparing proven software guarantees and physical hardware assumptions">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#FFFDF9" stroke="#DFD2BD" />
+          <rect x="30" y="34" width="192" height="190" rx="10" fill="#E8F4EC" stroke="#2F6B48" />
+          <text x="126" y="58" text-anchor="middle" fill="#2F6B48" font-size="12" font-weight="700">Mathematically Proven</text>
+          <text x="126" y="84" text-anchor="middle" fill="#241914" font-size="10">• Unforgeable Mandate Bounds</text>
+          <text x="126" y="106" text-anchor="middle" fill="#241914" font-size="10">• Mutating-Tool Context Lock</text>
+          <text x="126" y="128" text-anchor="middle" fill="#241914" font-size="10">• Monotonic Epoch Fencing</text>
+          <text x="126" y="150" text-anchor="middle" fill="#241914" font-size="10">• Live Tombstone Key Shred</text>
+          <text x="126" y="172" text-anchor="middle" fill="#241914" font-size="10">• Discrete-Time Simplex CBF</text>
+          <text x="126" y="198" text-anchor="middle" fill="#2F6B48" font-size="10" font-weight="700">25 / 25 CI Gates Verified</text>
+          <rect x="238" y="34" width="192" height="190" rx="10" fill="#F3EAD9" stroke="#9E6218" />
+          <text x="334" y="58" text-anchor="middle" fill="#9E6218" font-size="12" font-weight="700">Explicit Assumptions</text>
+          <text x="334" y="84" text-anchor="middle" fill="#241914" font-size="10">• Host OS &amp; Python Runtime</text>
+          <text x="334" y="106" text-anchor="middle" fill="#241914" font-size="10">• Hardware TEE for RAM Enc.</text>
+          <text x="334" y="128" text-anchor="middle" fill="#241914" font-size="10">• Calibrated Plant Sensors</text>
+          <text x="334" y="150" text-anchor="middle" fill="#241914" font-size="10">• Mechanical Relief Relays</text>
+          <text x="334" y="172" text-anchor="middle" fill="#241914" font-size="10">• Sound Human CFO Policy</text>
+          <text x="334" y="198" text-anchor="middle" fill="#9E6218" font-size="10" font-weight="700">Stated Plainly in Every Brief</text>
+          <rect x="30" y="238" width="400" height="48" rx="8" fill="#2A1D17" />
+          <text x="230" y="267" text-anchor="middle" fill="#FCF8F0" font-size="11.5" font-weight="700">Never Let Generation Speed Outpace the Ability to Prove How It Fails</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>15 / 16</span>
+    </div>
+  </section>
+
+  <section class="slide" data-title="One Standard of Proof from Transistors to Autonomous Swarms" data-sub="Executive Takeaway • The Complete Nine-Repository NorthStar Suite">
+    <div>
+      <div class="kicker">Executive Takeaway • The Complete Nine-Repository NorthStar Suite</div>
+      <h2>One Standard of Proof from Transistors to Autonomous Swarms</h2>
+      <p class="lead">63 plain-English SOTA research briefs and 47 Zero-CDN keynote decks grounded in running, adversarial-tested code.</p>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-val">9</div>
+            <div class="stat-lbl">Verified Repositories</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">63</div>
+            <div class="stat-lbl">Zero-Cliche Briefs</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">47</div>
+            <div class="stat-lbl">Zero-CDN Decks</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">0</div>
+            <div class="stat-lbl">Surviving Mutants</div>
+          </div>
+        </div>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex; flex-direction:column; gap:11px; justify-content:space-between;">
+          <div class="card">
+            <h3>Rule 1: Replace Probabilistic Filters with Receipts</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Require cryptographic prompt-boundary, mandate, and taint proofs at every execution sink instead of hoping a second LLM spots an injection.</p>
+          </div>
+          <div class="card">
+            <h3>Rule 2: Fence Distributed State, Caches & Physical Actuators</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Enforce monotonic storage epochs, isolated GPU prefix keys, live erasure tombstones, bilateral DvP escrows, and zero-float Simplex barriers.</p>
+          </div>
+          <div class="card">
+            <h3>Rule 3: Verify the Verifier Continuously</h3>
+            <p style="font-size:13px; line-height:1.46; color:var(--muted);">Pair three-role Builder / Verifier / Red-Team separation of powers with exhaustive finite-state model checking and 100% AST mutant-kill CI gates.</p>
+          </div>
+      </div>
+      <div class="card-white" style="padding:10px; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 460 320" width="100%" height="100%" role="img" aria-label="Complete nine-repository NorthStar verification summary">
+          <rect x="14" y="14" width="432" height="292" rx="14" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+          <text x="230" y="48" text-anchor="middle" fill="#D4844F" font-size="11" font-weight="700">THE COMPLETE NORTHSTAR VERIFICATION STACK</text>
+          <text x="230" y="74" text-anchor="middle" fill="#FCF8F0" font-size="16" font-weight="700">9 Repositories • 63 Briefs • 47 Decks</text>
+          <rect x="36" y="96" width="388" height="54" rx="8" fill="#3B2921" stroke="#A85728" />
+          <text x="230" y="118" text-anchor="middle" fill="#FCF8F0" font-size="11.5" font-weight="700">Autonomous Swarm Governance (Verifiable Swarm Kit v15.0.0)</text>
+          <text x="230" y="137" text-anchor="middle" fill="#8CD4A8" font-size="10">92 Modules • 44 Engines • 31 Invariants • 25 CI Gates • 475 Tests PASS</text>
+          <rect x="36" y="162" width="388" height="54" rx="8" fill="#3B2921" stroke="#D4844F" />
+          <text x="230" y="184" text-anchor="middle" fill="#FCF8F0" font-size="11.5" font-weight="700">Unified C-ABI Co-Design &amp; Merkle Auditor (NorthStar-Suite v5.0.0)</text>
+          <text x="230" y="203" text-anchor="middle" fill="#E6DAC8" font-size="10">6 Live C++ Engines • 34 Frozen SHA-256 Oracles • RFC 6962 Master Root</text>
+          <rect x="36" y="228" width="388" height="54" rx="8" fill="#3B2921" stroke="#8CD4A8" />
+          <text x="230" y="250" text-anchor="middle" fill="#FCF8F0" font-size="11.5" font-weight="700">Silicon, Kernels, Physics, Grids, Proofs, Materials &amp; Quantum</text>
+          <text x="230" y="269" text-anchor="middle" fill="#E6DAC8" font-size="10">Measured on Real 4-Core AVX2 Silicon • Unmodified Third-Party Referees</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 8: Verifiable AI Swarms &bull; Verifiable Swarm Kit v15.0.0 &bull; Pillar 9</span>
+      <span>16 / 16</span>
+    </div>
+  </section>
+</main>
+
+<div class="grid-overlay" id="gridOverlay" aria-label="All slides overview">
+  <div class="grid-cards" id="gridCards"></div>
+</div>
+
+<footer class="bottombar">
+  <button class="chrome-btn" id="prevBtn" type="button">&larr; Prev</button>
+  <div class="pills" id="slidePills"></div>
+  <button class="chrome-btn" id="nextBtn" type="button">Next &rarr;</button>
+</footer>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+  const counterEl = document.getElementById('slideCounter');
+  const progressEl = document.getElementById('progressFill');
+  const pillsEl = document.getElementById('slidePills');
+  const gridOverlay = document.getElementById('gridOverlay');
+  const gridCards = document.getElementById('gridCards');
+  const gridToggle = document.getElementById('gridToggle');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  slides.forEach((s, i) => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'slide-pill';
+    pill.textContent = String(i + 1);
+    pill.title = (i + 1) + '. ' + (s.dataset.title || '');
+    pill.addEventListener('click', () => { go(i); closeGrid(); });
+    pillsEl.appendChild(pill);
+
+    const card = document.createElement('div');
+    card.className = 'grid-card';
+    const numDiv = document.createElement('div');
+    numDiv.className = 'grid-card-num';
+    numDiv.textContent = 'SLIDE ' + pad(i + 1);
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'grid-card-title';
+    titleDiv.textContent = s.dataset.title || '';
+    const subDiv = document.createElement('div');
+    subDiv.className = 'grid-card-sub';
+    subDiv.textContent = s.dataset.sub || '';
+    card.appendChild(numDiv);
+    card.appendChild(titleDiv);
+    card.appendChild(subDiv);
+    card.addEventListener('click', () => { go(i); closeGrid(); });
+    gridCards.appendChild(card);
+  });
+
+  const pillEls = Array.from(pillsEl.children);
+  const gridCardEls = Array.from(gridCards.children);
+
+  function go(idx) {
+    current = (idx + total) % total;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    pillEls.forEach((p, i) => p.classList.toggle('active', i === current));
+    gridCardEls.forEach((c, i) => c.classList.toggle('current', i === current));
+    counterEl.textContent = pad(current + 1) + ' / ' + pad(total);
+    progressEl.style.width = (((current + 1) / total) * 100).toFixed(2) + '%';
+  }
+
+  function toggleGrid() {
+    const open = gridOverlay.classList.toggle('open');
+    gridToggle.classList.toggle('active', open);
+  }
+  function closeGrid() {
+    gridOverlay.classList.remove('open');
+    gridToggle.classList.remove('active');
+  }
+
+  prevBtn.addEventListener('click', () => { closeGrid(); go(current - 1); });
+  nextBtn.addEventListener('click', () => { closeGrid(); go(current + 1); });
+  gridToggle.addEventListener('click', toggleGrid);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { closeGrid(); go(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { closeGrid(); go(current - 1); }
+    else if (e.key === 'g' || e.key === 'G') { toggleGrid(); }
+    else if (e.key === 'Escape') { closeGrid(); }
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>

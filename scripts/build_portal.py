@@ -272,35 +272,39 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <div>
-            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (39 Briefs &middot; 16 Decks)</h3>
-            <span class="muted small">Plain-English, Zero-CDN research briefs &amp; interactive keynote decks across all 7 physical engineering domains</span>
+            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (63 Briefs &middot; 47 Decks)</h3>
+            <span class="muted small">Plain-English, Zero-CDN research briefs &amp; interactive keynote decks across all 7 physical domains + Domain 8 Verifiable AI Swarms</span>
           </div>
           <span class="badge badge-pass">ZERO-CDN LIBRARY</span>
         </div>
         <div class="mini-kpi-grid" style="margin-bottom:0">
           <div class="mini-kpi">
             <div class="stat-label">Master Index</div>
-            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">39 Briefs &middot; 16 Decks Index &rarr;</a></div>
+            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">63 Briefs &middot; 47 Decks Index &rarr;</a></div>
             <div class="muted tiny mono">docs/sota_deep_dives/README.md</div>
           </div>
           <div class="mini-kpi">
             <div class="stat-label">Flagship Master Keynote</div>
             <div class="mini-kpi-val"><a href="../docs/keynote_decks/master_northstar_all7_visionary_keynote.html" style="color:#f97316;text-decoration:none">One Playbook, Seven Physical Worlds &rarr;</a></div>
-            <div class="muted tiny mono">16-slide Zero-CDN Coffee &amp; Cream deck</div>
+            <div class="muted tiny mono">17-slide Zero-CDN Coffee &amp; Cream deck</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Trend 6 Co-Design Deck</div>
-            <div class="mini-kpi-val"><a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Unified Co-Design &amp; Tamper-Proof Receipts &rarr;</a></div>
-            <div class="muted tiny mono">12-slide Zero-CDN executive deck</div>
+            <div class="stat-label">Trend 6 &amp; Domain 8 Swarms</div>
+            <div class="mini-kpi-val" style="font-size:0.9rem">
+              <a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Co-Design</a> &bull;
+              <a href="../docs/keynote_decks/domain8_verifiable_ai_swarms_deck.html" style="color:#10b981;text-decoration:none">Verifiable Swarms v15 &rarr;</a>
+            </div>
+            <div class="muted tiny mono">+ 30 decks &amp; live simulator in verifiable-swarm-kit</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Domain 5–7 Keynote Decks</div>
+            <div class="stat-label">Domain 5–8 Keynote Decks</div>
             <div class="mini-kpi-val" style="font-size:0.88rem">
               <a href="../docs/keynote_decks/domain5_multiphysics_cae_deck.html" style="color:#f59e0b;text-decoration:none">CAE</a> &bull;
               <a href="../docs/keynote_decks/domain6_materials_and_batteries_deck.html" style="color:#fb7185;text-decoration:none">Mat</a> &bull;
-              <a href="../docs/keynote_decks/domain7_quantum_simulation_qec_deck.html" style="color:#22d3ee;text-decoration:none">Quantum</a>
+              <a href="../docs/keynote_decks/domain7_quantum_simulation_qec_deck.html" style="color:#22d3ee;text-decoration:none">Quantum</a> &bull;
+              <a href="../docs/keynote_decks/domain8_verifiable_ai_swarms_deck.html" style="color:#10b981;text-decoration:none">Swarms</a>
             </div>
-            <div class="muted tiny mono">+ 11 EDA &amp; Domains 1–4 decks in northstar-eda</div>
+            <div class="muted tiny mono">+ 11 EDA decks &amp; 30 Swarm decks across sibling repos</div>
           </div>
         </div>
       </div>
