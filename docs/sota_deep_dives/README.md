@@ -1,4 +1,4 @@
-# NorthStar SOTA Deep-Dive Library — Complete Master Index (`75` Deep-Dive Writeups · `62` Zero-CDN Keynote Decks)
+# NorthStar SOTA Deep-Dive Library — Complete Master Index (`75` Deep-Dive Writeups · `63` Zero-CDN Keynote Decks)
 
 Plain-English, zero-cliché, zero-unexplained-jargon engineering research writeups and interactive Zero-CDN Coffee & Cream keynote slide decks spanning all **7 physical engineering domains**, **Unified Multi-Domain Co-Design & Tamper-Proof Receipts**, and **Domain 8: Verifiable AI Swarms & Proof-Carrying Control Plane (`verifiable-swarm-kit v15.0.0`)**—with **1-to-1 deep SOTA research writeups AND dedicated keynote slide decks on every single macro Trend/Domain AND every single Subbullet**. Every claim is grounded in 2024–2026 primary literature and verified local builds across the 9 NorthStar repositories (`measured_on_silicon: true` on the 7 physical solver repos; unmodified third-party tools on `NorthStar-EDA`; frozen SHA-256 oracles + RFC-6962 Master Merkle Root on `NorthStar-Suite`; 25 deterministic CI gates + exhaustive BFS model checking + `100%` AST security mutant-kill score on `verifiable-swarm-kit`).
 
@@ -20,11 +20,12 @@ Plain-English, zero-cliché, zero-unexplained-jargon engineering research writeu
 
 ---
 
-## Part I — `NorthStar-Suite` Complete Library (`northstar-suite/docs/`: `20` Deep-Dive Writeups · `21` Keynote Decks · `261` Slides)
+## Part I — `NorthStar-Suite` Complete Library (`northstar-suite/docs/`: `20` Deep-Dive Writeups · `22` Keynote Decks · `283` Slides)
 
-### Interactive All-21-Decks Hub & Flagship Master Keynote (`../keynote_decks/`)
-- **★ Interactive All-21-Decks Suite Hub (`261` Visual Slides & `222` Vector SVGs in One Instant Deck-Switcher Page):** [`../keynote_decks/all_suite_keynotes_interactive_hub.html`](../keynote_decks/all_suite_keynotes_interactive_hub.html)
-- **★ Flagship Master Keynote (`17` Slides, Zero-CDN Coffee & Cream):** [One Playbook, Eight Hard-Math Worlds](../keynote_decks/master_northstar_all7_visionary_keynote.html)
+### Grand Unified Flagship Visionary Keynote & Interactive All-22-Decks Hub (`../keynote_decks/`)
+- **★★ Grand Unified Flagship Visionary Keynote (`22` Slides · `71` Custom Vector SVGs, Zero-Jargon Coffee & Cream):** [**Nine Worlds. One Unfakeable Rule.**](../keynote_decks/flagship_visionary_keynote_all_nine_worlds.html)
+- **★ Interactive All-22-Decks Suite Hub (`283` Visual Slides & `293` Vector SVGs in One Instant Deck-Switcher Page):** [`../keynote_decks/all_suite_keynotes_interactive_hub.html`](../keynote_decks/all_suite_keynotes_interactive_hub.html)
+- **★ Physical Pillars Reference Master Keynote (`17` Slides, Zero-CDN Coffee & Cream):** [One Playbook, Eight Hard-Math Worlds](../keynote_decks/master_northstar_all7_visionary_keynote.html)
 
 ### Trend 6: Unified Multi-Domain Co-Design & Tamper-Proof Engineering Receipts (`4` Writeups · `4` Decks)
 - **Macro Trend 6 Deep SOTA Research (`7,948` words) & Keynote (`12` Slides):** [`trend_6_deep_sota_research.md`](trend6_unified_codesign/trend_6_deep_sota_research.md) · [`trend6_unified_codesign_deck.html`](../keynote_decks/trend6_unified_codesign_deck.html)
