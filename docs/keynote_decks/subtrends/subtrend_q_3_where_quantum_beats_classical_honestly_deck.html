@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend Q.3 Keynote — Where Quantum Actually Helps and Where It Doesn't</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 20px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.5px; color: var(--muted); max-width: 890px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 24px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 16px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 16px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 16px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 6px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 12.1px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 9px 11px; font-size: 10.6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 8px 11px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 12px 16px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 13px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(42, 29, 23, 0.07); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(255, 255, 255, 0.14); color: #FFFDF8; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend Q.3 Keynote</span>
+        <span class="brand-title">Where Quantum Actually Helps—and Where It Doesn't</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Separating proven exponential quantum speedups from barren-plateau and classical-I/O illusions">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 7 · Subtrend Q.3 · NorthStar-Quantum v4.0.0</span>
+            <h1 class="serif" style="margin-top:12px;">
+              A QPU Is Not a Faster CPU.<br />
+              <span class="accent">Bet on Quantum Physics &amp; Algebraic Period Locks.</span>
+            </h1>
+            <p class="lead">
+              Quantum computers win only when wave interference cancels exponentially many wrong paths—specifically in <strong>Suzuki–Trotter / qubitized quantum dynamics</strong> and fault-tolerant <strong>Quantum Phase Estimation (QPE) &amp; Shor period-finding</strong>. Generic VQE, shallow QAOA, and classical-data QML hit barren plateaus, million-shot taxes, and tuned classical solvers.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-pass">4th-Order Trotter: 3,820x Error Cut (18.04x AVX2)</span>
+              <span class="tag tag-pass">Gate-Level Shor N=15, 21, 35 PASS</span>
+              <span class="tag tag-alert">Zero Exponential Proof for Generic QAOA / Tabular QML</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Sharp boundary between proven quantum-native speedups and challenged variational heuristics">
+              <rect x="16" y="14" width="398" height="122" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="30" y="36" font-size="10.6" font-weight="700" fill="#2E6B4E">PROVEN QUANTUM ADVANTAGE (INTERFERENCE WINS)</text>
+              <rect x="28" y="47" width="374" height="36" rx="6" fill="#FFFDF8" stroke="#2E6B4E" />
+              <text x="38" y="63" font-size="9.8" font-weight="700" fill="#241914">1. Quantum Dynamics (4th-Order Trotter / Qubitization)</text>
+              <text x="38" y="76" font-size="9.1" fill="#6B594B">Strongly entangled spin lattices &amp; real-time materials beyond MPS</text>
+              <rect x="28" y="90" width="374" height="36" rx="6" fill="#FFFDF8" stroke="#2E6B4E" />
+              <text x="38" y="106" font-size="9.8" font-weight="700" fill="#241914">2. Fault-Tolerant QPE &amp; Shor Period-Finding (IQFT)</text>
+              <text x="38" y="119" font-size="9.1" fill="#6B594B">Strongly correlated catalysts (FeMoco) &amp; RSA/ECC cryptanalysis</text>
+
+              <rect x="16" y="150" width="398" height="136" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="30" y="172" font-size="10.6" font-weight="700" fill="#9B2C2C">CHALLENGED / UNPROVEN ON CLASSICAL WORKLOADS</text>
+              <text x="30" y="194" font-size="9.8" fill="#241914">&#8226; <strong>Variational VQE:</strong> Barren plateaus + billion-shot chemical accuracy tax</text>
+              <text x="30" y="216" font-size="9.8" fill="#241914">&#8226; <strong>Shallow QAOA:</strong> Routinely beaten by ms classical MIP / SDP / Tabu</text>
+              <text x="30" y="238" font-size="9.8" fill="#241914">&#8226; <strong>Tabular / Image QML:</strong> State-loading bottleneck + simulability duality</text>
+              <text x="30" y="266" font-size="9.4" font-weight="700" fill="#9B2C2C">Rule: Benchmark every pilot against tuned CPU/GPU baselines first.</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend Q.3 Deep Dive · Honest Quantum Advantage vs. Classical Solvers</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Five enterprise algorithm families—and why only structured wave interference beats classical HPC">
+        <div>
+          <div class="kicker">Exact Strategic Problem &amp; Five Enterprise Algorithm Families</div>
+          <h2 class="serif">Five Algorithm Families Dominate Enterprise Pilots—Only Two Carry Exponential Proofs</h2>
+          <p class="lead">
+            The costliest mistake in R&amp;D strategy is assuming quantum superposition tries all answers in parallel for free. Reading a qubit collapses to a single random bit unless constructive interference concentrates probability onto a structured answer.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 450 235" role="img" aria-label="Five dominant quantum algorithm families mapped by mathematical mechanism and target output">
+              <text x="225" y="20" text-anchor="middle" font-size="10.4" font-weight="700" fill="#2A1D17">THE FIVE ALGORITHM FAMILIES IN ENTERPRISE ROADMAPS</text>
+
+              <rect x="16" y="32" width="418" height="33" rx="6" fill="#2A1D17" />
+              <text x="28" y="53" font-size="9.8" font-weight="700" fill="#E9B88A">1. QPE &amp; Shor (v7)</text>
+              <text x="168" y="53" font-size="9.4" fill="#FCF8F0">Inverse QFT extracts modular period r or exact eigenphase</text>
+
+              <rect x="16" y="71" width="418" height="33" rx="6" fill="#2A1D17" />
+              <text x="28" y="92" font-size="9.8" font-weight="700" fill="#B7D8C5">2. Trotter Dynamics (v8)</text>
+              <text x="168" y="92" font-size="9.4" fill="#FCF8F0">2nd / 4th-order exp(-i H dt) slices track real-time materials</text>
+
+              <rect x="16" y="110" width="418" height="33" rx="6" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+              <text x="28" y="131" font-size="9.8" font-weight="700" fill="#A85728">3. Molecular VQE (v3/v9)</text>
+              <text x="168" y="131" font-size="9.4" fill="#241914">Short parameterized ansatz + classical loop for H2 / LiH</text>
+
+              <rect x="16" y="149" width="418" height="33" rx="6" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.5" />
+              <text x="28" y="170" font-size="9.8" font-weight="700" fill="#3B5566">4. QAOA Max-Cut (v6)</text>
+              <text x="168" y="170" font-size="9.4" fill="#241914">Depth-p alternating cost/mixer pulses on combinatorial graphs</text>
+
+              <rect x="16" y="188" width="418" height="33" rx="6" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.5" />
+              <text x="28" y="209" font-size="9.8" font-weight="700" fill="#9B2C2C">5. Param-Shift QML (v10)</text>
+              <text x="168" y="209" font-size="9.4" fill="#241914">Exact hardware derivative 0.5 [f(theta+pi/2) - f(theta-pi/2)]</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white" style="border-left:4px solid var(--forest);">
+              <h3>The Executive Question</h3>
+              <p style="margin:0; font-size:13px; color:#3E2F26;">
+                Which of these five retain a mathematical advantage when scaled to 50–2,000 logical qubits against modern classical DMRG, coupled-cluster <code>CCSD(T)</code>, Gurobi MIP, and GPU Transformers?
+              </p>
+            </div>
+            <div class="card-dark">
+              <h3>NorthStar Honest Baseline Policy</h3>
+              <p style="margin:0; font-size:12.6px;">
+                We implement <strong>all five families</strong> in C++20 on the same 4-core CPU and verify them against exact diagonalization, Krylov matrix exponentials, and brute-force graph optima so nothing is hidden behind vague benchmarks.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Silicon Disclosure: <code>measured_on_silicon: true</code> · <code>gpu_measured: false</code></span>
+          <span>Slide 2 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2: Plateaus &amp; Shots" data-sub="Exponential barren plateaus flattening gradients and the million-shot tax for chemical accuracy">
+        <div>
+          <div class="kicker">Why It Is Hard · Variational &amp; Sampling Limits (Walls 1 &amp; 2)</div>
+          <h2 class="serif">Variational Circuits Hit Exponentially Flat Gradients &amp; Million-Shot Sampling Taxes</h2>
+          <p class="lead">
+            On 4-to-12-qubit toy problems, VQE looks effortless. Scale up to 40+ qubits on real shot-sampled hardware and two mathematical walls choke convergence.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white" style="border-top:4px solid var(--crimson);">
+            <span class="tag tag-alert">Wall 1 · information · Barren Plateaus</span>
+            <h3 style="margin-top:8px;">Exponentially Vanishing Gradient Variance</h3>
+            <ul class="clean">
+              <li>As VQE, QAOA, or QML circuits grow wider and deeper, gradient variance shrinks as <i>K</i>\text{Var}[\partial_\theta \langle H \rangle] \propto 2^{-n}<i>K</i>.</li>
+              <li>Across almost the entire parameter landscape, downhill slope is smaller than quantum shot noise—blinding Adam or BFGS optimizers.</li>
+              <li>Avoiding barren plateaus via restricted shallow ansätze frequently makes the circuit <strong>classically simulable</strong>!</li>
+            </ul>
+          </div>
+
+          <div class="card-white" style="border-top:4px solid var(--caramel);">
+            <span class="tag">Wall 2 · sample_support · Shot-Noise Tax</span>
+            <h3 style="margin-top:8px;"><i>K</i>O(1/\varepsilon^2)<i>K</i> Shots for <i>K</i>1.6 \times 110<sup>&minus;3</sup> Ha Accuracy</h3>
+            <ul class="clean">
+              <li>Hardware outputs noisy <code>0/1</code> coin flips, requiring <i>K</i>M \propto 1/\varepsilon^2<i>K</i> shots per Pauli group.</li>
+              <li>Reaching <strong>chemical accuracy</strong> (<i>K</i>1.6 \times 110<sup>&minus;3</sup> Hartree <i>K</i>\approx 1<i>K</i> kcal/mol) across thousands of molecular Pauli terms takes <i>K</i>110<sup>7</sup>–<i>K</i>110<sup>9</sup> shots <em>per optimizer step</em>.</li>
+              <li>Days of QPU wall-clock time lose to classical <code>CCSD(T)</code> or DMRG finishing in seconds.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 820 116" role="img" aria-label="6-qubit smooth optimization valley versus 50-qubit barren plateau flatline and million-shot sampling wall">
+            <rect x="12" y="10" width="388" height="96" rx="8" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.5" />
+            <text x="24" y="30" font-size="10.2" font-weight="700" fill="#2E6B4E">6-QUBIT TOY VQE LANDSCAPE (CLEAR GRADIENT VALLEY)</text>
+            <path d="M 36 42 Q 200 118 368 42" fill="none" stroke="#2E6B4E" stroke-width="2.8" />
+            <circle cx="202" cy="80" r="5" fill="#A85728" />
+            <text x="202" y="98" text-anchor="middle" font-size="9.3" fill="#241914">LiH minimum (-7.88297 Ha in 39 steps)</text>
+
+            <rect x="418" y="10" width="390" height="96" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.5" />
+            <text x="432" y="30" font-size="10.2" font-weight="700" fill="#9B2C2C">50+ QUBIT DEEP VQA BARREN PLATEAU (FLAT + SHOT NOISE)</text>
+            <path d="M 436 64 L 470 63 L 505 65 L 540 63 L 575 64 L 605 64 L 622 90 L 638 64 L 680 65 L 730 63 L 790 64" fill="none" stroke="#9B2C2C" stroke-width="2.4" />
+            <text x="614" y="50" text-anchor="middle" font-size="9.3" font-weight="700" fill="#9B2C2C">|grad| ~ 2^(-n/2) buried under 1/sqrt(M) shot noise</text>
+          </svg>
+        </div>
+
+        <div class="footer-bar">
+          <span>This exact double wall drove the 2024–2026 chemistry pivot from VQE toward SQD and fault-tolerant QPE</span>
+          <span>Slide 3 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4: Heuristics &amp; I/O" data-sub="Classical MIP/SDP solvers on NP-hard graphs and the data-loading bottleneck in classical-data QML">
+        <div>
+          <div class="kicker">Why It Is Hard · Classical Competition &amp; Data Bandwidth (Walls 3 &amp; 4)</div>
+          <h2 class="serif">Classical Graph Solvers Run in Milliseconds—and Loading Big Data Eats QML Speedups</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white" style="border-left:4px solid var(--slate);">
+              <span class="tag">Wall 3 · incentive_or_proxy_gap · Classical Solvers</span>
+              <h3 style="margin-top:6px;">No Exponential Quantum Proof for NP-Hard Graphs</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                For Max-Cut and routing, Goemans–Williamson SDP guarantees a <code>0.878</code> ratio and commercial MIP / Tabu / simulated annealing solve 1,000-node graphs in milliseconds. Shallow QAOA (<i>K</i>p<i>p</i>=1, 2, 3) has <strong>no proven exponential speedup</strong> on general NP-hard optimization.
+              </p>
+            </div>
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <span class="tag tag-alert">Wall 4 · waiting_or_movement · QML I/O Bottleneck</span>
+              <h3 style="margin-top:6px;">Amplitude Encoding Costs <i>K</i>O<i>O</i>(<i>N</i>) Quantum Gates</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                GPU clusters stream gigabytes of text, tables, and images per second. Encoding an <i>K</i>N<i>K</i>-feature classical vector into log<sub>2</sub> <i>N</i> qubits requires <i>K</i>O<i>O</i>(<i>N</i>) state-preparation gates without hypothetical QRAM—wiping out downstream speedups unless the input state is <em>already quantum</em>.
+              </p>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 240" role="img" aria-label="Comparison of classical data loading bottleneck in tabular QML versus direct quantum-native sensor and state inputs">
+              <text x="215" y="20" text-anchor="middle" font-size="10.3" font-weight="700" fill="#2A1D17">WHY DATA ORIGIN DECIDES QML VIABILITY</text>
+
+              <rect x="18" y="34" width="394" height="88" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.6" />
+              <text x="30" y="54" font-size="10" font-weight="700" fill="#9B2C2C">CLASSICAL TABULAR / IMAGE / TEXT DATA &#8594; I/O CHOKED</text>
+              <rect x="30" y="65" width="105" height="42" rx="5" fill="#FFFDF8" stroke="#9B2C2C" /><text x="82" y="84" text-anchor="middle" font-size="9.2" fill="#241914">GB Tables / Text</text><text x="82" y="98" text-anchor="middle" font-size="8.6" fill="#6B594B">Classical RAM</text>
+              <path d="M 138 86 H 168" stroke="#9B2C2C" stroke-width="2" />
+              <rect x="170" y="65" width="122" height="42" rx="5" fill="#9B2C2C" /><text x="231" y="84" text-anchor="middle" font-size="9.2" font-weight="700" fill="#FCF8F0">O(N) Prep Gates</text><text x="231" y="98" text-anchor="middle" font-size="8.6" fill="#F7E4E4">Erases speedup!</text>
+              <path d="M 294 86 H 316" stroke="#9B2C2C" stroke-width="2" />
+              <rect x="318" y="65" width="80" height="42" rx="5" fill="#FFFDF8" stroke="#9B2C2C" /><text x="358" y="89" text-anchor="middle" font-size="9.2" fill="#241914">VQC / QPU</text>
+
+              <rect x="18" y="136" width="394" height="88" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+              <text x="30" y="156" font-size="10" font-weight="700" fill="#2E6B4E">QUANTUM-NATIVE STATES (SENSORS / CHEMISTRY) &#8594; ZERO I/O TAX</text>
+              <rect x="30" y="167" width="150" height="42" rx="5" fill="#FFFDF8" stroke="#2E6B4E" /><text x="105" y="186" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">Quantum Sensor / Spin</text><text x="105" y="200" text-anchor="middle" font-size="8.6" fill="#241914">Already coherent |psi&gt;</text>
+              <path d="M 184 188 H 232" stroke="#2E6B4E" stroke-width="2.2" />
+              <rect x="236" y="167" width="162" height="42" rx="5" fill="#2A1D17" /><text x="317" y="186" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B7D8C5">Direct Coherent QML / QPE</text><text x="317" y="200" text-anchor="middle" font-size="8.6" fill="#FCF8F0">Exponential sample savings</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Never feed CSV spreadsheets into qubits expecting to beat XGBoost or GPUs</span>
+          <span>Slide 4 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024-2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. 2024–2026 SOTA" data-sub="4th-order Trotter/qDRIFT, Gidney ~1M-qubit RSA estimate, IBM/RIKEN SQD &amp; Cerezo barren-plateau theory">
+        <div>
+          <div class="kicker">2024–2026 Algorithmic Research Milestones</div>
+          <h2 class="serif">Algorithmic Research Sharpened Fault-Tolerant Estimates &amp; Exposed Variational Myths</h2>
+          <p class="lead">
+            Recent breakthroughs simultaneously lowered physical-qubit estimates for Shor/QPE while proving mathematically why generic variational QML cannot out-scale classical computers on classical data.
+          </p>
+        </div>
+
+        <div class="draft-grid" style="padding:12px 16px;">
+          <svg viewBox="0 0 820 116" role="img" aria-label="Four major 2024 to 2026 quantum algorithm research developments">
+            <rect x="12" y="12" width="192" height="92" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+            <text x="108" y="33" text-anchor="middle" font-size="9.9" font-weight="700" fill="#2E6B4E">High-Order Trotter &amp; qDRIFT</text>
+            <text x="108" y="51" text-anchor="middle" font-size="9" fill="#241914">4th-order dt^4 &amp; randomized</text>
+            <text x="108" y="67" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">Slashes Spin/Fermion Depth</text>
+            <text x="108" y="84" text-anchor="middle" font-size="8.7" fill="#6B594B">Top near-term advantage</text>
+
+            <rect x="214" y="12" width="192" height="92" rx="8" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+            <text x="310" y="33" text-anchor="middle" font-size="9.9" font-weight="700" fill="#E9B88A">Gidney Shor Estimate ('25)</text>
+            <text x="310" y="51" text-anchor="middle" font-size="9" fill="#FCF8F0">Arithmetic + T-cultivation</text>
+            <text x="310" y="67" text-anchor="middle" font-size="9.2" font-weight="700" fill="#B7D8C5">RSA-2048 &#8594; ~1M Phys. Qubits</text>
+            <text x="310" y="84" text-anchor="middle" font-size="8.7" fill="#D7C8B5">Accelerates PQC urgency</text>
+
+            <rect x="416" y="12" width="192" height="92" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.6" />
+            <text x="512" y="33" text-anchor="middle" font-size="9.9" font-weight="700" fill="#3B5566">IBM / RIKEN SQD ('24&#8211;'26)</text>
+            <text x="512" y="51" text-anchor="middle" font-size="9" fill="#241914">Sample-Based Quantum Diag.</text>
+            <text x="512" y="67" text-anchor="middle" font-size="9.2" font-weight="700" fill="#3B5566">QPU Samples + HPC Subspace</text>
+            <text x="512" y="84" text-anchor="middle" font-size="8.7" fill="#6B594B">Bypasses noisy VQE gradients</text>
+
+            <rect x="618" y="12" width="190" height="92" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="713" y="33" text-anchor="middle" font-size="9.9" font-weight="700" fill="#9B2C2C">Cerezo et al. (Nat. Comms)</text>
+            <text x="713" y="51" text-anchor="middle" font-size="9" fill="#241914">2024&#8211;2025 Unified Theory</text>
+            <text x="713" y="67" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9B2C2C">Absence of BP &#8776; Simulable</text>
+            <text x="713" y="84" text-anchor="middle" font-size="8.7" fill="#6B594B">Refocuses QML on quantum data</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Product Formulas &amp; Qubitization</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">4th-order Suzuki–Trotter cuts time-step discretization error as &Delta;<i>t</i><sup>4</sup> vs. &Delta;<i>t</i><sup>2</sup>, compressing gate counts by orders of magnitude for real-time lattice dynamics.</p>
+          </div>
+          <div class="card">
+            <h3>From VQE to SQD &amp; QPE</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Chemistry groups largely retired pure VQE at scale in favor of hybrid HPC Sample-Based Quantum Diagonalization today and fault-tolerant QPE tomorrow.</p>
+          </div>
+          <div class="card">
+            <h3>Trainability vs. Simulability</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Cerezo et al. showed provably trainable variational QML circuits typically live in polynomial Lie algebras that classical CPUs/GPUs can simulate directly.</p>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Rigorous complexity theory saves R&amp;D budgets years of dead-end pilots</span>
+          <span>Slide 5 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Honest 2026 math verdict across Dynamics, QPE/Shor, VQE, QAOA &amp; QML against classical baselines">
+        <div>
+          <div class="kicker">Algorithm Families vs. Best Classical Solvers</div>
+          <h2 class="serif">The Honest 2026 Scorecard: Where Quantum Genuinely Beats Classical HPC</h2>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Algorithm Family</th>
+              <th>Honest 2026 Math Verdict</th>
+              <th>Best Competing Classical Baseline</th>
+              <th>Hardware Requirement</th>
+              <th>Where It Actually Wins</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Quantum Dynamics</strong><br />(4th-Order Trotter / Qubitization)</td>
+              <td><span class="tag tag-pass">Strongest Advantage</span></td>
+              <td>MPS/PEPS tensor nets, Krylov, Pauli propagation</td>
+              <td>50–200+ clean / early logical qubits</td>
+              <td>Strongly entangled 2D/3D spin &amp; fermion time evolution beyond &chi; limits.</td>
+            </tr>
+            <tr>
+              <td><strong>QPE &amp; Shor Period-Finding</strong><br />(Gate-Level IQFT)</td>
+              <td><span class="tag tag-pass">Proven Exponential</span></td>
+              <td>Number Field Sieve; DMRG / <code>CCSD(T)</code> / FCI</td>
+              <td>Full fault tolerance (100–2,000+ logical q)</td>
+              <td>Strongly correlated catalysis (FeMoco/batteries) &amp; RSA/ECC factoring.</td>
+            </tr>
+            <tr>
+              <td><strong>Molecular VQE</strong><br />(Variational Chemistry)</td>
+              <td><span class="tag">Challenged by Shots</span></td>
+              <td><code>CCSD(T)</code>, DMRG, QMC, SQD + HPC</td>
+              <td>Too noisy for big molecules without QEC</td>
+              <td>Small hardware testbed today; superseded at scale by SQD &amp; QPE.</td>
+            </tr>
+            <tr>
+              <td><strong>QAOA Combinatorial Opt.</strong><br />(Max-Cut / Routing)</td>
+              <td><span class="tag tag-alert">Unproven Exponential</span></td>
+              <td>Goemans–Williamson SDP, Gurobi MIP, Tabu</td>
+              <td>Deep <i>K</i>p<i>K</i> needs logical error suppression</td>
+              <td>Narrow structured benchmarks; loses to MIP/Tabu on generic graphs today.</td>
+            </tr>
+            <tr>
+              <td><strong>Variational QML</strong><br />(Parameter-Shift VQC)</td>
+              <td><span class="tag tag-alert">No Classical-Data Win</span></td>
+              <td>XGBoost, GPU Transformers / CNNs</td>
+              <td>Coherent quantum sensor / state coupling</td>
+              <td><strong>Quantum-native data</strong> (metrology, quantum states), never CSVs/images.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Portfolio Allocation Rule:</strong> Direct 80%+ of long-term quantum R&amp;D toward <strong>Quantum Dynamics</strong>, <strong>Fault-Tolerant QPE Chemistry/Materials</strong>, and immediate <strong>Post-Quantum Cryptography (PQC)</strong> defense.
+        </div>
+
+        <div class="footer-bar">
+          <span>Compare against Gurobi, DMRG, and AVX2/GPU tensor networks—never against brute-force strawmen</span>
+          <span>Slide 6 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS — WHAT THEY SHIP & WHERE THEY HIT WALLS -->
+      <article class="slide" data-title="7. Players &amp; Teardown" data-sub="Quantinuum, SandboxAQ, Google, Q-CTRL, QuEra/Pasqal/Infleqtion, PsiQuantum, IQM &amp; Xanadu">
+        <div>
+          <div class="kicker">2025–2026 Application &amp; Platform Teardown</div>
+          <h2 class="serif">Leading Vendors Pivoted Hard From Toy Variational Demos to Dynamics, QPE &amp; PQC</h2>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Organization</th>
+              <th>What They Ship (Algorithms &amp; Applications)</th>
+              <th>Verified 2025–2026 Signal</th>
+              <th>Honest Application Boundary / Wall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Quantinuum</strong></td>
+              <td><code>InQuanto</code> chemistry, QPE primitives on <code>Helios</code></td>
+              <td><strong>48 logical qubits</strong>; <strong>June 2026 IPO (~\<i>K</i>1.63B)</strong></td>
+              <td>Needs 100s+ logical q &amp; faster ion clock cycles for FeMoco QPE.</td>
+            </tr>
+            <tr>
+              <td><strong>SandboxAQ</strong></td>
+              <td>Classical GPU/CPU LQMs (<code>AQChemSim</code>) + <code>AQtive Guard</code> PQC</td>
+              <td><strong>\<i>K</i>5.75B valuation</strong>; immediate enterprise revenue</td>
+              <td>Classical tensor solvers still hit exponential &chi; on multireference catalysts.</td>
+            </tr>
+            <tr>
+              <td><strong>Google Quantum AI</strong></td>
+              <td>Fault-tolerant chemistry/materials resource compilers + <code>Willow</code></td>
+              <td>Paired Willow QEC with explicit beyond-classical dynamics targets</td>
+              <td>Industrial QPE still requires scaling from 105 to <i>K</i>110<sup>5</sup>–<i>K</i>110<sup>6</sup> phys. q.</td>
+            </tr>
+            <tr>
+              <td><strong>Q-CTRL</strong></td>
+              <td><code>Fire Opal</code> error-suppressed algorithm execution &amp; sensing</td>
+              <td><strong>\<i>K</i>290M Series C (2026)</strong>; ran <strong>100-qubit QFT</strong> on IBM QPU</td>
+              <td>100q QFT proves suppression power, but deep Shor/QPE requires full QEC.</td>
+            </tr>
+            <tr>
+              <td><strong>QuEra / Pasqal / Infleqtion</strong></td>
+              <td>Neutral-atom spin-lattice dynamics &amp; transversal digital logic</td>
+              <td>QuEra <strong>96 logical q</strong> + <strong>\<i>K</i>1$12M DOE Harvard AI-QEC (Nov '26)</strong></td>
+              <td>Analog spin lattices excel on native Ising models, less universal without QEC.</td>
+            </tr>
+            <tr>
+              <td><strong>PsiQuantum / IQM / Xanadu</strong></td>
+              <td>FT chemistry roadmaps; HPC-integrated QPUs; <code>PennyLane</code></td>
+              <td><strong>PsiQuantum (\<i>K</i>7B)</strong>, <strong>IQM (&gt;\<i>K</i>1B)</strong>, <strong>Slurm 26.11</strong> hybrid HPC</td>
+              <td>Bridging variational <code>PennyLane</code> prototypes into fault-tolerant compilers.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer-bar">
+          <span>Notice the consensus across top capital raises: fault-tolerant physics/chemistry + immediate PQC</span>
+          <span>Slide 7 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-QUANTUM v4.0.0 SOLVES IT (SVG #6) -->
+      <article class="slide" data-title="8. NorthStar Architecture" data-sub="All 5 algorithm families (v3, v6, v7, v8, v9, v10) verified against Krylov, Exact Diag &amp; Brute-Force Oracles">
+        <div>
+          <div class="kicker">How NorthStar-Quantum v4.0.0 Verifies All Five Families</div>
+          <h2 class="serif">Zero Hand-Waving: Every Quantum Algorithm Checked Against an Exact Classical Oracle</h2>
+          <p class="lead">
+            <code>NorthStar-Quantum v4.0.0</code> implements gate-level QPE/Shor, 4th-order Suzuki–Trotter, <i>K</i>\text{H}_2<i>K</i>/<i>K</i>\text{LiH}<i>K</i> VQE, QAOA Max-Cut, and 4-wide lockstep AVX2 Parameter-Shift QML—grading each against an independent FP64 oracle.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 820 222" role="img" aria-label="NorthStar-Quantum v4.0.0 implementation of all 5 quantum algorithm families paired with independent FP64 classical oracles">
+            <rect x="14" y="14" width="250" height="88" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="26" y="35" font-size="10" font-weight="700" fill="#B7D8C5">v7 · Gate-Level QPE &amp; Shor IQFT</text>
+            <text x="26" y="52" font-size="9.2" fill="#FCF8F0">Modular mult + Inverse QFT + cont. frac.</text>
+            <text x="26" y="68" font-size="9.1" fill="#E9B88A">N = 15 (12q), 21 (14q), 35 (16q)</text>
+            <text x="26" y="84" font-size="8.9" fill="#B7D8C5">Oracle: Exact prime factors &amp; phases</text>
+
+            <rect x="284" y="14" width="252" height="88" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+            <text x="296" y="35" font-size="10" font-weight="700" fill="#E9B88A">v8 · 1D TFIM 4th-Order Trotter</text>
+            <text x="296" y="52" font-size="9.2" fill="#FCF8F0">5-stage Suzuki fractal product formula</text>
+            <text x="296" y="68" font-size="9.1" fill="#B7D8C5">AVX2+OMP: 18.04x @ 12q, 7.92x @ 16q</text>
+            <text x="296" y="84" font-size="8.9" fill="#E9B88A">Oracle: Exact Krylov/Taylor exp(-iHT)</text>
+
+            <rect x="556" y="14" width="250" height="88" rx="9" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="568" y="35" font-size="10" font-weight="700" fill="#A85728">v3 &amp; v9 · H2 (4q) &amp; LiH (6q) VQE</text>
+            <text x="568" y="52" font-size="9.2" fill="#241914">Active-space 64&#215;64 LiH Hamiltonian</text>
+            <text x="568" y="68" font-size="9.1" font-weight="700" fill="#2E6B4E">Err &lt;= 4.44e-16 (H2), 1.51e-14 Ha (LiH)</text>
+            <text x="568" y="84" font-size="8.9" fill="#6B594B">Oracle: Exact Hermitian diagonalization</text>
+
+            <rect x="14" y="118" width="250" height="88" rx="9" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+            <text x="26" y="139" font-size="10" font-weight="700" fill="#3B5566">v6 · QAOA Max-Cut (p = 1, 2, 3)</text>
+            <text x="26" y="156" font-size="9.2" fill="#241914">Petersen-10 (10q) &amp; 3-Regular-12 (12q)</text>
+            <text x="26" y="172" font-size="9.1" font-weight="700" fill="#3B5566">Ratio climbs 0.866 &#8594; 0.925 &#8594; 0.977</text>
+            <text x="26" y="188" font-size="8.9" fill="#6B594B">Oracle: Exact 2^n brute-force Max-Cut</text>
+
+            <rect x="284" y="118" width="252" height="88" rx="9" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="296" y="139" font-size="10" font-weight="700" fill="#2E6B4E">v10 · 4-Wide AVX2 Param-Shift QML</text>
+            <text x="296" y="156" font-size="9.2" fill="#241914">6q data-reuploading VQC (36 params)</text>
+            <text x="296" y="172" font-size="9.1" font-weight="700" fill="#2E6B4E">100% test acc · 7.03x lockstep batch</text>
+            <text x="296" y="188" font-size="8.9" fill="#6B594B">Oracle: Exact grad match to 3.44e-16</text>
+
+            <rect x="556" y="118" width="250" height="88" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+            <text x="681" y="142" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2E6B4E">FROZEN ORACLE AUDIT</text>
+            <text x="681" y="161" text-anchor="middle" font-size="9.3" fill="#241914">ORACLE_V2, V3, V4.sha256</text>
+            <text x="681" y="178" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E6B4E">72 / 72 Total Checks PASS</text>
+            <text x="681" y="194" text-anchor="middle" font-size="8.8" fill="#6B594B">Merkle Leaves 23&#8211;26 Verified</text>
+          </svg>
+        </div>
+
+        <div class="footer-bar">
+          <span>C ABI Symbols: <code>ns_quantum_shor_factor</code> · <code>ns_quantum_vqe_h2</code> · <code>ns_quantum_qaoa_maxcut</code> · <code>ns_quantum_qml_param_shift</code></span>
+          <span>Slide 8 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #7) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="3,820x 4th-order Trotter gain (18.04x AVX2), ms Shor N=15/21/35, 1.51e-14 Ha LiH &amp; 7.03x lockstep QML">
+        <div>
+          <div class="kicker">Measured Silicon Telemetry · 4-Core x86_64 AVX2/FMA (<code>gpu_measured: false</code>)</div>
+          <h2 class="serif">18.04x Trotter Dynamics, Sub-5ms Shor Factoring, <i>K</i>110<sup>&minus;14</sup> Ha LiH &amp; 7.03x QML</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card-dark">
+            <div class="kpi" style="color:#E9B88A;">3,820x</div>
+            <div class="kpi-label" style="color:#D7C8B5;">4th-order Trotter accuracy gain @ 160 steps (slope <code>3.9877</code>, <code>18.04x</code> AVX2)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi pass">3&times;5, 3&times;7, 5&times;7</div>
+            <div class="kpi-label">Gate-level Shor <code>N=15,21,35</code> in <code>0.21, 1.40, 4.12 ms</code></div>
+          </div>
+          <div class="card-white">
+            <div class="kpi accent">1.51e-14 Ha</div>
+            <div class="kpi-label">6q <code>LiH</code> VQE error vs. exact diag (<code>4.44e-16 Ha</code> on 4q <code>H2</code>)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi">7.03x</div>
+            <div class="kpi-label">4-wide AVX2 QML batch speedup (<code>100.0%</code> acc, grad err <code>3.44e-16</code>)</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Algorithm Benchmark</th>
+                <th>Scale</th>
+                <th>Measured Result</th>
+                <th>4-Core Time</th>
+                <th>Oracle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Shor IQFT</strong> (<code>N=15, 21, 35</code>)</td>
+                <td class="mono">12q–16q</td>
+                <td class="mono">r=4, 6, 12 &rarr; exact factors</td>
+                <td class="mono"><strong>0.21–4.12 ms</strong></td>
+                <td class="mono">PASS</td>
+              </tr>
+              <tr>
+                <td><strong>4th-Order TFIM Trotter</strong></td>
+                <td class="mono">12q / 16q</td>
+                <td class="mono">Slope <strong>3.9877</strong> (L2 1.15e-8)</td>
+                <td class="mono"><strong>5.29 ms (18.04x)</strong></td>
+                <td class="mono">PASS</td>
+              </tr>
+              <tr>
+                <td><strong>VQE Chemistry</strong> (<code>H2</code> / <code>LiH</code>)</td>
+                <td class="mono">4q / 6q</td>
+                <td class="mono">-1.13727 / -7.88297 Ha</td>
+                <td class="mono"><strong>0.30 / 129.7 ms</strong></td>
+                <td class="mono">&lt;=1.51e-14</td>
+              </tr>
+              <tr>
+                <td><strong>QAOA Max-Cut</strong> (<code>Petersen-10</code>)</td>
+                <td class="mono">10q (p=1..3)</td>
+                <td class="mono">0.8656 &rarr; 0.9254 &rarr; <strong>0.9770</strong></td>
+                <td class="mono"><strong>145.55 ms</strong></td>
+                <td class="mono">PASS</td>
+              </tr>
+              <tr>
+                <td><strong>Param-Shift QML</strong> (36 params)</td>
+                <td class="mono">6q (N=64)</td>
+                <td class="mono"><strong>100%</strong> train/test acc</td>
+                <td class="mono"><strong>4.30 ms (7.03x)</strong></td>
+                <td class="mono">3.44e-16</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid" style="padding:12px;">
+            <svg viewBox="0 0 385 185" role="img" aria-label="Log-log convergence slope of 2nd-order versus 4th-order Suzuki-Trotter dynamics against Krylov oracle">
+              <text x="12" y="18" font-size="10" font-weight="700" fill="#2A1D17">TFIM TROTTER CONVERGENCE vs. KRYLOV ORACLE (n=8)</text>
+              <line x1="46" y1="152" x2="364" y2="152" stroke="#6B594B" stroke-width="1.4" />
+              <line x1="46" y1="28" x2="46" y2="152" stroke="#6B594B" stroke-width="1.4" />
+              <text x="64" y="168" font-size="8.9" fill="#6B594B">20 steps</text>
+              <text x="184" y="168" font-size="8.9" fill="#6B594B">80 steps</text>
+              <text x="310" y="168" font-size="8.9" fill="#6B594B">160 steps</text>
+
+              <line x1="58" y1="42" x2="348" y2="86" stroke="#A85728" stroke-width="2.4" />
+              <text x="205" y="56" font-size="9.3" font-weight="700" fill="#A85728">2nd-Order Slope = 2.0016</text>
+
+              <line x1="58" y1="54" x2="348" y2="144" stroke="#2E6B4E" stroke-width="2.8" />
+              <text x="172" y="132" font-size="9.4" font-weight="700" fill="#2E6B4E">4th-Order Slope = 3.9877 (L2 = 1.15e-8)</text>
+              <text x="195" y="146" font-size="8.8" fill="#241914">3,820x smaller error at 160 steps!</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>3-Regular-12 QAOA also verified: ratio climbs <code>0.7790 &rarr; 0.8908 &rarr; 0.9508</code> at <i>K</i>p<i>p</i>=3 (<code>604.19 ms</code>)</span>
+          <span>Slide 9 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES (SVG #8) -->
+      <article class="slide" data-title="10. Open Frontiers &amp; Honesty" data-sub="3D materials gate compression, QPE resource gap, and exact-FP64 vs. shot-noise disclosures">
+        <div>
+          <div class="kicker">Open 2026–2030 Challenges &amp; Explicit Honesty Boundaries</div>
+          <h2 class="serif">What Must Still Shrink 10x–100x—and What Our Benchmarks Never Overclaim</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-white" style="border-left:4px solid var(--caramel);">
+              <h3>1. 10x–100x Gate Reduction for 3D Materials &amp; FeMoco QPE</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">Even with 4th-order Trotter and qubitization, realistic 3D battery interfaces and transition-metal catalysts need further 10x–100x two-qubit and <code>T</code>-gate cuts to fit onto first-generation logical processors.</p>
+            </div>
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <h3>2. Exact FP64 Expectations vs. Hardware Shot Sampling</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">Our VQE (<code>1.51e-14 Ha</code>), QAOA, and QML (<code>3.44e-16</code> gradient) runs compute exact noiseless FP64 expectations to prove mathematical correctness; on real QPUs, shot noise caps precision far looser.</p>
+            </div>
+            <div class="card-dark">
+              <h3>3. Small-Integer IQFT Proof vs. RSA-2048 Scale</h3>
+              <p style="margin:0; font-size:12.4px;">Factoring <code>N=15, 21, 35</code> on 12–16 qubits proves gate-level IQFT interference; breaking RSA-2048 requires ~1,400–2,000+ clean logical qubits (~1M physical qubits). Also: <code>gpu_measured: false</code>.</p>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 410 240" role="img" aria-label="Scale gap between verified small-qubit exact algorithm kernels today and fault-tolerant industrial targets">
+              <rect x="16" y="14" width="378" height="66" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="30" y="35" font-size="10.1" font-weight="700" fill="#2E6B4E">VERIFIED TODAY ON 4-CORE AVX2 CPU (v3&#8211;v10)</text>
+              <text x="30" y="53" font-size="9.3" fill="#241914">&#8226; Exact IQFT period-finding (16q), 4th-order Trotter (16q, 18x)</text>
+              <text x="30" y="68" font-size="9.3" fill="#241914">&#8226; Exact 6q LiH VQE, 12q QAOA, 6q lockstep param-shift QML</text>
+
+              <rect x="16" y="90" width="378" height="66" rx="8" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+              <text x="30" y="111" font-size="10.1" font-weight="700" fill="#6B3918">EARLY FAULT-TOLERANT CROSSOVER (50&#8211;200 LOGICAL Q)</text>
+              <text x="30" y="129" font-size="9.3" fill="#241914">&#8226; 2D/3D Hubbard &amp; spin-lattice real-time Trotter dynamics</text>
+              <text x="30" y="144" font-size="9.3" fill="#241914">&#8226; Quantum-sensor coherent QML &amp; SQD+QPE active spaces</text>
+
+              <rect x="16" y="166" width="378" height="60" rx="8" fill="#2A1D17" stroke="#3B5566" stroke-width="1.8" />
+              <text x="30" y="187" font-size="10.1" font-weight="700" fill="#E9B88A">UTILITY FAULT TOLERANCE (500&#8211;2,000+ LOGICAL Q)</text>
+              <text x="30" y="205" font-size="9.3" fill="#FCF8F0">&#8226; Full QPE catalysis (FeMoco) &amp; RSA-2048 Shor (~10^9 T-gates)</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Honest timelines build durable credibility with boards, scientists, and customers</span>
+          <span>Slide 10 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #9) -->
+      <article class="slide" data-title="11. Everyday Picture" data-sub="A submarine is not a faster sports car: highways of classical data vs. deep underwater quantum physics">
+        <div>
+          <div class="kicker">Everyday Physical Picture &amp; Aha Insight</div>
+          <h2 class="serif">A Submarine Is Not a Faster Sports Car</h2>
+          <p class="lead">
+            Asking whether a quantum computer is "faster" than a classical supercomputer is like asking whether a submarine is faster than a sports car—everything depends on whether the job sits on dry pavement or deep underwater.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 820 195" role="img" aria-label="Sports car on paved classical highway versus submarine in deep underwater quantum physics ocean">
+            <rect x="14" y="14" width="384" height="166" rx="10" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="206" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#A85728">PAVED HIGHWAY &#8594; CPU / GPU SPORTS CAR WINS</text>
+            <line x1="36" y1="96" x2="376" y2="96" stroke="#241914" stroke-width="6" />
+            <line x1="46" y1="96" x2="366" y2="96" stroke="#FCF8F0" stroke-width="1.6" stroke-dasharray="10,8" />
+            <rect x="146" y="70" width="110" height="22" rx="6" fill="#A85728" />
+            <circle cx="168" cy="94" r="7" fill="#2A1D17" /><circle cx="234" cy="94" r="7" fill="#2A1D17" />
+            <text x="206" y="126" text-anchor="middle" font-size="9.5" fill="#3E2F26">Databases, LLMs, tabular/image ML,</text>
+            <text x="206" y="142" text-anchor="middle" font-size="9.5" fill="#3E2F26">generic graph routing &amp; small chemistry:</text>
+            <text x="206" y="159" text-anchor="middle" font-size="9.6" font-weight="700" fill="#A85728">Classical AVX2 / GPU wins every time.</text>
+
+            <rect x="422" y="14" width="384" height="166" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="614" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#B7D8C5">DEEP OCEAN &#8594; QUANTUM SUBMARINE WINS</text>
+            <path d="M 442 64 Q 480 56 518 64 T 594 64 T 670 64 T 746 64 L 784 64" fill="none" stroke="#B8D4E3" stroke-width="2" />
+            <rect x="548" y="80" width="132" height="26" rx="13" fill="#2E6B4E" stroke="#B7D8C5" stroke-width="1.5" />
+            <rect x="602" y="68" width="22" height="14" rx="3" fill="#2E6B4E" />
+            <text x="614" y="126" text-anchor="middle" font-size="9.5" fill="#FCF8F0">Strongly entangled quantum dynamics (Trotter),</text>
+            <text x="614" y="142" text-anchor="middle" font-size="9.5" fill="#FCF8F0">multireference catalysts (QPE) &amp; period locks (Shor):</text>
+            <text x="614" y="159" text-anchor="middle" font-size="9.6" font-weight="700" fill="#B7D8C5">Places classical sports cars physically sink.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>Aha Insight:</strong> Stop trying to drive a submarine down Interstate 95—deploy classical CPUs/GPUs everywhere they dominate, and aim fault-tolerant QPUs strictly at native quantum physics and algebraic period structure.
+        </div>
+
+        <div class="footer-bar">
+          <span>Clear workload triage turns quantum strategy from speculation into disciplined engineering</span>
+          <span>Slide 11 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Takeaways &amp; Disproof" data-sub="3 portfolio rules for enterprise quantum leaders and 4 deterministic offline disproof tests">
+        <div>
+          <div class="kicker">Executive Takeaways &amp; Offline Falsification Protocol</div>
+          <h2 class="serif">Migrate PQC Now, Target Dynamics &amp; QPE Next, and Gate Every Pilot Classically</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-dark">
+            <h3>3 Immediate Actions for Technical &amp; R&amp;D Leaders</h3>
+            <ul class="clean">
+              <li><strong>1. Ship Post-Quantum Cryptography (PQC) Today:</strong> Shor's exponential speedup is mathematically proven and cultivation cut RSA-2048 estimates toward ~1M physical qubits—upgrade public-key crypto now.</li>
+              <li><strong>2. Focus QPU Roadmaps on Dynamics &amp; QPE:</strong> Target strongly correlated materials/catalysts via 4th-order Trotter, SQD, and fault-tolerant QPE rather than tabular QML or generic QAOA.</li>
+              <li><strong>3. Enforce Classical-First Gates:</strong> Reject any vendor PoC that fails to benchmark against tuned classical solvers.</li>
+            </ul>
+          </div>
+
+          <div class="card-white" style="border-top:4px solid var(--crimson);">
+            <h3>Subtrend Q.3 Is Disproven Offline If Any Test Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. Trotter Slope Collapse:</strong> <code>v8</code> 4th-order Suzuki–Trotter log-log convergence slope vs. Krylov drops below <code>3.8</code> (measured <code>3.9877</code>).</li>
+              <li><strong>2. Shor IQFT Failure:</strong> <code>v7</code> gate-level IQFT fails to recover periods <code>r=4, 6, 12</code> and exact factors for <code>N=15, 21, 35</code>.</li>
+              <li><strong>3. VQE Chemistry Miss:</strong> <code>v3</code> 4q <code>H2</code> or <code>v9</code> 6q <code>LiH</code> misses exact diagonalization beyond <code>1e-12 Ha</code> (measured <code>&lt;= 1.51e-14 Ha</code>).</li>
+              <li><strong>4. Param-Shift Gradient Drift:</strong> <code>v10</code> &plusmn;&pi;/2 hardware-rule gradients differ from analytical derivatives beyond <code>1e-13</code> (measured <code>3.44e-16</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout mono" style="font-size:11.8px;">
+          Offline Audit Command: <code>./scripts/verify_ecosystem.sh</code> &rarr; runs live C-ABI <code>vqe_h2</code>, <code>qaoa_maxcut</code>, <code>shor_factor</code> &amp; <code>qml_param_shift</code> checks against frozen SHA-256 oracles.
+        </div>
+
+        <div class="footer-bar">
+          <span>Subtrend Q.3 · Where Quantum Actually Helps—and Where It Doesn't</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend M.3 Keynote — The Lab-to-Factory Wall: Why Paper Materials Fail in the Real World</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 18px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.5px; color: var(--muted); max-width: 880px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 22px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 15px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 5px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(168, 87, 40, 0.10); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(252, 248, 240, 0.12); color: #F4CFA8; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 11.9px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 8px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 11px 15px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 12.8px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend M.3 Keynote</span>
+        <span class="brand-title">The Lab-to-Factory Wall — Why Paper Materials Fail in the Real World</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Why 2.2M generated paper crystals hit the factory wall and how 3 reality filters guard wet-labs">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 6 · Subtrend M.3 · Pre-Synthesis Reality &amp; Factory Routing</span>
+            <h1 class="serif" style="margin-top:12px;">
+              AI Invented Millions of Paper Crystals.<br />
+              <span class="accent">Factory Physics &amp; Recipe Economics Decide What Ships.</span>
+            </h1>
+            <p class="lead">
+              Between 2023 and 2026, generative crystal models (GNoME's 2.2 million candidates, MatterGen, MaGe) turned crystal ideation into an abundance problem. Yet in late 2026, zero AI materials startups have repeatedly moved AI-invented crystals into dependable mass production with large repeat industrial orders. Subtrend M.3 places three fast, oracle-verified reality gates—Born shear stiffness, Brillouin-zone phonon soft modes, and multi-objective A* retrosynthesis—directly in front of the furnace.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-alert">0 K Convex-Hull Illusion</span>
+              <span class="tag tag-pass">36.6–47.3 μs Phonon Soft-Mode Gate</span>
+              <span class="tag tag-pass">-76% to -85% A* Precursor Cost Cut</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Three reality gates filtering paper crystal candidates before factory synthesis">
+              <rect x="16" y="14" width="398" height="58" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="215" y="36" text-anchor="middle" font-size="10.6" font-weight="700" fill="#9B2C2C">2.2M+ 0-KELVIN PAPER CRYSTALS (GNoME / DIFFUSION)</text>
+              <text x="215" y="55" text-anchor="middle" font-size="9.8" fill="#241914">Low 0 K hull score ≠ mechanically stiff, vibrationally stable, or affordable</text>
+
+              <path d="M 215 74 V 92" stroke="#241914" stroke-width="2" />
+
+              <rect x="16" y="94" width="398" height="56" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+              <text x="32" y="115" font-size="10.3" font-weight="700" fill="#E9B88A">FILTER 1 · BORN ELASTIC STIFFNESS TENSORS C_ij (v8, 176.6 ms)</text>
+              <text x="32" y="134" font-size="9.8" fill="#FCF8F0">Verifies C11-C12 &gt; 0, C44 &gt; 0 &amp; Cauchy pressure (+35.9 GPa EAM metal)</text>
+
+              <rect x="16" y="160" width="398" height="56" rx="9" fill="#2A1D17" stroke="#3B5566" stroke-width="2" />
+              <text x="32" y="181" font-size="10.3" font-weight="700" fill="#B8D4E3">FILTER 2 · BRILLOUIN-ZONE PHONON DISPERSION (v16, 36.6–47.3 μs)</text>
+              <text x="32" y="200" font-size="9.8" fill="#FCF8F0">Rejects imaginary soft modes (ω^2 &lt; 0) &amp; checks Born-Huang sound speed</text>
+
+              <rect x="16" y="226" width="398" height="60" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="32" y="247" font-size="10.3" font-weight="700" fill="#2E6B4E">FILTER 3 · MULTI-OBJECTIVE A* RETROSYNTHESIS (v9, 54.55 ms)</text>
+              <text x="32" y="266" font-size="9.8" fill="#241914">Beats Greedy BFS on 3/3 targets: +40.6 to +50.4 pts yield or -85% cost</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>NorthStar-Mat v7.0.0 · 4-Core Intel Xeon AVX2+FMA CPU (gpu_measured: false)</span>
+          <span>Use Arrow Keys or Pills to Navigate · Press G for Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="The late-2026 empirical chasm between screen crystal abundance and zero repeat factory tonnage">
+        <div>
+          <div class="kicker">The Late-2026 Industrial Reality Check</div>
+          <h2 class="serif">Screen Ideation Is Abundant; Qualified Industrial Tonnage Is Zero</h2>
+          <p class="lead">
+            Generating candidate atomic coordinates is no longer the bottleneck in batteries, magnets, or water filtration. Three unforgiving physical and economic gates stand between a digital CIF file and a 10-ton factory kiln.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 235" role="img" aria-label="Funnel showing attrition from millions of paper crystals down to factory tonnage">
+              <polygon points="24,22 416,22 364,74 76,74" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="220" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9B2C2C">1. DIGITAL CRYSTAL CATALOGS (2.2M – 300T)</text>
+              <text x="220" y="62" text-anchor="middle" font-size="9.3" fill="#241914">0 K static enthalpy scores without shear or phonon checks</text>
+
+              <polygon points="82,82 358,82 312,134 128,134" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+              <text x="220" y="105" text-anchor="middle" font-size="10.2" font-weight="700" fill="#A85728">2. MILLIGRAM GLOVEBOX PELLETS (10–50 SAMPLES)</text>
+              <text x="220" y="122" text-anchor="middle" font-size="9.1" fill="#241914">Multiphase XRD ambiguity, $300+ precursors &amp; 50% yield traps</text>
+
+              <polygon points="136,142 304,142 274,198 166,198" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="220" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">3. FACTORY KILN &amp; WARRANTY</text>
+              <text x="220" y="183" text-anchor="middle" font-size="9" fill="#241914">10-ton kilns, humidity &amp; 5-yr cycles</text>
+
+              <text x="220" y="220" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9B2C2C">Late-2026 AI Startup Repeat Mass-Production Count: 0</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:11px;">
+            <div class="card-white">
+              <h3>Gate 1: Will the Crystal Hold Its Shape?</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">
+                A structure that looks low-energy at <code>0 K</code> on a GPU can buckle spontaneously under tiny shear stress or shake itself into a dull competing polymorph the instant it warms to room temperature.
+              </p>
+            </div>
+            <div class="card-white">
+              <h3>Gate 2: Is There an Affordable High-Yield Recipe?</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">
+                Knowing final atomic positions does not reveal which commodity powders to mix or how to avoid a 2-step greedy route with <code>50%</code> impurity byproducts and <code>$310+</code> reagent bills.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Gate 3: Does a 50 mg Pellet Survive a 10-Ton Kiln?</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">
+                Humid factory air, raw supply-chain trace impurities, binder pelletization, and multi-year automotive/EPA warranties kill fragile lab curiosities.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2" data-sub="The 0 K convex-hull illusion and Born mechanical shear collapse (C_ij stiffness tensor)">
+        <div>
+          <div class="kicker">Why Paper Crystals Collapse · Physical Walls 1 &amp; 2</div>
+          <h2 class="serif">The Zero-Kelvin Convex-Hull Illusion &amp; Born Shear Instability</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 1 · Measuring the Wrong Thing</span>
+            <h3 style="margin-top:8px;">Why 0 K Convex-Hull Scores Mislead</h3>
+            <ul class="clean">
+              <li><code>ΔE_hull</code> compares static <code>0 K</code> energy against known phases—ignoring furnace entropy (<code>800–1,400 K</code>) and kinetic precursor traps.</li>
+              <li>Many prized industrial solids (diamond, tempered glass) sit <em>above</em> the hull, while many on-hull AI crystals decompose into stubborn binary oxides during heating.</li>
+            </ul>
+          </div>
+
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 2 · Spontaneous Shear Buckling</span>
+            <h3 style="margin-top:8px;">Born Elastic Stability Criteria (<code>C_ij</code>)</h3>
+            <ul class="clean">
+              <li>A crystal is a real solid only if squeezing or shearing it along <em>every</em> axis costs positive energy.</li>
+              <li>For cubic solids, Born stability requires <code>C11 - C12 &gt; 0</code>, <code>C11 + 2C12 &gt; 0</code>, and <code>C44 &gt; 0</code>, while Cauchy pressure <code>C12 - C44</code> separates brittle central forces (<code>0</code>) from ductile metals (<code>&gt; 0</code>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 880 180" role="img" aria-label="0 K convex hull versus finite-temperature barrier trap and Born shear deformation check">
+            <rect x="12" y="12" width="424" height="156" rx="9" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+            <text x="26" y="34" font-size="10.6" font-weight="700" fill="#9B2C2C">WALL 1: 0 K HULL vs. 1,100 K FURNACE KINETIC SINK</text>
+            <polyline points="44,62 156,138 282,144 396,66" fill="none" stroke="#3B5566" stroke-width="2.2" />
+            <circle cx="156" cy="138" r="5" fill="#9B2C2C" />
+            <text x="156" y="156" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9B2C2C">Competing Oxide Sink</text>
+            <circle cx="282" cy="144" r="5" fill="#2E6B4E" />
+            <text x="282" y="128" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">AI Target (Blocked by 2.5 eV Wall)</text>
+            <circle cx="225" cy="96" r="4.5" fill="#A85728" />
+            <text x="225" y="83" text-anchor="middle" font-size="9" fill="#A85728">Diamond: Metastable yet real!</text>
+
+            <rect x="450" y="12" width="418" height="156" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+            <text x="466" y="34" font-size="10.6" font-weight="700" fill="#E9B88A">WALL 2: BORN CUBIC STIFFNESS &amp; CAUCHY PRESSURE GATE</text>
+            <rect x="472" y="54" width="76" height="76" fill="none" stroke="#2E6B4E" stroke-width="2.4" />
+            <text x="510" y="148" text-anchor="middle" font-size="9.2" fill="#E3EFE8">Born Stable Cube</text>
+            <polygon points="592,54 668,54 644,130 568,130" fill="none" stroke="#9B2C2C" stroke-width="2.4" stroke-dasharray="4 3" />
+            <text x="618" y="148" text-anchor="middle" font-size="9.2" fill="#F7E4E4">C11-C12 &lt; 0 Collapse</text>
+            <text x="688" y="70" font-size="9.6" font-weight="700" fill="#FCF8F0">C11 - C12 &gt; 0 (Tetragonal)</text>
+            <text x="688" y="90" font-size="9.6" font-weight="700" fill="#FCF8F0">C11 + 2C12 &gt; 0 (Bulk K)</text>
+            <text x="688" y="110" font-size="9.6" font-weight="700" fill="#FCF8F0">C44 &gt; 0 (Trigonal Shear)</text>
+            <text x="688" y="132" font-size="9.4" fill="#E9B88A">EAM Cauchy: +35.93 GPa</text>
+          </svg>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4" data-sub="Hidden imaginary phonon soft modes (ω^2 < 0) and greedy retrosynthesis cost/yield traps">
+        <div>
+          <div class="kicker">Why Paper Crystals Fail in Kilns · Physical &amp; Economic Walls 3 &amp; 4</div>
+          <h2 class="serif">Imaginary Phonon Soft Modes &amp; Combinatorial Recipe Cost Traps</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 250" role="img" aria-label="Brillouin-zone phonon dispersion soft-mode collapse and retrosynthesis cost-yield Pareto frontier">
+              <rect x="12" y="12" width="416" height="106" rx="9" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+              <text x="26" y="33" font-size="10.2" font-weight="700" fill="#3B5566">WALL 3 · PHONON DISPERSION ω(q) ACROSS BRILLOUIN ZONE</text>
+              <line x1="40" y1="84" x2="260" y2="84" stroke="#241914" stroke-width="1.5" />
+              <path d="M 40 84 Q 110 46 250 48" fill="none" stroke="#2E6B4E" stroke-width="2.4" />
+              <path d="M 40 40 Q 140 36 250 38" fill="none" stroke="#3B5566" stroke-width="2.2" />
+              <path d="M 40 84 Q 150 86 245 110" fill="none" stroke="#9B2C2C" stroke-width="2.4" stroke-dasharray="4 3" />
+              <text x="272" y="54" font-size="9.3" font-weight="700" fill="#2E6B4E">ω^2 &gt;= 0: Stable (0 soft)</text>
+              <text x="272" y="74" font-size="9.2" fill="#241914">Slope → Sound speed v_s</text>
+              <text x="272" y="104" font-size="9.3" font-weight="700" fill="#9B2C2C">ω^2 &lt; 0: Soft-mode tears!</text>
+
+              <rect x="12" y="130" width="416" height="108" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="1.8" />
+              <text x="26" y="151" font-size="10.2" font-weight="700" fill="#E9B88A">WALL 4 · GREEDY BFS TRAP vs. A* PARETO FRONTIER (Li6PS5Cl)</text>
+              <circle cx="96" cy="206" r="6" fill="#9B2C2C" />
+              <text x="108" y="210" font-size="9.2" font-weight="700" fill="#F7E4E4">Greedy BFS: 50.4% / $310 (2 steps)</text>
+              <circle cx="290" cy="172" r="6" fill="#2E6B4E" />
+              <text x="150" y="175" font-size="9.2" font-weight="700" fill="#E3EFE8">A* Best Yield: 91.0% / $246.90</text>
+              <circle cx="332" cy="192" r="6" fill="#E9B88A" />
+              <text x="210" y="226" font-size="9.2" font-weight="700" fill="#E9B88A">A* Min Cost: 61.4% / $74.00 (-76%)</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
+            <div class="card-white">
+              <h3>Wall 3: Static Stiffness Misses Zone-Edge Vibrations</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                Even if a lattice resists uniform squeezing, neighbor atoms can slide cooperatively at short wavelengths. Diagonalizing the dynamical matrix across <code>65</code> wavevectors catches any imaginary frequency (<code>ω^2 &lt; 0</code>) in under <code>50 μs</code>.
+              </p>
+            </div>
+            <div class="card">
+              <h3>Wall 4: Shortest-Step Recipes Bankrupt Tonnage</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                A greedy shortest-path planner picks a 2-step recipe that looks tidy on paper yet wastes half the batch as impurities (<code>50.4%</code> yield) or burns <code>$310–$460</code> specialty reagents. Exact multi-objective <code>A*</code> exposes the true cost-yield Pareto frontier.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024–2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. SOTA 2024–2026" data-sub="GNoME 2.2M audit, LBNL A-Lab 41/58 in 17 days, Chemify Chemputation, and MatNex MagNex">
+        <div>
+          <div class="kicker">2024–2026 SOTA Research &amp; Autonomous Lab Milestones</div>
+          <h2 class="serif">What High-Throughput Crystal Generation &amp; Robotic Labs Proved—and Missed</h2>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 880 84" role="img" aria-label="Four defining Subtrend M.3 synthesis and verification studies from 2023 to 2026">
+            <rect x="14" y="12" width="204" height="60" rx="8" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="116" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#9B2C2C">GNoME (DeepMind)</text>
+            <text x="116" y="53" text-anchor="middle" font-size="9.1" fill="#241914">2.2M crystals (~380k 0K hull)</text>
+
+            <rect x="230" y="12" width="204" height="60" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+            <text x="332" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#A85728">A-Lab (Berkeley Lab)</text>
+            <text x="332" y="53" text-anchor="middle" font-size="9.1" fill="#241914">41/58 oxides in 17d (XRD debate)</text>
+
+            <rect x="446" y="12" width="204" height="60" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.6" />
+            <text x="548" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#3B5566">Chemify / Chemputation</text>
+            <text x="548" y="53" text-anchor="middle" font-size="9.1" fill="#241914">Executable robotic chemistry</text>
+
+            <rect x="662" y="12" width="204" height="60" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="764" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">MatNex + Sheffield MagNex</text>
+            <text x="764" y="53" text-anchor="middle" font-size="9.1" fill="#241914">Physical magnet in 3 months</text>
+          </svg>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Milestone / Study</th>
+              <th>Group &amp; Year</th>
+              <th>What Was Demonstrated</th>
+              <th>Honest Limit / Missing Industrial Proof</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>GNoME</strong></td>
+              <td>Google DeepMind (2023–2025)</td>
+              <td>Predicted <strong>2.2M</strong> inorganic crystals (~380k labeled stable on <code>0 K</code> convex hulls)</td>
+              <td><code>0 K</code> hull score guarantees neither Born/phonon stability nor a recipe; external audits challenged novelty &amp; synthesizability</td>
+            </tr>
+            <tr>
+              <td><strong>A-Lab</strong></td>
+              <td>LBNL (2023–2025)</td>
+              <td>Robotic solid-state lab attempted <strong>58</strong> target oxides, reporting <strong>41 in 17 days</strong> (<code>71%</code>)</td>
+              <td>Independent re-analyses contested multiphase XRD purity on several hits; milligram powders remain far from ton kilns</td>
+            </tr>
+            <tr>
+              <td><strong>Chemify / Chemputation</strong></td>
+              <td>Univ. of Glasgow / Chemify (2024–2026)</td>
+              <td>Compiles chemical recipes into deterministic robotic hardware instructions</td>
+              <td>Strong reproducibility on fluidic molecules; high-temp solid-state ceramic sintering compilation remains hard</td>
+            </tr>
+            <tr>
+              <td><strong>MagNex Permanent Magnet</strong></td>
+              <td>MatNex &amp; Univ. of Sheffield (2025–2026)</td>
+              <td>AI discovery to physical rare-earth-free permanent magnet in <strong>3 months</strong></td>
+              <td>Fastest concrete lab-to-prototype proof; now must clear multi-ton consistency and electric-motor OEM qualification</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX (SVG #6) -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Comparing 0 K Hull Screening, Greedy Retrosynthesis, Robotic Trial-and-Error, and Oracle Pre-Filters">
+        <div>
+          <div class="kicker">Synthesis &amp; Screening Methodologies Compared</div>
+          <h2 class="serif">Why Pre-Furnace Physics &amp; Cost Gates Save Millions in Wet-Lab Burn</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 420 245" role="img" aria-label="Cost per candidate versus factory survival accuracy across screening strategies">
+              <rect x="14" y="14" width="392" height="216" rx="9" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+              <text x="210" y="36" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">WET-LAB FURNACE COST SAVED BY PRE-SYNTHESIS GATES</text>
+
+              <rect x="28" y="54" width="364" height="36" rx="6" fill="#F7E4E4" stroke="#9B2C2C" />
+              <text x="40" y="76" font-size="9.5" font-weight="700" fill="#9B2C2C">0 K Convex Hull Only → 90%+ shear/phonon/cost attrition in kiln</text>
+
+              <rect x="28" y="100" width="364" height="36" rx="6" fill="#EFE0CE" stroke="#A85728" />
+              <text x="40" y="122" font-size="9.5" font-weight="700" fill="#A85728">Blind Robotic Mixing → Fast mg powders, XRD false-positive risk</text>
+
+              <rect x="28" y="146" width="364" height="68" rx="6" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="40" y="169" font-size="9.8" font-weight="700" fill="#2E6B4E">NorthStar-Mat v7 Pre-Furnace Triad (&lt; 232 ms total on CPU):</text>
+              <text x="40" y="187" font-size="9.2" fill="#241914">Born C_ij (176.6 ms) + Phonons (47 μs) + A* Pareto Route (54.6 ms)</text>
+              <text x="40" y="203" font-size="9.1" font-weight="700" fill="#2E6B4E">Only mechanically stiff, 0-soft-mode, cost-viable recipes enter lab</text>
+            </svg>
+          </div>
+
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Latency / Cost</th>
+                <th>Catches Shear / Soft Modes?</th>
+                <th>Optimizes Precursor Cost?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>0 K Hull Ranking</strong></td>
+                <td>ms/crystal (surrogate)</td>
+                <td><strong>No</strong> — ignores <code>C_ij</code> &amp; <code>ω(q)</code></td>
+                <td><strong>No</strong> — blind to reagents</td>
+              </tr>
+              <tr>
+                <td><strong>Greedy BFS Route</strong></td>
+                <td>ms graph hop</td>
+                <td>N/A</td>
+                <td><strong>No</strong> — picks <code>50%</code> / <code>$310+</code> traps</td>
+              </tr>
+              <tr>
+                <td><strong>Robotic Wet-Lab Alone</strong></td>
+                <td>Days &amp; thousands $/run</td>
+                <td>Indirectly via failed batches</td>
+                <td>Expensive physical trial-and-error</td>
+              </tr>
+              <tr>
+                <td><strong>NorthStar-Mat v8+v16+v9</strong></td>
+                <td><strong><code>&lt; 232 ms</code></strong> on 4-core CPU</td>
+                <td><strong>Yes</strong> — exact Born &amp; <code>0</code> soft modes</td>
+                <td><strong>Yes</strong> — exact <code>A*</code> yield-cost Pareto</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS — CAPITAL VS COMMERCIAL PROOF (SVG #7) -->
+      <article class="slide" data-title="7. Market Teardown" data-sub="Periodic Labs ($7.5B), CuspAI ($580M+), Lila ($550M), Radical AI ($55M), SandboxAQ, Schrödinger, Kebotix">
+        <div>
+          <div class="kicker">Capital Raised vs. Qualified Commercial Tonnage (2025–2026)</div>
+          <h2 class="serif">Billions Funded Discovery Engines—Buyers Pay Only for Qualified Kilograms</h2>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 880 86" role="img" aria-label="2025-2026 capital raised across AI materials startups compared against commercial revenue proof">
+            <rect x="12" y="12" width="164" height="62" rx="7" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="94" y="33" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9B2C2C">Periodic Labs ($7.5B)</text>
+            <text x="94" y="50" text-anchor="middle" font-size="9" fill="#241914">$300M → ~$808M Ser A</text>
+            <text x="94" y="64" text-anchor="middle" font-size="8.8" font-weight="700" fill="#9B2C2C">0 commercial hits yet</text>
+
+            <rect x="186" y="12" width="164" height="62" rx="7" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.6" />
+            <text x="268" y="33" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">CuspAI ($580M+)</text>
+            <text x="268" y="50" text-anchor="middle" font-size="9" fill="#241914">Kemira 300T→20 PFAS</text>
+            <text x="268" y="64" text-anchor="middle" font-size="8.8" fill="#6B594B">Crossing to plant tons</text>
+
+            <rect x="360" y="12" width="164" height="62" rx="7" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+            <text x="442" y="33" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">Lila ($550M) / Radical</text>
+            <text x="442" y="50" text-anchor="middle" font-size="9" fill="#241914">Radical AI $55M seed</text>
+            <text x="442" y="64" text-anchor="middle" font-size="8.8" fill="#6B594B">Heavy lab capex burn</text>
+
+            <rect x="534" y="12" width="164" height="62" rx="7" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.6" />
+            <text x="616" y="33" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">SandboxAQ ($950M+)</text>
+            <text x="616" y="50" text-anchor="middle" font-size="9" fill="#241914">~$5.75B val · LQMs</text>
+            <text x="616" y="64" text-anchor="middle" font-size="8.8" fill="#6B594B">Relies on client fabs</text>
+
+            <rect x="708" y="12" width="160" height="62" rx="7" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+            <text x="788" y="33" text-anchor="middle" font-size="9.8" font-weight="700" fill="#E9B88A">SDGR / MatNex / Kebotix</text>
+            <text x="788" y="50" text-anchor="middle" font-size="9" fill="#FCF8F0">$199.5M SW / MagNex</text>
+            <text x="788" y="64" text-anchor="middle" font-size="8.8" fill="#D7C8B5">Real margin benchmarks</text>
+          </svg>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Organization</th>
+              <th>Capital / Valuation / Revenue</th>
+              <th>Concrete Proof</th>
+              <th>Where They Hit the Lab-to-Factory Wall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Periodic Labs</strong></td>
+              <td><strong>$300M</strong> seed → <strong>~$808M</strong> Ser A at <strong>$7.5B</strong> val</td>
+              <td>Elite AI + solid-state lab team</td>
+              <td><strong>Zero published commercial discovery</strong>; priced far ahead of factory qualification</td>
+            </tr>
+            <tr>
+              <td><strong>CuspAI</strong> &amp; <strong>Orbital</strong></td>
+              <td>CuspAI <strong>$580M+</strong>; Orbital <strong>$66M+</strong></td>
+              <td>MaGe, OpenDAC, Kemira 20 PFAS; Orb MLIPs</td>
+              <td>Turning shortlisted candidates &amp; pilots into certified multi-ton repeat purchase orders</td>
+            </tr>
+            <tr>
+              <td><strong>Lila</strong>, <strong>Radical AI</strong> &amp; <strong>Kebotix</strong></td>
+              <td>Lila <strong>$550M</strong>; Radical <strong>$55M</strong>; Kebotix <strong>~$16M+</strong></td>
+              <td>Autonomous closed-loop synthesis foundries</td>
+              <td>Capex-heavy robotics, XRD phase ambiguity, and multi-year OEM qualification (as pioneer Kebotix proved)</td>
+            </tr>
+            <tr>
+              <td><strong>Schrödinger</strong> &amp; <strong>SandboxAQ</strong></td>
+              <td>SDGR <strong>$199.5M</strong> SW rev (-$103.3M loss); SBX <strong>$950M+</strong></td>
+              <td>Enterprise physics suites &amp; GPU LQMs</td>
+              <td>Steady R&amp;D software demand, yet high R&amp;D cost and long downstream customer manufacturing cycles</td>
+            </tr>
+            <tr>
+              <td><strong>MatNex</strong>, <strong>Chemify</strong>, <strong>Citrine</strong></td>
+              <td>MatNex <strong>$16M</strong>; venture platforms</td>
+              <td>MagNex magnet (3 mos); χDL robots; SaaS</td>
+              <td>MatNex scaling motor tonnage; Chemify extending beyond small molecules; Citrine steady SaaS</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-MAT v7.0.0 SOLVES IT — ARCHITECTURE SVG (SVG #8) -->
+      <article class="slide" data-title="8. NorthStar-Mat Arch" data-sub="Three oracle-pinned pre-synthesis reality filters (v8 Born, v16 Phonons, v9 A* Retrosynthesis)">
+        <div>
+          <div class="kicker">Production Engineering Architecture · NorthStar-Mat v7.0.0</div>
+          <h2 class="serif">Three Sub-250ms Reality Filters Guarding the Robotic &amp; Human Furnace</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 265" role="img" aria-label="NorthStar-Mat v7.0.0 pre-synthesis mechanical, phonon, and retrosynthesis gate pipeline">
+              <rect x="16" y="12" width="428" height="58" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+              <text x="30" y="33" font-size="10.2" font-weight="700" fill="#A85728">GATE 1 · v8 3D BORN ELASTIC STIFFNESS TENSORS (176.57 ms)</text>
+              <text x="30" y="51" font-size="9.3" fill="#241914">Finite-strain C11, C12, C44, K_VRH, G_VRH, Poisson ν &amp; Cauchy pressure (C12-C44)</text>
+
+              <path d="M 230 70 V 84" stroke="#241914" stroke-width="2" />
+
+              <rect x="16" y="86" width="428" height="58" rx="8" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+              <text x="30" y="107" font-size="10.2" font-weight="700" fill="#3B5566">GATE 2 · v16 BRILLOUIN-ZONE PHONON DISPERSION (36.6–47.3 μs)</text>
+              <text x="30" y="125" font-size="9.3" fill="#241914">65-wavevector dynamical matrix → 0 soft modes (min ω^2 = 0) &amp; exact sound speed v_s</text>
+
+              <path d="M 230 144 V 158" stroke="#241914" stroke-width="2" />
+
+              <rect x="16" y="160" width="428" height="58" rx="8" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="30" y="181" font-size="10.2" font-weight="700" fill="#E3EFE8">GATE 3 · v9 MULTI-OBJECTIVE A* RETROSYNTHESIS (54.55 ms)</text>
+              <text x="30" y="199" font-size="9.3" fill="#FCF8F0">40-molecule, 220-reaction atom-balanced network (+ v6 2,048-ligand docking 34.06 ms)</text>
+
+              <rect x="16" y="226" width="428" height="28" rx="6" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.5" />
+              <text x="230" y="244" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E6B4E">LOCKED TO SHA-256 FROZEN ORACLES v2, v3 &amp; v6 · C ABI: ns_mat_phonon_dispersion</text>
+            </svg>
+          </div>
+
+          <div class="card-white">
+            <h3>Why These Three Filters Catch Paper Failures</h3>
+            <ul class="clean">
+              <li><strong>Bonding-Regime Discrimination (<code>v8</code>):</strong> Verifies exact pairwise Cauchy zero (<code>C12 - C44 = 0.000 GPa</code>) on FCC Argon and central-force NaCl while resolving <code>+35.928 GPa</code> Cauchy pressure on 256-atom FCC EAM metal—all matching <code>ORACLE_V3</code> within <code>&lt; 5.2e-9 GPa</code>.</li>
+              <li><strong>Microsecond Soft-Mode Veto (<code>v16</code>):</strong> Verifies acoustic-optical phonon gaps (<code>5.98 rad/ps</code> NaCl, <code>29.38 rad/ps</code> LiCl) and Born-Huang sound velocities (<code>1,565.5</code> to <code>5,479.4 m/s</code>) to <code>&lt; 5.1e-16</code> relative error.</li>
+              <li><strong>Admissible Pareto Recipe Search (<code>v9</code>):</strong> Enforces strict elemental atom balance on all 220 reactions and maps exact yield-vs-cost trade-offs instead of greedy 2-step traps.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #9) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="Exact 4-core CPU measurements for v8 elastic tensors, v16 phonons, and v9 A* retrosynthesis">
+        <div>
+          <div class="kicker">Measured on Real 4-Core x86_64 Intel Xeon AVX2+FMA Silicon · gpu_measured: false</div>
+          <h2 class="serif">+40 to +50 Pts Yield Gain or -73% to -85% Cost Cut—Plus Sub-50μs Phonon Proofs</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 238" role="img" aria-label="Measured A* retrosynthesis yield gains and cost reductions across 3 targets versus Greedy BFS">
+              <text x="14" y="23" font-size="10.2" font-weight="700" fill="#241914">v9 A* RETROSYNTHESIS vs. GREEDY BFS (54.55 ms TOTAL)</text>
+
+              <text x="14" y="52" font-size="9.5" font-weight="700" fill="#241914">Li6PS5Cl Sulfide</text>
+              <rect x="128" y="38" width="112" height="12" rx="3" fill="#9B2C2C" />
+              <text x="246" y="48" font-size="8.7" fill="#9B2C2C">BFS: 50.4% / $310</text>
+              <rect x="128" y="53" width="202" height="12" rx="3" fill="#2E6B4E" />
+              <text x="335" y="63" font-size="8.7" font-weight="700" fill="#2E6B4E">91.0% or $74 (-76%)</text>
+
+              <text x="14" y="104" font-size="9.5" font-weight="700" fill="#241914">LiDFOB Salt</text>
+              <rect x="128" y="90" width="110" height="12" rx="3" fill="#9B2C2C" />
+              <text x="246" y="100" font-size="8.7" fill="#9B2C2C">BFS: 49.9% / $320</text>
+              <rect x="128" y="105" width="211" height="12" rx="3" fill="#2E6B4E" />
+              <text x="344" y="115" font-size="8.7" font-weight="700" fill="#2E6B4E">95.1% or $47 (-85%)</text>
+
+              <text x="14" y="156" font-size="9.5" font-weight="700" fill="#241914">Macrocycle Lead</text>
+              <rect x="128" y="142" width="84" height="12" rx="3" fill="#9B2C2C" />
+              <text x="218" y="152" font-size="8.7" fill="#9B2C2C">BFS: 37.7% / $460</text>
+              <rect x="128" y="157" width="196" height="12" rx="3" fill="#2E6B4E" />
+              <text x="330" y="167" font-size="8.7" font-weight="700" fill="#2E6B4E">88.1% or $122 (-73%)</text>
+
+              <rect x="14" y="186" width="402" height="40" rx="6" fill="#2A1D17" />
+              <text x="215" y="203" text-anchor="middle" font-size="9.3" font-weight="700" fill="#E9B88A">v8 Born Tensors: 3/3 PASS (176.57 ms, err &lt; 5.2e-9 GPa)</text>
+              <text x="215" y="218" text-anchor="middle" font-size="9.1" fill="#FCF8F0">v16 Phonons: 36.6–47.3 μs · 0 Soft Modes · v6 Docking: 10.20x (34.06 ms)</text>
+            </svg>
+          </div>
+
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Filter &amp; System</th>
+                <th>Silicon Timing</th>
+                <th>Verified Physical / Economic Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>v8 FCC Ar / EAM / NaCl</strong></td>
+                <td><strong><code>176.57 ms</code></strong></td>
+                <td><code>C11=2.47 / 95.12 / 75.96 GPa</code>; EAM Cauchy <strong><code>+35.928 GPa</code></strong>; 3/3 Born PASS</td>
+              </tr>
+              <tr>
+                <td><strong>v16 Ar / NaCl / LiCl Phonons</strong></td>
+                <td><strong><code>36.6–47.3 μs</code></strong></td>
+                <td><strong><code>0</code> soft modes</strong>; <code>v_s = 1,565.5 / 5,431.4 / 5,479.4 m/s</code> (err <code>&lt;5.1e-16</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>v9 Li6PS5Cl Route</strong></td>
+                <td><code>54.55 ms</code> (all 3)</td>
+                <td><strong><code>91.0%</code></strong> yield (<code>$246.90</code>) or <strong><code>$74.00</code></strong> (<code>61.4%</code>) vs BFS <code>50.4%/$310</code></td>
+              </tr>
+              <tr>
+                <td><strong>v9 LiDFOB Route</strong></td>
+                <td>Included in <code>54.55 ms</code></td>
+                <td><strong><code>95.1%</code></strong> yield (<code>$147.80</code>) or <strong><code>$47.00</code></strong> (<code>78.3%</code>) vs BFS <code>49.9%/$320</code></td>
+              </tr>
+              <tr>
+                <td><strong>v9 Macrocycle Lead</strong></td>
+                <td>Included in <code>54.55 ms</code></td>
+                <td><strong><code>88.1%</code></strong> yield (<code>5 steps</code>) or <strong><code>$122.00</code></strong> (<code>4 steps</code>) vs BFS <code>37.7%/$460</code></td>
+              </tr>
+              <tr>
+                <td><strong>v6 Docking + ADMET</strong></td>
+                <td><strong><code>34.06 ms</code></strong> (<strong>10.20x</strong>)</td>
+                <td><code>2,048</code> ligands vs <code>256</code>-atom pocket; <code>ΔG</code> err <code>&lt; 6.4e-13 kcal/mol</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES -->
+      <article class="slide" data-title="10. Honesty Boundaries" data-sub="What our pre-synthesis reality filters prove today versus furnace kinetics, XRD, and 5-yr qualification">
+        <div>
+          <div class="kicker">Engineering Honesty &amp; 2026–2030 Open Frontiers</div>
+          <h2 class="serif">What Software Filters Eliminate—and Where Physical Kilns Still Rule</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white" style="border-top:4px solid var(--forest);">
+            <span class="tag tag-pass">Mechanically Guaranteed Today (v7.0.0)</span>
+            <h3 style="margin-top:8px;">Deterministic Pre-Furnace Rejection on 4-Core Silicon</h3>
+            <ul class="clean">
+              <li><strong>Zero Brittle or Soft-Mode Blindness:</strong> Every candidate passing <code>v8</code> and <code>v16</code> satisfies exact Born stiffness inequalities, Cauchy symmetry checks, and non-negative phonon dispersion across the Brillouin zone.</li>
+              <li><strong>Exact Pareto Stoichiometry (<code>v9</code>):</strong> Every reaction step is strictly atom-balanced and guaranteed optimal across cumulative yield and reagent cost within the 40-molecule, 220-reaction network.</li>
+              <li><strong>Honest Hardware Scope (<code>gpu_measured: false</code>):</strong> 100% CPU-measured against SHA-256 frozen FP64 oracles.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-top:4px solid var(--crimson);">
+            <span class="tag tag-alert">Explicit Honesty Boundaries &amp; Open Factory Walls</span>
+            <h3 style="margin-top:8px;">Four Synthesis &amp; Commercialization Frontiers Still Open</h3>
+            <ul class="clean">
+              <li><strong>1. Solid-State Kinetic Precursor Pathways:</strong> Even on-Pareto stoichiometric powders do not yet tell us which heating ramp or gas flow avoids nucleating intermediate binary sink phases in a 1,100 °C kiln.</li>
+              <li><strong>2. Automated Multiphase XRD Characterization:</strong> Robotic labs still misclassify disordered solid solutions and amorphous mixtures without human-grade NMR/PDF/TEM fusion.</li>
+              <li><strong>3. Multi-Year Industrial Qualification:</strong> Automotive EV cells, aerospace alloys, and municipal PFAS water filters require 3–7 year toxicology and reliability qualification regardless of software speed.</li>
+              <li><strong>4. Venture Valuation vs. Tonnage Margin Gap:</strong> Software screens in milliseconds; buyers pay only for qualified tons beating incumbent $/kg.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #10) -->
+      <article class="slide" data-title="11. Everyday Picture" data-sub="2.2M AI house blueprints meet three unforgiving building inspectors before pouring concrete">
+        <div>
+          <div class="kicker">Everyday Physical Intuition &amp; Aha Insight</div>
+          <h2 class="serif">2.2 Million House Blueprints Still Need Three Unforgiving Inspectors</h2>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 880 206" role="img" aria-label="Three building inspectors checking AI house blueprints for structural shear, floor resonance, and parts catalog cost">
+            <rect x="14" y="14" width="272" height="178" rx="10" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="150" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#A85728">1. STRUCTURAL ENGINEER</text>
+            <text x="150" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">(v8 Born Elastic Stability)</text>
+            <polygon points="150,70 100,100 200,100" fill="#EFE0CE" stroke="#A85728" stroke-width="2" />
+            <rect x="112" y="100" width="76" height="32" fill="#FFFDF8" stroke="#2A1D17" stroke-width="2" />
+            <text x="150" y="152" text-anchor="middle" font-size="9.4" fill="#241914">Confirms walls resist wind shear</text>
+            <text x="150" y="168" text-anchor="middle" font-size="9.4" font-weight="700" fill="#A85728">(C11-C12 &gt; 0, C44 &gt; 0) without buckling.</text>
+
+            <rect x="304" y="14" width="272" height="178" rx="10" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+            <text x="440" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3B5566">2. VIBRATION INSPECTOR</text>
+            <text x="440" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">(v16 Phonon Soft-Mode Check)</text>
+            <path d="M 352 104 Q 374 74 396 104 T 440 104 T 484 104 T 528 104" fill="none" stroke="#3B5566" stroke-width="2.8" />
+            <text x="440" y="152" text-anchor="middle" font-size="9.4" fill="#241914">Confirms floors never resonate</text>
+            <text x="440" y="168" text-anchor="middle" font-size="9.4" font-weight="700" fill="#3B5566">into collapse (0 imaginary ω^2 &lt; 0).</text>
+
+            <rect x="594" y="14" width="272" height="178" rx="10" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2.2" />
+            <text x="730" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#2E6B4E">3. PARTS-CATALOG CONTRACTOR</text>
+            <text x="730" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">(v9 Multi-Objective A* Route)</text>
+            <rect x="668" y="76" width="124" height="50" rx="6" fill="#2A1D17" />
+            <text x="730" y="98" text-anchor="middle" font-size="10" font-weight="700" fill="#E9B88A">91–95% Yield</text>
+            <text x="730" y="115" text-anchor="middle" font-size="9.5" fill="#FCF8F0">$47–$74 Lumber Bill</text>
+            <text x="730" y="152" text-anchor="middle" font-size="9.4" fill="#241914">Confirms stock precursors exist</text>
+            <text x="730" y="168" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2E6B4E">at sane factory unit economics.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>The Aha Insight:</strong> Skipping those three boring inspectors explains why billions of dollars of startup capital can generate gorgeous crystal renderings—and zero completed industrial neighborhoods. Coupling fast, oracle-verified stability and cost-yield synthesis filters directly to factory qualification is how paper materials become profitable tonnage.
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Disproof Test" data-sub="Executive takeaways and one-command local verification of Born, phonon, and retrosynthesis gates">
+        <div class="grid-hero">
+          <div>
+            <span class="tag tag-pass">Falsifiable Engineering Contract</span>
+            <h2 class="serif" style="margin-top:10px;">
+              Audit Every Born Tensor, Phonon Spectrum &amp; Pareto Recipe Offline.<br />
+              <span class="accent">Zero Cloud Dependencies.</span>
+            </h2>
+            <p class="lead">
+              Every Subtrend M.3 reality filter is pinned to SHA-256 frozen FP64 oracles (<code>ORACLE_V2</code>, <code>ORACLE_V3</code>, <code>ORACLE_V6</code>) and verified inside <code>NorthStar-Suite v5.0.0</code>.
+            </p>
+            <div class="card-dark" style="margin-top:14px;">
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-bottom:4px;"># Run Full 7-Repo Merkle Audit &amp; Live C ABI v7 Phonon/Mat Checks</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">./scripts/verify_ecosystem.sh</div>
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-top:8px; margin-bottom:4px;"># Run Read-Only Proof-Bundle &amp; Merkle Inclusion Auditor Suite</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">python3 -m unittest tests/test_auditor.py -v</div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <h3>Subtrend M.3 Is Disproven If Any Gate Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. Born or Cauchy Tensor Drift:</strong> <code>v8</code> misses Born positive-definiteness, deviates from <code>ORACLE_V3</code> by <code>&gt;= 1e-7 GPa</code>, or fails to distinguish pairwise zero Cauchy pressure from EAM metallic <code>+35.928 GPa</code>.</li>
+              <li><strong>2. Missed Imaginary Soft Mode or Sound Speed:</strong> <code>v16</code> admits <code>ω^2 &lt; 0</code> on stable Ar/NaCl/LiCl lattices or mismatches Born-Huang acoustic sound velocity above <code>1e-13</code>.</li>
+              <li><strong>3. Stoichiometry Breach or Sub-Optimal Route:</strong> <code>v9</code> emits an atom-imbalanced step or fails to strictly dominate Greedy BFS on yield and reagent cost across all 3 targets.</li>
+              <li><strong>4. Frozen Oracle Tamper:</strong> Any of the 7 <code>NorthStar-Mat</code> SHA-256 manifests fails cryptographic digest or Master Merkle verification.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Domain 6 · Subtrend M.3 · The Lab-to-Factory Synthesis Wall (NorthStar-Mat v7.0.0)</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

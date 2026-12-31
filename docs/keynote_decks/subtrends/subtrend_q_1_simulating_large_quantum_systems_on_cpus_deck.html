@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend Q.1 Keynote — Simulating Large Quantum Systems on Everyday CPUs</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 20px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.5px; color: var(--muted); max-width: 890px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 24px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 16px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 16px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 16px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 6px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 12.1px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 9px 11px; font-size: 10.6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 8px 11px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 12px 16px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 13px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(42, 29, 23, 0.07); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(255, 255, 255, 0.14); color: #FFFDF8; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend Q.1 Keynote</span>
+        <span class="brand-title">Simulating Large Quantum Systems on Everyday CPUs</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Classical CPU simulation is the calibration ruler of the entire quantum industry">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 7 · Subtrend Q.1 · NorthStar-Quantum v4.0.0</span>
+            <h1 class="serif" style="margin-top:12px;">
+              One Qubit Doubles Memory.<br />
+              <span class="accent">Three CPU Engines Break the 30-Qubit Wall.</span>
+            </h1>
+            <p class="lead">
+              Before trusting a multi-million-dollar quantum processor, engineers must check its circuits on classical CPUs. While a dense statevector hits 16 PiB at 50 qubits, matching mathematical representation to circuit structure unlocks <strong>12.01x</strong> AVX2 statevectors at 20 qubits, <strong>9.15 ms</strong> MPS tensor networks at 50 qubits, and <strong>74.68 ms</strong> bit-packed stabilizers at 1,024 qubits on a single 4-core CPU.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-pass">20q AVX2+OMP: 12.01x (1.11e-17 Err)</span>
+              <span class="tag tag-pass">50q MPS Brick-Wall: 9.146 ms</span>
+              <span class="tag tag-pass">1,024q CHP Stabilizer: 74.68 ms</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Three specialized CPU simulation engines routing around the 2^n memory cliff">
+              <rect x="16" y="14" width="398" height="56" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="215" y="34" text-anchor="middle" font-size="10.8" font-weight="700" fill="#9B2C2C">THE BRUTAL 2^n STATEVECTOR MEMORY CLIFF</text>
+              <text x="215" y="53" text-anchor="middle" font-size="10" fill="#241914">20q = 16 MiB &#8594; 30q = 16 GiB &#8594; 40q = 16 TiB &#8594; 50q = 16 PiB</text>
+
+              <path d="M 215 72 V 92" stroke="#241914" stroke-width="2" />
+
+              <rect x="16" y="94" width="398" height="58" rx="9" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+              <text x="30" y="116" font-size="10.4" font-weight="700" fill="#E9B88A">ENGINE 1 · SoA AVX2/FMA + OpenMP STATEVECTOR (1&#8211;24+ QUBITS)</text>
+              <text x="30" y="135" font-size="10.1" fill="#FCF8F0">Exact arbitrary non-Clifford &amp; deep circuits · 12.01x at 20q (928.21 ms)</text>
+
+              <rect x="16" y="162" width="398" height="58" rx="9" fill="#2A1D17" stroke="#3B5566" stroke-width="2" />
+              <text x="30" y="184" font-size="10.4" font-weight="700" fill="#B8D4E3">ENGINE 2 · CANONICAL SVD MPS TENSOR NETWORK (50+ QUBITS)</text>
+              <text x="30" y="203" font-size="10.1" fill="#FCF8F0">Compresses local entanglement via bond dim chi · 50q GHZ in 0.062 ms</text>
+
+              <rect x="16" y="230" width="398" height="56" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="30" y="251" font-size="10.4" font-weight="700" fill="#2E6B4E">ENGINE 3 · BIT-PACKED CHP CLIFFORD STABILIZER (1,024+ QUBITS)</text>
+              <text x="30" y="269" font-size="10.1" fill="#241914">uint64_t Pauli tableau (~525 KiB) · 1,024q random Clifford in 74.68 ms</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend Q.1 Deep Dive · Quantum Simulation, QEC &amp; Honest Baselines</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Why 2025-2026 hardware manipulates 50-1,000+ qubits while naive simulators die at 30 qubits">
+        <div>
+          <div class="kicker">Exact Engineering Problem &amp; 2026 Industry Context</div>
+          <h2 class="serif">Experiments Run 50 to 1,000+ Qubits—Yet Dense Statevectors Stall Near 30 Qubits</h2>
+          <p class="lead">
+            Quantum simulation predicts what <i>K</i>n<i>K</i> qubits will output after a sequence of control gates. Because each qubit holds a weighted complex blend of <code>0</code> and <code>1</code>, tracking every <code>0/1</code> pattern naively costs <i>K</i>16 \times 24<sup><i>n</i></sup> bytes in double precision.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 235" role="img" aria-label="Log-scale memory cliff from 14 qubits in CPU L2 cache to 50 qubits at 16 PiB">
+              <text x="16" y="22" font-size="10.5" font-weight="700" fill="#2A1D17">FP64 DENSE STATEVECTOR MEMORY FOOTPRINT (16 &#215; 2^n BYTES)</text>
+              <line x1="88" y1="36" x2="88" y2="205" stroke="#6B594B" stroke-width="1.5" />
+
+              <text x="80" y="54" text-anchor="end" font-size="10.5" font-weight="700" fill="#241914">14 qubits</text>
+              <rect x="94" y="41" width="38" height="18" rx="4" fill="#2E6B4E" />
+              <text x="140" y="54" font-size="10.2" fill="#2E6B4E" font-weight="700">256 KiB (Fits inside L2 CPU cache)</text>
+
+              <text x="80" y="88" text-anchor="end" font-size="10.5" font-weight="700" fill="#241914">20 qubits</text>
+              <rect x="94" y="75" width="95" height="18" rx="4" fill="#2E6B4E" />
+              <text x="197" y="88" font-size="10.2" fill="#241914" font-weight="700">16 MiB (Laptop L3 / main DRAM)</text>
+
+              <text x="80" y="122" text-anchor="end" font-size="10.5" font-weight="700" fill="#241914">30 qubits</text>
+              <rect x="94" y="109" width="175" height="18" rx="4" fill="#A85728" />
+              <text x="277" y="122" font-size="10.2" fill="#A85728" font-weight="700">16 GiB (Workstation ceiling)</text>
+
+              <text x="80" y="156" text-anchor="end" font-size="10.5" font-weight="700" fill="#241914">40 qubits</text>
+              <rect x="94" y="143" width="255" height="18" rx="4" fill="#9B2C2C" />
+              <text x="356" y="156" font-size="10.2" fill="#9B2C2C" font-weight="700">16 TiB (HPC cluster)</text>
+
+              <text x="80" y="190" text-anchor="end" font-size="10.5" font-weight="700" fill="#9B2C2C">50 qubits</text>
+              <rect x="94" y="177" width="345" height="18" rx="4" fill="#9B2C2C" />
+              <text x="104" y="190" font-size="10" font-weight="700" fill="#FCF8F0">16 PiB &#8211; National Supercomputer RAM Limit</text>
+
+              <text x="94" y="222" font-size="9.8" fill="#6B594B">Meanwhile: 2025&#8211;2026 QEC &amp; neutral-atom experiments operate 48&#8211;96 logical and 105&#8211;1,000+ physical qubits.</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <h3>Why Single-Trick Simulators Fail</h3>
+              <p style="margin:0; font-size:13px; color:var(--muted);">
+                A simulator that only stores dense <i>K</i>24<sup><i>n</i></sup> statevectors cannot audit 145-qubit surface-code patches, test 50-qubit spin chains, or separate true quantum interference from hardware decoherence.
+              </p>
+            </div>
+            <div class="card-dark">
+              <h3>The Practical CPU Mandate</h3>
+              <ul class="clean" style="color:#E6DAC8;">
+                <li><strong>Verify before buying:</strong> Test circuits and compilers locally at zero cloud QPU cost.</li>
+                <li><strong>Design decoders:</strong> Simulate millions of 1,000-qubit parity rounds per hour.</li>
+                <li><strong>Hold claims honest:</strong> Enforce a fast classical baseline against every noisy QPU claim.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Silicon Disclosure: <code>measured_on_silicon: true</code> · <code>gpu_measured: false</code></span>
+          <span>Slide 2 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2: Memory &amp; SIMD" data-sub="The 2^n exponential cliff and DRAM bandwidth starvation on scalar AoS loops">
+        <div>
+          <div class="kicker">Why It Is Hard · Hardware &amp; Memory Physics (Walls 1 &amp; 2)</div>
+          <h2 class="serif">Wall 1 Is Exponential RAM; Wall 2 Is 75%–90% CPU Stall on Interleaved Memory</h2>
+          <p class="lead">
+            Even when a 20-qubit statevector fits in 16 MiB of RAM, naive scalar loops waste most clock cycles waiting on cache lines and shuffling interleaved real/imaginary numbers.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white" style="border-top:4px solid var(--crimson);">
+            <span class="tag tag-alert">Wall 1 · boundary_constraint</span>
+            <h3 style="margin-top:8px;">The Exponential Memory Doubling Cliff</h3>
+            <ul class="clean">
+              <li>Adding <strong>1 qubit</strong> doubles the complex statevector length <i>K</i>24<sup><i>n</i></sup> and doubles the butterfly pairs touched by every gate.</li>
+              <li>Jumping from <code>14q</code> (<code>16,384</code> amplitudes, 256 KiB) to <code>20q</code> (<code>1,048,576</code> amplitudes, 16 MiB) multiplies memory and compute by <strong>64x</strong>.</li>
+              <li>Jumping from <code>20q</code> to <code>50q</code> multiplies storage by <i>K</i>2^{30} \approx 1.07 \times 110<sup>9</sup>—no compiler flag fits <i>K</i>22<sup>50</sup> dense amplitudes into workstation DRAM.</li>
+            </ul>
+          </div>
+
+          <div class="card-white" style="border-top:4px solid var(--caramel);">
+            <span class="tag">Wall 2 · waiting_or_movement</span>
+            <h3 style="margin-top:8px;">Memory-Bandwidth Starvation (0.19 FLOP/Byte)</h3>
+            <ul class="clean">
+              <li>A single-qubit butterfly update executes only <strong>12 FLOPs</strong> per 64 bytes read and written—starving arithmetic units on DRAM traffic.</li>
+              <li>Standard <code>std::complex&lt;double&gt;</code> (<code>AoS</code>) interleaves <code>[re0, im0, re1, im1]</code>, forcing costly SIMD lane permutations on every complex multiply.</li>
+              <li><strong>Fix:</strong> Split 32-byte-aligned <strong>Structure-of-Arrays (SoA)</strong> <code>re[]</code> and <code>im[]</code> planes for 4-wide AVX2 FMA lanes.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="draft-grid" style="padding:10px 14px;">
+          <svg viewBox="0 0 820 118" role="img" aria-label="AoS interleaved complex memory layout versus aligned SoA 4-wide AVX2 FMA layout">
+            <rect x="12" y="12" width="382" height="94" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.5" />
+            <text x="24" y="31" font-size="10.5" font-weight="700" fill="#9B2C2C">NAIVE AoS (std::complex&lt;double&gt;) &#8594; SHUFFLE STALLS</text>
+            <rect x="24" y="42" width="82" height="26" rx="4" fill="#FFFDF8" stroke="#9B2C2C" /><text x="65" y="59" text-anchor="middle" font-size="10" fill="#241914">re[0] | im[0]</text>
+            <rect x="112" y="42" width="82" height="26" rx="4" fill="#FFFDF8" stroke="#9B2C2C" /><text x="153" y="59" text-anchor="middle" font-size="10" fill="#241914">re[1] | im[1]</text>
+            <rect x="200" y="42" width="82" height="26" rx="4" fill="#FFFDF8" stroke="#9B2C2C" /><text x="241" y="59" text-anchor="middle" font-size="10" fill="#241914">re[2] | im[2]</text>
+            <rect x="288" y="42" width="82" height="26" rx="4" fill="#FFFDF8" stroke="#9B2C2C" /><text x="329" y="59" text-anchor="middle" font-size="10" fill="#241914">re[3] | im[3]</text>
+            <text x="24" y="90" font-size="9.8" fill="#6B594B">20q scalar runtime: 11,147.71 ms (75%&#8211;90% stalled on memory &amp; scalar ops)</text>
+
+            <path d="M 402 59 H 424" stroke="#241914" stroke-width="2" />
+
+            <rect x="430" y="12" width="378" height="94" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.5" />
+            <text x="442" y="31" font-size="10.5" font-weight="700" fill="#2E6B4E">ALIGNED SoA + 4-WIDE AVX2 FMA (_mm256_fmadd_pd) &#8594; 12.01x</text>
+            <rect x="442" y="40" width="352" height="20" rx="4" fill="#2A1D17" /><text x="618" y="54" text-anchor="middle" font-size="9.8" font-weight="700" fill="#E9B88A">YMM Real Plane: [ re[i], re[i+1], re[i+2], re[i+3] ] (256-bit)</text>
+            <rect x="442" y="64" width="352" height="20" rx="4" fill="#3B5566" /><text x="618" y="78" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FCF8F0">YMM Imag Plane: [ im[i], im[i+1], im[i+2], im[i+3] ] (256-bit)</text>
+            <text x="442" y="99" font-size="9.8" fill="#2E6B4E" font-weight="700">20q AVX2+OMP runtime: 928.21 ms (12.01x faster, max err 1.11e-17)</text>
+          </svg>
+        </div>
+
+        <div class="footer-bar">
+          <span>Structure-of-Arrays vectorization saturates all 4 AVX2/FMA cores cleanly</span>
+          <span>Slide 3 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4: Entanglement &amp; T" data-sub="Why bond dimension chi explodes under deep scrambling and T-gates break stabilizer tables">
+        <div>
+          <div class="kicker">Why It Is Hard · Algebraic &amp; Information Boundaries (Walls 3 &amp; 4)</div>
+          <h2 class="serif">Compression Works Only Inside Strict Entanglement or Clifford Symmetry Boundaries</h2>
+          <p class="lead">
+            Tensor networks and stabilizer tables bypass <i>K</i>24<sup><i>n</i></sup> memory by exploiting structure—and hit steep mathematical cliffs the instant a circuit violates that structure.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white" style="border-left:4px solid var(--slate);">
+              <span class="tag">Wall 3 · information · Entanglement Tax</span>
+              <h3 style="margin-top:6px;">MPS Bond Dimension &chi; vs. Scrambling</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                An MPS splits <i>K</i>24<sup><i>n</i></sup> amplitudes into <i>K</i>n<i>K</i> small site tensors linked by wire width &chi;, costing <i>K</i>O<i>O</i>(<i>n</i>&chi;<sup>2</sup>) memory and <i>K</i>O<i>O</i>(&chi;<sup>3</sup>) per SVD gate. For 1D spin chains, GHZ states (&chi;=2), and shallow brick-wall layers (&chi;=8), 50 qubits finish in milliseconds. Under deep all-to-all gates, &chi; &sim; 2<sup><i>n</i>/2</sup> explodes back into the memory wall.
+              </p>
+            </div>
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <span class="tag tag-alert">Wall 4 · boundary_constraint · Stabilizer Cliff</span>
+              <h3 style="margin-top:6px;">Gottesman–Knill Non-Clifford T-Gate Boundary</h3>
+              <p style="margin:0; font-size:12.8px; color:#3E2F26;">
+                Clifford gates (<code>H</code>, <code>S</code>, <code>CNOT</code>) map single Pauli strings to single Pauli strings, letting a binary CHP tableau track 1,024+ qubits in <i>K</i>O<i>O</i>(<i>n</i><sup>2</sup>) memory. Every non-Clifford <strong>T-gate</strong> (<i>K</i>445&deg; phase rotation) branches the stabilizer state, driving <i>K</i>O(2^{\alpha t})<i>K</i> exponential runtime in T-count <i>K</i>t<i>K</i>.
+              </p>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 250" role="img" aria-label="2D regime map of entanglement versus non-Clifford T-gate density">
+              <text x="215" y="20" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2A1D17">CLASSICAL SIMULABILITY MAP (ENTANGLEMENT vs. T-GATES)</text>
+              <line x1="48" y1="212" x2="406" y2="212" stroke="#241914" stroke-width="1.8" />
+              <line x1="48" y1="212" x2="48" y2="34" stroke="#241914" stroke-width="1.8" />
+              <text x="228" y="236" text-anchor="middle" font-size="10" font-weight="700" fill="#6B594B">Non-Clifford T-Gate Count (t) &#8594;</text>
+              <text x="16" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#6B594B" transform="rotate(-90 16 125)">Entanglement (chi) &#8594;</text>
+
+              <rect x="54" y="40" width="110" height="166" rx="7" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.6" />
+              <text x="109" y="108" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2E6B4E">CHP STABILIZER</text>
+              <text x="109" y="124" text-anchor="middle" font-size="9.5" fill="#241914">1,024+ Qubits</text>
+              <text x="109" y="139" text-anchor="middle" font-size="9.2" fill="#6B594B">(t = 0, any chi)</text>
+
+              <rect x="170" y="142" width="230" height="64" rx="7" fill="#E4ECEF" stroke="#3B5566" stroke-width="1.6" />
+              <text x="285" y="169" text-anchor="middle" font-size="10.2" font-weight="700" fill="#3B5566">MPS TENSOR NETWORK (v5)</text>
+              <text x="285" y="186" text-anchor="middle" font-size="9.5" fill="#241914">50+ Qubits (low chi, arbitrary T / Rz)</text>
+
+              <rect x="170" y="96" width="96" height="40" rx="6" fill="#EFE0CE" stroke="#A85728" stroke-width="1.5" />
+              <text x="218" y="114" text-anchor="middle" font-size="9.4" font-weight="700" fill="#6B3918">AVX2 Dense (v1)</text>
+              <text x="218" y="127" text-anchor="middle" font-size="8.8" fill="#241914">Up to ~24&#8211;30q</text>
+
+              <rect x="272" y="40" width="128" height="96" rx="7" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="336" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#9B2C2C">HARD FRONTIER</text>
+              <text x="336" y="92" text-anchor="middle" font-size="9.2" fill="#241914">35&#8211;60+ Clean Qubits</text>
+              <text x="336" y="106" text-anchor="middle" font-size="9" fill="#6B594B">High chi &amp; High T</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Every simulator wins by picking the exact algebraic invariant the circuit preserves</span>
+          <span>Slide 4 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024-2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. 2024–2026 SOTA" data-sub="Stim, Pauli Propagation, Flatiron BP-Tensor Networks, cuQuantum &amp; Slurm 26.11">
+        <div>
+          <div class="kicker">2024–2026 State-of-the-Art Research Breakthroughs</div>
+          <h2 class="serif">Classical Simulators Repeatedly Caught Up With 127-Qubit Noisy Hardware Claims</h2>
+          <p class="lead">
+            Between 2024 and 2026, observable backpropagation and belief-propagation tensor contraction proved that hardware noise damps high-weight correlations—making many 100+ qubit NISQ circuits classically tractable on workstations.
+          </p>
+        </div>
+
+        <div class="draft-grid" style="padding:12px 16px;">
+          <svg viewBox="0 0 820 120" role="img" aria-label="2024 to 2026 timeline of classical quantum simulation breakthroughs">
+            <line x1="30" y1="60" x2="790" y2="60" stroke="#A85728" stroke-width="3" />
+            <circle cx="95" cy="60" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="95" y="26" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2A1D17">Stim (Google)</text>
+            <text x="95" y="41" text-anchor="middle" font-size="9.2" fill="#6B594B">SIMD Pauli frames</text>
+            <text x="95" y="84" text-anchor="middle" font-size="9.2" fill="#2E6B4E" font-weight="700">10^6+ QEC rounds/s</text>
+
+            <circle cx="265" cy="60" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="265" y="26" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2A1D17">Flatiron BP-TN (2024)</text>
+            <text x="265" y="41" text-anchor="middle" font-size="9.2" fill="#6B594B">Tindall et al. CCQ</text>
+            <text x="265" y="84" text-anchor="middle" font-size="9.2" fill="#9B2C2C" font-weight="700">Matched 127q IBM on 1 PC</text>
+
+            <circle cx="445" cy="60" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="445" y="26" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2A1D17">Pauli Propagation (2025)</text>
+            <text x="445" y="41" text-anchor="middle" font-size="9.2" fill="#6B594B">Begusic et al. / Berkeley</text>
+            <text x="445" y="84" text-anchor="middle" font-size="9.2" fill="#2E6B4E" font-weight="700">Heisenberg pruning &gt; NISQ</text>
+
+            <circle cx="615" cy="60" r="8" fill="#2A1D17" stroke="#A85728" stroke-width="2.5" />
+            <text x="615" y="26" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2A1D17">cuQuantum / Lightning</text>
+            <text x="615" y="41" text-anchor="middle" font-size="9.2" fill="#6B594B">2024&#8211;2026 HPC engines</text>
+            <text x="615" y="84" text-anchor="middle" font-size="9.2" fill="#3B5566" font-weight="700">36&#8211;40+ q multi-node</text>
+
+            <circle cx="750" cy="60" r="8" fill="#2E6B4E" stroke="#2A1D17" stroke-width="2.5" />
+            <text x="750" y="26" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2E6B4E">Slurm 26.11 (2026)</text>
+            <text x="750" y="41" text-anchor="middle" font-size="9.2" fill="#6B594B">Native HPC co-scheduler</text>
+            <text x="750" y="84" text-anchor="middle" font-size="9.2" fill="#241914" font-weight="700">Unified QPU + CPU jobs</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h3>Stim Pauli-Frame Engine</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Gidney (Google Quantum AI, 2021–2026): 256-bit SIMD bit-packed stabilizer and Pauli-frame tracking; industry benchmark for surface-code QEC, strictly bounded to Clifford + Pauli noise.</p>
+          </div>
+          <div class="card">
+            <h3>Sparse Pauli &amp; BP-TN</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Begusic et al. (2024–2025) &amp; Tindall et al. (Flatiron, 2024–2025): backward Heisenberg Pauli pruning and belief-propagation message passing matched 127-qubit heavy-hex utility runs on desktop CPUs.</p>
+          </div>
+          <div class="card">
+            <h3>Slurm 26.11 Hybrid HPC</h3>
+            <p style="margin:0; font-size:12.5px; color:#3E2F26;">Supercomputing centers now co-schedule classical CPU/GPU simulators (<code>Qiskit Aer</code>, <code>PennyLane Lightning</code>, <code>cuQuantum</code>) alongside physical QPUs in a single workflow.</p>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Classical simulation is a moving goalpost that sharpens every year</span>
+          <span>Slide 5 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Side-by-side comparison of Statevector, CHP Stabilizer, MPS, Pauli Propagation &amp; 2D Tensor Networks">
+        <div>
+          <div class="kicker">Classical Simulation Paradigms Compared</div>
+          <h2 class="serif">No Single Simulator Rules All Circuits—Architecture Must Dispatch by Invariant</h2>
+          <p class="lead">
+            Choosing the wrong classical representation costs ten orders of magnitude in RAM or wall-clock time. Each method trades generality for exponential compression along one structural axis.
+          </p>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Simulation Engine</th>
+              <th>Memory Scaling</th>
+              <th>Non-Clifford (<code>T</code> / <code>Rz</code>)?</th>
+              <th>High Entanglement?</th>
+              <th>Practical CPU Scale</th>
+              <th>Exact Failure Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SoA AVX2 Statevector</strong><br />(<code>NorthStar v1</code>, <code>Aer</code>)</td>
+              <td class="mono"><i>K</i>O<i>O</i>(2<sup><i>n</i></sup>)<br />(16 MiB @ 20q)</td>
+              <td><span class="tag tag-pass">Exact All Gates</span></td>
+              <td><span class="tag tag-pass">Exact Volume-Law</span></td>
+              <td><strong>1–28 qubits</strong> on 1 CPU; 36–40q HPC</td>
+              <td>Hard DRAM capacity wall (<i>K</i>16 \times 24<sup><i>n</i></sup> bytes) above ~30 qubits.</td>
+            </tr>
+            <tr>
+              <td><strong>Bit-Packed CHP Stabilizer</strong><br />(<code>NorthStar v2</code>, <code>Stim</code>)</td>
+              <td class="mono"><i>K</i>O<i>O</i>(<i>n</i><sup>2</sup>)<br />(~525 KiB @ 1,024q)</td>
+              <td><span class="tag tag-alert">Clifford Only</span></td>
+              <td><span class="tag tag-pass">Maximal Stabilizer</span></td>
+              <td><strong>64–10,000+ qubits</strong> in milliseconds</td>
+              <td>Branches as <i>K</i>O(2^{\alpha t})<i>K</i> the moment non-Clifford <code>T</code> gates enter.</td>
+            </tr>
+            <tr>
+              <td><strong>Canonical SVD MPS</strong><br />(<code>NorthStar v5</code>, <code>ITensor</code>)</td>
+              <td class="mono"><i>K</i>O<i>O</i>(<i>n d</i> &chi;<sup>2</sup>)<br />(&lt;1 MiB @ 50q, &chi;=16)</td>
+              <td><span class="tag tag-pass">Exact Continuous</span></td>
+              <td><span class="tag">Area-Law (&chi; small)</span></td>
+              <td><strong>30–200+ qubits</strong> (1D / shallow)</td>
+              <td><i>K</i>O<i>O</i>(&chi;<sup>3</sup>) SVD explodes when deep 2D/random gates drive &chi; &sim; 2<sup><i>n</i>/2</sup>.</td>
+            </tr>
+            <tr>
+              <td><strong>Sparse Pauli Propagation</strong><br />(Begusic et al. 2025)</td>
+              <td class="mono"><i>K</i>O<i>O</i>(<i>K</i>&middot;<i>n</i>)<br />(<i>K</i>K<i>K</i> active strings)</td>
+              <td><span class="tag">Splits per Rotation</span></td>
+              <td><span class="tag">Noise-Damped Local</span></td>
+              <td><strong>50–127+ noisy qubits</strong> (local obs.)</td>
+              <td>Loses rigor on deep, clean (fault-tolerant) coherent interference.</td>
+            </tr>
+            <tr>
+              <td><strong>BP + 2D Tensor Contraction</strong><br />(Flatiron CCQ / <code>cuTensorNet</code>)</td>
+              <td class="mono"><i>K</i>O(\text{treewidth})<i>K</i></td>
+              <td><span class="tag tag-pass">Arbitrary Gates</span></td>
+              <td><span class="tag">Bounded Treewidth</span></td>
+              <td><strong>50–127+ qubits</strong> (heavy-hex / shallow)</td>
+              <td>Exponential contraction width on dense high-depth 2D/3D circuits.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Engineering Rule of Thumb:</strong> Use <strong>AVX2 Statevector</strong> as the exact FP64 truth oracle up to ~20–24 qubits, cross-check <strong>MPS</strong> and <strong>CHP Stabilizer</strong> against it at 12 qubits, and unlock 50-to-1,024-qubit verification on standard laptop/server CPUs.
+        </div>
+
+        <div class="footer-bar">
+          <span>Multi-engine dispatch covers 95%+ of practical verification &amp; QEC design workloads</span>
+          <span>Slide 6 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS — WHAT THEY SHIP & WHERE THEY HIT WALLS -->
+      <article class="slide" data-title="7. Players &amp; Teardown" data-sub="Google, SandboxAQ, Q-CTRL, Riverlane, Quantinuum, QuEra, Xanadu, PsiQuantum &amp; IQM">
+        <div>
+          <div class="kicker">2025–2026 Industry &amp; Startup Teardown</div>
+          <h2 class="serif">Every Leading Quantum Vendor Runs Massive Classical CPU/HPC Simulation Under the Hood</h2>
+          <p class="lead">
+            From \<i>K</i>5.75B classical physics platforms to fault-tolerant hardware builders, classical simulation is the workhorse used to compile gates, train decoders, and deliver revenue today.
+          </p>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Organization</th>
+              <th>What They Ship in Simulation &amp; Hybrid HPC</th>
+              <th>Verified 2025–2026 Signal</th>
+              <th>Where They Hit Classical Simulation Walls</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Google Quantum AI</strong></td>
+              <td><code>Stim</code> SIMD stabilizer simulator + <code>Willow</code> 105q QPU</td>
+              <td>Below-threshold Willow QEC; millions of simulated rounds/s</td>
+              <td>Non-Clifford magic-state &amp; correlated analog crosstalk require expensive hybrid models.</td>
+            </tr>
+            <tr>
+              <td><strong>SandboxAQ</strong></td>
+              <td>GPU/CPU tensor-network &amp; DFT physics solvers (<code>AQChemSim</code>)</td>
+              <td><strong>\<i>K</i>5.75B valuation</strong> selling classical physics &amp; PQC today</td>
+              <td>Strongly correlated transition-metal clusters (FeMoco) hit exponential &chi; walls.</td>
+            </tr>
+            <tr>
+              <td><strong>Q-CTRL</strong></td>
+              <td><code>Fire Opal</code> classical pulse optimization &amp; error suppression</td>
+              <td><strong>\<i>K</i>290M Series C (2026 unicorn)</strong>; 100q QFT on IBM QPU</td>
+              <td>Open-system pulse optimization scales steeply on multi-qubit coupled blocks.</td>
+            </tr>
+            <tr>
+              <td><strong>Riverlane</strong></td>
+              <td><code>Deltaflow</code> QEC stack &amp; massive stabilizer decoder harnesses</td>
+              <td><em>Nature Electronics</em> (2025) + <strong>2026 QEC Roadmap</strong></td>
+              <td>Simulating <i>K</i>110<sup>&minus;12</sup> teraquop error floors demands trillions of Monte Carlo shots.</td>
+            </tr>
+            <tr>
+              <td><strong>Quantinuum &amp; QuEra</strong></td>
+              <td><code>TKET</code> + 48-logical-q <code>Helios</code>; <code>Bloqade</code> + 96-logical-q atoms</td>
+              <td>Quantinuum <strong>~\<i>K</i>1.63B IPO (Jun 2026)</strong>; QuEra <strong>\<i>K</i>1$12M DOE AI-QEC</strong></td>
+              <td>48–96 logical qubits with deep <code>T</code>-layers enter the 35–60q classical no-man's land.</td>
+            </tr>
+            <tr>
+              <td><strong>Xanadu / PsiQuantum / IQM</strong></td>
+              <td><code>PennyLane</code> differentiable sim; photonic &amp; HPC-integrated QPUs</td>
+              <td><strong>PsiQuantum (\<i>K</i>7B)</strong>, <strong>IQM (&gt;\<i>K</i>1B)</strong>, Slurm 26.11 integration</td>
+              <td>Multi-boson photonic &amp; 3D lattice verification bottlenecked by memory bandwidth.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer-bar">
+          <span>Verified 2025–2026 market &amp; technical signals across hardware and classical simulation leaders</span>
+          <span>Slide 7 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-QUANTUM v4.0.0 SOLVES IT (SVG #6) -->
+      <article class="slide" data-title="8. NorthStar Architecture" data-sub="Self-contained C++20 libnorthstar_quantum.so (ABI v4) + 4 SHA-256 frozen FP64 oracles">
+        <div>
+          <div class="kicker">How NorthStar-Quantum v4.0.0 Solves It</div>
+          <h2 class="serif">Three Vectorized C++20 Engines Under One C ABI &amp; Four Frozen SHA-256 Oracles</h2>
+          <p class="lead">
+            <code>NorthStar-Quantum v4.0.0</code> implements <code>v1</code> SoA AVX2 statevectors, <code>v2</code> 1,024-qubit CHP tableaux, and <code>v5</code> 50-qubit canonical MPS from scratch with zero external dependencies and strict no-self-grading verification.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 820 225" role="img" aria-label="NorthStar-Quantum v4.0.0 C++20 multi-engine CPU simulation and frozen oracle architecture">
+            <rect x="14" y="20" width="185" height="185" rx="10" fill="#2A1D17" stroke="#A85728" stroke-width="2" />
+            <text x="106" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="#E9B88A">CIRCUIT &amp; C ABI v4</text>
+            <text x="106" y="66" text-anchor="middle" font-size="9.6" fill="#FCF8F0">libnorthstar_quantum.so</text>
+            <rect x="28" y="80" width="157" height="30" rx="5" fill="#443127" /><text x="106" y="99" text-anchor="middle" font-size="9.3" fill="#FCF8F0">Python 3.12 ctypes Runtime</text>
+            <rect x="28" y="118" width="157" height="30" rx="5" fill="#443127" /><text x="106" y="137" text-anchor="middle" font-size="9.3" fill="#FCF8F0">Structural Circuit Router</text>
+            <rect x="28" y="156" width="157" height="34" rx="5" fill="#A85728" /><text x="106" y="177" text-anchor="middle" font-size="9.3" font-weight="700" fill="#FCF8F0">-Wall -Wextra -Werror Clean</text>
+
+            <path d="M 201 62 H 235" stroke="#241914" stroke-width="2" />
+            <path d="M 201 112 H 235" stroke="#241914" stroke-width="2" />
+            <path d="M 201 164 H 235" stroke="#241914" stroke-width="2" />
+
+            <rect x="238" y="16" width="330" height="58" rx="9" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="252" y="36" font-size="10.3" font-weight="700" fill="#A85728">v1 · SoA AVX2/FMA + OpenMP Statevector</text>
+            <text x="252" y="53" font-size="9.5" fill="#241914">32B-aligned re[]/im[] · 4-wide _mm256_fmadd_pd · 14q&#8211;20q+</text>
+            <text x="252" y="67" font-size="9.1" fill="#6B594B">ns_quantum_ghz_statevec · 12.01x speedup @ 20q</text>
+
+            <rect x="238" y="84" width="330" height="58" rx="9" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="252" y="104" font-size="10.3" font-weight="700" fill="#2E6B4E">v2 · 1,024-Qubit Bit-Packed CHP Stabilizer</text>
+            <text x="252" y="121" font-size="9.5" fill="#241914">(2n+1) Pauli tableau in uint64_t words · O(n) XOR sweeps</text>
+            <text x="252" y="135" font-size="9.1" fill="#6B594B">ns_quantum_stabilizer_1024 · 12/12 dense cross-checked</text>
+
+            <rect x="238" y="152" width="330" height="58" rx="9" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+            <text x="252" y="172" font-size="10.3" font-weight="700" fill="#3B5566">v5 · 50-Qubit Canonical SVD MPS Engine</text>
+            <text x="252" y="189" font-size="9.5" fill="#241914">Mixed-canonical rank-3 tensors · SVD bond cap chi_max</text>
+            <text x="252" y="203" font-size="9.1" fill="#6B594B">ns_quantum_mps_ghz_50q · 2.93e-16 12q dense match</text>
+
+            <path d="M 570 112 H 604" stroke="#2E6B4E" stroke-width="2.2" />
+
+            <rect x="606" y="20" width="200" height="185" rx="10" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+            <text x="706" y="44" text-anchor="middle" font-size="10.3" font-weight="700" fill="#2E6B4E">4 FROZEN FP64 ORACLES</text>
+            <text x="706" y="62" text-anchor="middle" font-size="9.3" fill="#241914">ORACLE*.sha256 (Leaves 23&#8211;26)</text>
+            <rect x="620" y="74" width="172" height="26" rx="5" fill="#FFFDF8" stroke="#2E6B4E" /><text x="706" y="91" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2E6B4E">72 / 72 Oracle Assertions PASS</text>
+            <rect x="620" y="108" width="172" height="26" rx="5" fill="#FFFDF8" stroke="#2E6B4E" /><text x="706" y="125" text-anchor="middle" font-size="9.2" fill="#241914">ASan + UBSan Zero Errors</text>
+            <rect x="620" y="142" width="172" height="48" rx="5" fill="#2A1D17" /><text x="706" y="162" text-anchor="middle" font-size="9.1" font-weight="700" fill="#E9B88A">RFC-6962 Master Merkle</text><text x="706" y="178" text-anchor="middle" font-size="8.8" fill="#FCF8F0">No Self-Grading Contract</text>
+          </svg>
+        </div>
+
+        <div class="footer-bar">
+          <span>SHA-256 Library Digest: <code>e16172474c0908365ba592dea339c6944b1d3482fab80ddd401c426ef405d8bc</code></span>
+          <span>Slide 8 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #7) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="12.01x 20q AVX2 speedup, 74.68 ms 1,024q CHP, and 0.062-9.15 ms 50q MPS on 4-core CPU">
+        <div>
+          <div class="kicker">Measured Silicon Telemetry · 4-Core x86_64 AVX2/FMA (<code>gpu_measured: false</code>)</div>
+          <h2 class="serif">Exact Sub-Second 20q Statevectors, 74.68 ms 1,024q Stabilizers &amp; 9.15 ms 50q MPS</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card-dark">
+            <div class="kpi" style="color:#E9B88A;">12.01x</div>
+            <div class="kpi-label" style="color:#D7C8B5;">20q AVX2+OMP speedup (<code>11.15s &rarr; 928.21 ms</code>, err <code>1.11e-17</code>)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi pass">74.68 ms</div>
+            <div class="kpi-label">1,024-qubit random Clifford CHP (<code>45.70 ms</code> GHZ, parity PASS)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi accent">9.146 ms</div>
+            <div class="kpi-label">50-qubit 6-layer non-Clifford MPS (&chi;=8; <code>0.062 ms</code> 50q GHZ)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi">2.93e-16</div>
+            <div class="kpi-label">12q MPS vs. exact 4,096-amp dense statevector error</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Engine / Benchmark</th>
+                <th>Qubits</th>
+                <th>Scalar <code>v0</code></th>
+                <th>Vector / Fast</th>
+                <th>Oracle / Error</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Statevector</strong> (1,570g)</td>
+                <td class="mono">14q</td>
+                <td class="mono">145.72 ms</td>
+                <td class="mono"><strong>28.24 ms (5.16x)</strong></td>
+                <td class="mono">PASS (6.80e-17)</td>
+              </tr>
+              <tr>
+                <td><strong>Statevector</strong> (1,690g)</td>
+                <td class="mono">18q</td>
+                <td class="mono">2,545.13 ms</td>
+                <td class="mono"><strong>273.77 ms (9.30x)</strong></td>
+                <td class="mono">PASS (1.91e-17)</td>
+              </tr>
+              <tr>
+                <td><strong>Statevector</strong> (1,750g)</td>
+                <td class="mono">20q</td>
+                <td class="mono">11,147.71 ms</td>
+                <td class="mono"><strong>928.21 ms (12.01x)</strong></td>
+                <td class="mono">PASS (1.11e-17)</td>
+              </tr>
+              <tr>
+                <td><strong>CHP Stabilizer</strong> (d=10)</td>
+                <td class="mono">256q / 1,024q</td>
+                <td class="mono">— (RAM cliff)</td>
+                <td class="mono"><strong>4.83 / 74.68 ms</strong></td>
+                <td class="mono">PASS (12/12 xchk)</td>
+              </tr>
+              <tr>
+                <td><strong>SVD MPS</strong> (GHZ / Brick)</td>
+                <td class="mono">50q (&chi;=2,8)</td>
+                <td class="mono">— (16 PiB)</td>
+                <td class="mono"><strong>0.062 / 9.15 ms</strong></td>
+                <td class="mono">PASS (1.11e-15)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid" style="padding:12px;">
+            <svg viewBox="0 0 380 185" role="img" aria-label="Measured AVX2 plus OpenMP statevector speedup climbing from 5.16x at 14q to 12.01x at 20q">
+              <text x="12" y="18" font-size="10.2" font-weight="700" fill="#2A1D17">MEASURED 4-CORE AVX2+OMP SPEEDUP OVER SCALAR C++20</text>
+              <text x="12" y="54" font-size="10" font-weight="700" fill="#241914">14q (256 KiB)</text>
+              <rect x="98" y="40" width="110" height="20" rx="4" fill="#3B5566" />
+              <text x="216" y="54" font-size="10.2" font-weight="700" fill="#3B5566">5.16x (28.24 ms)</text>
+
+              <text x="12" y="96" font-size="10" font-weight="700" fill="#241914">18q (4.0 MiB)</text>
+              <rect x="98" y="82" width="198" height="20" rx="4" fill="#A85728" />
+              <text x="302" y="96" font-size="10.2" font-weight="700" fill="#A85728">9.30x (273.8 ms)</text>
+
+              <text x="12" y="138" font-size="10" font-weight="700" fill="#241914">20q (16 MiB)</text>
+              <rect x="98" y="124" width="256" height="20" rx="4" fill="#2E6B4E" />
+              <text x="108" y="138" font-size="9.8" font-weight="700" fill="#FCF8F0">12.01x Speedup (11,147 ms &#8594; 928 ms)</text>
+
+              <text x="12" y="172" font-size="9.4" fill="#6B594B">4 FP64 lanes &#215; 4 OpenMP cores + SoA cache locality = 12.01x on real silicon.</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Every benchmark above is pinned in <code>results/quantum_v1_results.json</code> &amp; <code>quantum_v2_results.json</code></span>
+          <span>Slide 9 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES (SVG #8) -->
+      <article class="slide" data-title="10. Open Frontiers &amp; Honesty" data-sub="The 35-60q mid-entanglement gap, certified noisy truncation &amp; CPU-only disclosure">
+        <div>
+          <div class="kicker">Open 2026–2030 Challenges &amp; Explicit Honesty Boundaries</div>
+          <h2 class="serif">Where Classical Simulators Still Hit Walls—and What We Do Not Extrapolate</h2>
+          <p class="lead">
+            Scientific credibility requires drawing a hard line between regimes our 4-core CPU engines solve in milliseconds and regimes where exponential physics genuinely wins.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="card-white" style="border-left:4px solid var(--crimson);">
+              <h3>1. The 35–60 Qubit Mid-Entanglement No-Man's Land</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">Circuits with 35–60 clean qubits, moderate 2D depth, and 40+ <code>T</code>-gates exceed single-node DRAM, overflow small-&chi; MPS, and exponentialize CHP stabilizer rank.</p>
+            </div>
+            <div class="card-white" style="border-left:4px solid var(--caramel);">
+              <h3>2. Certified Error Bounds on Noisy Truncation</h3>
+              <p style="margin:0; font-size:12.6px; color:#3E2F26;">Pauli-path and truncated-MPS methods compress noisy hardware easily, but distinguishing true decoherence damping from thrown-away quantum interference demands strict mathematical a-posteriori bounds.</p>
+            </div>
+            <div class="card-dark">
+              <h3>3. Explicit NorthStar Honesty Boundaries</h3>
+              <p style="margin:0; font-size:12.5px;"><code>gpu_measured: false</code>—all speedups are 4-core CPU AVX2+OMP vs. clean FP64 scalar C++20. We never extrapolate multi-GPU <code>cuQuantum</code> numbers or claim polynomial simulation of universal high-entanglement circuits.</p>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 410 240" role="img" aria-label="Three open frontiers and honesty guardrails for classical quantum simulation">
+              <rect x="16" y="16" width="378" height="62" rx="8" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="30" y="38" font-size="10.2" font-weight="700" fill="#9B2C2C">OPEN WALL A · 35&#8211;60q CLEAN LOGICAL VERIFICATION</text>
+              <text x="30" y="56" font-size="9.6" fill="#241914">Too wide for dense RAM (&gt;512 GiB), too tangled for low-chi MPS,</text>
+              <text x="30" y="69" font-size="9.6" fill="#241914">too many T-gates for pure Aaronson&#8211;Gottesman tableaux.</text>
+
+              <rect x="16" y="89" width="378" height="62" rx="8" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+              <text x="30" y="111" font-size="10.2" font-weight="700" fill="#6B3918">OPEN WALL B · CERTIFIED TRUNCATION CERTIFICATES</text>
+              <text x="30" y="129" font-size="9.6" fill="#241914">SVD discarded weight sum(sigma_i^2) tracks local MPS error, but</text>
+              <text x="30" y="142" font-size="9.6" fill="#241914">2D PEPS &amp; Pauli pruning still need tight global error certificates.</text>
+
+              <rect x="16" y="162" width="378" height="62" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="30" y="184" font-size="10.2" font-weight="700" fill="#2E6B4E">HONESTY GUARDRAIL · ZERO GPU EXTRAPOLATION</text>
+              <text x="30" y="202" font-size="9.6" fill="#241914">measured_on_silicon: true · gpu_measured: false · 4-core AVX2.</text>
+              <text x="30" y="215" font-size="9.6" fill="#241914">Every number reproducible offline against 4 SHA-256 oracles.</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <span>Clear boundaries protect engineering teams from over-promising and under-verifying</span>
+          <span>Slide 10 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #9) -->
+      <article class="slide" data-title="11. Everyday Picture" data-sub="Three maps for a 50-mile beach: GPS per sand grain vs. rake stripes vs. local postcards">
+        <div>
+          <div class="kicker">Everyday Physical Picture &amp; Aha Insight</div>
+          <h2 class="serif">Three Maps for a 50-Mile Beach: GPS Grains, Rake Stripes &amp; Overlapping Postcards</h2>
+          <p class="lead">
+            Why can the exact same 4-core CPU choke at 30 qubits in one representation yet breeze past 1,024 qubits in another? Think of mapping every grain of sand along a 50-mile coastline.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 820 195" role="img" aria-label="Three beach mapping metaphors for Statevector, Clifford Stabilizer, and MPS Tensor Network">
+            <rect x="14" y="14" width="252" height="166" rx="10" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="140" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#A85728">1. DENSE STATEVECTOR (v1)</text>
+            <text x="140" y="55" text-anchor="middle" font-size="9.6" font-weight="700" fill="#241914">GPS Coordinate of Every Sand Grain</text>
+            <circle cx="58" cy="88" r="3" fill="#A85728" /><circle cx="74" cy="95" r="3" fill="#A85728" /><circle cx="92" cy="84" r="3" fill="#A85728" /><circle cx="112" cy="98" r="3" fill="#A85728" /><circle cx="132" cy="87" r="3" fill="#A85728" /><circle cx="152" cy="93" r="3" fill="#A85728" /><circle cx="172" cy="85" r="3" fill="#A85728" /><circle cx="192" cy="97" r="3" fill="#A85728" /><circle cx="212" cy="89" r="3" fill="#A85728" />
+            <text x="140" y="128" text-anchor="middle" font-size="9.5" fill="#3E2F26">100% exact even in a chaotic storm,</text>
+            <text x="140" y="143" text-anchor="middle" font-size="9.5" fill="#3E2F26">but runs out of notebook paper</text>
+            <text x="140" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">around step 20&#8211;30.</text>
+
+            <rect x="284" y="14" width="252" height="166" rx="10" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="410" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#2E6B4E">2. CLIFFORD STABILIZER (v2)</text>
+            <text x="410" y="55" text-anchor="middle" font-size="9.6" font-weight="700" fill="#241914">Storing Only the Rake Angle &amp; Spacing</text>
+            <line x1="312" y1="80" x2="508" y2="80" stroke="#2E6B4E" stroke-width="2" />
+            <line x1="312" y1="91" x2="508" y2="91" stroke="#2E6B4E" stroke-width="2" />
+            <line x1="312" y1="102" x2="508" y2="102" stroke="#2E6B4E" stroke-width="2" />
+            <text x="410" y="128" text-anchor="middle" font-size="9.5" fill="#3E2F26">When gates preserve neat symmetry</text>
+            <text x="410" y="143" text-anchor="middle" font-size="9.5" fill="#3E2F26">stripes, one index card maps</text>
+            <text x="410" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E6B4E">1,024 miles in 74.68 ms.</text>
+
+            <rect x="554" y="14" width="252" height="166" rx="10" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.8" />
+            <text x="680" y="38" text-anchor="middle" font-size="10.8" font-weight="700" fill="#3B5566">3. MPS TENSOR CHAIN (v5)</text>
+            <text x="680" y="55" text-anchor="middle" font-size="9.6" font-weight="700" fill="#241914">Chain of Overlapping Local Postcards</text>
+            <rect x="582" y="76" width="36" height="26" rx="4" fill="#E4ECEF" stroke="#3B5566" />
+            <line x1="618" y1="89" x2="636" y2="89" stroke="#3B5566" stroke-width="3" />
+            <rect x="636" y="76" width="36" height="26" rx="4" fill="#E4ECEF" stroke="#3B5566" />
+            <line x1="672" y1="89" x2="690" y2="89" stroke="#3B5566" stroke-width="3" />
+            <rect x="690" y="76" width="36" height="26" rx="4" fill="#E4ECEF" stroke="#3B5566" />
+            <line x1="726" y1="89" x2="744" y2="89" stroke="#3B5566" stroke-width="3" />
+            <rect x="744" y="76" width="36" height="26" rx="4" fill="#E4ECEF" stroke="#3B5566" />
+            <text x="680" y="128" text-anchor="middle" font-size="9.5" fill="#3E2F26">Exact &amp; 9 ms fast at 50 miles whenever</text>
+            <text x="680" y="143" text-anchor="middle" font-size="9.5" fill="#3E2F26">waves mix nearby sand—breaking only</text>
+            <text x="680" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3B5566">when hurricanes mix mile 1 &amp; mile 50.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>Aha Insight:</strong> Classical simulation is not a consolation prize while waiting for quantum hardware—it is the <strong>calibration ruler</strong> that keeps quantum hardware honest.
+        </div>
+
+        <div class="footer-bar">
+          <span>Match the representation to the physics: dense amplitudes, Pauli symmetries, or local tensor bonds</span>
+          <span>Slide 11 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Takeaways &amp; Disproof" data-sub="Mandatory CPU baseline policy and 4 deterministic offline falsification tests">
+        <div>
+          <div class="kicker">Executive Takeaways &amp; Offline Falsification Protocol</div>
+          <h2 class="serif">Enforce a Multi-Engine CPU Baseline Before Paying a Dollar for QPU Cloud Time</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-dark">
+            <h3>3 Executive Decisions for Technical Leaders</h3>
+            <ul class="clean">
+              <li><strong>1. Mandate a Classical-First Gate:</strong> Require every proposed quantum pilot to beat vectorized CPU statevectors (<code>v1</code>), MPS tensor networks (<code>v5</code>), and Pauli-propagation baselines first.</li>
+              <li><strong>2. Scale QEC Design on Stabilizers:</strong> Use bit-packed Clifford engines (<code>Stim</code> / <code>NorthStar v2</code>) to test 1,000-qubit error-correction layouts locally in milliseconds.</li>
+              <li><strong>3. Demand Frozen-Oracle Proofs:</strong> Never accept simulator benchmarks without independent SHA-256-pinned FP64 reference checks (<code>72/72</code> passing in <code>NorthStar-Quantum v4.0.0</code>).</li>
+            </ul>
+          </div>
+
+          <div class="card-white" style="border-top:4px solid var(--crimson);">
+            <h3>Subtrend Q.1 Is Disproven Offline If Any Test Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. SIMD Drift (&gt;1e-13):</strong> <code>v1</code> 20-qubit SoA AVX2+OMP statevector diverges from scalar FP64 <code>v0</code> beyond <code>1e-13</code> (measured <code>1.11e-17</code>).</li>
+              <li><strong>2. CHP vs. Dense Mismatch:</strong> <code>v2</code> CHP tableau disagrees with exact 12-qubit dense expectations or violates 1,024-qubit GHZ parity <code>&lt;Z_0 Z_1023&gt; = +1</code>.</li>
+              <li><strong>3. MPS Contraction Drift:</strong> <code>v5</code> 12-qubit 3-layer MPS differs from dense 4,096-amplitude contraction beyond <code>1e-12</code> (measured <code>2.93e-16</code>) or loses isometry.</li>
+              <li><strong>4. Oracle Tamper:</strong> <code>./scripts/verify_ecosystem.sh</code> fails SHA-256 verification on <code>ORACLE.sha256</code> or <code>ORACLE_V2.sha256</code> (Merkle leaves 23–24).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout mono" style="font-size:11.8px;">
+          Offline Audit Command: <code>./scripts/verify_ecosystem.sh</code> &rarr; verifies <code>libnorthstar_quantum.so</code> ABI v4 + leaves 23..26 in <code>northstar_master_proof_bundle.json</code>.
+        </div>
+
+        <div class="footer-bar">
+          <span>Subtrend Q.1 · Simulating Large Quantum Systems on Everyday CPUs</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>
