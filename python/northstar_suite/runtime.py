@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v4.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
+NorthStar-Suite v5.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
-on the 6 sibling NorthStar repositories (/home/antigravity/northstar-*).
+on the sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Loads the compiled .so shared libraries via ctypes in a single Python process
 and executes an End-to-End AI Data-Center & Quantum Co-Design Pipeline:
-  1. Grid    (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, 4-Terminal VSC-HVDC, 3-Phase IEEE-123
-  2. CAE     (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil Panel, 2D Acoustic Wave
-  3. Mat     (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard (+ auto-detected v6 LBM & Phonon)
-  4. Kernel  (libnorthstar_kernel.so)  — Live FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attention
-  5. Verify  (libnorthstar_verify.so)  — Nonlinear Lyapunov & k-Induction (+ auto-detected v6 EUF & LIA B&B)
-  6. Quantum (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA Max-Cut, Shor N=15,21
+  1. Grid v7    (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, VSC-HVDC, 3-Phase IEEE-123, Kundur Modal PSS, IEEE 738 DLR AC-OPF
+  2. CAE v7     (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil, 2D Acoustic Wave, D2Q9 LBM Poiseuille, Column & Plate Buckling
+  3. Mat v7     (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport
+  4. Kernel v21 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Speculative Tree-Attn & Verify
+  5. Verify v7  (libnorthstar_verify.so)  — Nonlinear Lyapunov, k-Induction, EUF, LIA B&B, QF_AUFLIA Nelson-Oppen, IEEE-754 Directed-Rounding Affine Range
+  6. Quantum v4 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA Max-Cut, Shor N=15,21, QML Param-Shift, Clifford+T, Lindblad RK4
 
 Writes structured live execution telemetry to:
-    results/cross_domain_runtime_v4.json
+    results/cross_domain_runtime_v5.json
 """
 
 from __future__ import annotations
@@ -134,6 +134,40 @@ class _NS3PhaseResult(ctypes.Structure):
         ("min_v_after_pu", ctypes.c_double),
         ("max_v_after_pu", ctypes.c_double),
         ("max_mismatch_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSModalResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("num_machines", ctypes.c_int32),
+        ("base_states", ctypes.c_int32),
+        ("pss_states", ctypes.c_int32),
+        ("interarea_freq_hz", ctypes.c_double),
+        ("damping_before_pct", ctypes.c_double),
+        ("damping_after_pct", ctypes.c_double),
+        ("best_k_pss", ctypes.c_double),
+        ("max_eigen_residual", ctypes.c_double),
+        ("max_part_sum_err", ctypes.c_double),
+        ("eigen_speedup_x", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSDLROPFResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("branches", ctypes.c_int32),
+        ("temp_violations", ctypes.c_int32),
+        ("static_cost_per_hr", ctypes.c_double),
+        ("dlr_cost_per_hr", ctypes.c_double),
+        ("cost_savings_pct", ctypes.c_double),
+        ("avg_ampacity_gain_pct", ctypes.c_double),
+        ("max_conductor_temp_c", ctypes.c_double),
+        ("max_heat_err_w_m", ctypes.c_double),
+        ("dlr_kirchhoff_mis_pu", ctypes.c_double),
         ("runtime_ms", ctypes.c_double),
     ]
 
@@ -515,6 +549,71 @@ class CrossDomainRuntime:
                 "passed": tp_ok,
             }
 
+        # 1f. v7.0.0: Kundur 2-Area Modal Eigen-Analysis & IEEE PSS1A Stabilization
+        if abi_version >= 7 and hasattr(lib, "ns_grid_modal_pss_kundur"):
+            lib.ns_grid_modal_pss_kundur.argtypes = [ctypes.POINTER(_NSModalResult)]
+            lib.ns_grid_modal_pss_kundur.restype = ctypes.c_int32
+            modal = _NSModalResult()
+            t0 = time.perf_counter()
+            rc_mod = int(lib.ns_grid_modal_pss_kundur(ctypes.byref(modal)))
+            mod_wall_ms = (time.perf_counter() - t0) * 1000.0
+            mod_ok = (
+                rc_mod == 0
+                and bool(modal.oracle_ok)
+                and float(modal.damping_after_pct) > float(modal.damping_before_pct)
+                and float(modal.max_eigen_residual) < 1e-10
+            )
+            symbols_invoked.append("ns_grid_modal_pss_kundur")
+            checks["kundur_modal_pss"] = {
+                "rc": rc_mod,
+                "oracle_ok": bool(modal.oracle_ok),
+                "num_machines": int(modal.num_machines),
+                "interarea_freq_hz": round(float(modal.interarea_freq_hz), 4),
+                "damping_before_pct": round(float(modal.damping_before_pct), 4),
+                "damping_after_pct": round(float(modal.damping_after_pct), 4),
+                "best_k_pss": round(float(modal.best_k_pss), 4),
+                "max_eigen_residual": float(modal.max_eigen_residual),
+                "max_part_sum_err": float(modal.max_part_sum_err),
+                "eigen_speedup_x": round(float(modal.eigen_speedup_x), 2),
+                "runtime_ms": round(float(modal.runtime_ms), 4),
+                "wall_ms": round(mod_wall_ms, 3),
+                "passed": mod_ok,
+            }
+
+        # 1g. v7.0.0: IEEE 738 Dynamic Line Rating (DLR) AC-OPF on IEEE-30
+        if abi_version >= 7 and hasattr(lib, "ns_grid_dlr_opf_ieee30"):
+            lib.ns_grid_dlr_opf_ieee30.argtypes = [ctypes.POINTER(_NSDLROPFResult)]
+            lib.ns_grid_dlr_opf_ieee30.restype = ctypes.c_int32
+            dlr = _NSDLROPFResult()
+            t0 = time.perf_counter()
+            rc_dlr = int(lib.ns_grid_dlr_opf_ieee30(ctypes.byref(dlr)))
+            dlr_wall_ms = (time.perf_counter() - t0) * 1000.0
+            dlr_ok = (
+                rc_dlr == 0
+                and bool(dlr.oracle_ok)
+                and int(dlr.temp_violations) == 0
+                and float(dlr.dlr_kirchhoff_mis_pu) < 1e-10
+                and float(dlr.cost_savings_pct) > 0.0
+            )
+            symbols_invoked.append("ns_grid_dlr_opf_ieee30")
+            checks["ieee30_dlr_opf"] = {
+                "rc": rc_dlr,
+                "oracle_ok": bool(dlr.oracle_ok),
+                "buses": int(dlr.buses),
+                "branches": int(dlr.branches),
+                "temp_violations": int(dlr.temp_violations),
+                "static_cost_per_hr": round(float(dlr.static_cost_per_hr), 2),
+                "dlr_cost_per_hr": round(float(dlr.dlr_cost_per_hr), 2),
+                "cost_savings_pct": round(float(dlr.cost_savings_pct), 4),
+                "avg_ampacity_gain_pct": round(float(dlr.avg_ampacity_gain_pct), 4),
+                "max_conductor_temp_c": round(float(dlr.max_conductor_temp_c), 2),
+                "max_heat_err_w_m": float(dlr.max_heat_err_w_m),
+                "dlr_kirchhoff_mis_pu": float(dlr.dlr_kirchhoff_mis_pu),
+                "runtime_ms": round(float(dlr.runtime_ms), 4),
+                "wall_ms": round(dlr_wall_ms, 3),
+                "passed": dlr_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = all(bool(c.get("passed")) for c in checks.values())
 
@@ -522,7 +621,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-grid",
             "name": "NorthStar-Grid",
             "stage": 1,
-            "role": "AI Data-Center Power Delivery, VSC-HVDC, 3-Phase Rebalance & Cyber Defense",
+            "role": "AI Data-Center Power Delivery, VSC-HVDC, 3-Phase Rebalance, Modal PSS & IEEE 738 DLR",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -749,6 +848,134 @@ class CrossDomainRuntime:
                 "passed": ac_ok,
             }
 
+        # 2e. v7.0.0: 2D D2Q9 Lattice-Boltzmann Poiseuille Channel Flow
+        if abi_version >= 7 and hasattr(lib, "ns_cae_lbm_poiseuille_2d"):
+            lib.ns_cae_lbm_poiseuille_2d.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+            ]
+            lib.ns_cae_lbm_poiseuille_2d.restype = ctypes.c_int
+            lbm_l2 = ctypes.c_double(0.0)
+            lbm_mass = ctypes.c_double(0.0)
+            lbm_mlups = ctypes.c_double(0.0)
+            lbm_ms = ctypes.c_double(0.0)
+            lbm_ok_flag = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            rc_lbm = int(
+                lib.ns_cae_lbm_poiseuille_2d(
+                    32, 32, 8000, 0.15, 0.05, None,
+                    ctypes.byref(lbm_l2), ctypes.byref(lbm_mass),
+                    ctypes.byref(lbm_mlups), ctypes.byref(lbm_ms), ctypes.byref(lbm_ok_flag),
+                )
+            )
+            lbm_wall_ms = (time.perf_counter() - t0) * 1000.0
+            lbm_ok = (
+                rc_lbm == 0
+                and bool(lbm_ok_flag.value)
+                and float(lbm_l2.value) < 1e-4
+                and float(lbm_mass.value) < 1e-13
+            )
+            symbols_invoked.append("ns_cae_lbm_poiseuille_2d")
+            checks["lbm_poiseuille_2d"] = {
+                "rc": rc_lbm,
+                "grid": "32x32",
+                "steps": 8000,
+                "l2_err": float(lbm_l2.value),
+                "mass_err": float(lbm_mass.value),
+                "mlups": round(float(lbm_mlups.value), 2),
+                "oracle_pass": bool(lbm_ok_flag.value),
+                "solver_ms": round(float(lbm_ms.value), 4),
+                "wall_ms": round(lbm_wall_ms, 3),
+                "passed": lbm_ok,
+            }
+
+        # 2f. v7.0.0: Euler-Bernoulli Column Buckling (Pinned-Pinned)
+        if abi_version >= 7 and hasattr(lib, "ns_cae_buckling_column"):
+            lib.ns_cae_buckling_column.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+            ]
+            lib.ns_cae_buckling_column.restype = ctypes.c_int
+            col_pcr = ctypes.c_double(0.0)
+            col_exact = ctypes.c_double(0.0)
+            col_res = ctypes.c_double(0.0)
+            col_err = ctypes.c_double(0.0)
+            col_ms = ctypes.c_double(0.0)
+            col_ok_flag = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            rc_col = int(
+                lib.ns_cae_buckling_column(
+                    0, 16, 2.0, 210.0e9, 8.0e-6,
+                    ctypes.byref(col_pcr), ctypes.byref(col_exact),
+                    ctypes.byref(col_res), ctypes.byref(col_err),
+                    ctypes.byref(col_ms), ctypes.byref(col_ok_flag),
+                )
+            )
+            col_wall_ms = (time.perf_counter() - t0) * 1000.0
+            col_ok = (
+                rc_col == 0
+                and bool(col_ok_flag.value)
+                and float(col_res.value) < 1e-11
+                and float(col_err.value) < 1e-4
+            )
+            symbols_invoked.append("ns_cae_buckling_column")
+            checks["buckling_column"] = {
+                "rc": rc_col,
+                "bc_type": "Pinned-Pinned",
+                "n_elems": 16,
+                "pcr_N": round(float(col_pcr.value), 2),
+                "exact_pcr_N": round(float(col_exact.value), 2),
+                "eigen_res": float(col_res.value),
+                "analytical_err": float(col_err.value),
+                "oracle_pass": bool(col_ok_flag.value),
+                "solver_ms": round(float(col_ms.value), 4),
+                "wall_ms": round(col_wall_ms, 3),
+                "passed": col_ok,
+            }
+
+        # 2g. v7.0.0: Simply-Supported Kirchhoff Square Plate Buckling
+        if abi_version >= 7 and hasattr(lib, "ns_cae_buckling_plate"):
+            lib.ns_cae_buckling_plate.argtypes = [
+                ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+            ]
+            lib.ns_cae_buckling_plate.restype = ctypes.c_int
+            pl_ncr = ctypes.c_double(0.0)
+            pl_exact = ctypes.c_double(0.0)
+            pl_res = ctypes.c_double(0.0)
+            pl_err = ctypes.c_double(0.0)
+            pl_ms = ctypes.c_double(0.0)
+            pl_ok_flag = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            rc_pl = int(
+                lib.ns_cae_buckling_plate(
+                    6, 1.0, 0.01, 210.0e9, 0.30,
+                    ctypes.byref(pl_ncr), ctypes.byref(pl_exact),
+                    ctypes.byref(pl_res), ctypes.byref(pl_err),
+                    ctypes.byref(pl_ms), ctypes.byref(pl_ok_flag),
+                )
+            )
+            pl_wall_ms = (time.perf_counter() - t0) * 1000.0
+            pl_ok = (
+                rc_pl == 0
+                and bool(pl_ok_flag.value)
+                and float(pl_res.value) < 1e-11
+                and float(pl_err.value) < 1e-2
+            )
+            symbols_invoked.append("ns_cae_buckling_plate")
+            checks["buckling_plate"] = {
+                "rc": rc_pl,
+                "mesh": "6x6_BFS",
+                "ncr_N_m": round(float(pl_ncr.value), 2),
+                "exact_ncr_N_m": round(float(pl_exact.value), 2),
+                "eigen_res": float(pl_res.value),
+                "analytical_err": float(pl_err.value),
+                "oracle_pass": bool(pl_ok_flag.value),
+                "solver_ms": round(float(pl_ms.value), 4),
+                "wall_ms": round(pl_wall_ms, 3),
+                "passed": pl_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = all(bool(c.get("passed")) for c in checks.values())
 
@@ -756,7 +983,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-cae",
             "name": "NorthStar-CAE",
             "stage": 2,
-            "role": "GPU Cold-Plate Thermal MG, Micro-Channel FSI, NACA Airfoil & 2D Acoustic Wave",
+            "role": "GPU Cold-Plate Thermal MG, FSI, Airfoil, Acoustic Wave, D2Q9 LBM & Buckling",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -828,19 +1055,146 @@ class CrossDomainRuntime:
 
         symbols_invoked = list(expected_symbols)
         checks = self._invoke_mat_live(repo_dir, lib_path, lib, header_path)
+        c_dbl_p = ctypes.POINTER(ctypes.c_double)
 
-        # Auto-detect v6.0.0 symbols (ns_mat_lbm_poiseuille, ns_mat_phonon_dispersion) when abi >= 6
-        if abi_version >= 6:
-            v6_specs = [
-                ("ns_mat_lbm_poiseuille", "lbm_poiseuille", ("lbm_poiseuille", "run_lbm_poiseuille")),
-                ("ns_mat_phonon_dispersion", "phonon_dispersion", ("phonon_dispersion", "run_phonon_dispersion")),
+        # 3d. v6.0.0: Direct ctypes D2Q9 LBM Poiseuille & 1D Phonon Dispersion
+        if abi_version >= 6 and hasattr(lib, "ns_mat_lbm_poiseuille"):
+            lib.ns_mat_lbm_poiseuille.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_int,
+                c_dbl_p, c_dbl_p, c_dbl_p,
             ]
-            for c_sym, check_key, py_names in v6_specs:
-                if hasattr(lib, c_sym):
-                    symbols_invoked.append(c_sym)
-                    checks[check_key] = self._detect_or_invoke_v6_symbol(
-                        repo_dir, "northstar_mat", c_sym, py_names, abi_version
-                    )
+            lib.ns_mat_lbm_poiseuille.restype = ctypes.c_int
+            lbm_l2 = ctypes.c_double(0.0)
+            lbm_mass = ctypes.c_double(0.0)
+            darcy_k = ctypes.c_double(0.0)
+            t0 = time.perf_counter()
+            rc_lbm = int(
+                lib.ns_mat_lbm_poiseuille(
+                    64, 32, 1.0, 1.0e-5, 1000,
+                    ctypes.byref(lbm_l2), ctypes.byref(lbm_mass), ctypes.byref(darcy_k),
+                )
+            )
+            lbm_ms = (time.perf_counter() - t0) * 1000.0
+            lbm_ok = (
+                rc_lbm == 0
+                and math.isfinite(lbm_l2.value) and lbm_l2.value < 1e-2
+                and math.isfinite(lbm_mass.value) and lbm_mass.value < 1e-12
+                and darcy_k.value > 0.0
+            )
+            symbols_invoked.append("ns_mat_lbm_poiseuille")
+            checks["lbm_poiseuille"] = {
+                "rc": rc_lbm,
+                "grid": "64x32",
+                "n_steps": 1000,
+                "l2_rel_err": float(f"{lbm_l2.value:.3e}"),
+                "mass_rel_err": float(f"{lbm_mass.value:.3e}"),
+                "darcy_k": round(float(darcy_k.value), 6),
+                "wall_ms": round(lbm_ms, 3),
+                "passed": lbm_ok,
+            }
+
+        if abi_version >= 6 and hasattr(lib, "ns_mat_phonon_dispersion"):
+            lib.ns_mat_phonon_dispersion.argtypes = [
+                ctypes.c_int, ctypes.c_int, c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_phonon_dispersion.restype = ctypes.c_int
+            vs = ctypes.c_double(0.0)
+            bg = ctypes.c_double(0.0)
+            eig_err = ctypes.c_double(0.0)
+            t0 = time.perf_counter()
+            rc_ph = int(
+                lib.ns_mat_phonon_dispersion(
+                    1, 65, ctypes.byref(vs), ctypes.byref(bg), ctypes.byref(eig_err)
+                )
+            )
+            ph_ms = (time.perf_counter() - t0) * 1000.0
+            ph_ok = (
+                rc_ph == 0
+                and math.isfinite(vs.value) and vs.value > 500.0
+                and math.isfinite(bg.value) and bg.value > 1.0
+                and math.isfinite(eig_err.value) and eig_err.value < 1e-11
+            )
+            symbols_invoked.append("ns_mat_phonon_dispersion")
+            checks["phonon_dispersion"] = {
+                "rc": rc_ph,
+                "crystal": "Diatomic_NaCl",
+                "n_qpts": 65,
+                "sound_velocity_m_s": round(float(vs.value), 2),
+                "band_gap_rad_ps": round(float(bg.value), 4),
+                "max_eig_err": float(f"{eig_err.value:.3e}"),
+                "wall_ms": round(ph_ms, 3),
+                "passed": ph_ok,
+            }
+
+        # 3e. v7.0.0: Direct ctypes Tight-Binding (Graphene + Silicon sp3) & NEGF Quantum Transport (RTD)
+        if abi_version >= 7 and hasattr(lib, "ns_mat_tight_binding_v17"):
+            lib.ns_mat_tight_binding_v17.argtypes = [
+                ctypes.c_int, ctypes.c_int, c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_tight_binding_v17.restype = ctypes.c_int
+            gr_gap, gr_vf, gr_err = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            si_ind, si_dir, si_err = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            t0 = time.perf_counter()
+            rc_gr = int(
+                lib.ns_mat_tight_binding_v17(
+                    0, 64, ctypes.byref(gr_gap), ctypes.byref(gr_vf), ctypes.byref(gr_err)
+                )
+            )
+            rc_si = int(
+                lib.ns_mat_tight_binding_v17(
+                    3, 8, ctypes.byref(si_ind), ctypes.byref(si_dir), ctypes.byref(si_err)
+                )
+            )
+            tb_ms = (time.perf_counter() - t0) * 1000.0
+            tb_ok = (
+                rc_gr == 0 and rc_si == 0
+                and gr_gap.value < 1e-13
+                and gr_err.value < 1e-12
+                and 0.5 < si_ind.value < si_dir.value
+                and si_err.value < 1e-12
+            )
+            symbols_invoked.append("ns_mat_tight_binding_v17")
+            checks["tight_binding_v17"] = {
+                "rc": 0 if (rc_gr == 0 and rc_si == 0) else (rc_gr or rc_si),
+                "graphene_dirac_gap_eV": float(f"{gr_gap.value:.3e}"),
+                "graphene_vF_m_s": round(float(gr_vf.value), 2),
+                "silicon_indirect_gap_eV": round(float(si_ind.value), 4),
+                "silicon_direct_gap_eV": round(float(si_dir.value), 4),
+                "max_eig_err": float(f"{max(gr_err.value, si_err.value):.3e}"),
+                "wall_ms": round(tb_ms, 3),
+                "passed": tb_ok,
+            }
+
+        if abi_version >= 7 and hasattr(lib, "ns_mat_negf_transport_v18"):
+            lib.ns_mat_negf_transport_v18.argtypes = [
+                ctypes.c_int, ctypes.c_int, c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_negf_transport_v18.restype = ctypes.c_int
+            peak_T, dyson_err, pvr = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            t0 = time.perf_counter()
+            rc_negf = int(
+                lib.ns_mat_negf_transport_v18(
+                    1, 512, ctypes.byref(peak_T), ctypes.byref(dyson_err), ctypes.byref(pvr)
+                )
+            )
+            negf_ms = (time.perf_counter() - t0) * 1000.0
+            negf_ok = (
+                rc_negf == 0
+                and abs(peak_T.value - 1.0) < 1e-11
+                and dyson_err.value < 1e-12
+                and pvr.value > 1.5
+            )
+            symbols_invoked.append("ns_mat_negf_transport_v18")
+            checks["negf_transport_v18"] = {
+                "rc": rc_negf,
+                "device": "1D_Symmetric_RTD",
+                "n_energy": 512,
+                "peak_T": round(float(peak_T.value), 12),
+                "dyson_err": float(f"{dyson_err.value:.3e}"),
+                "ndr_pvr": round(float(pvr.value), 3),
+                "wall_ms": round(negf_ms, 3),
+                "passed": negf_ok,
+            }
 
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = bool(checks) and all(bool(c.get("passed")) for c in checks.values())
@@ -848,7 +1202,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-mat",
             "name": "NorthStar-Mat",
             "stage": 3,
-            "role": "Solid-State BESS Materials (NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, v6 LBM & Phonon)",
+            "role": "Solid-State BESS Materials, LBM, Phonons, v17 Tight-Binding & v18 NEGF Transport",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -1195,14 +1549,149 @@ class CrossDomainRuntime:
             stream_worst = max(stream_worst, err_s)
 
         stream_ok = stream_finite and sinks_intact and stream_worst < 1e-5
-        all_ok = fp16_ok and awq_ok and stream_ok
+        symbols_invoked = [
+            "ns_version",
+            "ns_abi_version",
+            "ns_num_threads",
+            "ns_pack_fp16",
+            "ns_fp16_matmul",
+            "ns_pack_awq_int4_g128",
+            "ns_awq_int4_g128_matmul",
+            "ns_streaming_sink_attn_step",
+        ]
+        checks: dict[str, Any] = {
+            "fp16_matmul": {
+                "shape": f"{M1}x{N1}x{K1}",
+                "kernel_ms": round(fp16_ms, 4),
+                "max_abs_err_vs_fp64": float(f"{fp16_err:.3e}"),
+                "tolerance": 1e-5,
+                "passed": fp16_ok,
+            },
+            "awq_int4_g128_matmul": {
+                "shape": f"{M2}x{N2}x{K2}",
+                "kernel_ms": round(awq_ms, 4),
+                "max_abs_err_vs_fp64": float(f"{awq_err:.3e}"),
+                "tolerance": 1e-4,
+                "passed": awq_ok,
+            },
+            "streaming_sink_attn_step": {
+                "config": f"H={H},KVH={KVH},D={D},S={S},W={W_win},steps={steps}",
+                "kernel_total_ms": round(kernel_stream_ms, 4),
+                "sinks_preserved": sinks_intact,
+                "max_abs_err_vs_fp64": float(f"{stream_worst:.3e}"),
+                "tolerance": 1e-5,
+                "passed": stream_ok,
+            },
+        }
+
+        # 4d. v21.0.0: v53 Top-K Grouped MoE SwiGLU FP32
+        if hasattr(lib, "ns_moe_grouped_swiglu_fp32"):
+            lib.ns_moe_grouped_swiglu_fp32.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _FP, _FP, _FP, _FP,
+            ]
+            lib.ns_moe_grouped_swiglu_fp32.restype = None
+            Mm, Dm, FFNm, Em, topk = 4, 32, 64, 4, 2
+            Xm = _rand_f32(Mm * Dm, seed=21001, scale=0.4)
+            W_router = _rand_f32(Em * Dm, seed=21002, scale=0.4)
+            W_gate = _rand_f32(Em * FFNm * Dm, seed=21003, scale=0.25)
+            W_up = _rand_f32(Em * FFNm * Dm, seed=21004, scale=0.25)
+            W_down = _rand_f32(Em * Dm * FFNm, seed=21005, scale=0.25)
+            Ym = array("f", [0.0] * (Mm * Dm))
+            t0 = time.perf_counter()
+            lib.ns_moe_grouped_swiglu_fp32(
+                Mm, Dm, FFNm, Em, topk,
+                _f32_ptr(Xm), _f32_ptr(W_router),
+                _f32_ptr(W_gate), _f32_ptr(W_up), _f32_ptr(W_down),
+                _f32_ptr(Ym),
+            )
+            moe_ms = (time.perf_counter() - t0) * 1000.0
+            moe_finite = all(math.isfinite(v) for v in Ym)
+            moe_l2 = math.sqrt(sum(float(v) * float(v) for v in Ym))
+            moe_ok = moe_finite and moe_l2 > 1e-6
+            symbols_invoked.append("ns_moe_grouped_swiglu_fp32")
+            checks["moe_grouped_swiglu_fp32"] = {
+                "config": f"M={Mm},D={Dm},FFN={FFNm},E={Em},top_k={topk}",
+                "kernel_ms": round(moe_ms, 4),
+                "output_l2_norm": round(moe_l2, 6),
+                "all_finite": moe_finite,
+                "passed": moe_ok,
+            }
+
+        # 4e. v21.0.0: v54 Flash Speculative Tree-Attention & Exact Tree Verifier
+        if hasattr(lib, "ns_spec_tree_attn_flash") and hasattr(lib, "ns_verify_spec_tree_exact"):
+            _I32P = ctypes.POINTER(ctypes.c_int)
+            lib.ns_spec_tree_attn_flash.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _FP, _FP, _FP, _U8, _FP,
+            ]
+            lib.ns_spec_tree_attn_flash.restype = None
+            lib.ns_verify_spec_tree_exact.argtypes = [
+                ctypes.c_int, ctypes.c_int, _I32P, _I32P, _FP, _I32P, _I32P, _I32P, _I32P,
+            ]
+            lib.ns_verify_spec_tree_exact.restype = None
+
+            Hs, KVHs, Lkv, Kt, HDs = 4, 2, 16, 4, 32
+            Qs = _rand_f32(Hs * Kt * HDs, seed=21101, scale=0.3)
+            Kp = _rand_f32(KVHs * Lkv * HDs, seed=21102, scale=0.3)
+            Vp = _rand_f32(KVHs * Lkv * HDs, seed=21103, scale=0.3)
+            Ktk = _rand_f32(KVHs * Kt * HDs, seed=21104, scale=0.3)
+            Vtk = _rand_f32(KVHs * Kt * HDs, seed=21105, scale=0.3)
+            # Chain tree: 0 -> 1 -> 2 -> 3 (lower-triangular ancestor mask)
+            amask = array("B", [1 if j <= i else 0 for i in range(Kt) for j in range(Kt)])
+            Os = array("f", [0.0] * (Hs * Kt * HDs))
+            t0 = time.perf_counter()
+            lib.ns_spec_tree_attn_flash(
+                Hs, KVHs, Lkv, Kt, HDs,
+                _f32_ptr(Qs), _f32_ptr(Kp), _f32_ptr(Vp),
+                _f32_ptr(Ktk), _f32_ptr(Vtk), _u8_ptr(amask), _f32_ptr(Os),
+            )
+            spec_attn_ms = (time.perf_counter() - t0) * 1000.0
+            spec_finite = all(math.isfinite(v) for v in Os) and any(abs(v) > 1e-9 for v in Os)
+
+            # Exact greedy tree verifier: root=0 (parent=-1), chain 0->1->2->3
+            # Target greedy argmax at node 0 predicts token_id[1]=2; at node 1 predicts token_id[2]=5; at node 2 predicts bonus=7
+            Vs = 8
+            parents = (ctypes.c_int * Kt)(-1, 0, 1, 2)
+            tok_ids = (ctypes.c_int * Kt)(1, 2, 5, 6)
+            logits = array("f", [-5.0] * (Kt * Vs))
+            logits[0 * Vs + 2] = 5.0  # accepts node 1 (token 2)
+            logits[1 * Vs + 5] = 5.0  # accepts node 2 (token 5)
+            logits[2 * Vs + 7] = 5.0  # rejects node 3 (token 6), emits bonus token 7
+            logits[3 * Vs + 0] = 5.0
+            acc_nodes = (ctypes.c_int * Kt)()
+            acc_tokens = (ctypes.c_int * (Kt + 1))()
+            n_acc_nodes = ctypes.c_int(0)
+            n_acc_tokens = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            lib.ns_verify_spec_tree_exact(
+                Kt, Vs, parents, tok_ids, _f32_ptr(logits),
+                acc_nodes, acc_tokens, ctypes.byref(n_acc_nodes), ctypes.byref(n_acc_tokens),
+            )
+            spec_ver_ms = (time.perf_counter() - t0) * 1000.0
+            got_nodes = [int(acc_nodes[i]) for i in range(n_acc_nodes.value)]
+            got_tokens = [int(acc_tokens[i]) for i in range(n_acc_tokens.value)]
+            ver_ok = got_nodes == [0, 1, 2] and got_tokens == [2, 5, 7]
+            symbols_invoked.extend(["ns_spec_tree_attn_flash", "ns_verify_spec_tree_exact"])
+            checks["spec_tree_attn_and_verify"] = {
+                "config": f"H={Hs},KVH={KVHs},L_kv={Lkv},K_tree={Kt},HD={HDs}",
+                "attn_ms": round(spec_attn_ms, 4),
+                "verify_ms": round(spec_ver_ms, 4),
+                "attn_all_finite": spec_finite,
+                "accepted_nodes": got_nodes,
+                "accepted_tokens": got_tokens,
+                "exact_match": ver_ok,
+                "passed": spec_finite and ver_ok,
+            }
+
+        all_ok = all(bool(c.get("passed")) for c in checks.values())
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
 
         return {
             "engine_id": "northstar-kernel",
             "name": "NorthStar-Kernel",
             "stage": 4,
-            "role": "AI Inference Microkernels (FP16 F16C, AWQ INT4 g128, StreamingLLM GQA)",
+            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE & v54 Spec-Tree)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -1212,40 +1701,8 @@ class CrossDomainRuntime:
             "status": "PASS" if all_ok else "FAIL",
             "exit_code": 0 if all_ok else 1,
             "elapsed_ms": round(stage_ms, 3),
-            "symbols_invoked": [
-                "ns_version",
-                "ns_abi_version",
-                "ns_num_threads",
-                "ns_pack_fp16",
-                "ns_fp16_matmul",
-                "ns_pack_awq_int4_g128",
-                "ns_awq_int4_g128_matmul",
-                "ns_streaming_sink_attn_step",
-            ],
-            "checks": {
-                "fp16_matmul": {
-                    "shape": f"{M1}x{N1}x{K1}",
-                    "kernel_ms": round(fp16_ms, 4),
-                    "max_abs_err_vs_fp64": float(f"{fp16_err:.3e}"),
-                    "tolerance": 1e-5,
-                    "passed": fp16_ok,
-                },
-                "awq_int4_g128_matmul": {
-                    "shape": f"{M2}x{N2}x{K2}",
-                    "kernel_ms": round(awq_ms, 4),
-                    "max_abs_err_vs_fp64": float(f"{awq_err:.3e}"),
-                    "tolerance": 1e-4,
-                    "passed": awq_ok,
-                },
-                "streaming_sink_attn_step": {
-                    "config": f"H={H},KVH={KVH},D={D},S={S},W={W_win},steps={steps}",
-                    "kernel_total_ms": round(kernel_stream_ms, 4),
-                    "sinks_preserved": sinks_intact,
-                    "max_abs_err_vs_fp64": float(f"{stream_worst:.3e}"),
-                    "tolerance": 1e-5,
-                    "passed": stream_ok,
-                },
-            },
+            "symbols_invoked": symbols_invoked,
+            "checks": checks,
         }
 
     # ---- Stage 5: Verify (libnorthstar_verify.so) ----
@@ -1434,6 +1891,114 @@ class CrossDomainRuntime:
                 "passed": lia_ok,
             }
 
+        # 5e. v7.0.0: QF_AUFLIA Nelson-Oppen + Lazy McCarthy (k1==k2 => select(store(M0, h(k1), 42), h(k2)) == 42)
+        if abi_version >= 7 and hasattr(lib, "ns_verify_auflia"):
+            c_int_p = ctypes.POINTER(ctypes.c_int)
+            c_i64_p = ctypes.POINTER(ctypes.c_int64)
+            c_u64_p = ctypes.POINTER(ctypes.c_uint64)
+            lib.ns_verify_auflia.argtypes = [
+                ctypes.c_int, ctypes.c_int,
+                c_int_p, ctypes.POINTER(ctypes.c_char_p), c_i64_p,
+                c_int_p, c_int_p,
+                ctypes.c_int, c_int_p, c_int_p,
+                ctypes.c_int, c_int_p, c_int_p,
+                ctypes.c_int, c_int_p, c_i64_p, c_int_p, c_i64_p,
+                c_i64_p, c_int_p, c_u64_p, c_u64_p, c_u64_p,
+            ]
+            lib.ns_verify_auflia.restype = ctypes.c_int
+            # Kinds: 0=INT_VAR, 1=INT_CONST, 2=ARRAY_VAR, 3=UF_APP, 4=STORE, 5=SELECT
+            t_kinds = (ctypes.c_int * 8)(2, 0, 0, 1, 3, 3, 4, 5)
+            t_syms = (ctypes.c_char_p * 8)(b"M0", b"k1", b"k2", b"42", b"h", b"h", b"", b"")
+            t_vc = (ctypes.c_int64 * 8)(0, 0, 1, 42, 0, 0, 0, 0)
+            t_args = (ctypes.c_int * 7)(1, 2, 0, 4, 3, 6, 5)
+            t_offs = (ctypes.c_int * 9)(0, 0, 0, 0, 0, 1, 2, 5, 7)
+            dq_l = (ctypes.c_int * 1)(7)
+            dq_r = (ctypes.c_int * 1)(3)
+            # LIA: k1 - k2 <= 0, k2 - k1 <= 0, -k1 <= 0, k1 <= 64
+            lia_tids = (ctypes.c_int * 6)(1, 2, 2, 1, 1, 1)
+            lia_coeffs = (ctypes.c_int64 * 6)(1, -1, 1, -1, -1, 1)
+            lia_roffs = (ctypes.c_int * 5)(0, 2, 4, 5, 6)
+            lia_rhs = (ctypes.c_int64 * 4)(0, 0, 0, 64)
+            au_cert = ctypes.c_int(0)
+            au_nodes = ctypes.c_uint64(0)
+            au_mc = ctypes.c_uint64(0)
+            au_fk = ctypes.c_uint64(0)
+            t0 = time.perf_counter()
+            rc_au = int(
+                lib.ns_verify_auflia(
+                    2, 8, t_kinds, t_syms, t_vc, t_args, t_offs,
+                    0, None, None,
+                    1, dq_l, dq_r,
+                    4, lia_tids, lia_coeffs, lia_roffs, lia_rhs,
+                    None, ctypes.byref(au_cert), ctypes.byref(au_nodes),
+                    ctypes.byref(au_mc), ctypes.byref(au_fk),
+                )
+            )
+            au_ms = (time.perf_counter() - t0) * 1000.0
+            au_ok = rc_au == 0 and bool(au_cert.value) and int(au_nodes.value) >= 1 and int(au_mc.value) >= 1
+            symbols_invoked.append("ns_verify_auflia")
+            checks["auflia_nelson_oppen"] = {
+                "rc": rc_au,
+                "status": "UNSAT_CERTIFIED" if rc_au == 0 else "UNEXPECTED",
+                "certified": bool(au_cert.value),
+                "proof_nodes": int(au_nodes.value),
+                "mccarthy_steps": int(au_mc.value),
+                "farkas_leaves": int(au_fk.value),
+                "wall_ms": round(au_ms, 3),
+                "passed": au_ok,
+            }
+
+        # 5f. v7.0.0: IEEE-754 Directed-Rounding Affine vs Interval Range (Battery SoC kernel=5)
+        if abi_version >= 7 and hasattr(lib, "ns_verify_fp_kernel_range"):
+            c_dbl_p = ctypes.POINTER(ctypes.c_double)
+            c_int_p = ctypes.POINTER(ctypes.c_int)
+            c_u64_p = ctypes.POINTER(ctypes.c_uint64)
+            lib.ns_verify_fp_kernel_range.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_int_p, c_u64_p, c_u64_p,
+            ]
+            lib.ns_verify_fp_kernel_range.restype = ctypes.c_int
+            lo_iv, hi_iv, w_iv = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            cert_iv, lv_iv, smp_iv = ctypes.c_int(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+            lo_af, hi_af, w_af = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            cert_af, lv_af, smp_af = ctypes.c_int(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+            t0 = time.perf_counter()
+            rc_iv = int(
+                lib.ns_verify_fp_kernel_range(
+                    5, 0, 0, 1,
+                    ctypes.byref(lo_iv), ctypes.byref(hi_iv), ctypes.byref(w_iv),
+                    ctypes.byref(cert_iv), ctypes.byref(lv_iv), ctypes.byref(smp_iv),
+                )
+            )
+            rc_af = int(
+                lib.ns_verify_fp_kernel_range(
+                    5, 1, 0, 1,
+                    ctypes.byref(lo_af), ctypes.byref(hi_af), ctypes.byref(w_af),
+                    ctypes.byref(cert_af), ctypes.byref(lv_af), ctypes.byref(smp_af),
+                )
+            )
+            fp_ms = (time.perf_counter() - t0) * 1000.0
+            iv_width = float(hi_iv.value - lo_iv.value)
+            af_width = float(hi_af.value - lo_af.value)
+            tightening = (iv_width / af_width) if af_width > 0.0 else 0.0
+            fp_ok = (
+                rc_iv == 0 and rc_af == 0
+                and bool(cert_iv.value) and bool(cert_af.value)
+                and tightening >= 10.0
+            )
+            symbols_invoked.append("ns_verify_fp_kernel_range")
+            checks["fp_kernel_affine_range"] = {
+                "rc": 0 if (rc_iv == 0 and rc_af == 0) else (rc_iv or rc_af),
+                "kernel": "BatterySoC",
+                "certified": bool(cert_iv.value) and bool(cert_af.value),
+                "interval_width": round(iv_width, 6),
+                "affine_width": round(af_width, 6),
+                "tightening_ratio_x": round(float(tightening), 2),
+                "samples_checked": int(smp_af.value),
+                "wall_ms": round(fp_ms, 3),
+                "passed": fp_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         n_passed = sum(1 for c in checks.values() if bool(c.get("passed")))
         cert_pct = 100.0 * n_passed / max(len(checks), 1)
@@ -1443,7 +2008,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-verify",
             "name": "NorthStar-Verify",
             "stage": 5,
-            "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, v6 EUF & LIA B&B)",
+            "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, EUF, LIA, QF_AUFLIA & IEEE-754)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -1825,6 +2390,132 @@ class CrossDomainRuntime:
                 "passed": bool(shor_cases) and all(c["passed"] for c in shor_cases),
             }
 
+        # 6h. v4.0.0: QML Parameter-Shift Exact Gradient VQC
+        if abi_version >= 4 and hasattr(lib, "ns_quantum_qml_param_shift"):
+            lib.ns_quantum_qml_param_shift.argtypes = [
+                ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_int32, ctypes.c_uint64,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_qml_param_shift.restype = ctypes.c_int32
+            tr_acc, te_acc, fl, g_err, qml_ms = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+            )
+            qml_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_qml = int(
+                lib.ns_quantum_qml_param_shift(
+                    3, 64, 64, 35, 42,
+                    ctypes.byref(tr_acc), ctypes.byref(te_acc), ctypes.byref(fl),
+                    ctypes.byref(g_err), ctypes.byref(qml_ms), ctypes.byref(qml_ok_flag),
+                )
+            )
+            qml_wall_ms = (time.perf_counter() - t0) * 1000.0
+            qml_ok = (
+                rc_qml == 0
+                and bool(qml_ok_flag.value)
+                and tr_acc.value >= 0.95
+                and te_acc.value >= 0.95
+                and g_err.value < 1e-12
+            )
+            extra_symbols.append("ns_quantum_qml_param_shift")
+            checks["qml_param_shift"] = {
+                "rc": rc_qml,
+                "n_layers": 3,
+                "train_acc": round(float(tr_acc.value), 4),
+                "test_acc": round(float(te_acc.value), 4),
+                "final_loss": round(float(fl.value), 6),
+                "max_grad_err": float(f"{g_err.value:.3e}"),
+                "oracle_passed": bool(qml_ok_flag.value),
+                "solver_ms": round(float(qml_ms.value), 4),
+                "wall_ms": round(qml_wall_ms, 3),
+                "passed": qml_ok,
+            }
+
+        # 6i. v4.0.0: Ross-Selinger Clifford+T Fault-Tolerant Synthesis
+        if abi_version >= 4 and hasattr(lib, "ns_quantum_clifford_t_synth"):
+            lib.ns_quantum_clifford_t_synth.argtypes = [
+                ctypes.c_double, ctypes.c_double,
+                c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_clifford_t_synth.restype = ctypes.c_int32
+            t_cnt, tot_g = ctypes.c_int32(0), ctypes.c_int32(0)
+            spec_err, unit_err, ct_ms = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            ct_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_ct = int(
+                lib.ns_quantum_clifford_t_synth(
+                    math.pi / 7.0, 1e-6,
+                    ctypes.byref(t_cnt), ctypes.byref(tot_g),
+                    ctypes.byref(spec_err), ctypes.byref(unit_err),
+                    ctypes.byref(ct_ms), ctypes.byref(ct_ok_flag),
+                )
+            )
+            ct_wall_ms = (time.perf_counter() - t0) * 1000.0
+            ct_ok = (
+                rc_ct == 0
+                and bool(ct_ok_flag.value)
+                and spec_err.value < 1e-5
+                and unit_err.value < 1e-14
+            )
+            extra_symbols.append("ns_quantum_clifford_t_synth")
+            checks["clifford_t_synth"] = {
+                "rc": rc_ct,
+                "angle": "pi/7",
+                "target_eps": 1e-6,
+                "t_count": int(t_cnt.value),
+                "total_gates": int(tot_g.value),
+                "spectral_err": float(f"{spec_err.value:.3e}"),
+                "unitarity_err": float(f"{unit_err.value:.3e}"),
+                "oracle_passed": bool(ct_ok_flag.value),
+                "solver_ms": round(float(ct_ms.value), 4),
+                "wall_ms": round(ct_wall_ms, 3),
+                "passed": ct_ok,
+            }
+
+        # 6j. v4.0.0: Open-System Lindblad Master Equation RK4 (1q analytical T1/T2)
+        if abi_version >= 4 and hasattr(lib, "ns_quantum_lindblad_rk4"):
+            lib.ns_quantum_lindblad_rk4.argtypes = [
+                ctypes.c_int32, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_int32,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_lindblad_rk4.restype = ctypes.c_int32
+            lb_pur, lb_fid, lb_tr, lb_ref, lb_ms = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+            )
+            lb_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_lb = int(
+                lib.ns_quantum_lindblad_rk4(
+                    1, 1.2, 0.0, 0.0, 0.35, 0.25, 2.0, 400,
+                    ctypes.byref(lb_pur), ctypes.byref(lb_fid), ctypes.byref(lb_tr),
+                    ctypes.byref(lb_ref), ctypes.byref(lb_ms), ctypes.byref(lb_ok_flag),
+                )
+            )
+            lb_wall_ms = (time.perf_counter() - t0) * 1000.0
+            lb_ok = (
+                rc_lb == 0
+                and bool(lb_ok_flag.value)
+                and lb_ref.value < 1e-11
+                and lb_tr.value < 1e-14
+            )
+            extra_symbols.append("ns_quantum_lindblad_rk4")
+            checks["lindblad_rk4"] = {
+                "rc": rc_lb,
+                "n_qubits": 1,
+                "steps": 400,
+                "purity": round(float(lb_pur.value), 6),
+                "fidelity": round(float(lb_fid.value), 6),
+                "trace_err": float(f"{lb_tr.value:.3e}"),
+                "ref_err": float(f"{lb_ref.value:.3e}"),
+                "oracle_passed": bool(lb_ok_flag.value),
+                "solver_ms": round(float(lb_ms.value), 4),
+                "wall_ms": round(lb_wall_ms, 3),
+                "passed": lb_ok,
+            }
+
         return checks, extra_symbols
 
     def run_all(self) -> dict[str, Any]:
@@ -1872,6 +2563,9 @@ class CrossDomainRuntime:
             "grid_hvdc_ac_mismatch_pu": grid_c.get("ieee30_hvdc_hybrid", {}).get("max_ac_mismatch_pu"),
             "grid_3phase_vuf_before_pct": grid_c.get("ieee123_3phase_rebalance", {}).get("vuf_before_pct"),
             "grid_3phase_vuf_after_pct": grid_c.get("ieee123_3phase_rebalance", {}).get("vuf_after_pct"),
+            "grid_modal_pss_damping_after_pct": grid_c.get("kundur_modal_pss", {}).get("damping_after_pct"),
+            "grid_dlr_cost_savings_pct": grid_c.get("ieee30_dlr_opf", {}).get("cost_savings_pct"),
+            "grid_dlr_ampacity_gain_pct": grid_c.get("ieee30_dlr_opf", {}).get("avg_ampacity_gain_pct"),
             "cae_gpu_coldplate_T_max_C": cae_c.get("gpu_coldplate_thermal_mg_2d", {}).get("T_max_C"),
             "cae_thermal_residual_inf": cae_c.get("gpu_coldplate_thermal_mg_2d", {}).get("residual_inf"),
             "cae_fsi_residual_inf": cae_c.get("microchannel_fsi", {}).get("residual_inf"),
@@ -1879,30 +2573,41 @@ class CrossDomainRuntime:
             "cae_airfoil_naca2412_cl": cae_c.get("airfoil_vortex_panel", {}).get("naca2412_cl"),
             "cae_airfoil_vn_res": cae_c.get("airfoil_vortex_panel", {}).get("vn_res"),
             "cae_acoustic_energy_err": cae_c.get("acoustic_wave_2d", {}).get("energy_err"),
+            "cae_lbm_mlups": cae_c.get("lbm_poiseuille_2d", {}).get("mlups"),
+            "cae_buckling_col_err": cae_c.get("buckling_column", {}).get("analytical_err"),
             "mat_status": by_id["northstar-mat"].get("status"),
             "mat_ewald_madelung": mat_c.get("nacl_ewald_madelung", {}).get("madelung"),
             "mat_cineb_barrier_eV": mat_c.get("li_cineb_barrier", {}).get("barrier_eV"),
+            "mat_silicon_indirect_gap_eV": mat_c.get("tight_binding_v17", {}).get("silicon_indirect_gap_eV"),
+            "mat_rtd_ndr_pvr": mat_c.get("negf_transport_v18", {}).get("ndr_pvr"),
             "kernel_fp16_max_err": kern_c.get("fp16_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_awq_max_err": kern_c.get("awq_int4_g128_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_streaming_max_err": kern_c.get("streaming_sink_attn_step", {}).get("max_abs_err_vs_fp64"),
+            "kernel_moe_passed": kern_c.get("moe_grouped_swiglu_fp32", {}).get("passed"),
+            "kernel_spec_tree_exact": kern_c.get("spec_tree_attn_and_verify", {}).get("exact_match"),
             "verify_certification_rate_pct": by_id["northstar-verify"].get("certification_rate_pct"),
             "verify_lyapunov_max_sup": ver_c.get("nra_lyapunov_stability", {}).get("max_sup_vdot"),
             "verify_kinduction_drat_steps": (
                 int(ver_c.get("railway_kinduction_infinite_horizon", {}).get("base_drat_steps", 0))
                 + int(ver_c.get("railway_kinduction_infinite_horizon", {}).get("step_drat_steps", 0))
             ),
+            "verify_auflia_mccarthy_steps": ver_c.get("auflia_nelson_oppen", {}).get("mccarthy_steps"),
+            "verify_fp_affine_tightening_x": ver_c.get("fp_kernel_affine_range", {}).get("tightening_ratio_x"),
             "quantum_status": by_id["northstar-quantum"].get("status"),
             "quantum_checks_passed": sum(1 for c in q_c.values() if isinstance(c, dict) and c.get("passed")),
             "quantum_checks_total": len(q_c),
             "quantum_mps_50q_zz": q_c.get("mps_ghz_50q", {}).get("zz_0_last"),
             "quantum_qaoa_approx_ratio": q_c.get("qaoa_maxcut", {}).get("approx_ratio"),
             "quantum_shor_factored": shor_factored,
+            "quantum_qml_test_acc": q_c.get("qml_param_shift", {}).get("test_acc"),
+            "quantum_clifford_t_count": q_c.get("clifford_t_synth", {}).get("t_count"),
+            "quantum_lindblad_ref_err": q_c.get("lindblad_rk4", {}).get("ref_err"),
         }
 
         return {
-            "schema": "northstar_cross_domain_runtime.v4",
-            "suite_version": "4.0.0",
-            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v4 (Grid -> CAE -> Mat -> Kernel -> Verify -> Quantum)",
+            "schema": "northstar_cross_domain_runtime.v5",
+            "suite_version": "5.0.0",
+            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v5 (Grid v7 -> CAE v7 -> Mat v7 -> Kernel v21 -> Verify v7 -> Quantum v4)",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "single_process_pid": os.getpid(),
             "python_version": platform.python_version(),
@@ -1937,24 +2642,24 @@ def run_co_design_pipeline(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v4.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
+        description="NorthStar-Suite v5.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
     )
     parser.add_argument(
         "--base-dir",
         type=Path,
         default=Path("/home/antigravity"),
-        help="Parent directory containing the 6 sibling northstar-* repositories",
+        help="Parent directory containing the sibling northstar-* repositories",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v4.json",
+        default=suite_root / "results" / "cross_domain_runtime_v5.json",
         help="Output JSON path for live cross-domain execution telemetry",
     )
     args = parser.parse_args(argv)
 
     telemetry = run_co_design_pipeline(base_dir=args.base_dir, output_path=args.output)
-    print(f"[NorthStar-Suite Runtime v4.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
+    print(f"[NorthStar-Suite Runtime v5.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
     print(
         f"  Engines: {telemetry['engines_passed']}/{telemetry['engines_loaded']} loaded PASS "
         f"({telemetry['engines_pending']} pending, {telemetry['engines_failed']} failed) "

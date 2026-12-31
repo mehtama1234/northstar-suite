@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v4.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+NorthStar-Suite v5.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
 
-Reads `results/northstar_master_proof_bundle.json` (including live 6-engine
-C ABI telemetry from `results/cross_domain_runtime_v4.json` and RFC-6962
+Reads `results/northstar_master_proof_bundle.json` (covering all 7 flagship repos:
+EDA v15, Kernel v21, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v4, plus live
+6-engine C ABI telemetry from `results/cross_domain_runtime_v5.json` and RFC-6962
 Merkle inclusion metadata) and generates a self-contained, dark-mode, Zero-CDN
 interactive HTML5/SVG portal at `site/index.html`, featuring the 6-stage
 Live C-ABI Co-Design pipeline, `/api/engines` latency breakdown bar chart,
-and RFC-6962 Merkle Inclusion Verifier.
+39-Brief / 16-Deck SOTA & Keynote Library index, and RFC-6962 Merkle Inclusion Verifier.
 Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
 """
 
@@ -22,6 +23,7 @@ from typing import Any
 
 
 ACCENT_BY_REPO = {
+    "northstar-eda": "#f97316",
     "northstar-kernel": "#38bdf8",
     "northstar-cae": "#f59e0b",
     "northstar-grid": "#10b981",
@@ -149,8 +151,28 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
                 }
             )
 
-        peak_str = f"{top_sp['speedup_x']:.2f}x" if top_sp else ("Pending" if st_upper == "PENDING" else "Formal Proof")
-        peak_sub = top_sp["label"] if top_sp else (r.get("message", "Awaiting build & oracle seal") if st_upper == "PENDING" else "Zero-false-positive certification")
+        is_prov = r.get("audit_mode") == "provenance_doc"
+        peak_str = (
+            f"{top_sp['speedup_x']:.2f}x"
+            if top_sp
+            else (
+                f"{r.get('solvers_count', 28)} Solvers"
+                if is_prov
+                else ("Pending" if st_upper == "PENDING" else "Formal Proof")
+            )
+        )
+        peak_sub = (
+            top_sp["label"]
+            if top_sp
+            else (
+                f"4 PDKs • {r.get('provenance_audit', {}).get('tier_a', 52)} Tier-A Third-Party Verified"
+                if is_prov
+                else (r.get("message", "Awaiting build & oracle seal") if st_upper == "PENDING" else "Zero-false-positive certification")
+            )
+        )
+        oracle_label = "Provenance Audit" if is_prov else "Frozen Oracles"
+        oracle_val = "SHA-256 Pinned" if is_prov else f"{r['oracles_passed']}/{r['oracles_total']} {st_upper}"
+        oracle_cell = "PROVENANCE_AUDIT" if is_prov else f"{r['oracles_passed']}/{r['oracles_total']}"
 
         cards_html.append(
             f"""
@@ -169,15 +191,15 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
               </div>
               <div class="card-stats">
                 <div>
-                  <div class="stat-label">Frozen Oracles</div>
-                  <div class="stat-num">{r['oracles_passed']}/{r['oracles_total']} {esc(st_upper)}</div>
+                  <div class="stat-label">{esc(oracle_label)}</div>
+                  <div class="stat-num">{esc(oracle_val)}</div>
                 </div>
                 <div>
                   <div class="stat-label">Verified Checks</div>
                   <div class="stat-num">{r['metrics']['verified_checks_count']:,}</div>
                 </div>
                 <div>
-                  <div class="stat-label">Headline Speedup</div>
+                  <div class="stat-label">Headline Proof</div>
                   <div class="stat-num" style="color:{esc(accent)}">{esc(peak_str)}</div>
                 </div>
               </div>
@@ -196,7 +218,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
               <td><span class="pill">{esc(git_info.get('latest_tag', 'untagged'))}</span></td>
               <td class="mono">{esc(git_info.get('head_short', 'N/A'))}</td>
               <td>{clean_badge}</td>
-              <td>{r['oracles_passed']}/{r['oracles_total']}</td>
+              <td class="mono small">{esc(oracle_cell)}</td>
               <td>{len(r.get('ingested_result_artifacts', []))}</td>
               <td>{r['metrics']['verified_checks_count']:,}</td>
               <td><span class="badge {status_cls}">{esc(st_upper)}</span></td>
@@ -224,7 +246,7 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Ecosystem Cryptographic Verification Matrix</h3>
-          <span class="muted small">All {len(repos)} sibling repos audited read-only via sha256sum -c</span>
+          <span class="muted small">All {len(repos)} sibling flagship repos audited read-only (sha256sum -c + Tier-A provenance)</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -234,8 +256,8 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
                 <th>Release Tag</th>
                 <th>Git HEAD</th>
                 <th>Tree State</th>
-                <th>Frozen Oracles</th>
-                <th>Ingested JSONs</th>
+                <th>Frozen Oracles / Audit</th>
+                <th>Ingested Artifacts</th>
                 <th>Verified Checks</th>
                 <th>Audit Gate</th>
               </tr>
@@ -244,6 +266,42 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
               {"".join(matrix_rows)}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="box-header">
+          <div>
+            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (39 Briefs &middot; 16 Decks)</h3>
+            <span class="muted small">Plain-English, Zero-CDN research briefs &amp; interactive keynote decks across all 7 physical engineering domains</span>
+          </div>
+          <span class="badge badge-pass">ZERO-CDN LIBRARY</span>
+        </div>
+        <div class="mini-kpi-grid" style="margin-bottom:0">
+          <div class="mini-kpi">
+            <div class="stat-label">Master Index</div>
+            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">39 Briefs &middot; 16 Decks Index &rarr;</a></div>
+            <div class="muted tiny mono">docs/sota_deep_dives/README.md</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="stat-label">Flagship Master Keynote</div>
+            <div class="mini-kpi-val"><a href="../docs/keynote_decks/master_northstar_all7_visionary_keynote.html" style="color:#f97316;text-decoration:none">One Playbook, Seven Physical Worlds &rarr;</a></div>
+            <div class="muted tiny mono">16-slide Zero-CDN Coffee &amp; Cream deck</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="stat-label">Trend 6 Co-Design Deck</div>
+            <div class="mini-kpi-val"><a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Unified Co-Design &amp; Tamper-Proof Receipts &rarr;</a></div>
+            <div class="muted tiny mono">12-slide Zero-CDN executive deck</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="stat-label">Domain 5–7 Keynote Decks</div>
+            <div class="mini-kpi-val" style="font-size:0.88rem">
+              <a href="../docs/keynote_decks/domain5_multiphysics_cae_deck.html" style="color:#f59e0b;text-decoration:none">CAE</a> &bull;
+              <a href="../docs/keynote_decks/domain6_materials_and_batteries_deck.html" style="color:#fb7185;text-decoration:none">Mat</a> &bull;
+              <a href="../docs/keynote_decks/domain7_quantum_simulation_qec_deck.html" style="color:#22d3ee;text-decoration:none">Quantum</a>
+            </div>
+            <div class="muted tiny mono">+ 11 EDA &amp; Domains 1–4 decks in northstar-eda</div>
+          </div>
         </div>
       </div>
     </section>
@@ -561,6 +619,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         tp = checks.get("ieee123_3phase_rebalance")
         if isinstance(tp, dict):
             parts.append(f"3-Phase VUF {_fmt_num(tp.get('vuf_before_pct'))}%->{_fmt_num(tp.get('vuf_after_pct'))}%")
+        mod = checks.get("kundur_modal_pss")
+        if isinstance(mod, dict):
+            parts.append(f"PSS damp {_fmt_num(mod.get('damping_before_pct'))}%->{_fmt_num(mod.get('damping_after_pct'))}%")
+        dlr = checks.get("ieee30_dlr_opf")
+        if isinstance(dlr, dict):
+            parts.append(f"DLR -{ _fmt_num(dlr.get('cost_savings_pct')) }% cost (+{_fmt_num(dlr.get('avg_ampacity_gain_pct'))}% amp)")
         return "; ".join(parts)
     if eid == "northstar-cae":
         th = checks.get("gpu_coldplate_thermal_mg_2d", {})
@@ -575,6 +639,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         ac = checks.get("acoustic_wave_2d")
         if isinstance(ac, dict):
             parts.append(f"Acoustic 2D ({ac.get('grid')}): ΔE={_fmt_num(ac.get('energy_err'))}")
+        lbm = checks.get("lbm_poiseuille_2d")
+        if isinstance(lbm, dict):
+            parts.append(f"LBM {lbm.get('mlups')} MLUPS (L2={_fmt_num(lbm.get('l2_err'))})")
+        col = checks.get("buckling_column")
+        if isinstance(col, dict):
+            parts.append(f"Buckling Col err={_fmt_num(col.get('analytical_err'))}")
         return "; ".join(parts)
     if eid == "northstar-mat":
         ew = checks.get("nacl_ewald_madelung", {})
@@ -589,16 +659,27 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
             parts.append("v6 LBM Poiseuille PASS")
         if "phonon_dispersion" in checks:
             parts.append("v6 Phonon Dispersion PASS")
+        tb = checks.get("tight_binding_v17")
+        if isinstance(tb, dict):
+            parts.append(f"v17 Si gap={_fmt_num(tb.get('silicon_indirect_gap_eV'))} eV")
+        negf = checks.get("negf_transport_v18")
+        if isinstance(negf, dict):
+            parts.append(f"v18 RTD PVR={_fmt_num(negf.get('ndr_pvr'))}x")
         return "; ".join(parts)
     if eid == "northstar-kernel":
         fp16 = checks.get("fp16_matmul", {})
         awq = checks.get("awq_int4_g128_matmul", {})
         st = checks.get("streaming_sink_attn_step", {})
-        return (
-            f"FP16 err={_fmt_num(fp16.get('max_abs_err_vs_fp64'))} ({_fmt_num(fp16.get('kernel_ms'))} ms); "
-            f"AWQ INT4 err={_fmt_num(awq.get('max_abs_err_vs_fp64'))} ({_fmt_num(awq.get('kernel_ms'))} ms); "
-            f"StreamingLLM err={_fmt_num(st.get('max_abs_err_vs_fp64'))} (sinks intact)"
-        )
+        parts = [
+            f"FP16 err={_fmt_num(fp16.get('max_abs_err_vs_fp64'))} ({_fmt_num(fp16.get('kernel_ms'))} ms)",
+            f"AWQ INT4 err={_fmt_num(awq.get('max_abs_err_vs_fp64'))} ({_fmt_num(awq.get('kernel_ms'))} ms)",
+            f"StreamingLLM err={_fmt_num(st.get('max_abs_err_vs_fp64'))} (sinks intact)",
+        ]
+        if "moe_grouped_swiglu_fp32" in checks:
+            parts.append("v53 Grouped MoE PASS")
+        if "spec_tree_attn_and_verify" in checks:
+            parts.append("v54 Spec-Tree Exact PASS")
+        return "; ".join(parts)
     if eid == "northstar-verify":
         lyap = checks.get("nra_lyapunov_stability", {})
         kind = checks.get("railway_kinduction_infinite_horizon", {})
@@ -611,6 +692,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
             parts.append("v6 EUF Equiv PASS")
         if "lia_branch_bound" in checks:
             parts.append("v6 LIA B&B PASS")
+        au = checks.get("auflia_nelson_oppen")
+        if isinstance(au, dict):
+            parts.append(f"v7 AUFLIA UNSAT ({au.get('mccarthy_steps')} McCarthy)")
+        fp = checks.get("fp_kernel_affine_range")
+        if isinstance(fp, dict):
+            parts.append(f"v7 IEEE-754 Affine {fp.get('tightening_ratio_x')}x tighter")
         return "; ".join(parts)
     if eid == "northstar-quantum":
         ghz = checks.get("ghz_statevec", {})
@@ -637,6 +724,15 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
                 if c.get("passed")
             )
             parts.append(f"Shor ({fac_str})")
+        qml = checks.get("qml_param_shift")
+        if isinstance(qml, dict):
+            parts.append(f"QML acc={_fmt_num(qml.get('test_acc'))}")
+        ct = checks.get("clifford_t_synth")
+        if isinstance(ct, dict):
+            parts.append(f"Clifford+T T={ct.get('t_count')} (err={_fmt_num(ct.get('spectral_err'))})")
+        lb = checks.get("lindblad_rk4")
+        if isinstance(lb, dict):
+            parts.append(f"Lindblad err={_fmt_num(lb.get('ref_err'))}")
         return "; ".join(parts)
     return "Verified"
 
@@ -804,7 +900,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v4 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v5 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -822,34 +918,34 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
 
       <div class="mini-kpi-grid">
         <div class="mini-kpi">
-          <div class="stat-label">Grid v6 HVDC &amp; 3-Phase</div>
-          <div class="mini-kpi-val" style="color:#10b981">HVDC {_fmt_num(cd.get('grid_hvdc_ai_dc_delivered_mw'))} MW &bull; VUF {_fmt_num(cd.get('grid_3phase_vuf_after_pct'))}%</div>
-          <div class="muted tiny mono">CPF {_fmt_num(cd.get('grid_pv_margin_mw'))} MW | +25&sigma; misses={cd.get('grid_cyber_25sigma_misses', 0)}</div>
+          <div class="stat-label">Grid v7 HVDC, PSS &amp; DLR</div>
+          <div class="mini-kpi-val" style="color:#10b981">PSS {_fmt_num(cd.get('grid_modal_pss_damping_after_pct'))}% &bull; DLR -{_fmt_num(cd.get('grid_dlr_cost_savings_pct'))}%</div>
+          <div class="muted tiny mono">HVDC {_fmt_num(cd.get('grid_hvdc_ai_dc_delivered_mw'))} MW | +25&sigma; misses={cd.get('grid_cyber_25sigma_misses', 0)}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">CAE v6 Thermal, Airfoil &amp; Wave</div>
-          <div class="mini-kpi-val" style="color:#f59e0b">Tmax {_fmt_num(cd.get('cae_gpu_coldplate_T_max_C'))} &deg;C &bull; CL {_fmt_num(cd.get('cae_airfoil_naca2412_cl'))}</div>
-          <div class="muted tiny mono">Acoustic &Delta;E={_fmt_num(cd.get('cae_acoustic_energy_err'))} | FSI w={_fmt_num(cd.get('cae_fsi_max_deflection_um'))} &mu;m</div>
+          <div class="stat-label">CAE v7 Thermal, LBM &amp; Buckling</div>
+          <div class="mini-kpi-val" style="color:#f59e0b">Tmax {_fmt_num(cd.get('cae_gpu_coldplate_T_max_C'))} &deg;C &bull; LBM {_fmt_num(cd.get('cae_lbm_mlups'))} MLUPS</div>
+          <div class="muted tiny mono">CL {_fmt_num(cd.get('cae_airfoil_naca2412_cl'))} | Buckling err={_fmt_num(cd.get('cae_buckling_col_err'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Solid-State BESS Materials</div>
-          <div class="mini-kpi-val" style="color:#fb7185">M={_fmt_num(cd.get('mat_ewald_madelung'))} &bull; Ea={_fmt_num(cd.get('mat_cineb_barrier_eV'))} eV</div>
-          <div class="muted tiny mono">Status: {esc(str(cd.get('mat_status', 'pending')).upper())} (v6 auto-detect)</div>
+          <div class="stat-label">Mat v7 BESS, Band &amp; NEGF</div>
+          <div class="mini-kpi-val" style="color:#fb7185">Si {_fmt_num(cd.get('mat_silicon_indirect_gap_eV'))} eV &bull; RTD {_fmt_num(cd.get('mat_rtd_ndr_pvr'))}x</div>
+          <div class="muted tiny mono">M={_fmt_num(cd.get('mat_ewald_madelung'))} | Ea={_fmt_num(cd.get('mat_cineb_barrier_eV'))} eV</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">LLM Inference Microkernels</div>
-          <div class="mini-kpi-val" style="color:#38bdf8">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} err</div>
+          <div class="stat-label">Kernel v21 LLM, MoE &amp; Spec-Tree</div>
+          <div class="mini-kpi-val" style="color:#38bdf8">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} &bull; MoE/Spec PASS</div>
           <div class="muted tiny mono">AWQ {_fmt_num(cd.get('kernel_awq_max_err'))} | Stream {_fmt_num(cd.get('kernel_streaming_max_err'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Control-Plane Formal Proof</div>
-          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_certification_rate_pct'))}% Certified</div>
-          <div class="muted tiny mono">Lyapunov sup={_fmt_num(cd.get('verify_lyapunov_max_sup'))} | {cd.get('verify_kinduction_drat_steps', 0)} DRAT steps</div>
+          <div class="stat-label">Verify v7 AUFLIA &amp; IEEE-754</div>
+          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_certification_rate_pct'))}% &bull; Affine {_fmt_num(cd.get('verify_fp_affine_tightening_x'))}x</div>
+          <div class="muted tiny mono">AUFLIA {cd.get('verify_auflia_mccarthy_steps', 0)} McCarthy | {cd.get('verify_kinduction_drat_steps', 0)} DRAT</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Quantum v3 MPS, QAOA &amp; Shor</div>
-          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; QAOA {_fmt_num(cd.get('quantum_qaoa_approx_ratio'))}</div>
-          <div class="muted tiny mono">50q MPS &lt;ZZ&gt;={_fmt_num(cd.get('quantum_mps_50q_zz'))} | Shor: {esc(shor_str)}</div>
+          <div class="stat-label">Quantum v4 QML, Clifford+T &amp; Lindblad</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; T={cd.get('quantum_clifford_t_count', 'N/A')}</div>
+          <div class="muted tiny mono">QML {_fmt_num(cd.get('quantum_qml_test_acc'))} | Lindblad {_fmt_num(cd.get('quantum_lindblad_ref_err'))}</div>
         </div>
       </div>
 
@@ -868,7 +964,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v4.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v5.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -903,6 +999,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
     tabs = [
         ("overview", "Overview"),
         ("codesign", "Live C-ABI Co-Design"),
+        ("northstar-eda", "NorthStar-EDA"),
         ("northstar-kernel", "NorthStar-Kernel"),
         ("northstar-cae", "NorthStar-CAE"),
         ("northstar-grid", "NorthStar-Grid"),
@@ -1295,7 +1392,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
         <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
-        <div class="kpi-sub">Kernel, CAE, Grid, Verify, Mat, Quantum ({s.get('repos_pending', 0)} pending)</div>
+        <div class="kpi-sub">EDA v15, Kernel v21, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v4 ({s.get('repos_pending', 0)} pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>

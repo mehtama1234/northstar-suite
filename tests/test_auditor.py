@@ -289,8 +289,8 @@ class TestNorthStarAuditor(unittest.TestCase):
             # northstar-quantum does not exist yet -> audit must still PASS with 1 pending repo
             bundle, ok = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
             self.assertTrue(ok)
-            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v4")
-            self.assertEqual(bundle["suite_version"], "4.0.0")
+            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v5")
+            self.assertEqual(bundle["suite_version"], "5.0.0")
             self.assertEqual(bundle["summary"]["repos_passed"], 1)
             self.assertEqual(bundle["summary"]["repos_pending"], 1)
             self.assertEqual(bundle["summary"]["repos_failed"], 0)
@@ -307,6 +307,69 @@ class TestNorthStarAuditor(unittest.TestCase):
                     bundle["merkle"]["merkle_root"],
                 )
             )
+
+    def test_optional_and_present_northstar_eda_provenance_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            specs = [
+                {
+                    "id": "northstar-eda",
+                    "name": "NorthStar-EDA",
+                    "domain": "Autonomous Silicon Design",
+                    "result_patterns": [],
+                    "audit_mode": "provenance_doc",
+                    "provenance_doc": "docs/PROVENANCE_AUDIT.md",
+                    "optional_pending": True,
+                },
+                {
+                    "id": "northstar-cae",
+                    "name": "NorthStar-CAE",
+                    "domain": "Multiphysics PDE",
+                    "result_patterns": ["cae_v*_results.json"],
+                },
+            ]
+            _init_mock_repo(
+                base,
+                "northstar-cae",
+                "oracle/pde_oracle.hpp",
+                b"// pde oracle\n",
+                "ORACLE.sha256",
+                "cae_v1_results.json",
+                {"version": "1.0.0", "gpu_measured": False, "thermal_solver_benchmarks": []},
+            )
+
+            # 1. Absent northstar-eda in synthetic fixture -> pending & overall PASS
+            b1, ok1 = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
+            self.assertTrue(ok1)
+            self.assertEqual(b1["summary"]["repos_passed"], 1)
+            self.assertEqual(b1["summary"]["repos_pending"], 1)
+
+            # 2. Present northstar-eda with docs/PROVENANCE_AUDIT.md -> PASS & Merkle-pinned
+            eda_dir = base / "northstar-eda"
+            (eda_dir / "docs").mkdir(parents=True, exist_ok=True)
+            prov_text = (
+                "# NorthStar-EDA `v15.0.0` Provenance Audit\n"
+                "- **Total Audited Components:** **104**\n"
+                "| **Tier A** | def | **35** | **17** | **52** |\n"
+                "| **Tier B** | def | **36** | **8** | **44** |\n"
+                "| **Tier C** | def | **5** | **3** | **8** |\n"
+            )
+            (eda_dir / "docs" / "PROVENANCE_AUDIT.md").write_text(prov_text, encoding="utf-8")
+            subprocess.run(["git", "init", "-b", "main"], cwd=eda_dir, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.email", "test@northstar.local"], cwd=eda_dir, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.name", "NorthStar Test"], cwd=eda_dir, check=True, capture_output=True)
+            subprocess.run(["git", "add", "."], cwd=eda_dir, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "init"], cwd=eda_dir, check=True, capture_output=True)
+
+            b2, ok2 = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
+            self.assertTrue(ok2)
+            self.assertEqual(b2["summary"]["repos_passed"], 2)
+            self.assertEqual(b2["summary"]["repos_pending"], 0)
+            eda_rep = next(r for r in b2["repositories"] if r["id"] == "northstar-eda")
+            self.assertEqual(eda_rep["version"], "v15.0.0")
+            self.assertEqual(eda_rep["provenance_audit"]["audited_components"], 104)
+            self.assertIsInstance(eda_rep["provenance_audit"]["leaf_index"], int)
+            self.assertNotEqual(b1["merkle"]["merkle_root"], b2["merkle"]["merkle_root"])
 
 
 if __name__ == "__main__":

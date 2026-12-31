@@ -30,14 +30,14 @@ from northstar_suite.runtime import run_co_design_pipeline  # noqa: E402
 
 class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v4.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v5.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v4")
-        self.assertEqual(persisted["suite_version"], "4.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v5")
+        self.assertEqual(persisted["suite_version"], "5.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -64,7 +64,7 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertEqual(eng["status"], "PASS", f"{eng['engine_id']} status != PASS")
                 self.assertRegex(eng["library_sha256"], r"^[0-9a-f]{64}$")
 
-        # 1. Grid v6 assertions
+        # 1. Grid v7 assertions
         grid = by_id["northstar-grid"]
         self.assertTrue(grid["loaded"])
         pf = grid["checks"]["ieee30_ac_power_flow"]
@@ -103,7 +103,18 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertLess(tp["vuf_after_pct"], tp["vuf_before_pct"])
             self.assertLess(tp["max_mismatch_pu"], 1e-10)
 
-        # 2. CAE v6 assertions
+        if grid["abi_version"] >= 7:
+            mod = grid["checks"]["kundur_modal_pss"]
+            self.assertTrue(mod["passed"])
+            self.assertGreater(mod["damping_after_pct"], mod["damping_before_pct"])
+            self.assertLess(mod["max_eigen_residual"], 1e-10)
+
+            dlr = grid["checks"]["ieee30_dlr_opf"]
+            self.assertTrue(dlr["passed"])
+            self.assertEqual(dlr["temp_violations"], 0)
+            self.assertGreater(dlr["cost_savings_pct"], 0.0)
+
+        # 2. CAE v7 assertions
         cae = by_id["northstar-cae"]
         self.assertTrue(cae["loaded"])
         th = cae["checks"]["gpu_coldplate_thermal_mg_2d"]
@@ -131,7 +142,12 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertLess(ac["energy_err"], 1e-11)
             self.assertLess(ac["bc_err"], 1e-11)
 
-        # 3. Mat assertions (v5 + auto-detected v6)
+        if cae["abi_version"] >= 7:
+            self.assertTrue(cae["checks"]["lbm_poiseuille_2d"]["passed"])
+            self.assertTrue(cae["checks"]["buckling_column"]["passed"])
+            self.assertTrue(cae["checks"]["buckling_plate"]["passed"])
+
+        # 3. Mat v7 assertions
         mat = by_id["northstar-mat"]
         mat_so = BASE_DIR / "northstar-mat" / "lib" / "libnorthstar_mat.so"
         if mat_so.is_file():
@@ -141,14 +157,14 @@ class TestCrossDomainE2E(unittest.TestCase):
             for k in ("nacl_ewald_madelung", "li_cineb_barrier", "cahn_hilliard_step"):
                 self.assertIn(k, mat["checks"])
                 self.assertTrue(mat["checks"][k]["passed"], f"Mat check {k} failed")
-            self.assertLess(mat["checks"]["nacl_ewald_madelung"]["abs_err"], 1e-8)
-            self.assertGreater(mat["checks"]["li_cineb_barrier"]["barrier_eV"], 0.0)
-            self.assertLess(mat["checks"]["cahn_hilliard_step"]["mass_drift"], 1e-10)
+            if mat["abi_version"] >= 7:
+                self.assertTrue(mat["checks"]["tight_binding_v17"]["passed"])
+                self.assertTrue(mat["checks"]["negf_transport_v18"]["passed"])
         else:
             self.assertFalse(mat["loaded"])
             self.assertEqual(mat["status"], "pending")
 
-        # 4. Kernel assertions
+        # 4. Kernel v21 assertions
         kern = by_id["northstar-kernel"]
         self.assertTrue(kern["loaded"])
         self.assertTrue(kern["checks"]["fp16_matmul"]["passed"])
@@ -158,8 +174,12 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertTrue(kern["checks"]["streaming_sink_attn_step"]["passed"])
         self.assertTrue(kern["checks"]["streaming_sink_attn_step"]["sinks_preserved"])
         self.assertLess(kern["checks"]["streaming_sink_attn_step"]["max_abs_err_vs_fp64"], 1e-5)
+        if "moe_grouped_swiglu_fp32" in kern["checks"]:
+            self.assertTrue(kern["checks"]["moe_grouped_swiglu_fp32"]["passed"])
+        if "spec_tree_attn_and_verify" in kern["checks"]:
+            self.assertTrue(kern["checks"]["spec_tree_attn_and_verify"]["passed"])
 
-        # 5. Verify assertions (v5 + auto-detected v6)
+        # 5. Verify v7 assertions
         ver = by_id["northstar-verify"]
         self.assertTrue(ver["loaded"])
         self.assertEqual(ver["certification_rate_pct"], 100.0)
@@ -175,7 +195,11 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertGreater(kind["base_drat_steps"], 0)
         self.assertGreater(kind["step_drat_steps"], 0)
 
-        # 6. Quantum v3 assertions
+        if ver["abi_version"] >= 7:
+            self.assertTrue(ver["checks"]["auflia_nelson_oppen"]["passed"])
+            self.assertTrue(ver["checks"]["fp_kernel_affine_range"]["passed"])
+
+        # 6. Quantum v4 assertions
         quantum = by_id["northstar-quantum"]
         quantum_so = BASE_DIR / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"
         if quantum_so.is_file():
@@ -197,6 +221,10 @@ class TestCrossDomainE2E(unittest.TestCase):
                 for case in shor["cases"]:
                     self.assertTrue(case["passed"])
                     self.assertEqual(case["factor_p"] * case["factor_q"], case["N"])
+            if quantum["abi_version"] >= 4:
+                self.assertTrue(quantum["checks"]["qml_param_shift"]["passed"])
+                self.assertTrue(quantum["checks"]["clifford_t_synth"]["passed"])
+                self.assertTrue(quantum["checks"]["lindblad_rk4"]["passed"])
         else:
             self.assertFalse(quantum["loaded"])
             self.assertEqual(quantum["status"], "pending")

@@ -22,7 +22,7 @@ Plain-English, zero-cliché, zero-unexplained-jargon engineering research briefs
 ## Part I — New Suite Library (`northstar-suite/docs/`: 12 Briefs · 5 Decks)
 
 ### Flagship & Trend 6 Keynote Decks (`../keynote_decks/`)
-- **Flagship Master Keynote (16 Slides, Zero-CDN Coffee & Cream):** [One Playbook, Seven Physical Worlds](../keynote_decks/master_northstar_all7_visionary_keynote.html)
+- **Flagship Master Keynote (17 Slides, All 8 Pillars, Zero-CDN Coffee & Cream):** [One Playbook, Eight Hard-Math Worlds](../keynote_decks/master_northstar_all7_visionary_keynote.html)
 - **Trend 6 Keynote (12 Slides, Zero-CDN Coffee & Cream):** [Unified Multi-Domain Co-Design & Tamper-Proof Engineering Receipts](../keynote_decks/trend6_unified_codesign_deck.html)
 - **Domain 5 Keynote (Zero-CDN):** [Multiphysics CAE & Coupled Conservation](../keynote_decks/domain5_multiphysics_cae_deck.html)
 - **Domain 6 Keynote (Zero-CDN):** [Materials, Batteries & The Lab-to-Factory Wall](../keynote_decks/domain6_materials_and_batteries_deck.html)
