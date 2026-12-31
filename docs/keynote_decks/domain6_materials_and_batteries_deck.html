@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Domain 6: Materials, Solid-State Batteries &amp; Nanodevices — NorthStar-Mat v7.0.0</title>
+<style>
+  :root {
+    --bg: #F6F0E4;
+    --stage: #FCF8F0;
+    --latte: #F3EAD9;
+    --latte-border: #DFD2BC;
+    --espresso: #2A1D17;
+    --espresso-soft: #3B2A22;
+    --caramel: #A85728;
+    --caramel-light: #D48452;
+    --sage: #4A6741;
+    --slate: #3B5B6B;
+    --ink: #241914;
+    --muted: #6B594B;
+    --cream-text: #F6F0E4;
+    --cream-muted: #CBBBA8;
+    --serif: Georgia, 'Times New Roman', Times, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Top Chrome */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: var(--stage);
+    border-bottom: 1px solid var(--latte-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 100;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--caramel);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-tag {
+    font-size: 11px;
+    font-family: var(--mono);
+    background: var(--latte);
+    color: var(--caramel);
+    border: 1px solid var(--latte-border);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pills::-webkit-scrollbar { display: none; }
+
+  .pill {
+    width: 26px; height: 26px;
+    border-radius: 999px;
+    border: 1px solid var(--latte-border);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+  .pill:hover {
+    border-color: var(--caramel);
+    color: var(--caramel);
+  }
+  .pill.active {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--cream-text);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .counter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  .btn {
+    border: 1px solid var(--latte-border);
+    background: var(--latte);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--cream-text);
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .btn-accent {
+    background: var(--caramel);
+    border-color: var(--caramel);
+    color: #fff;
+  }
+  .btn-accent:hover {
+    background: var(--espresso);
+    border-color: var(--espresso);
+  }
+
+  .progress-track {
+    position: fixed;
+    top: 56px; left: 0; right: 0;
+    height: 3px;
+    background: var(--latte);
+    z-index: 99;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--caramel);
+    width: 8.33%;
+    transition: width 0.25s ease;
+  }
+
+  /* Stage */
+  .stage-wrap {
+    position: fixed;
+    top: 59px; left: 0; right: 0; bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px;
+    overflow: hidden;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1260px;
+    height: 100%;
+    max-height: 740px;
+    background: var(--stage);
+    border: 1px solid var(--latte-border);
+    border-radius: 18px;
+    box-shadow: 0 14px 40px rgba(42, 29, 23, 0.08);
+    padding: 32px 40px 26px;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+  .slide.active {
+    display: flex;
+  }
+
+  /* Slide Header */
+  .slide-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--latte-border);
+    padding-bottom: 12px;
+  }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  h1, h2 {
+    font-family: var(--serif);
+    color: var(--ink);
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  h1 { font-size: 38px; }
+  h2 { font-size: 27px; }
+  h3 {
+    font-family: var(--serif);
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-top: 6px;
+    max-width: 78ch;
+  }
+
+  .slide-num-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--latte);
+    border: 1px solid var(--latte-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Body Grids */
+  .body-grid {
+    display: grid;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-60-40 { grid-template-columns: 1.45fr 1fr; }
+  .cols-40-60 { grid-template-columns: 1fr 1.45fr; }
+  .cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  /* Cards */
+  .card {
+    background: var(--latte);
+    border: 1px solid var(--latte-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-white {
+    background: #FFFDF8;
+    border: 1px solid var(--latte-border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-dark {
+    background: var(--espresso);
+    border: 1px solid #423026;
+    border-radius: 14px;
+    padding: 18px 20px;
+    color: var(--cream-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-dark h3 { color: var(--cream-text); }
+  .card-dark p, .card-dark li { color: var(--cream-muted); }
+
+  .stat-val {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--caramel);
+    line-height: 1.1;
+  }
+  .card-dark .stat-val { color: var(--caramel-light); }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+  .card-dark .stat-label { color: var(--cream-muted); }
+
+  p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .muted { color: var(--muted); }
+
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  ul.clean li {
+    font-size: 13.5px;
+    line-height: 1.45;
+    padding-left: 16px;
+    position: relative;
+  }
+  ul.clean li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 7px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--caramel);
+  }
+  .card-dark ul.clean li::before { background: var(--caramel-light); }
+
+  /* Tables */
+  table.mini {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.mini th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--latte-border);
+  }
+  table.mini td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(223, 210, 188, 0.55);
+    vertical-align: top;
+    line-height: 1.35;
+  }
+  table.mini tr:last-child td { border-bottom: none; }
+  .num { font-family: var(--mono); font-weight: 700; color: var(--caramel); }
+
+  /* Footer */
+  .slide-foot {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--latte-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    gap: 12px;
+  }
+
+  .svg-box {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    display: block;
+  }
+
+  /* Cover slide specifics */
+  .cover-layout {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 28px;
+    align-items: center;
+    flex: 1;
+  }
+  .cover-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--latte);
+    border: 1px solid var(--latte-border);
+    color: var(--ink);
+  }
+  .chip-dark {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--cream-text);
+  }
+
+  /* Grid Overview Modal */
+  .grid-overlay {
+    display: none;
+    position: fixed;
+    inset: 59px 0 0 0;
+    background: rgba(246, 240, 228, 0.97);
+    z-index: 200;
+    padding: 28px 36px;
+    overflow-y: auto;
+  }
+  .grid-overlay.open { display: block; }
+
+  .grid-header {
+    max-width: 1240px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .thumb-grid {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+
+  .thumb {
+    background: var(--stage);
+    border: 2px solid var(--latte-border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+  .thumb:hover {
+    border-color: var(--caramel);
+    transform: translateY(-2px);
+  }
+  .thumb.active {
+    border-color: var(--espresso);
+    background: var(--latte);
+  }
+  .thumb-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--caramel);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .thumb-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .thumb-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 960px) {
+    .cols-2, .cols-60-40, .cols-40-60, .cols-3, .cols-4, .cover-layout {
+      grid-template-columns: 1fr;
+    }
+    .slide { padding: 20px 22px; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 22px; }
+    .pills { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span class="brand-title">Domain 6: Materials, Solid-State Batteries &amp; Nanodevices</span>
+    <span class="brand-tag">NorthStar-Mat v7.0.0</span>
+  </div>
+  <nav class="pills" id="pillNav" aria-label="Slide navigation"></nav>
+  <div class="controls">
+    <span class="counter" id="slideCounter">01 / 12</span>
+    <button class="btn" id="prevBtn" type="button">&larr; Prev</button>
+    <button class="btn btn-accent" id="nextBtn" type="button">Next &rarr;</button>
+    <button class="btn" id="gridBtn" type="button">All Slides (G)</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="stage-wrap">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" data-title="Materials, Solid-State Batteries &amp; Nanodevices" data-desc="Plain-English keynote covering M.1 Solvers, M.2 Devices, M.3 Synthesis Wall &amp; NorthStar-Mat v7.0.0 silicon results.">
+    <div class="cover-layout">
+      <div>
+        <div class="kicker">Domain 6 Keynote &bull; First-Principles &amp; Real Silicon</div>
+        <h1>Materials, Solid-State Batteries &amp; Nanodevices</h1>
+        <p class="subtitle" style="margin-top:14px; font-size:16.5px;">
+          How fast atomic solvers, multi-scale device physics, and honest synthesis filters bridge the gap between <strong>2.2 million paper crystals</strong> and dependable factory hardware.
+        </p>
+        <div class="cover-meta">
+          <span class="chip chip-dark">NorthStar-Mat v7.0.0</span>
+          <span class="chip">4-Core x86_64 AVX2+FMA CPU</span>
+          <span class="chip">measured_on_silicon: true</span>
+          <span class="chip">gpu_measured: false</span>
+          <span class="chip">7 SHA-256 Frozen Oracles</span>
+          <span class="chip">122 Adversarial Tests</span>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;">
+            <div>
+              <div class="kicker">M.1 Solvers</div>
+              <p style="font-size:13px;"><strong>209.2x</strong> MD &amp; <strong>107.5x</strong> MLIP speedups with <code>10^-15</code> force accuracy.</p>
+            </div>
+            <div>
+              <div class="kicker">M.2 Devices</div>
+              <p style="font-size:13px;"><strong>13.56x</strong> Li-ion gain, <strong>25.6 mmol/g</strong> MOF CO2, <strong>8.59x</strong> RTD NDR.</p>
+            </div>
+            <div>
+              <div class="kicker">M.3 Factory Wall</div>
+              <p style="font-size:13px;">Born stability, <strong>0</strong> soft phonons &amp; <strong>-76% to -85%</strong> A* synthesis cost.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="padding:22px;">
+        <div class="svg-box">
+          <svg viewBox="0 0 420 380" role="img" aria-label="Crystal lattice, lithium ion hop barrier, and quantum tunneling wave illustration">
+            <rect x="0" y="0" width="420" height="380" rx="12" fill="#2A1D17"/>
+            <!-- Background grid lines -->
+            <g stroke="#3E2C23" stroke-width="1">
+              <line x1="30" y1="70" x2="390" y2="70"/>
+              <line x1="30" y1="150" x2="390" y2="150"/>
+              <line x1="30" y1="230" x2="390" y2="230"/>
+              <line x1="30" y1="310" x2="390" y2="310"/>
+            </g>
+            <!-- Crystal Lattice Nodes -->
+            <g stroke="#7A5D4B" stroke-width="2">
+              <line x1="80" y1="90" x2="170" y2="90"/>
+              <line x1="170" y1="90" x2="260" y2="90"/>
+              <line x1="260" y1="90" x2="350" y2="90"/>
+              <line x1="125" y1="165" x2="215" y2="165"/>
+              <line x1="215" y1="165" x2="305" y2="165"/>
+              <line x1="80" y1="90" x2="125" y2="165"/>
+              <line x1="170" y1="90" x2="125" y2="165"/>
+              <line x1="170" y1="90" x2="215" y2="165"/>
+              <line x1="260" y1="90" x2="215" y2="165"/>
+              <line x1="260" y1="90" x2="305" y2="165"/>
+              <line x1="350" y1="90" x2="305" y2="165"/>
+            </g>
+            <!-- Host Atoms -->
+            <g fill="#E9DFCF" stroke="#A85728" stroke-width="2">
+              <circle cx="80" cy="90" r="11"/><circle cx="170" cy="90" r="11"/>
+              <circle cx="260" cy="90" r="11"/><circle cx="350" cy="90" r="11"/>
+              <circle cx="125" cy="165" r="11"/><circle cx="215" cy="165" r="11"/>
+              <circle cx="305" cy="165" r="11"/>
+            </g>
+            <!-- Li+ Hopping Arc -->
+            <path d="M 125 128 Q 215 36 305 128" fill="none" stroke="#D48452" stroke-width="3" stroke-dasharray="6 5"/>
+            <circle cx="125" cy="128" r="8" fill="#D48452"/>
+            <circle cx="215" cy="82" r="9" fill="#F6F0E4" stroke="#D48452" stroke-width="3"/>
+            <circle cx="305" cy="128" r="8" fill="#7FB069"/>
+            <text x="215" y="56" text-anchor="middle" fill="#F6F0E4" font-size="11" font-family="monospace">CI-NEB Saddle (0.249 eV)</text>
+            <!-- Quantum Wave & Tunneling Barrier at bottom -->
+            <rect x="165" y="245" width="16" height="75" fill="#A85728" opacity="0.85" rx="2"/>
+            <rect x="235" y="245" width="16" height="75" fill="#A85728" opacity="0.85" rx="2"/>
+            <path d="M 35 282 Q 55 248 75 282 T 115 282 T 155 282 Q 208 242 260 282 T 300 282 T 340 282 T 385 282"
+                  fill="none" stroke="#8FB8C9" stroke-width="3"/>
+            <text x="210" y="346" text-anchor="middle" fill="#CBBBA8" font-size="11" font-family="monospace">NEGF Double-Barrier RTD: T(Er) = 1.000000000000</text>
+            <text x="210" y="30" text-anchor="middle" fill="#D48452" font-size="12" font-weight="bold" font-family="monospace">ATOMIC LATTICE &rarr; DEVICE PHYSICS &rarr; FACTORY</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Use &larr; / &rarr; keys or pills above to navigate &bull; Press G for All Slides</span>
+      <span>Verified 2024&ndash;2026 Industry Data + Local Silicon Benchmarks</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: SUBTREND M.1 THE SPEED-ACCURACY FORK -->
+  <section class="slide" data-title="M.1: Breaking the Slow Quantum Math Fork" data-desc="Why raw DFT stalls at O(N^3), why classical springs break, and how MLIPs + AVX2 physics kernels close the gap.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Subtrend M.1 &bull; Fast Atomic &amp; Electronic Solvers</div>
+        <h2>Breaking the 40-Year Speed-vs-Accuracy Fork</h2>
+        <p class="subtitle">Raw quantum math (DFT) grows with the cube of electron count; classical ball-and-spring rules fail whenever chemical bonds stretch or rearrange.</p>
+      </div>
+      <span class="slide-num-badge">02 / 12</span>
+    </div>
+
+    <div class="body-grid cols-60-40">
+      <div class="card-white">
+        <h3>Compute Speed vs. Physical Fidelity (Conceptual Map)</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 540 310" role="img" aria-label="Speed versus accuracy chart comparing DFT, classical force fields, MLIPs, and NorthStar-Mat">
+            <rect x="0" y="0" width="540" height="310" fill="#FFFDF8" rx="8"/>
+            <!-- Axes -->
+            <line x1="65" y1="260" x2="510" y2="260" stroke="#241914" stroke-width="2"/>
+            <line x1="65" y1="260" x2="65" y2="25" stroke="#241914" stroke-width="2"/>
+            <!-- Grid -->
+            <g stroke="#E9DFCF" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="65" y1="200" x2="510" y2="200"/>
+              <line x1="65" y1="140" x2="510" y2="140"/>
+              <line x1="65" y1="80" x2="510" y2="80"/>
+              <line x1="180" y1="25" x2="180" y2="260"/>
+              <line x1="300" y1="25" x2="300" y2="260"/>
+              <line x1="420" y1="25" x2="420" y2="260"/>
+            </g>
+            <!-- Target Zone -->
+            <rect x="330" y="34" width="170" height="86" rx="10" fill="#F3EAD9" stroke="#A85728" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="415" y="54" text-anchor="middle" fill="#A85728" font-size="11" font-weight="bold" font-family="monospace">TARGET: VERIFIED SPEED</text>
+            <!-- Points -->
+            <!-- DFT -->
+            <circle cx="115" cy="65" r="14" fill="#3B5B6B"/>
+            <text x="115" y="96" text-anchor="middle" fill="#241914" font-size="12" font-weight="bold">Raw DFT</text>
+            <text x="115" y="111" text-anchor="middle" fill="#6B594B" font-size="10">VASP / QE &bull; O(N&sup3;)</text>
+            <!-- Classical Force Fields -->
+            <circle cx="435" cy="215" r="13" fill="#B8A99A"/>
+            <text x="435" y="242" text-anchor="middle" fill="#241914" font-size="12" font-weight="bold">Classical Springs</text>
+            <text x="435" y="255" text-anchor="middle" fill="#6B594B" font-size="10">Fast, misses bond physics</text>
+            <!-- Universal MLIPs -->
+            <circle cx="375" cy="88" r="13" fill="#4A6741"/>
+            <text x="375" y="115" text-anchor="middle" fill="#241914" font-size="11.5" font-weight="bold">MLIPs (MACE / UMA)</text>
+            <!-- NorthStar-Mat -->
+            <circle cx="458" cy="76" r="14" fill="#A85728"/>
+            <text x="458" y="103" text-anchor="middle" fill="#A85728" font-size="11.5" font-weight="bold">NorthStar-Mat</text>
+            <!-- Arrows -->
+            <path d="M 135 68 Q 245 48 355 82" fill="none" stroke="#4A6741" stroke-width="2" marker-end="url(#arr1)"/>
+            <path d="M 435 198 Q 445 148 455 95" fill="none" stroke="#A85728" stroke-width="2"/>
+            <!-- Axis Labels -->
+            <text x="285" y="294" text-anchor="middle" fill="#241914" font-size="12" font-weight="bold">Simulation Speed (Log Scale: Weeks &rarr; Milliseconds) &rarr;</text>
+            <text x="20" y="145" text-anchor="middle" fill="#241914" font-size="12" font-weight="bold" transform="rotate(-90 20 145)">Physical Accuracy &rarr;</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3>Plain-English Glossary</h3>
+          <ul class="clean">
+            <li><strong>DFT (Density Functional Theory):</strong> Standard quantum math for how electrons arrange around nuclei. Accurate, yet doubling atom count waits ~8x longer.</li>
+            <li><strong>MLIP (Machine-Learning Interatomic Potential):</strong> Neural network trained on quantum data to predict atomic forces in milliseconds while preserving 3D rotation symmetry.</li>
+            <li><strong>Ewald Summation:</strong> Splitting infinite-range $+ / -$ electric pulls into short-range and wave-space sums so salt and battery crystals stay exact.</li>
+          </ul>
+        </div>
+        <div class="card-dark">
+          <h3>Why Speed Alone Fails</h3>
+          <p style="font-size:13.5px;">If a fast solver breaks Newton's Third Law or drifts in energy, simulated crystals heat up and explode. Every fast kernel must pass an independent 64-bit physics oracle—<strong>No Self-Grading</strong>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>SOTA 2024&ndash;2026: MACE-MP-0, Microsoft MatterGen, Meta UMA, OpenDAC 2025, CuspAI MaGe</span>
+      <span>Subtrend M.1</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: SILICON RESULTS FOR M.1 -->
+  <section class="slide" data-title="M.1 Silicon Proof: 4-Core CPU Benchmarks" data-desc="Measured AVX2+OMP speedups across MD, MLIP, Ewald, Quantum SCF, Graphene Dirac cone, SSH Zak phase, and 3D Silicon sp3.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">NorthStar-Mat v7.0.0 &bull; Measured on 4-Core Intel Xeon (AVX2+FMA, CPU Only)</div>
+        <h2>Verified Speed: 4x to 209x Faster, Machine-Precision Exact</h2>
+        <p class="subtitle">Every force, Madelung constant, SCF eigenpair, Dirac cone, and topological invariant matches SHA-256 frozen FP64 oracles.</p>
+      </div>
+      <span class="slide-num-badge">03 / 12</span>
+    </div>
+
+    <div class="body-grid cols-2">
+      <div class="card-white">
+        <h3>Measured CPU Speedups (AVX2+OMP vs. Scalar)</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 490 290" role="img" aria-label="Horizontal bar chart of NorthStar-Mat CPU speedups">
+            <rect x="0" y="0" width="490" height="290" fill="#FFFDF8" rx="8"/>
+            <!-- Bars (log-proportioned visually for clarity with exact labels) -->
+            <g font-family="sans-serif" font-size="12" fill="#241914">
+              <!-- v2 MD -->
+              <text x="12" y="34" font-weight="bold">v2 NVE MD (N=8,192)</text>
+              <rect x="175" y="18" width="245" height="22" rx="5" fill="#2A1D17"/>
+              <text x="428" y="34" font-family="monospace" font-weight="bold" fill="#A85728">209.2x</text>
+              <!-- v4 EAM/MLIP -->
+              <text x="12" y="76" font-weight="bold">v4 EAM/MLIP (N=4,096)</text>
+              <rect x="175" y="60" width="205" height="22" rx="5" fill="#A85728"/>
+              <text x="388" y="76" font-family="monospace" font-weight="bold" fill="#A85728">107.5x</text>
+              <!-- v7 Ewald -->
+              <text x="12" y="118" font-weight="bold">v7 3D Ewald (N=2,048)</text>
+              <rect x="175" y="102" width="132" height="22" rx="5" fill="#C47342"/>
+              <text x="315" y="118" font-family="monospace" font-weight="bold" fill="#A85728">22.5x</text>
+              <!-- v10 SCF -->
+              <text x="12" y="160" font-weight="bold">v10 SCF DIIS (Cathode)</text>
+              <rect x="175" y="144" width="112" height="22" rx="5" fill="#4A6741"/>
+              <text x="295" y="160" font-family="monospace" font-weight="bold" fill="#4A6741">15.95x</text>
+              <!-- v17 Graphene -->
+              <text x="12" y="202" font-weight="bold">v17 Graphene 256&sup2;</text>
+              <rect x="175" y="186" width="88" height="22" rx="5" fill="#3B5B6B"/>
+              <text x="271" y="202" font-family="monospace" font-weight="bold" fill="#3B5B6B">9.32x</text>
+              <!-- v17 Silicon -->
+              <text x="12" y="244" font-weight="bold">v17 Silicon 8,000 k-pts</text>
+              <rect x="175" y="228" width="60" height="22" rx="5" fill="#6B594B"/>
+              <text x="243" y="244" font-family="monospace" font-weight="bold" fill="#6B594B">4.16x</text>
+            </g>
+            <text x="175" y="276" font-size="10.5" font-family="monospace" fill="#6B594B">All force/eigenpair errors: 10^-14 to 10^-16 vs frozen FP64 oracles</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>v17 Electronic Band Structure &amp; SSH Topology</h3>
+        <div class="svg-box" style="margin:6px 0;">
+          <svg viewBox="0 0 460 175" role="img" aria-label="Graphene Dirac cone and SSH topological edge state diagram">
+            <rect x="0" y="0" width="460" height="175" fill="#FCF8F0" rx="8" stroke="#DFD2BC"/>
+            <!-- Left: Graphene Dirac Cone -->
+            <text x="115" y="20" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#241914">2D Graphene Dirac Cone (K)</text>
+            <polygon points="65,40 165,40 115,98" fill="#A85728" opacity="0.22" stroke="#A85728" stroke-width="1.8"/>
+            <polygon points="65,156 165,156 115,98" fill="#3B5B6B" opacity="0.22" stroke="#3B5B6B" stroke-width="1.8"/>
+            <circle cx="115" cy="98" r="4" fill="#241914"/>
+            <text x="115" y="169" text-anchor="middle" font-size="10" font-family="monospace" fill="#6B594B">gap = 2.16e-15 eV &bull; 4.66 ms</text>
+            <!-- Divider -->
+            <line x1="230" y1="16" x2="230" y2="160" stroke="#DFD2BC" stroke-width="1.5"/>
+            <!-- Right: SSH Chain -->
+            <text x="345" y="20" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#241914">1D SSH Zak Phase (W=1)</text>
+            <g stroke="#241914" stroke-width="2">
+              <line x1="258" y1="78" x2="288" y2="78" stroke-dasharray="3 3"/>
+              <line x1="288" y1="78" x2="328" y2="78" stroke-width="4" stroke="#A85728"/>
+              <line x1="328" y1="78" x2="358" y2="78" stroke-dasharray="3 3"/>
+              <line x1="358" y1="78" x2="398" y2="78" stroke-width="4" stroke="#A85728"/>
+              <line x1="398" y1="78" x2="428" y2="78" stroke-dasharray="3 3"/>
+            </g>
+            <circle cx="258" cy="78" r="9" fill="#A85728"/>
+            <circle cx="288" cy="78" r="6" fill="#241914"/>
+            <circle cx="328" cy="78" r="6" fill="#241914"/>
+            <circle cx="358" cy="78" r="6" fill="#241914"/>
+            <circle cx="398" cy="78" r="6" fill="#241914"/>
+            <circle cx="428" cy="78" r="9" fill="#A85728"/>
+            <text x="345" y="116" text-anchor="middle" font-size="10.5" fill="#241914">Zak = &pi; rad &bull; Edge Mode = 1.68e-9 eV</text>
+            <text x="345" y="134" text-anchor="middle" font-size="10.5" fill="#6B594B">96.6% weight locked on chain ends</text>
+            <text x="345" y="160" text-anchor="middle" font-size="10" font-family="monospace" fill="#4A6741">3D Si sp&sup3;: Indirect Gap = 1.2701 eV</text>
+          </svg>
+        </div>
+        <table class="mini">
+          <tr><td><strong>NaCl Madelung (v7)</strong></td><td class="num">1.7475645951</td><td>err <code>4.55e-10</code></td></tr>
+          <tr><td><strong>NVT Arrhenius (v5)</strong></td><td class="num">R&sup2; = 0.99949</td><td>max &Delta;T <code>1.83%</code></td></tr>
+          <tr><td><strong>3D Silicon DOS (v17)</strong></td><td class="num">99.07 ms</td><td>&int;g dE = <code>8.000000</code></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Source: northstar-mat/results/mat_v1..v7_results.json</span>
+      <span>Subtrend M.1 Silicon Proof</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: SOLID-STATE BATTERIES (CI-NEB & PARETO) -->
+  <section class="slide" data-title="M.2: Solid-State Battery Ion Hopping" data-desc="CI-NEB migration barriers across LLZO, Li3YCl6, and Li6PS5Cl plus 13.56x conductivity Pareto gain.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Subtrend M.2 &bull; Solid-State Batteries</div>
+        <h2>The Ion-Hopping Mountain Pass (CI-NEB Barriers)</h2>
+        <p class="subtitle">Lithium ions must squeeze through tight crystal doorways fast enough for rapid charging without letting metal spikes pierce the solid separator.</p>
+      </div>
+      <span class="slide-num-badge">04 / 12</span>
+    </div>
+
+    <div class="body-grid cols-60-40">
+      <div class="card-white">
+        <h3>v11 CI-NEB + FIRE Exact Saddle Heights (17 Images, 1.57 ms Total)</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 540 300" role="img" aria-label="Potential energy barrier curves for LLZO, Li3YCl6, and Li6PS5Cl">
+            <rect x="0" y="0" width="540" height="300" fill="#FFFDF8" rx="8"/>
+            <line x1="65" y1="250" x2="500" y2="250" stroke="#241914" stroke-width="2"/>
+            <line x1="65" y1="250" x2="65" y2="25" stroke="#241914" stroke-width="2"/>
+            <!-- Grid -->
+            <g stroke="#E9DFCF" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="65" y1="195" x2="500" y2="195"/>
+              <line x1="65" y1="140" x2="500" y2="140"/>
+              <line x1="65" y1="85" x2="500" y2="85"/>
+            </g>
+            <text x="55" y="254" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">0.0</text>
+            <text x="55" y="199" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">0.15</text>
+            <text x="55" y="144" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">0.30</text>
+            <text x="55" y="89" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">0.45 eV</text>
+            <!-- LLZO 0.4057 eV -->
+            <path d="M 90 250 C 165 250, 210 101, 282 101 C 354 101, 400 250, 475 250" fill="none" stroke="#2A1D17" stroke-width="3.5"/>
+            <circle cx="282" cy="101" r="6" fill="#2A1D17"/>
+            <text x="282" y="86" text-anchor="middle" font-size="12" font-weight="bold" fill="#2A1D17">LLZO Garnet: 0.4057 eV</text>
+            <!-- Li3YCl6 0.3146 eV -->
+            <path d="M 90 250 C 165 250, 210 135, 282 135 C 354 135, 400 250, 475 250" fill="none" stroke="#3B5B6B" stroke-width="3.5"/>
+            <circle cx="282" cy="135" r="6" fill="#3B5B6B"/>
+            <text x="382" y="128" text-anchor="start" font-size="12" font-weight="bold" fill="#3B5B6B">Li3YCl6 Halide: 0.3146 eV</text>
+            <!-- Li6PS5Cl 0.2488 eV -->
+            <path d="M 90 250 C 165 250, 210 159, 282 159 C 354 159, 400 250, 475 250" fill="none" stroke="#A85728" stroke-width="4"/>
+            <circle cx="282" cy="159" r="7" fill="#A85728"/>
+            <text x="282" y="185" text-anchor="middle" font-size="12" font-weight="bold" fill="#A85728">Li6PS5Cl Sulfide: 0.2488 eV (Fastest Hop)</text>
+            <!-- Labels -->
+            <text x="90" y="270" text-anchor="middle" font-size="11" fill="#6B594B">Site A</text>
+            <text x="282" y="270" text-anchor="middle" font-size="11" font-weight="bold" fill="#241914">Index-1 Saddle Point (Image 8)</text>
+            <text x="475" y="270" text-anchor="middle" font-size="11" fill="#6B594B">Site B</text>
+            <text x="282" y="290" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#4A6741">Saddle gradient &lt; 2.2e-10 &bull; 0.0 eV error vs Oracle v4</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card-dark">
+          <div class="kicker" style="color:#D48452;">v3 Solid-State Pareto Discovery</div>
+          <div class="stat-val">13.56x</div>
+          <div class="stat-label" style="font-size:13.5px; margin-top:6px;">
+            300 K Li+ conductivity jump: <strong>0.735 mS/cm</strong> (baseline garnet) &rarr; <strong>9.960 mS/cm</strong> (evolved sulfide) across 197 evaluations in 1.51 s.
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; padding-top:10px; border-top:1px solid #4A362B;">
+            <div><span style="font-size:11px; color:#CBBBA8;">Voltage Window</span><br><strong style="font-family:monospace; color:#F6F0E4;">4.36 V (&ge; 4.3 V)</strong></div>
+            <div><span style="font-size:11px; color:#CBBBA8;">Shear Modulus</span><br><strong style="font-family:monospace; color:#F6F0E4;">8.67 GPa (&ge; 6.8)</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Why Lowering a Barrier Matters</h3>
+          <p>Because ion hopping scales exponentially with barrier height, cutting the doorway from <code>0.41 eV</code> to <code>0.25 eV</code> multiplies room-temperature ion traffic by more than tenfold—provided the crystal stays stiff enough to block lithium dendrites.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Plain English: CI-NEB stretches a chain of virtual snapshots over a mountain pass to locate the exact bottleneck.</span>
+      <span>Subtrend M.2 &bull; Batteries</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: MESOSCALE POROUS FLOW & PHASE SEPARATION -->
+  <section class="slide" data-title="M.2: Porous Electrodes &amp; Phase Separation" data-desc="D2Q9 Lattice Boltzmann Darcy permeability, 2D Cahn-Hilliard phase unmixing, and BKL KMC surface smoothing.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Subtrend M.2 &bull; Mesoscale Battery Physics</div>
+        <h2>Inside the Electrode: Porous Mazes &amp; Phase Splitting</h2>
+        <p class="subtitle">Beyond single atoms, battery cells lose capacity when pores choke ion flow or lithium-rich zones unmix like oil and water.</p>
+      </div>
+      <span class="slide-num-badge">05 / 12</span>
+    </div>
+
+    <div class="body-grid cols-2">
+      <div class="card-white">
+        <h3>v15 D2Q9 Lattice Boltzmann: Porous Electrode Flow</h3>
+        <div class="svg-box" style="margin:6px 0;">
+          <svg viewBox="0 0 460 190" role="img" aria-label="Porous battery electrode streamline flow diagram">
+            <rect x="0" y="0" width="460" height="190" fill="#FCF8F0" rx="8" stroke="#DFD2BC"/>
+            <!-- Flow streamlines -->
+            <g fill="none" stroke="#3B5B6B" stroke-width="2.2" opacity="0.85">
+              <path d="M 18 35 C 90 35, 110 20, 175 28 C 235 35, 250 65, 315 55 C 375 45, 405 32, 442 35"/>
+              <path d="M 18 75 C 70 75, 95 110, 165 102 C 230 95, 260 65, 325 85 C 380 100, 410 78, 442 78"/>
+              <path d="M 18 120 C 85 120, 120 155, 195 148 C 265 142, 290 112, 355 126 C 400 135, 418 122, 442 122"/>
+              <path d="M 18 160 C 95 160, 150 175, 230 165 C 300 156, 350 170, 442 160"/>
+            </g>
+            <!-- Solid Electrode Grains -->
+            <g fill="#2A1D17" stroke="#A85728" stroke-width="2">
+              <circle cx="110" cy="65" r="22"/>
+              <circle cx="215" cy="58" r="25"/>
+              <circle cx="155" cy="132" r="18"/>
+              <circle cx="285" cy="128" r="24"/>
+              <circle cx="368" cy="78" r="20"/>
+              <circle cx="390" cy="148" r="17"/>
+            </g>
+            <text x="230" y="182" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#241914">128&times;64 Grid &bull; Porosity = 0.653 &bull; Darcy k = 2.656 &bull; Tortuosity &tau; = 1.127</text>
+          </svg>
+        </div>
+        <ul class="clean" style="margin-top:8px;">
+          <li><strong>Poiseuille channel (128&times;64):</strong> <code>4.97x</code> AVX2+OMP speedup, <code>71.8 MLUPS</code>, mass error <code>3.67e-15</code>.</li>
+          <li><strong>Porous electrode:</strong> <code>3.06x</code> speedup (<code>124.2 ms</code>), mass error <code>5.54e-14</code>, Oracle v6 PASS.</li>
+        </ul>
+      </div>
+
+      <div class="card-white">
+        <h3>v13 Cahn-Hilliard Unmixing &amp; v14 BKL Surface Diffusion</h3>
+        <div class="svg-box" style="margin:6px 0;">
+          <svg viewBox="0 0 460 190" role="img" aria-label="Spinodal phase separation domains and KMC surface smoothing">
+            <rect x="0" y="0" width="460" height="190" fill="#FCF8F0" rx="8" stroke="#DFD2BC"/>
+            <!-- Left: Cahn-Hilliard Phase Domains -->
+            <rect x="18" y="18" width="195" height="135" rx="6" fill="#F3EAD9" stroke="#DFD2BC"/>
+            <path d="M 30 45 Q 65 25 95 55 T 165 48 Q 195 65 182 105 T 110 135 Q 55 142 35 105 Z" fill="#A85728" opacity="0.78"/>
+            <circle cx="88" cy="82" r="18" fill="#FCF8F0"/>
+            <circle cx="152" cy="96" r="14" fill="#FCF8F0"/>
+            <text x="115" y="172" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#241914">v13 Cahn-Hilliard: 16.4x (64&sup2;)</text>
+            <!-- Right: KMC Surface Smoothing -->
+            <rect x="242" y="18" width="200" height="135" rx="6" fill="#2A1D17"/>
+            <!-- Rough initial -->
+            <polyline points="256,80 272,48 288,92 304,42 320,88 336,52 352,95 368,46 384,84 400,54 416,86 428,60"
+                      fill="none" stroke="#CBBBA8" stroke-width="2" stroke-dasharray="4 3"/>
+            <!-- Smoothed final -->
+            <polyline points="256,112 285,108 315,114 345,110 375,113 405,109 428,112"
+                      fill="none" stroke="#D48452" stroke-width="3.5"/>
+            <text x="342" y="36" text-anchor="middle" font-size="10" font-family="monospace" fill="#CBBBA8">Initial Roughness: 2.99</text>
+            <text x="342" y="138" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#D48452">After 50k Events: -77.5%</text>
+            <text x="342" y="172" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#241914">v14 BKL KMC: 9.6&ndash;10.0 ms</text>
+          </svg>
+        </div>
+        <ul class="clean" style="margin-top:8px;">
+          <li><strong>Cahn-Hilliard (v13):</strong> Strictly monotonic free-energy decay (<code>0</code> increases) and mass drift <code>&lt; 1e-17</code>.</li>
+          <li><strong>BKL KMC (v14):</strong> Exact atom count (<code>256</code>), roughness cut <code>-77.5%</code> (350 K) and <code>-73.6%</code> (550 K), Oracle v5 PASS.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Plain English: Darcy permeability measures how easily fluid passes through pores; tortuosity measures how twisty the path is.</span>
+      <span>Subtrend M.2 &bull; Mesoscale</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: CARBON CAPTURE MOFS (GCMC) -->
+  <section class="slide" data-title="M.2: Nanoporous MOF CO2 Capture (GCMC)" data-desc="Type-I Langmuir CO2 adsorption isotherm at 298 K with 0 steric overlaps and 10.13x CPU speedup, linked to OpenDAC 2025 &amp; CuspAI.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Subtrend M.2 &bull; Carbon Capture &amp; Filtration</div>
+        <h2>Molecular Sponges That Grab CO<sub>2</sub> Without Clashing</h2>
+        <p class="subtitle">Metal-Organic Frameworks (MOFs) act as microscopic cages; Grand Canonical Monte Carlo (GCMC) predicts gas uptake across pressure.</p>
+      </div>
+      <span class="slide-num-badge">06 / 12</span>
+    </div>
+
+    <div class="body-grid cols-60-40">
+      <div class="card-white">
+        <h3>v12 GCMC Measured 298 K CO<sub>2</sub> Isotherm (1,134 Host Atoms)</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 540 295" role="img" aria-label="Type-I Langmuir CO2 adsorption isotherm chart from 0.1 to 20 bar">
+            <rect x="0" y="0" width="540" height="295" fill="#FFFDF8" rx="8"/>
+            <line x1="65" y1="245" x2="505" y2="245" stroke="#241914" stroke-width="2"/>
+            <line x1="65" y1="245" x2="65" y2="25" stroke="#241914" stroke-width="2"/>
+            <!-- Grid -->
+            <g stroke="#E9DFCF" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="65" y1="190" x2="505" y2="190"/>
+              <line x1="65" y1="135" x2="505" y2="135"/>
+              <line x1="65" y1="80" x2="505" y2="80"/>
+              <line x1="65" y1="35" x2="505" y2="35"/>
+            </g>
+            <!-- Y labels (0 to 30 mmol/g) -->
+            <text x="56" y="249" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">0</text>
+            <text x="56" y="194" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">7.5</text>
+            <text x="56" y="139" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">15.0</text>
+            <text x="56" y="84" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">22.5</text>
+            <text x="56" y="39" text-anchor="end" font-size="10.5" font-family="monospace" fill="#6B594B">28.5</text>
+            <!-- Area under curve -->
+            <path d="M 85 245 L 85 238 L 135 207 L 195 170 L 315 93 L 405 68 L 485 57 L 485 245 Z" fill="#4A6741" opacity="0.14"/>
+            <!-- Isotherm curve (x = pressure spaced clearly: 0.1, 0.5, 1, 5, 10, 20 bar) -->
+            <polyline points="85,238 135,207 195,170 315,93 405,68 485,57" fill="none" stroke="#4A6741" stroke-width="3.5"/>
+            <!-- Data dots -->
+            <g fill="#A85728" stroke="#FFFDF8" stroke-width="2">
+              <circle cx="85" cy="238" r="6"/>
+              <circle cx="135" cy="207" r="6"/>
+              <circle cx="195" cy="170" r="6"/>
+              <circle cx="315" cy="93" r="6"/>
+              <circle cx="405" cy="68" r="6"/>
+              <circle cx="485" cy="57" r="6"/>
+            </g>
+            <!-- Point Labels -->
+            <g font-size="10.5" font-family="monospace" fill="#241914" font-weight="bold">
+              <text x="90" y="229">0.92</text>
+              <text x="135" y="196" text-anchor="middle">5.25</text>
+              <text x="195" y="158" text-anchor="middle">10.25</text>
+              <text x="315" y="81" text-anchor="middle">20.76</text>
+              <text x="405" y="56" text-anchor="middle">24.16</text>
+              <text x="478" y="45" text-anchor="end">25.60 mmol/g</text>
+            </g>
+            <!-- X Labels -->
+            <g font-size="10.5" font-family="monospace" fill="#6B594B" text-anchor="middle">
+              <text x="85" y="263">0.1</text>
+              <text x="135" y="263">0.5</text>
+              <text x="195" y="263">1.0</text>
+              <text x="315" y="263">5.0</text>
+              <text x="405" y="263">10.0</text>
+              <text x="485" y="263">20.0 bar</text>
+            </g>
+            <text x="285" y="285" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#241914">CO2 Pressure (bar) &bull; Monotonic Type-I Langmuir Uptake</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3>NorthStar-Mat v12 Silicon Proof</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0;">
+            <div><div class="stat-val" style="font-size:26px;">10.13x</div><div class="stat-label">AVX2+OMP energy speedup (1.09 ms)</div></div>
+            <div><div class="stat-val" style="font-size:26px;">0</div><div class="stat-label">Steric overlaps across 401 guests</div></div>
+          </div>
+          <p style="font-size:13px;">Full 6-point isotherm in <code>1.56 s</code> on CPU. Energy error <code>1.42e-14 eV</code>; acceptance error <code>0</code> (Oracle v4 PASS).</p>
+        </div>
+        <div class="card-dark">
+          <h3>Industry Benchmark (2025&ndash;2026)</h3>
+          <ul class="clean" style="margin-top:4px;">
+            <li><strong>OpenDAC 2025 (Meta + CuspAI):</strong> Open quantum dataset training fast sorbents models.</li>
+            <li><strong>CuspAI + Kemira:</strong> Narrowed <strong>300 trillion &rarr; 5,000 &rarr; 20</strong> PFAS filtration candidates in 6 months.</li>
+            <li><strong>Open Gap:</strong> Humid flue-gas stability and multi-year cyclic regeneration still decide plant economics.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Plain English: GCMC repeatedly tests inserting, deleting, and moving gas molecules inside a crystal cage at fixed temperature and pressure.</span>
+      <span>Subtrend M.2 &bull; Carbon Capture</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: BALLISTIC QUANTUM CHIPS (NEGF & RTD NDR) -->
+  <section class="slide" data-title="M.2: Ballistic Quantum Chips &amp; RTD NDR" data-desc="v18 NEGF quantum transport: T(Er)=1.000000000000 resonant tunneling, 8.59x Esaki-Tsu NDR peak-to-valley ratio, and quantized 1-4 G0 conductance.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Subtrend M.2 &bull; Ballistic Quantum Nanodevices</div>
+        <h2>When Pushing Harder Drops Current by 8.59x</h2>
+        <p class="subtitle">At nanometer scale, electrons act like coherent waves. Our v18 NEGF solver computes exact transmission and Esaki-Tsu Negative Differential Resistance (NDR).</p>
+      </div>
+      <span class="slide-num-badge">07 / 12</span>
+    </div>
+
+    <div class="body-grid cols-2">
+      <div class="card-white">
+        <h3>1D Symmetric RTD: Esaki-Tsu I(V) Curve (NDR)</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 470 255" role="img" aria-label="Resonant tunneling diode current versus voltage curve showing negative differential resistance">
+            <rect x="0" y="0" width="470" height="255" fill="#FFFDF8" rx="8"/>
+            <line x1="58" y1="215" x2="445" y2="215" stroke="#241914" stroke-width="2"/>
+            <line x1="58" y1="215" x2="58" y2="22" stroke="#241914" stroke-width="2"/>
+            <!-- NDR shaded zone -->
+            <rect x="278" y="30" width="84" height="185" fill="#A85728" opacity="0.11"/>
+            <text x="320" y="47" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="monospace" fill="#A85728">NDR ZONE</text>
+            <!-- I-V Curve: 0 -> peak 15.71 uA @ 2.7V -> valley 1.83 uA @ 3.8V -->
+            <path d="M 58 215 C 120 212, 195 165, 245 85 C 262 58, 270 48, 278 48 C 292 48, 315 178, 362 195 C 390 202, 418 182, 440 164"
+                  fill="none" stroke="#2A1D17" stroke-width="3.5"/>
+            <!-- Peak dot -->
+            <circle cx="278" cy="48" r="6.5" fill="#A85728"/>
+            <text x="270" y="38" text-anchor="end" font-size="11" font-weight="bold" fill="#A85728">Peak: 15.71 &mu;A @ 2.7 V</text>
+            <!-- Valley dot -->
+            <circle cx="362" cy="195" r="6.5" fill="#3B5B6B"/>
+            <text x="366" y="182" text-anchor="start" font-size="11" font-weight="bold" fill="#3B5B6B">Valley: 1.83 &mu;A</text>
+            <text x="366" y="196" text-anchor="start" font-size="10" font-family="monospace" fill="#3B5B6B">@ 3.8 V</text>
+            <!-- PVR callout -->
+            <rect x="82" y="55" width="142" height="44" rx="8" fill="#2A1D17"/>
+            <text x="153" y="74" text-anchor="middle" font-size="11" font-family="monospace" fill="#CBBBA8">Peak-to-Valley Ratio</text>
+            <text x="153" y="92" text-anchor="middle" font-size="15" font-weight="bold" font-family="monospace" fill="#D48452">PVR = 8.59x</text>
+            <text x="250" y="242" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#241914">Applied Bias Voltage (V) &bull; T(Er) = 1.000000000000</text>
+          </svg>
+        </div>
+        <p style="font-size:13px; margin-top:6px;">Dyson residual <code>3.33e-15</code>; independent transfer-matrix match <code>1.95e-14</code> (Oracle v7 PASS).</p>
+      </div>
+
+      <div class="card-white">
+        <h3>2D Nanoribbon (4&times;8): Quantized Conductance Steps</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 470 255" role="img" aria-label="Quantized conductance staircase 1, 2, 3, 4 G0 with defect scattering">
+            <rect x="0" y="0" width="470" height="255" fill="#FFFDF8" rx="8"/>
+            <line x1="58" y1="215" x2="445" y2="215" stroke="#241914" stroke-width="2"/>
+            <line x1="58" y1="215" x2="58" y2="22" stroke="#241914" stroke-width="2"/>
+            <!-- Horizontal G0 guides -->
+            <g stroke="#E9DFCF" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="58" y1="172" x2="445" y2="172"/>
+              <line x1="58" y1="129" x2="445" y2="129"/>
+              <line x1="58" y1="86" x2="445" y2="86"/>
+              <line x1="58" y1="43" x2="445" y2="43"/>
+            </g>
+            <g font-size="10.5" font-family="monospace" fill="#6B594B" text-anchor="end">
+              <text x="50" y="176">1 G0</text>
+              <text x="50" y="133">2 G0</text>
+              <text x="50" y="90">3 G0</text>
+              <text x="50" y="47">4 G0</text>
+            </g>
+            <!-- Pristine Staircase -->
+            <polyline points="68,215 95,215 95,172 155,172 155,129 215,129 215,86 275,86 275,43 355,43 355,86 395,86 395,129 430,129"
+                      fill="none" stroke="#3B5B6B" stroke-width="3.5"/>
+            <!-- Defect Scattering Curve -->
+            <path d="M 68 215 L 98 215 Q 112 184 155 182 Q 170 148 215 144 Q 230 105 275 102 Q 290 66 355 64 Q 370 102 430 145"
+                  fill="none" stroke="#A85728" stroke-width="2.6" stroke-dasharray="6 4"/>
+            <!-- Legend -->
+            <line x1="82" y1="36" x2="108" y2="36" stroke="#3B5B6B" stroke-width="3.5"/>
+            <text x="115" y="40" font-size="11" font-weight="bold" fill="#241914">Pristine Ribbon (err 7.11e-15)</text>
+            <line x1="82" y1="56" x2="108" y2="56" stroke="#A85728" stroke-width="2.6" stroke-dasharray="5 3"/>
+            <text x="115" y="60" font-size="11" fill="#A85728">Point Defect V = 2.0 eV</text>
+            <text x="250" y="242" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#241914">Electron Energy E (2,048 pts) &bull; 67.01 ms (4.31x Speedup)</text>
+          </svg>
+        </div>
+        <p style="font-size:13px; margin-top:6px;">1D pristine wire: <code>max|T(E)-1| = 3.33e-15</code>. Defect unitarity error <code>7.19e-26</code>.</p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Plain English: NEGF calculates exact electron wave transmission across a nano-device connected to infinite metal leads.</span>
+      <span>Subtrend M.2 &bull; Quantum Chips</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: THE LAB-TO-FACTORY WALL (FUNNEL) -->
+  <section class="slide" data-title="M.3: The Lab-to-Factory Synthesis Wall" data-desc="The brutal attrition funnel: 2.2M paper crystals (GNoME) to 41 lab hits (A-Lab) to 0 repeated mass-production industrial wins.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Subtrend M.3 &bull; The Hard Reality</div>
+        <h2>2.2 Million Paper Crystals &rarr; 41 Lab Hits &rarr; 0 Mass-Production Wins</h2>
+        <p class="subtitle">Computer generation solved abundance. Manufacturing qualification, kinetics, and factory cost remain the real wall.</p>
+      </div>
+      <span class="slide-num-badge">08 / 12</span>
+    </div>
+
+    <div class="body-grid cols-60-40">
+      <div class="card-white">
+        <h3>The Brutal Attrition Funnel (2023&ndash;2026 Evidence)</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 540 300" role="img" aria-label="Funnel from 2.2 million GNoME paper crystals to 41 A-Lab syntheses to 0 mass production wins">
+            <rect x="0" y="0" width="540" height="300" fill="#FFFDF8" rx="8"/>
+            <!-- Stage 1 -->
+            <polygon points="35,24 505,24 465,86 75,86" fill="#F3EAD9" stroke="#A85728" stroke-width="2"/>
+            <text x="270" y="50" text-anchor="middle" font-size="16" font-weight="bold" font-family="Georgia,serif" fill="#241914">2,200,000 Paper Crystals (DeepMind GNoME)</text>
+            <text x="270" y="71" text-anchor="middle" font-size="11" font-family="monospace" fill="#6B594B">~380,000 labeled stable at 0 K (convex hull only)</text>
+            <!-- Stage 2 -->
+            <polygon points="88,100 452,100 402,162 138,162" fill="#D48452" opacity="0.32" stroke="#A85728" stroke-width="2"/>
+            <text x="270" y="126" text-anchor="middle" font-size="15" font-weight="bold" font-family="Georgia,serif" fill="#241914">58 Tried &rarr; 41 Made in 17 Days (Berkeley A-Lab)</text>
+            <text x="270" y="147" text-anchor="middle" font-size="11" font-family="monospace" fill="#241914">Milligram robotic powders; phase purity still audited</text>
+            <!-- Stage 3 -->
+            <polygon points="154,176 386,176 346,232 194,232" fill="#3B5B6B" opacity="0.25" stroke="#3B5B6B" stroke-width="2"/>
+            <text x="270" y="201" text-anchor="middle" font-size="13.5" font-weight="bold" font-family="Georgia,serif" fill="#241914">Isolated Lab Prototypes</text>
+            <text x="270" y="219" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#241914">e.g. MatNex MagNex (3 mo) &bull; CuspAI 20 PFAS hits</text>
+            <!-- Stage 4 -->
+            <rect x="198" y="246" width="144" height="40" rx="8" fill="#2A1D17"/>
+            <text x="270" y="264" text-anchor="middle" font-size="13" font-weight="bold" font-family="monospace" fill="#D48452">0 REPEAT MASS</text>
+            <text x="270" y="279" text-anchor="middle" font-size="10" font-family="monospace" fill="#F6F0E4">INDUSTRIAL ORDERS YET</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3>Why "On the Convex Hull" Misleads</h3>
+          <ul class="clean">
+            <li><strong>Zero-Kelvin Blind Spot:</strong> Real furnaces run at <code>800&ndash;1,400 K</code>; entropy and competing byproducts trap reactions before the target forms.</li>
+            <li><strong>No Mechanics or Vibration Check:</strong> A crystal can look low-energy statically yet buckle under shear or collapse via soft phonon modes.</li>
+            <li><strong>No Recipe or Cost Check:</strong> Knowing the final crystal tells you nothing about reagent cost, yield, or kiln scalability.</li>
+          </ul>
+        </div>
+        <div class="card-dark">
+          <h3>The Brutal Missing Proof</h3>
+          <p style="font-size:13.5px;">No AI materials startup has yet repeatedly moved AI-designed materials into dependable mass production with large repeat industrial orders.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Sources: Nature (GNoME, A-Lab), 2024&ndash;2026 company disclosures (CuspAI, MatNex, Periodic Labs, Lila)</span>
+      <span>Subtrend M.3 &bull; Synthesis Wall</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: THREE REALITY FILTERS BEFORE THE FACTORY -->
+  <section class="slide" data-title="M.3 Silicon Proof: Three Pre-Factory Filters" data-desc="Born mechanical stability (v8), zero soft phonon modes (v16), and multi-objective A* retrosynthesis (v9) measured on CPU.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">NorthStar-Mat v7.0.0 &bull; Pre-Factory Verification Pipeline</div>
+        <h2>Three Fast Reality Filters Before Mixing a Single Gram</h2>
+        <p class="subtitle">Reject mechanically weak, dynamically unstable, or uneconomical paper crystals in milliseconds on a 4-core CPU.</p>
+      </div>
+      <span class="slide-num-badge">09 / 12</span>
+    </div>
+
+    <div class="body-grid cols-3">
+      <div class="card">
+        <div>
+          <div class="kicker">Filter 1 &bull; v8 Elastic Tensors</div>
+          <h3>Born Mechanical Stability</h3>
+          <p style="font-size:13px; margin-bottom:10px;">Checks whether pushing or shearing a crystal in any direction costs positive energy (<code>176.6 ms</code> total).</p>
+          <table class="mini">
+            <tr><th>Crystal</th><th>C11</th><th>Cauchy P</th></tr>
+            <tr><td>LJ Argon</td><td class="num">2.47</td><td>0.00 GPa</td></tr>
+            <tr><td>EAM Metal</td><td class="num">95.12</td><td class="num">+35.93 GPa</td></tr>
+            <tr><td>Ionic NaCl</td><td class="num">75.96</td><td>0.00 GPa</td></tr>
+          </table>
+        </div>
+        <p style="font-size:11.5px; font-family:monospace; color:#4A6741; margin-top:10px;">3/3 Born-Stable &bull; err &lt; 5.2e-9 GPa</p>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="kicker">Filter 2 &bull; v16 Phonon Dispersion</div>
+          <h3>Zero Soft Vibration Modes</h3>
+          <p style="font-size:13px; margin-bottom:10px;">Maps atomic vibration waves across 65 wavevectors in <code>36.6&ndash;47.3 &mu;s</code>. Any imaginary mode (&omega;&sup2; &lt; 0) rejects the crystal.</p>
+          <table class="mini">
+            <tr><th>Crystal</th><th>Sound vs</th><th>Gap (rad/ps)</th></tr>
+            <tr><td>Ar</td><td class="num">1,565.5 m/s</td><td>0</td></tr>
+            <tr><td>NaCl</td><td class="num">5,431.4 m/s</td><td class="num">5.98</td></tr>
+            <tr><td>LiCl</td><td class="num">5,479.4 m/s</td><td class="num">29.38</td></tr>
+          </table>
+        </div>
+        <p style="font-size:11.5px; font-family:monospace; color:#4A6741; margin-top:10px;">0 Soft Modes &bull; eig err &lt; 5.8e-13</p>
+      </div>
+
+      <div class="card-dark">
+        <div>
+          <div class="kicker" style="color:#D48452;">Filter 3 &bull; v9 A* Retrosynthesis</div>
+          <h3>Yield &amp; Cost Pareto Routes</h3>
+          <p style="font-size:13px; margin-bottom:10px;">Searches 220 atom-balanced reactions in <code>54.6 ms</code>; beats Greedy BFS on both yield and cost for 3/3 targets:</p>
+          <ul class="clean">
+            <li><strong>Li6PS5Cl:</strong> <code>91.0%</code> yield (<code>$247</code>) or <code>$74</code> (<code>61.4%</code>) vs Greedy <code>50.4% / $310</code>.</li>
+            <li><strong>LiDFOB:</strong> <code>95.1%</code> yield (<code>$148</code>) or <code>$47</code> (<code>78.3%</code>) vs Greedy <code>49.9% / $320</code>.</li>
+            <li><strong>Macrocycle:</strong> <code>88.1%</code> yield or <code>$122</code> vs Greedy <code>37.7% / $460</code>.</li>
+          </ul>
+        </div>
+        <p style="font-size:11.5px; font-family:monospace; color:#D48452; margin-top:10px;">-73% to -85% Cost vs Greedy BFS</p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Plain English: Cauchy pressure (+35.93 GPa) proves true many-body metallic bonding rather than simple pair springs.</span>
+      <span>Subtrend M.3 &bull; Silicon Proof</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: CAPITAL VS PROOF MARKET MAP -->
+  <section class="slide" data-title="Market Reality: Capital Wave vs. Industrial Proof" data-desc="Comparing 2025-2026 funding and revenue across Periodic Labs, CuspAI, Lila Sciences, Schrödinger, Orbital, and MatNex.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">2025&ndash;2026 Industry Landscape &bull; Honest Capital Audit</div>
+        <h2>Billions Raised, Yet Revenue Still Trails Hype</h2>
+        <p class="subtitle">Venture capital has priced autonomous materials labs at multi-billion valuations while the largest listed incumbent proves how hard software margins are.</p>
+      </div>
+      <span class="slide-num-badge">10 / 12</span>
+    </div>
+
+    <div class="body-grid cols-60-40">
+      <div class="card-white">
+        <h3>Capital / Revenue Scale vs. Verified 2025&ndash;2026 Proof</h3>
+        <div class="svg-box">
+          <svg viewBox="0 0 540 300" role="img" aria-label="Horizontal comparison chart of startup funding and incumbent software revenue">
+            <rect x="0" y="0" width="540" height="300" fill="#FFFDF8" rx="8"/>
+            <g font-family="sans-serif" font-size="11.5" fill="#241914">
+              <!-- Periodic Labs -->
+              <text x="10" y="34" font-weight="bold">Periodic Labs</text>
+              <rect x="135" y="18" width="290" height="22" rx="5" fill="#2A1D17"/>
+              <text x="432" y="34" font-family="monospace" font-weight="bold" fill="#A85728">~$808M A ($7.5B)</text>
+              <text x="142" y="33" font-size="10" fill="#F6F0E4">0 published commercial discoveries yet</text>
+
+              <!-- CuspAI -->
+              <text x="10" y="80" font-weight="bold">CuspAI</text>
+              <rect x="135" y="64" width="215" height="22" rx="5" fill="#A85728"/>
+              <text x="358" y="80" font-family="monospace" font-weight="bold" fill="#A85728">$580M+ raised</text>
+              <text x="142" y="79" font-size="10" fill="#FFFDF8">MaGe + OpenDAC + Kemira 20 hits</text>
+
+              <!-- Lila Sciences -->
+              <text x="10" y="126" font-weight="bold">Lila Sciences</text>
+              <rect x="135" y="110" width="204" height="22" rx="5" fill="#C47342"/>
+              <text x="347" y="126" font-family="monospace" font-weight="bold" fill="#A85728">$550M raised</text>
+              <text x="142" y="125" font-size="10" fill="#FFFDF8">Autonomous Science Factories</text>
+
+              <!-- Schrodinger -->
+              <text x="10" y="172" font-weight="bold">Schr&ouml;dinger*</text>
+              <rect x="135" y="156" width="108" height="22" rx="5" fill="#3B5B6B"/>
+              <text x="251" y="172" font-family="monospace" font-weight="bold" fill="#3B5B6B">$199.5M FY25 SW rev</text>
+              <text x="142" y="171" font-size="10" fill="#FFFDF8">-$103.3M net loss</text>
+
+              <!-- Orbital -->
+              <text x="10" y="218" font-weight="bold">Orbital Materials</text>
+              <rect x="135" y="202" width="46" height="22" rx="5" fill="#4A6741"/>
+              <text x="189" y="218" font-family="monospace" font-weight="bold" fill="#4A6741">$66M+ (Open MLIPs + DC HW)</text>
+
+              <!-- MatNex -->
+              <text x="10" y="264" font-weight="bold">MatNex</text>
+              <rect x="135" y="248" width="20" height="22" rx="5" fill="#4A6741"/>
+              <text x="163" y="264" font-family="monospace" font-weight="bold" fill="#4A6741">$16M &bull; MagNex magnet built in 3 mo</text>
+            </g>
+            <text x="10" y="292" font-size="10" font-family="monospace" fill="#6B594B">*Schr&ouml;dinger total FY25 rev $255.9M (largest listed pure-play). Legacy anchors: Dassault BIOVIA, VASP, QE.</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3>Also Watch in Workflow Infrastructure</h3>
+          <ul class="clean">
+            <li><strong>Chemify:</strong> Compiles chemical recipes into executable robotic instructions for reproducible synthesis.</li>
+            <li><strong>Citrine Informatics:</strong> Structured enterprise materials data and formulation AI.</li>
+            <li><strong>Nobel Talent Signal:</strong> Susumu Kitagawa (MOF pioneer) sits on CuspAI's advisory board.</li>
+          </ul>
+        </div>
+        <div class="card-dark">
+          <h3>The Investor Question for 2027</h3>
+          <p style="font-size:13.5px;">Who converts a 6-month candidate shortlist into a <strong>multi-year industrial supply contract</strong> first? Lean teams shipping physical hardware (like MatNex's 3-month magnet) prove capital size does not guarantee speed to atoms.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Verified 2025&ndash;2026 disclosures &bull; Periodic Labs ($300M seed Sep 2025 &rarr; ~$808M Series A 2026)</span>
+      <span>Market Reality</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: NORTHSTAR-MAT V7.0.0 SILICON SCORECARD -->
+  <section class="slide" data-title="NorthStar-Mat v7.0.0 Silicon Scorecard" data-desc="Full architecture and 4-gate verification contract: 19 solvers, 7 SHA-256 frozen oracles, 122 adversarial unit tests, C ABI v7 + Python SDK.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Architecture &amp; Proof &bull; Zero-Dependency C++20 Engine</div>
+        <h2>NorthStar-Mat v7.0.0: Real-Silicon Scorecard</h2>
+        <p class="subtitle">Self-contained AVX2+FMA+OpenMP engine with a 10-symbol backwards-compatible C ABI (<code>libnorthstar_mat.so</code>) and zero-dependency Python SDK.</p>
+      </div>
+      <span class="slide-num-badge">11 / 12</span>
+    </div>
+
+    <div class="body-grid cols-4" style="flex:0 0 auto;">
+      <div class="card-dark">
+        <div class="stat-val">19</div>
+        <div class="stat-label">Solvers (v0&ndash;v18) from MD &amp; Ewald to NEGF &amp; Tight-Binding</div>
+      </div>
+      <div class="card-dark">
+        <div class="stat-val">7</div>
+        <div class="stat-label">SHA-256 Frozen FP64 Physics Oracles (No Self-Grading)</div>
+      </div>
+      <div class="card-dark">
+        <div class="stat-val">122</div>
+        <div class="stat-label">Positive &amp; Adversarial Unit Tests + ASan/UBSan Clean</div>
+      </div>
+      <div class="card-dark">
+        <div class="stat-val">10</div>
+        <div class="stat-label">Stable C ABI v7 Symbols &amp; Zero-Dep Python SDK</div>
+      </div>
+    </div>
+
+    <div class="card-white" style="margin-top:16px; flex:1;">
+      <h3>4-Gate Reproducible Verification Pipeline (<code>./scripts/run_all_gates.sh</code>)</h3>
+      <div class="svg-box" style="margin-top:8px;">
+        <svg viewBox="0 0 980 155" role="img" aria-label="Four verification gates for NorthStar-Mat v7.0.0">
+          <rect x="0" y="0" width="980" height="155" fill="#FFFDF8" rx="8"/>
+          <!-- Gate 1 -->
+          <rect x="14" y="22" width="215" height="106" rx="10" fill="#F3EAD9" stroke="#A85728" stroke-width="2"/>
+          <text x="121" y="48" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="#A85728">GATE 1: INTEGRITY</text>
+          <text x="121" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#241914">SHA-256 Oracle Lock</text>
+          <text x="121" y="94" text-anchor="middle" font-size="11" fill="#6B594B">ORACLE.sha256 &rarr; V7</text>
+          <text x="121" y="112" text-anchor="middle" font-size="11" fill="#4A6741" font-weight="bold">Bit-Exact Preserved</text>
+          <!-- Arrow -->
+          <line x1="229" y1="75" x2="258" y2="75" stroke="#2A1D17" stroke-width="2.5"/>
+          <polygon points="258,70 268,75 258,80" fill="#2A1D17"/>
+          <!-- Gate 2 -->
+          <rect x="268" y="22" width="215" height="106" rx="10" fill="#F3EAD9" stroke="#A85728" stroke-width="2"/>
+          <text x="375" y="48" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="#A85728">GATE 2: CORRECTNESS</text>
+          <text x="375" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#241914">122 Oracle Tests + ABI</text>
+          <text x="375" y="94" text-anchor="middle" font-size="11" fill="#6B594B">-Wall -Wextra -Werror (0)</text>
+          <text x="375" y="112" text-anchor="middle" font-size="11" fill="#4A6741" font-weight="bold">Python E2E v5/v6/v7 PASS</text>
+          <!-- Arrow -->
+          <line x1="483" y1="75" x2="512" y2="75" stroke="#2A1D17" stroke-width="2.5"/>
+          <polygon points="512,70 522,75 512,80" fill="#2A1D17"/>
+          <!-- Gate 3 -->
+          <rect x="522" y="22" width="215" height="106" rx="10" fill="#F3EAD9" stroke="#A85728" stroke-width="2"/>
+          <text x="629" y="48" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="#A85728">GATE 3: SILICON</text>
+          <text x="629" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#241914">CPU Benchmarks + JSON</text>
+          <text x="629" y="94" text-anchor="middle" font-size="11" fill="#6B594B">mat_v1..v7_results.json</text>
+          <text x="629" y="112" text-anchor="middle" font-size="11" fill="#4A6741" font-weight="bold">Zero-CDN Site Verified</text>
+          <!-- Arrow -->
+          <line x1="737" y1="75" x2="766" y2="75" stroke="#2A1D17" stroke-width="2.5"/>
+          <polygon points="766,70 776,75 766,80" fill="#2A1D17"/>
+          <!-- Gate 4 -->
+          <rect x="776" y="22" width="190" height="106" rx="10" fill="#2A1D17"/>
+          <text x="871" y="48" text-anchor="middle" font-size="12" font-family="monospace" font-weight="bold" fill="#D48452">GATE 4: SAFETY</text>
+          <text x="871" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#F6F0E4">ASan + UBSan Clean</text>
+          <text x="871" y="94" text-anchor="middle" font-size="11" fill="#CBBBA8">All 7 suites + smoke</text>
+          <text x="871" y="112" text-anchor="middle" font-size="11" fill="#D48452" font-weight="bold">0 Memory / UB Faults</text>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Hardware: 4-core x86_64 Intel Xeon AVX2+FMA, g++ 13.3.0 &bull; measured_on_silicon: true &bull; gpu_measured: false</span>
+      <span>Silicon Scorecard</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: KEYNOTE TAKEAWAY -->
+  <section class="slide" data-title="Keynote Takeaway: Verified Speed Wins" data-desc="Synthesizing M.1, M.2, and M.3 into one plain-English operating thesis for materials and nanodevice engineering.">
+    <div class="slide-head">
+      <div>
+        <div class="kicker">Closing Synthesis &bull; Domain 6</div>
+        <h2>Keynote Takeaway: Verified Speed Beats Unchecked Hype</h2>
+        <p class="subtitle">The winners in materials, solid-state batteries, and nanodevices will couple oracle-verified multi-scale physics directly to factory qualification.</p>
+      </div>
+      <span class="slide-num-badge">12 / 12</span>
+    </div>
+
+    <div class="body-grid cols-3">
+      <div class="card">
+        <div>
+          <div class="kicker">1. Subtrend M.1</div>
+          <h3>Fast, Exact Solvers</h3>
+          <p style="margin-top:8px;">MLIPs and vector-tuned physics kernels remove the 40-year wait of raw quantum math—delivering <strong>10x to 209x</strong> speedups while holding forces, band gaps, and topological invariants to 10&ndash;15 decimal places.</p>
+        </div>
+        <p style="font-size:12px; color:#A85728; font-weight:700; margin-top:12px;">Rule: Never trust a fast solver that grades its own homework.</p>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="kicker">2. Subtrend M.2</div>
+          <h3>Multi-Scale Device Proof</h3>
+          <p style="margin-top:8px;">Real hardware depends on coupled scales: <code>0.249 eV</code> ion hops, <code>1.127</code> porous tortuosity, <code>25.6 mmol/g</code> MOF CO<sub>2</sub> uptake, and <code>8.59x</code> quantum tunneling switches—verified together before lab spend.</p>
+        </div>
+        <p style="font-size:12px; color:#A85728; font-weight:700; margin-top:12px;">Rule: Optimize device trade-offs, not single isolated numbers.</p>
+      </div>
+
+      <div class="card-dark">
+        <div>
+          <div class="kicker" style="color:#D48452;">3. Subtrend M.3</div>
+          <h3>Cross the Factory Wall</h3>
+          <p style="margin-top:8px;">Paper crystals are free; qualified industrial tonnage is scarce. Enforce Born elastic stability, zero soft phonon modes, and cost-yield retrosynthesis before building a pilot kiln.</p>
+        </div>
+        <p style="font-size:12px; color:#D48452; font-weight:700; margin-top:12px;">Rule: Repeat industrial orders are the only scoreboard.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px; background:#F3EAD9; border-left:5px solid #A85728;">
+      <p style="font-size:15px;">
+        <strong>Everyday Picture:</strong> AI can now sketch two million bridges overnight. What keeps traffic moving safely is a wind-tunnel scale model (<strong>M.1</strong>), a rush-hour traffic simulation (<strong>M.2</strong>), and three uncompromising structural, vibration, and contractor-cost inspectors before a single beam is poured (<strong>M.3</strong>).
+      </p>
+    </div>
+
+    <div class="slide-foot">
+      <span>Domain 6 Complete &bull; NorthStar-Mat v7.0.0 &bull; Zero-CDN Self-Contained HTML</span>
+      <span>12 / 12</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- ALL SLIDES GRID OVERLAY -->
+<div class="grid-overlay" id="gridOverlay" aria-hidden="true">
+  <div class="grid-header">
+    <div>
+      <div class="kicker">Deck Overview</div>
+      <h2>All 12 Slides &mdash; Domain 6: Materials, Batteries &amp; Nanodevices</h2>
+    </div>
+    <button class="btn btn-accent" id="closeGridBtn" type="button">Close (G / Esc)</button>
+  </div>
+  <div class="thumb-grid" id="thumbGrid"></div>
+</div>
+
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+  let gridOpen = false;
+
+  const pillNav = document.getElementById('pillNav');
+  const counter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const gridBtn = document.getElementById('gridBtn');
+  const closeGridBtn = document.getElementById('closeGridBtn');
+  const gridOverlay = document.getElementById('gridOverlay');
+  const thumbGrid = document.getElementById('thumbGrid');
+
+  // Build pills and thumbnails
+  slides.forEach((slide, idx) => {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'pill';
+    pill.textContent = String(idx + 1);
+    pill.title = (idx + 1) + '. ' + (slide.dataset.title || '');
+    pill.addEventListener('click', () => { goTo(idx); setGrid(false); });
+    pillNav.appendChild(pill);
+
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'thumb';
+    thumb.innerHTML =
+      '<div class="thumb-num">SLIDE ' + String(idx + 1).padStart(2, '0') + ' / ' + total + '</div>' +
+      '<div class="thumb-title">' + (slide.dataset.title || '') + '</div>' +
+      '<div class="thumb-desc">' + (slide.dataset.desc || '') + '</div>';
+    thumb.addEventListener('click', () => { goTo(idx); setGrid(false); });
+    thumbGrid.appendChild(thumb);
+  });
+
+  const pills = Array.from(pillNav.querySelectorAll('.pill'));
+  const thumbs = Array.from(thumbGrid.querySelectorAll('.thumb'));
+
+  function goTo(index) {
+    if (index < 0 || index >= total) return;
+    slides[current].classList.remove('active');
+    pills[current].classList.remove('active');
+    thumbs[current].classList.remove('active');
+    current = index;
+    slides[current].classList.add('active');
+    pills[current].classList.add('active');
+    thumbs[current].classList.add('active');
+    counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+    progressFill.style.width = (((current + 1) / total) * 100).toFixed(2) + '%';
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  function setGrid(open) {
+    gridOpen = open;
+    gridOverlay.classList.toggle('open', gridOpen);
+    gridOverlay.setAttribute('aria-hidden', String(!gridOpen));
+  }
+
+  prevBtn.addEventListener('click', () => goTo(current - 1));
+  nextBtn.addEventListener('click', () => goTo(current + 1));
+  gridBtn.addEventListener('click', () => setGrid(!gridOpen));
+  closeGridBtn.addEventListener('click', () => setGrid(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'g' || e.key === 'G') {
+      e.preventDefault();
+      setGrid(!gridOpen);
+    } else if (e.key === 'Escape' && gridOpen) {
+      e.preventDefault();
+      setGrid(false);
+    } else if (!gridOpen && (e.key === 'ArrowRight' || e.key === 'PageDown')) {
+      e.preventDefault();
+      goTo(current + 1);
+    } else if (!gridOpen && (e.key === 'ArrowLeft' || e.key === 'PageUp')) {
+      e.preventDefault();
+      goTo(current - 1);
+    }
+  });
+
+  goTo(0);
+})();
+</script>
+</body>
+</html>

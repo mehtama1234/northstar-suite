@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Domain 7: Quantum Simulation &amp; Error Correction — NorthStar-Quantum v4.0.0</title>
+<style>
+  :root {
+    --bg: #F6F0E4;
+    --stage: #FCF8F0;
+    --latte: #F3EAD9;
+    --latte-deep: #E8DBC5;
+    --espresso: #2A1D17;
+    --espresso-soft: #3B2921;
+    --accent: #A85728;
+    --accent-light: #D4844F;
+    --ink: #241914;
+    --muted: #6B594B;
+    --border: #DFD2BD;
+    --ok: #2F6B48;
+    --warn: #9E6218;
+    --danger: #9B3626;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  /* Top Chrome */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 54px;
+    background: rgba(252, 248, 240, 0.94);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 40;
+  }
+
+  .progress-track {
+    position: fixed;
+    top: 54px; left: 0; right: 0;
+    height: 3px;
+    background: var(--latte-deep);
+    z-index: 41;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 8.33%;
+    transition: width 260ms ease;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .brand-sub {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .counter {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--latte);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  button.chrome-btn {
+    appearance: none;
+    background: var(--latte);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  button.chrome-btn:hover {
+    background: var(--latte-deep);
+    border-color: var(--accent);
+  }
+  button.chrome-btn.active {
+    background: var(--espresso);
+    color: var(--stage);
+    border-color: var(--espresso);
+  }
+
+  /* Main Stage */
+  .stage-wrap {
+    position: fixed;
+    top: 57px;
+    bottom: 62px;
+    left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 28px;
+    overflow: hidden;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1220px;
+    height: 100%;
+    max-height: 700px;
+    background: var(--stage);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 18px 46px rgba(42, 29, 23, 0.08);
+    padding: 34px 42px;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+  }
+  .slide.active { display: flex; }
+
+  /* Slide Typography & Layout */
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-size: 38px;
+    line-height: 1.12;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: 28px;
+    line-height: 1.18;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .lead {
+    font-size: 15px;
+    line-height: 1.48;
+    color: var(--muted);
+    margin-top: 6px;
+    max-width: 920px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 22px;
+    align-items: stretch;
+    flex: 1;
+    margin-top: 16px;
+    min-height: 0;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: stretch;
+    flex: 1;
+    margin-top: 16px;
+    min-height: 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--latte);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-white {
+    background: #FFFDF9;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-espresso {
+    background: var(--espresso);
+    color: var(--stage);
+    border: 1px solid var(--espresso);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-espresso h3, .card-espresso .stat-val { color: var(--stage); }
+  .card-espresso p, .card-espresso li { color: #E6DAC8; }
+  .card-espresso .kicker { color: var(--accent-light); }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .stat-box {
+    background: var(--latte);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .stat-box.dark {
+    background: var(--espresso);
+    border-color: var(--espresso);
+    color: var(--stage);
+  }
+  .stat-val {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .stat-box.dark .stat-val { color: var(--accent-light); }
+  .stat-lbl {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+  .stat-box.dark .stat-lbl { color: #DFD2BD; }
+
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  ul.clean li {
+    position: relative;
+    padding-left: 16px;
+  }
+  ul.clean li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 7px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .card-espresso ul.clean li::before { background: var(--accent-light); }
+
+  table.ed {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  table.ed th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--border);
+    padding: 6px 8px;
+  }
+  table.ed td {
+    padding: 6.5px 8px;
+    border-bottom: 1px solid #EAE0CF;
+    vertical-align: middle;
+  }
+  table.ed tr:last-child td { border-bottom: none; }
+  .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--latte-deep);
+    color: var(--ink);
+  }
+  .pill-ok { background: #DFEFE5; color: var(--ok); }
+  .pill-warn { background: #F7E8D0; color: var(--warn); }
+  .pill-danger { background: #F5DDD8; color: var(--danger); }
+
+  .svg-frame {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .svg-frame svg {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    display: block;
+  }
+
+  .slide-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #EAE0CF;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* Bottom Navigation */
+  .bottombar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 62px;
+    background: rgba(252, 248, 240, 0.96);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 40;
+  }
+
+  .pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .slide-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--latte);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    width: 30px; height: 28px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .slide-pill:hover { border-color: var(--accent); color: var(--ink); }
+  .slide-pill.active {
+    background: var(--accent);
+    color: #FFFDF9;
+    border-color: var(--accent);
+  }
+
+  /* Grid View Overlay */
+  .grid-overlay {
+    position: fixed;
+    top: 57px; bottom: 62px; left: 0; right: 0;
+    background: rgba(246, 240, 228, 0.98);
+    z-index: 50;
+    display: none;
+    padding: 24px 32px;
+    overflow-y: auto;
+  }
+  .grid-overlay.open { display: block; }
+  .grid-cards {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .grid-card {
+    background: var(--stage);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .grid-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(42, 29, 23, 0.08);
+  }
+  .grid-card.current {
+    border-color: var(--accent);
+    background: var(--latte);
+  }
+  .grid-card-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .grid-card-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .grid-card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>Domain 7: Quantum Simulation &amp; Error Correction</span>
+    <span class="brand-sub">| NorthStar-Quantum v4.0.0</span>
+  </div>
+  <div class="top-actions">
+    <span class="counter" id="slideCounter">01 / 12</span>
+    <button class="chrome-btn" id="gridToggle" title="Toggle All Slides (G)">All Slides (G)</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="stage-wrap">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" data-title="Quantum Simulation &amp; Error Correction" data-sub="NorthStar-Quantum v4.0.0 executive briefing">
+    <div style="display:grid; grid-template-columns:1.25fr 0.75fr; gap:28px; align-items:center; flex:1;">
+      <div>
+        <div class="kicker">Domain 7 Keynote Brief &bull; 2025&ndash;2026 Inflection Point</div>
+        <h1>Quantum Simulation &amp; Error Correction</h1>
+        <p class="lead" style="margin-top:14px; font-size:16.5px;">
+          How classical CPUs verify 50-to-1,024-qubit systems, why real-time error decoding and T-gate compression decide fault tolerance, and where quantum math honestly beats classical machines.
+        </p>
+        <div class="stat-row" style="margin-top:26px;">
+          <div class="stat-box dark">
+            <div class="stat-val">12.01x</div>
+            <div class="stat-lbl">20q AVX2+OMP statevector speedup</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">1,024q</div>
+            <div class="stat-lbl">CHP stabilizer in 74.68 ms (CPU)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">100%</div>
+            <div class="stat-lbl">Surface-code recovery (d=5, 7, 9)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">72 / 72</div>
+            <div class="stat-lbl">Frozen FP64 oracle tests passed</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-espresso" style="height:100%; justify-content:center; align-items:center;">
+        <div class="svg-frame">
+          <svg viewBox="0 0 320 320" aria-label="Bloch sphere and surface code lattice emblem">
+            <defs>
+              <radialGradient id="glow1" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#D4844F" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#2A1D17" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="160" cy="155" r="130" fill="url(#glow1)"/>
+            <!-- Surface code background grid -->
+            <g stroke="#5B4236" stroke-width="1.2" opacity="0.7">
+              <line x1="70" y1="65" x2="250" y2="65"/>
+              <line x1="70" y1="125" x2="250" y2="125"/>
+              <line x1="70" y1="185" x2="250" y2="185"/>
+              <line x1="70" y1="245" x2="250" y2="245"/>
+              <line x1="70" y1="65" x2="70" y2="245"/>
+              <line x1="130" y1="65" x2="130" y2="245"/>
+              <line x1="190" y1="65" x2="190" y2="245"/>
+              <line x1="250" y1="65" x2="250" y2="245"/>
+            </g>
+            <!-- Bloch sphere -->
+            <circle cx="160" cy="155" r="82" fill="none" stroke="#FCF8F0" stroke-width="2"/>
+            <ellipse cx="160" cy="155" rx="82" ry="26" fill="none" stroke="#D4844F" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <ellipse cx="160" cy="155" rx="30" ry="82" fill="none" stroke="#E6DAC8" stroke-width="1.2" opacity="0.5"/>
+            <!-- Axes -->
+            <line x1="160" y1="56" x2="160" y2="254" stroke="#E6DAC8" stroke-width="1.3" opacity="0.7"/>
+            <line x1="65" y1="155" x2="255" y2="155" stroke="#E6DAC8" stroke-width="1.3" opacity="0.7"/>
+            <!-- State vector arrow -->
+            <line x1="160" y1="155" x2="212" y2="96" stroke="#D4844F" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="212" cy="96" r="6" fill="#FCF8F0" stroke="#D4844F" stroke-width="2.5"/>
+            <circle cx="160" cy="155" r="4" fill="#FCF8F0"/>
+            <!-- Labels -->
+            <text x="160" y="46" text-anchor="middle" fill="#FCF8F0" font-family="Georgia,serif" font-size="14" font-weight="700">|0&rang;</text>
+            <text x="160" y="274" text-anchor="middle" fill="#FCF8F0" font-family="Georgia,serif" font-size="14" font-weight="700">|1&rang;</text>
+            <text x="224" y="92" fill="#D4844F" font-family="monospace" font-size="12" font-weight="700">|&psi;&rang;</text>
+            <text x="160" y="302" text-anchor="middle" fill="#DFD2BD" font-family="monospace" font-size="11">4-Core x86_64 AVX2 &bull; gpu_measured: false</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>NorthStar-Quantum v4.0.0 &bull; measured_on_silicon: true &bull; gpu_measured: false</span>
+      <span>Keys: &larr; / &rarr; navigate &bull; G all slides</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: THE 2^n MEMORY CLIFF -->
+  <section class="slide" data-title="The 2^n Memory Cliff" data-sub="Why full statevectors hit a wall—and the two classical bridges">
+    <div>
+      <div class="kicker">Subtrend Q.1 &bull; The Exact Simulation Problem</div>
+      <h2>Every Added Qubit Doubles the Memory Needed</h2>
+      <p class="lead">A <strong>statevector</strong> lists a complex number for every possible 0/1 pattern of <em>n</em> qubits (2<sup>n</sup> numbers). At double precision (16 bytes each), 50 qubits demand 16 petabytes—more than a single machine can hold.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card-white">
+        <h3>Dense Statevector RAM Wall vs. Classical Escape Hatches</h3>
+        <div class="svg-frame" style="margin-top:6px;">
+          <svg viewBox="0 0 540 285" aria-label="Exponential memory growth chart">
+            <!-- Axes -->
+            <line x1="62" y1="22" x2="62" y2="232" stroke="#241914" stroke-width="1.5"/>
+            <line x1="62" y1="232" x2="518" y2="232" stroke="#241914" stroke-width="1.5"/>
+            <!-- Grid lines -->
+            <g stroke="#E5D9C5" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="62" y1="190" x2="518" y2="190"/>
+              <line x1="62" y1="148" x2="518" y2="148"/>
+              <line x1="62" y1="106" x2="518" y2="106"/>
+              <line x1="62" y1="64" x2="518" y2="64"/>
+            </g>
+            <!-- Y labels (log10 bytes) -->
+            <g fill="#6B594B" font-family="monospace" font-size="10.5" text-anchor="end">
+              <text x="54" y="235">1 KiB</text>
+              <text x="54" y="193">1 MiB</text>
+              <text x="54" y="151">1 GiB</text>
+              <text x="54" y="109">1 TiB</text>
+              <text x="54" y="67">1 PiB</text>
+            </g>
+            <!-- Bars -->
+            <!-- 14q = 256 KiB -->
+            <rect x="85" y="200" width="54" height="32" rx="5" fill="#A85728" opacity="0.55"/>
+            <text x="112" y="194" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#241914" font-weight="700">256 KiB</text>
+            <text x="112" y="250" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">14q</text>
+            <!-- 20q = 16 MiB -->
+            <rect x="172" y="172" width="54" height="60" rx="5" fill="#A85728" opacity="0.75"/>
+            <text x="199" y="166" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#241914" font-weight="700">16 MiB</text>
+            <text x="199" y="250" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">20q</text>
+            <!-- 30q = 16 GiB -->
+            <rect x="259" y="130" width="54" height="102" rx="5" fill="#A85728"/>
+            <text x="286" y="124" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#241914" font-weight="700">16 GiB</text>
+            <text x="286" y="250" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">30q</text>
+            <!-- 40q = 16 TiB -->
+            <rect x="346" y="88" width="54" height="144" rx="5" fill="#9B3626"/>
+            <text x="373" y="82" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#9B3626" font-weight="700">16 TiB</text>
+            <text x="373" y="250" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">40q</text>
+            <!-- 50q = 16 PiB -->
+            <rect x="433" y="46" width="54" height="186" rx="5" fill="#2A1D17"/>
+            <text x="460" y="40" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#2A1D17" font-weight="700">16 PiB</text>
+            <text x="460" y="250" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">50q</text>
+            <!-- Laptop RAM line -->
+            <line x1="62" y1="126" x2="518" y2="126" stroke="#2F6B48" stroke-width="1.6" stroke-dasharray="6 4"/>
+            <rect x="70" y="110" width="166" height="18" rx="4" fill="#DFEFE5"/>
+            <text x="153" y="122" text-anchor="middle" font-family="monospace" font-size="10" fill="#2F6B48" font-weight="700">Workstation RAM Limit (~32 GiB)</text>
+            <text x="290" y="274" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6B594B">Double-precision (FP64) dense statevector memory: 16 bytes &times; 2^n</text>
+          </svg>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3>Bridge 1: Clifford Stabilizer Tableau</h3>
+          <p style="font-size:13.5px; line-height:1.45; color:var(--muted);">
+            When a circuit uses only symmetry-preserving <strong>Clifford gates</strong> (H, S, CNOT)—the exact gates used in error-correction grids—a compact binary table replaces 2<sup>n</sup> amplitudes with <em>O</em>(<em>n</em><sup>2</sup>) bits.
+          </p>
+          <div style="margin-top:8px; font-family:var(--mono); font-size:12px; color:var(--accent); font-weight:700;">
+            NorthStar v2: 1,024 qubits in 74.68 ms (CPU)
+          </div>
+        </div>
+        <div class="card">
+          <h3>Bridge 2: MPS Tensor Network</h3>
+          <p style="font-size:13.5px; line-height:1.45; color:var(--muted);">
+            A <strong>Matrix Product State</strong> splits one giant list into <em>n</em> small linked tables joined by bond width &chi;. When entanglement stays local, 50 qubits fit in kilobytes.
+          </p>
+          <div style="margin-top:8px; font-family:var(--mono); font-size:12px; color:var(--accent); font-weight:700;">
+            NorthStar v5: 50q GHZ in 0.062 ms &bull; Brick-Wall in 9.15 ms
+          </div>
+        </div>
+        <div class="card-espresso" style="padding:13px 16px;">
+          <p style="font-size:12.5px; line-height:1.45;">
+            <strong>Hard Wall Remaining:</strong> Between 35 and 60 qubits with deep non-Clifford entanglement, both bridges break down—that narrow zone is where true fault-tolerant hardware wins.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Source: NorthStar-Quantum v1 &amp; v2 silicon runs (results/quantum_v1_results.json, v2_results.json)</span>
+      <span>02 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: THREE CLASSICAL BRIDGES ON 4-CORE CPU -->
+  <section class="slide" data-title="Three Classical Engines on One CPU" data-sub="AVX2 Statevector, 1,024q CHP Stabilizer, and 50q MPS">
+    <div>
+      <div class="kicker">Subtrend Q.1 &bull; Measured Silicon Architecture</div>
+      <h2>Three Classical Simulators, One Backwards-Compatible C ABI</h2>
+      <p class="lead">Instead of forcing every circuit through one slow engine, <code>NorthStar-Quantum</code> routes each workload to the exact mathematical representation that fits its entanglement and gate set.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card-white">
+        <div>
+          <span class="pill">Engine 1 &bull; v0 / v1</span>
+          <h3 style="margin-top:10px;">AVX2/FMA Statevector</h3>
+          <p style="font-size:13px; color:var(--muted); line-height:1.45;">
+            Split real/imaginary arrays (SoA) feed 4-wide 256-bit SIMD lanes across 4 OpenMP threads, removing DRAM stalls.
+          </p>
+        </div>
+        <svg viewBox="0 0 280 120" style="margin:10px 0;">
+          <rect x="8" y="12" width="264" height="24" rx="5" fill="#F3EAD9" stroke="#DFD2BD"/>
+          <text x="140" y="28" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">14q: 145.7 ms &rarr; 28.2 ms (5.16x)</text>
+          <rect x="8" y="46" width="264" height="24" rx="5" fill="#F3EAD9" stroke="#DFD2BD"/>
+          <text x="140" y="62" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">18q: 2,545 ms &rarr; 273.8 ms (9.30x)</text>
+          <rect x="8" y="80" width="264" height="28" rx="5" fill="#2A1D17"/>
+          <text x="140" y="98" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#FCF8F0" font-weight="700">20q: 11.15 s &rarr; 0.93 s (12.01x)</text>
+        </svg>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--ok);">Oracle err: 1.11e-17 (PASS)</div>
+      </div>
+
+      <div class="card-white">
+        <div>
+          <span class="pill">Engine 2 &bull; v2</span>
+          <h3 style="margin-top:10px;">CHP Clifford Stabilizer</h3>
+          <p style="font-size:13px; color:var(--muted); line-height:1.45;">
+            Bit-packed binary tableau simulates pure Clifford circuits at 1,024 qubits—cross-checked 12/12 against exact dense statevector.
+          </p>
+        </div>
+        <svg viewBox="0 0 280 120" style="margin:10px 0;">
+          <rect x="8" y="12" width="264" height="24" rx="5" fill="#F3EAD9" stroke="#DFD2BD"/>
+          <text x="140" y="28" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">64q (d=10): 0.070 ms GHZ / 0.39 ms</text>
+          <rect x="8" y="46" width="264" height="24" rx="5" fill="#F3EAD9" stroke="#DFD2BD"/>
+          <text x="140" y="62" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">256q (d=10): 1.30 ms GHZ / 4.83 ms</text>
+          <rect x="8" y="80" width="264" height="28" rx="5" fill="#A85728"/>
+          <text x="140" y="98" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#FCF8F0" font-weight="700">1,024q: 45.7 ms GHZ / 74.7 ms</text>
+        </svg>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--ok);">12q dense cross-verify: 12/12 PASS</div>
+      </div>
+
+      <div class="card-white">
+        <div>
+          <span class="pill">Engine 3 &bull; v5</span>
+          <h3 style="margin-top:10px;">50-Qubit MPS Network</h3>
+          <p style="font-size:13px; color:var(--muted); line-height:1.45;">
+            Canonical chain of local tensors with SVD bond truncation (&chi;<sub>max</sub> = 16) handles non-Clifford 50-qubit shallow circuits.
+          </p>
+        </div>
+        <svg viewBox="0 0 280 120" style="margin:10px 0;">
+          <rect x="8" y="12" width="264" height="24" rx="5" fill="#F3EAD9" stroke="#DFD2BD"/>
+          <text x="140" y="28" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">12q cross-check: 2.93e-16 vs dense</text>
+          <rect x="8" y="46" width="264" height="24" rx="5" fill="#F3EAD9" stroke="#DFD2BD"/>
+          <text x="140" y="62" text-anchor="middle" font-family="monospace" font-size="11" fill="#241914">50q GHZ (&chi;=2): 0.062 ms</text>
+          <rect x="8" y="80" width="264" height="28" rx="5" fill="#2F6B48"/>
+          <text x="140" y="98" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#FCF8F0" font-weight="700">50q Brick-Wall (6L, &chi;=8): 9.15 ms</text>
+        </svg>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--ok);">Isometry err &le; 1.03e-15 (PASS)</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Unified C ABI v4 (libnorthstar_quantum.so) + zero-dependency Python ctypes SDK</span>
+      <span>03 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: WHY REAL QUBITS LEAK (OPEN SYSTEMS) -->
+  <section class="slide" data-title="Why Real Qubits Leak (Open Systems)" data-sub="Bloch T1/T2 decay, Kraus channels &amp; Lindblad RK4">
+    <div>
+      <div class="kicker">Subtrend Q.2 &bull; Modeling Hardware Noise Honestly</div>
+      <h2>Real Qubits Lose Energy (T<sub>1</sub>) and Scramble Phase (T<sub>2</sub>)</h2>
+      <p class="lead">An isolated statevector hides reality. Modeling a real chip requires a 2<sup>n</sup> &times; 2<sup>n</sup> <strong>density matrix</strong> &rho; evolved under discrete <strong>Kraus noise kicks</strong> or the continuous <strong>Lindblad master equation</strong>.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card-white">
+        <h3>Bloch Sphere: Pure State Shrinking Into Mixed Noise</h3>
+        <div class="svg-frame">
+          <svg viewBox="0 0 480 265" aria-label="Bloch sphere T1 and T2 decoherence diagram">
+            <!-- Left sphere: T1 energy relaxation -->
+            <g transform="translate(120,130)">
+              <circle r="78" fill="#FCF8F0" stroke="#241914" stroke-width="1.6"/>
+              <ellipse rx="78" ry="22" fill="none" stroke="#CBBBA3" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="0" y1="-92" x2="0" y2="92" stroke="#6B594B" stroke-width="1.2"/>
+              <text x="0" y="-98" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700">|0&rang; (ground)</text>
+              <text x="0" y="108" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700">|1&rang; (excited)</text>
+              <!-- Decay arc from |1> toward |0> -->
+              <path d="M 38 66 Q 58 0 10 -66" fill="none" stroke="#A85728" stroke-width="3" stroke-dasharray="5 3"/>
+              <polygon points="10,-66 4,-54 18,-56" fill="#A85728"/>
+              <circle cx="38" cy="66" r="5" fill="#9B3626"/>
+              <circle cx="10" cy="-66" r="5" fill="#2F6B48"/>
+              <text x="0" y="126" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#A85728">T1: Energy Loss (|1&rang; &rarr; |0&rang;)</text>
+            </g>
+            <!-- Right sphere: T2 dephasing -->
+            <g transform="translate(355,130)">
+              <circle r="78" fill="#FCF8F0" stroke="#241914" stroke-width="1.6"/>
+              <ellipse rx="78" ry="22" fill="none" stroke="#A85728" stroke-width="1.5"/>
+              <ellipse rx="40" ry="11" fill="none" stroke="#A85728" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <line x1="0" y1="-92" x2="0" y2="92" stroke="#6B594B" stroke-width="1.2"/>
+              <!-- Inward shrink arrows -->
+              <line x1="74" y1="0" x2="18" y2="0" stroke="#9B3626" stroke-width="2.8"/>
+              <polygon points="18,0 28,-5 28,5" fill="#9B3626"/>
+              <line x1="-74" y1="0" x2="-18" y2="0" stroke="#9B3626" stroke-width="2.8"/>
+              <polygon points="-18,0 -28,-5 -28,5" fill="#9B3626"/>
+              <circle cx="0" cy="0" r="6" fill="#2A1D17"/>
+              <text x="0" y="-98" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700">|0&rang;</text>
+              <text x="0" y="108" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700">|1&rang;</text>
+              <text x="0" y="126" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#9B3626">T2: Phase Shrinks to Center</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Measured Open-System Silicon Results (v4 &amp; v12)</h3>
+        <table class="ed" style="margin-top:8px;">
+          <thead>
+            <tr><th>Solver &amp; System</th><th class="num">Matrix</th><th class="num">AVX2+OMP</th><th class="num">Speedup</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>v4 Kraus</strong> 6q Noisy</td><td class="num">64&times;64</td><td class="num">0.88 ms</td><td class="num"><strong>9.05x</strong></td></tr>
+            <tr><td><strong>v4 Kraus</strong> 9q Noisy</td><td class="num">512&times;512</td><td class="num">64.41 ms</td><td class="num"><strong>12.70x</strong></td></tr>
+            <tr><td><strong>v12 Lindblad</strong> 1q T1/T2</td><td class="num">2&times;2</td><td class="num">0.094 ms</td><td class="num">7.26e-12 err</td></tr>
+            <tr><td><strong>v12 Lindblad</strong> 3q GHZ</td><td class="num">8&times;8</td><td class="num">0.70 ms</td><td class="num"><strong>2.67x</strong></td></tr>
+            <tr><td><strong>v12 Lindblad</strong> 5q SpinChain</td><td class="num">32&times;32</td><td class="num">32.09 ms</td><td class="num"><strong>2.37x</strong></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:12px; padding:10px 12px; background:#FFFDF9; border:1px solid var(--border); border-radius:10px; font-size:12px; line-height:1.45; color:var(--muted);">
+          <strong>Physicality Oracle Guard:</strong> Independent cyclic Jacobi eigensolver checks every step for unit trace (<code>&le; 4.9e-15</code>), Hermiticity (<code>&le; 1.4e-16</code>), and non-negative eigenvalues (no fake negative probabilities).
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Source: results/quantum_v2_results.json (v4 Kraus) &amp; quantum_v4_results.json (v12 Lindblad RK4)</span>
+      <span>04 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: SURFACE CODE LATTICE & BLOSSOM DECODING -->
+  <section class="slide" data-title="Surface-Code Parity Lattice" data-sub="How checkerboard parity checks suppress errors exponentially">
+    <div>
+      <div class="kicker">Subtrend Q.2 &bull; Quantum Error Correction (QEC)</div>
+      <h2>Spreading One Logical Qubit Across a Parity Checkerboard</h2>
+      <p class="lead">You cannot copy an unknown qubit. A <strong>surface code</strong> surrounds physical data qubits with parity-check qubits; when a qubit flips, neighboring checks light up and a <strong>Blossom decoder</strong> pairs them to undo the chain.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card-white">
+        <h3>Planar Surface Code &amp; Minimum-Weight Matching</h3>
+        <div class="svg-frame">
+          <svg viewBox="0 0 470 250" aria-label="Surface code lattice diagram">
+            <!-- Checkerboard stabilizers -->
+            <g>
+              <rect x="65" y="25" width="60" height="60" fill="#F3EAD9" stroke="#DFD2BD"/>
+              <rect x="125" y="25" width="60" height="60" fill="#FCF8F0" stroke="#DFD2BD"/>
+              <rect x="185" y="25" width="60" height="60" fill="#F3EAD9" stroke="#DFD2BD"/>
+              <rect x="245" y="25" width="60" height="60" fill="#FCF8F0" stroke="#DFD2BD"/>
+
+              <rect x="65" y="85" width="60" height="60" fill="#FCF8F0" stroke="#DFD2BD"/>
+              <rect x="125" y="85" width="60" height="60" fill="#F3EAD9" stroke="#DFD2BD"/>
+              <rect x="185" y="85" width="60" height="60" fill="#FCF8F0" stroke="#DFD2BD"/>
+              <rect x="245" y="85" width="60" height="60" fill="#F3EAD9" stroke="#DFD2BD"/>
+
+              <rect x="65" y="145" width="60" height="60" fill="#F3EAD9" stroke="#DFD2BD"/>
+              <rect x="125" y="145" width="60" height="60" fill="#FCF8F0" stroke="#DFD2BD"/>
+              <rect x="185" y="145" width="60" height="60" fill="#F3EAD9" stroke="#DFD2BD"/>
+              <rect x="245" y="145" width="60" height="60" fill="#FCF8F0" stroke="#DFD2BD"/>
+            </g>
+            <!-- Data qubits at corners -->
+            <g fill="#2A1D17">
+              <circle cx="65" cy="85" r="5"/><circle cx="125" cy="85" r="5"/><circle cx="185" cy="85" r="5"/><circle cx="245" cy="85" r="5"/><circle cx="305" cy="85" r="5"/>
+              <circle cx="65" cy="145" r="5"/><circle cx="125" cy="145" r="5"/><circle cx="185" cy="145" r="5"/><circle cx="245" cy="145" r="5"/><circle cx="305" cy="145" r="5"/>
+            </g>
+            <!-- Flipped error qubits -->
+            <circle cx="185" cy="85" r="8" fill="#9B3626"/>
+            <text x="185" y="89" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10" font-weight="700">X</text>
+            <!-- Triggered syndromes -->
+            <circle cx="155" cy="115" r="10" fill="#A85728"/>
+            <text x="155" y="119" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10" font-weight="700">!</text>
+            <circle cx="215" cy="55" r="10" fill="#A85728"/>
+            <text x="215" y="59" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10" font-weight="700">!</text>
+            <!-- Blossom matching path -->
+            <path d="M 155 115 L 185 85 L 215 55" fill="none" stroke="#2F6B48" stroke-width="3.5" stroke-dasharray="5 3"/>
+            <!-- Legend on right -->
+            <g transform="translate(325, 36)" font-family="sans-serif" font-size="11.5" fill="#241914">
+              <circle cx="8" cy="8" r="5" fill="#2A1D17"/>
+              <text x="22" y="12">Physical data qubit</text>
+              <circle cx="8" cy="40" r="7" fill="#9B3626"/>
+              <text x="22" y="44">Bit-flip error (X)</text>
+              <circle cx="8" cy="72" r="8" fill="#A85728"/>
+              <text x="22" y="76">Lit parity alarm (!)</text>
+              <line x1="0" y1="104" x2="18" y2="104" stroke="#2F6B48" stroke-width="3.5" stroke-dasharray="4 2"/>
+              <text x="22" y="108">Blossom match fix</text>
+              <rect x="0" y="128" width="132" height="58" rx="8" fill="#F3EAD9" stroke="#DFD2BD"/>
+              <text x="10" y="146" font-family="monospace" font-size="10" fill="#A85728" font-weight="700">QUBIT COST</text>
+              <text x="10" y="162" font-family="monospace" font-size="10.5">d=5:  41 data</text>
+              <text x="10" y="176" font-family="monospace" font-size="10.5">d=9: 145 data</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Measured Error Drop as Distance Grows (p = 5.0%)</h3>
+        <svg viewBox="0 0 380 180" style="margin-top:8px;">
+          <line x1="48" y1="16" x2="48" y2="142" stroke="#241914" stroke-width="1.4"/>
+          <line x1="48" y1="142" x2="360" y2="142" stroke="#241914" stroke-width="1.4"/>
+          <!-- d=5: 3.05% -->
+          <rect x="78" y="28" width="66" height="114" rx="5" fill="#9B3626"/>
+          <text x="111" y="22" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#9B3626">3.05%</text>
+          <text x="111" y="160" text-anchor="middle" font-family="monospace" font-size="11">d=5 (41q)</text>
+          <!-- d=7: 1.75% -->
+          <rect x="174" y="76" width="66" height="66" rx="5" fill="#A85728"/>
+          <text x="207" y="70" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#A85728">1.75%</text>
+          <text x="207" y="160" text-anchor="middle" font-family="monospace" font-size="11">d=7 (85q)</text>
+          <!-- d=9: 0.80% -->
+          <rect x="270" y="112" width="66" height="30" rx="5" fill="#2F6B48"/>
+          <text x="303" y="106" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#2F6B48">0.80%</text>
+          <text x="303" y="160" text-anchor="middle" font-family="monospace" font-size="11">d=9 (145q)</text>
+        </svg>
+        <p style="font-size:12.5px; line-height:1.45; color:var(--muted); margin-top:8px;">
+          Across <strong>30,000 Monte Carlo shots</strong> (<code>p = 1%</code> to <code>5%</code>), <code>NorthStar v3</code> achieves <strong>100.0% codespace recovery</strong> and cuts logical errors nearly <strong>4x</strong> from <em>d</em> = 5 to <em>d</em> = 9 at <em>p</em> = 5%. At <em>p</em> = 2%, <em>d</em> = 9 hits <strong>0/2,000</strong> logical errors.
+        </p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Source: results/quantum_v1_results.json (surface_code_qec, 2,000 shots per distance/noise point)</span>
+      <span>05 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: REAL-TIME DECODER CLOCK RACE -->
+  <section class="slide" data-title="The Real-Time Decoder Clock Race" data-sub="Why 1-microsecond decoding latency is the make-or-break bottleneck">
+    <div>
+      <div class="kicker">Subtrend Q.2 &bull; The 2025&ndash;2026 QEC Inflection Point</div>
+      <h2>The Clock Race: Decode in 1 Microsecond or Lose the Qubit</h2>
+      <p class="lead">Below-threshold error suppression is now proven on real hardware. The immediate engineering bottleneck is <strong>feedback delay</strong>: classical decoders must finish each round faster than superconducting chips emit new syndromes.</p>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card-white">
+        <h3>Superconducting Syndrome Cycle vs. Decoder Backlog</h3>
+        <div class="svg-frame">
+          <svg viewBox="0 0 500 220" aria-label="Real-time decoder latency timeline">
+            <!-- Timeline bar -->
+            <text x="14" y="26" font-family="monospace" font-size="11" fill="#6B594B" font-weight="700">HARDWARE SYNDROME ROUNDS (~1.0 &micro;s EACH)</text>
+            <rect x="14" y="36" width="110" height="32" rx="6" fill="#F3EAD9" stroke="#A85728" stroke-width="1.5"/>
+            <text x="69" y="56" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700">Round 1 (1&micro;s)</text>
+            <rect x="132" y="36" width="110" height="32" rx="6" fill="#F3EAD9" stroke="#A85728" stroke-width="1.5"/>
+            <text x="187" y="56" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700">Round 2 (1&micro;s)</text>
+            <rect x="250" y="36" width="110" height="32" rx="6" fill="#F3EAD9" stroke="#A85728" stroke-width="1.5"/>
+            <text x="305" y="56" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700">Round 3 (1&micro;s)</text>
+            <rect x="368" y="36" width="110" height="32" rx="6" fill="#F3EAD9" stroke="#A85728" stroke-width="1.5"/>
+            <text x="423" y="56" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700">Round 4 (1&micro;s)</text>
+
+            <!-- Fast decoder -->
+            <text x="14" y="100" font-family="monospace" font-size="11" fill="#2F6B48" font-weight="700">FAST FPGA/ASIC DECODER (&lt; 1.0 &micro;s &rarr; STABLE)</text>
+            <rect x="14" y="108" width="90" height="24" rx="5" fill="#2F6B48"/>
+            <rect x="132" y="108" width="90" height="24" rx="5" fill="#2F6B48"/>
+            <rect x="250" y="108" width="90" height="24" rx="5" fill="#2F6B48"/>
+            <rect x="368" y="108" width="90" height="24" rx="5" fill="#2F6B48"/>
+            <text x="59" y="124" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10">0.8 &micro;s OK</text>
+            <text x="177" y="124" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10">0.8 &micro;s OK</text>
+            <text x="295" y="124" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10">0.8 &micro;s OK</text>
+            <text x="413" y="124" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10">0.8 &micro;s OK</text>
+
+            <!-- Slow decoder backlog -->
+            <text x="14" y="164" font-family="monospace" font-size="11" fill="#9B3626" font-weight="700">SLOW DECODER (&gt; 1.0 &micro;s &rarr; EXPONENTIAL BACKLOG)</text>
+            <rect x="14" y="172" width="142" height="24" rx="5" fill="#9B3626" opacity="0.85"/>
+            <rect x="160" y="172" width="164" height="24" rx="5" fill="#9B3626"/>
+            <rect x="328" y="172" width="150" height="24" rx="5" fill="#2A1D17"/>
+            <text x="85" y="188" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10">1.4 &micro;s (late)</text>
+            <text x="242" y="188" text-anchor="middle" fill="#FFF" font-family="monospace" font-size="10">Queue grows</text>
+            <text x="403" y="188" text-anchor="middle" fill="#D4844F" font-family="monospace" font-size="10" font-weight="700">LOGICAL FAILURE</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card-espresso">
+        <div>
+          <div class="kicker">2025&ndash;2026 Verified QEC Inflection</div>
+          <h3>Five Hardware &amp; Decoder Milestones</h3>
+          <ul class="clean" style="margin-top:12px;">
+            <li><strong>Google Willow:</strong> Exponential logical error suppression below threshold (<em>d</em> = 3 &rarr; 5 &rarr; 7) with real-time decoding.</li>
+            <li><strong>Quantinuum Helios:</strong> Demonstrated <strong>48 logical qubits</strong> and completed a <strong>June 2026 IPO raising ~$1.63B</strong>.</li>
+            <li><strong>QuEra:</strong> Encoded <strong>96 logical qubits</strong> on neutral atoms; joined a <strong>$12M DOE Harvard AI-QEC project (Nov 2026)</strong>.</li>
+            <li><strong>Alice &amp; Bob:</strong> Achieved <strong>&gt;1 hour bit-flip lifetimes</strong> with bosonic cat qubits + unfolded codes.</li>
+            <li><strong>Riverlane Deltaflow:</strong> Dedicated FPGA/ASIC decoding stack (<em>Nature Electronics</em> 2025; 2026 QEC Roadmap).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Limit: feedback_or_delay (real-time classical decoding must outrun physical decoherence)</span>
+      <span>06 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: CLIFFORD+T SYNTHESIS & MAGIC STATE TAX -->
+  <section class="slide" data-title="The Hidden Tax of Universal Gates" data-sub="Ross-Selinger Clifford+T synthesis and T-count compression">
+    <div>
+      <div class="kicker">Subtrend Q.2 &bull; Fault-Tolerant Gate Compression</div>
+      <h2>Every Saved T-Gate Shrinks the Magic-State Factory</h2>
+      <p class="lead">Surface codes run <strong>Clifford gates</strong> cheaply, but arbitrary smooth rotations R<sub>z</sub>(&theta;) require non-Clifford <strong>T-gates</strong> distilled in huge magic-state factories. Algebraic synthesis compresses each angle to ~61 T-gates at 10<sup>&minus;6</sup> precision.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card-white">
+        <h3>NorthStar v11 Ross&ndash;Selinger Synthesis Pipeline</h3>
+        <div class="svg-frame">
+          <svg viewBox="0 0 510 245" aria-label="Clifford+T gate synthesis pipeline">
+            <!-- Step 1 -->
+            <rect x="14" y="24" width="110" height="72" rx="10" fill="#F3EAD9" stroke="#A85728" stroke-width="1.5"/>
+            <text x="69" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700">Smooth Angle</text>
+            <text x="69" y="72" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#A85728">Rz(&theta;), &epsilon;&lt;10^-6</text>
+            <path d="M 124 60 L 148 60" stroke="#241914" stroke-width="2" marker-end="none"/>
+            <polygon points="148,60 140,55 140,65" fill="#241914"/>
+            <!-- Step 2 -->
+            <rect x="150" y="24" width="154" height="72" rx="10" fill="#2A1D17"/>
+            <text x="227" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#FCF8F0">Ross&ndash;Selinger Z[&omega;]</text>
+            <text x="227" y="70" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#D4844F">Cyclotomic ring search</text>
+            <text x="227" y="84" text-anchor="middle" font-family="monospace" font-size="10" fill="#E6DAC8">+ KMM sde-reduction</text>
+            <path d="M 304 60 L 328 60" stroke="#241914" stroke-width="2"/>
+            <polygon points="328,60 320,55 320,65" fill="#241914"/>
+            <!-- Step 3 -->
+            <rect x="330" y="24" width="166" height="72" rx="10" fill="#DFEFE5" stroke="#2F6B48" stroke-width="1.5"/>
+            <text x="413" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#2F6B48">Peephole T-Opt</text>
+            <text x="413" y="69" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#241914">T^8=I, H^2=I, T^2=S</text>
+            <text x="413" y="84" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#241914">THSSHT &rarr; HSSH</text>
+
+            <!-- Output string box -->
+            <rect x="14" y="122" width="482" height="104" rx="12" fill="#FCF8F0" stroke="#DFD2BD" stroke-width="1.5"/>
+            <text x="28" y="146" font-family="monospace" font-size="11" fill="#A85728" font-weight="700">EXACT FAULT-TOLERANT OUTPUT (80-BIT EXTENDED PRECISION VERIFIED)</text>
+            <text x="28" y="170" font-family="monospace" font-size="12" fill="#241914">H T H T S H T H S T H T H S T ... (276&ndash;284 exact {H, S, T} gates)</text>
+            <rect x="28" y="186" width="144" height="26" rx="6" fill="#F3EAD9"/>
+            <text x="100" y="203" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700">Avg T-Count: 61.5</text>
+            <rect x="184" y="186" width="148" height="26" rx="6" fill="#F3EAD9"/>
+            <text x="258" y="203" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700">24 angles: 39.49 ms</text>
+            <rect x="344" y="186" width="138" height="26" rx="6" fill="#2A1D17"/>
+            <text x="413" y="203" text-anchor="middle" font-family="monospace" font-size="11" fill="#D4844F" font-weight="700">607.8 angles/s</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Measured Silicon Table (v11, 4-Core OpenMP)</h3>
+        <table class="ed" style="margin-top:8px;">
+          <thead>
+            <tr><th>Target Angle</th><th class="num">T (Raw&rarr;Opt)</th><th class="num">Spectral Err</th><th class="num">Time</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Rz(pi/7)</code></td><td class="num">63 &rarr; <strong>61</strong></td><td class="num">9.25e-07</td><td class="num">2.45 ms</td></tr>
+            <tr><td><code>Rz(pi/12)</code></td><td class="num">64 &rarr; 64</td><td class="num">9.71e-07</td><td class="num">7.51 ms</td></tr>
+            <tr><td><code>Rz(1.0)</code></td><td class="num">63 &rarr; <strong>61</strong></td><td class="num">6.96e-07</td><td class="num">8.69 ms</td></tr>
+            <tr><td><code>Rz(sqrt(2))</code></td><td class="num">64 &rarr; 64</td><td class="num">6.81e-07</td><td class="num">5.94 ms</td></tr>
+            <tr><td><code>Rz(0.123456)</code></td><td class="num">60 &rarr; 60</td><td class="num">8.52e-07</td><td class="num">1.38 ms</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:12px; line-height:1.45; color:var(--muted); margin-top:10px;">
+          Unitarity error stays <code>&le; 1.57e-16</code> across all angles. Batch 24-angle compilation speeds up <strong>2.93x</strong> on 4 CPU cores (<code>115.49 ms &rarr; 39.49 ms</code>).
+        </p>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Source: results/quantum_v4_results.json (clifford_t_benchmarks &amp; clifford_t_batch_throughput)</span>
+      <span>07 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: WHERE QUANTUM ACTUALLY HELPS (HONEST MAP) -->
+  <section class="slide" data-title="Where Quantum Actually Helps" data-sub="Honest mathematical boundaries across five major algorithm families">
+    <div>
+      <div class="kicker">Subtrend Q.3 &bull; Honest Mathematical Boundaries</div>
+      <h2>Five Algorithm Families: Proven Wins vs. Hype-Prone Heuristics</h2>
+      <p class="lead">A quantum computer is not a faster general-purpose CPU. It only beats classical supercomputers when quantum interference directly matches the physics or algebra of the problem.</p>
+    </div>
+    <div class="card-white" style="flex:1; margin-top:14px; justify-content:center;">
+      <table class="ed" style="font-size:12.5px;">
+        <thead>
+          <tr>
+            <th style="width:20%;">Algorithm Family</th>
+            <th style="width:18%;">2026 Math Verdict</th>
+            <th style="width:32%;">NorthStar-Quantum Measured Proof</th>
+            <th style="width:30%;">Main Bottleneck / Classical Reality</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Quantum Dynamics</strong><br/><span style="color:var(--muted);font-size:11px;">4th-Order Suzuki&ndash;Trotter (v8)</span></td>
+            <td><span class="pill pill-ok">STRONGEST WIN</span></td>
+            <td>Slope <strong>3.99</strong>, <code>L2 = 1.15e-08</code>, <strong>18.04x</strong> AVX2 speedup (12q TFIM)</td>
+            <td>Beats classical MPS/statevectors once 2D/3D entanglement grows deep.</td>
+          </tr>
+          <tr>
+            <td><strong>QPE &amp; Shor</strong><br/><span style="color:var(--muted);font-size:11px;">Period-Finding / IQFT (v7)</span></td>
+            <td><span class="pill pill-ok">PROVEN EXPONENTIAL</span></td>
+            <td>Exact factors <code>15=3&times;5</code>, <code>21=3&times;7</code>, <code>35=5&times;7</code> in <code>0.21&ndash;4.12 ms</code></td>
+            <td>Requires full fault tolerance (~1M physical qubits for RSA-2048); drives PQC migration.</td>
+          </tr>
+          <tr>
+            <td><strong>Chemistry VQE</strong><br/><span style="color:var(--muted);font-size:11px;">H2 (v3) &amp; 6q LiH (v9)</span></td>
+            <td><span class="pill pill-warn">TRANSITIONING TO QPE</span></td>
+            <td>H2 <code>&le; 4.44e-16 Ha</code>; 6q LiH <code>&le; 1.51e-14 Ha</code> vs exact diagonalization</td>
+            <td>Barren plateaus &amp; huge measurement-shot budgets; field pivoting to QPE &amp; SQD.</td>
+          </tr>
+          <tr>
+            <td><strong>QAOA Max-Cut</strong><br/><span style="color:var(--muted);font-size:11px;">Combinatorial Opt (v6)</span></td>
+            <td><span class="pill pill-warn">UNPROVEN SPEEDUP</span></td>
+            <td>Petersen-10 <strong>0.9770</strong>, 3-Regular-12 <strong>0.9508</strong> at <code>p = 3</code></td>
+            <td>Classical MIP, SDP, and Tabu solvers already dominate generic NP-hard graphs.</td>
+          </tr>
+          <tr>
+            <td><strong>Variational QML</strong><br/><span style="color:var(--muted);font-size:11px;">Parameter-Shift VQC (v10)</span></td>
+            <td><span class="pill pill-danger">NO CLASSICAL-DATA WIN</span></td>
+            <td>6q parity <strong>100%</strong> train/test acc, grad err <code>3.44e-16</code>, <strong>7.03x</strong> AVX2</td>
+            <td>Data-loading bottleneck &amp; barren plateaus; promising only for <em>quantum-native</em> sensor data.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>Honesty rule: Never claim exponential quantum speedup for generic QAOA or classical-data QML</span>
+      <span>08 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: THE MOVING CLASSICAL GOALPOST -->
+  <section class="slide" data-title="The Moving Classical Goalpost" data-sub="Why 4th-order Trotter, Pauli propagation &amp; MPS keep raising the bar">
+    <div>
+      <div class="kicker">Subtrend Q.3 &bull; Classical vs. Noisy Hardware</div>
+      <h2>Every Noisy Hardware Claim Must Beat a Moving Classical Bar</h2>
+      <p class="lead">In 2024&ndash;2026, classical Pauli-propagation, belief-propagation tensor networks, and vectorized 4th-order integrators repeatedly matched noisy 100+ qubit hardware runs on workstations.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card-white">
+        <h3>Measured Convergence: 2nd-Order vs. 4th-Order Trotter (n=8)</h3>
+        <div class="svg-frame">
+          <svg viewBox="0 0 500 250" aria-label="Suzuki-Trotter 2nd vs 4th order error convergence">
+            <!-- Axes -->
+            <line x1="66" y1="22" x2="66" y2="206" stroke="#241914" stroke-width="1.5"/>
+            <line x1="66" y1="206" x2="472" y2="206" stroke="#241914" stroke-width="1.5"/>
+            <!-- Grid -->
+            <g stroke="#E6DAC8" stroke-width="1" stroke-dasharray="3 3">
+              <line x1="66" y1="52" x2="472" y2="52"/>
+              <line x1="66" y1="98" x2="472" y2="98"/>
+              <line x1="66" y1="144" x2="472" y2="144"/>
+              <line x1="66" y1="190" x2="472" y2="190"/>
+            </g>
+            <!-- Y labels -->
+            <g fill="#6B594B" font-family="monospace" font-size="10.5" text-anchor="end">
+              <text x="58" y="55">10^-2</text>
+              <text x="58" y="101">10^-4</text>
+              <text x="58" y="147">10^-6</text>
+              <text x="58" y="193">10^-8</text>
+            </g>
+            <!-- X labels (steps: 10, 20, 40, 80, 160) -->
+            <g fill="#241914" font-family="monospace" font-size="10.5" text-anchor="middle">
+              <text x="102" y="224">10 steps</text>
+              <text x="188" y="224">20</text>
+              <text x="274" y="224">40</text>
+              <text x="360" y="224">80</text>
+              <text x="446" y="224">160 steps</text>
+            </g>
+            <!-- 2nd order curve: 1.13e-2, 2.82e-3, 7.05e-4, 1.76e-4, 4.41e-5 -->
+            <polyline points="102,51 188,65 274,79 360,93 446,107" fill="none" stroke="#A85728" stroke-width="3"/>
+            <g fill="#A85728">
+              <circle cx="102" cy="51" r="4.5"/><circle cx="188" cy="65" r="4.5"/><circle cx="274" cy="79" r="4.5"/><circle cx="360" cy="93" r="4.5"/><circle cx="446" cy="107" r="4.5"/>
+            </g>
+            <text x="330" y="72" font-family="monospace" font-size="11" fill="#A85728" font-weight="700">2nd-Order (slope 2.00)</text>
+            <!-- 4th order curve: 7.30e-4, 4.68e-5, 2.95e-6, 1.84e-7, 1.15e-8 -->
+            <polyline points="102,78 188,106 274,133 360,161 446,189" fill="none" stroke="#2F6B48" stroke-width="3.5"/>
+            <g fill="#2F6B48">
+              <circle cx="102" cy="78" r="5"/><circle cx="188" cy="106" r="5"/><circle cx="274" cy="133" r="5"/><circle cx="360" cy="161" r="5"/><circle cx="446" cy="189" r="5"/>
+            </g>
+            <text x="200" y="168" font-family="monospace" font-size="11" fill="#2F6B48" font-weight="700">4th-Order (slope 3.99)</text>
+            <!-- Gap callout -->
+            <line x1="446" y1="112" x2="446" y2="184" stroke="#2A1D17" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <rect x="338" y="138" width="102" height="22" rx="5" fill="#2A1D17"/>
+            <text x="389" y="153" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#FCF8F0" font-weight="700">3,820x tighter</text>
+          </svg>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <h3>Why Higher-Order Math Matters</h3>
+          <p style="font-size:13.5px; line-height:1.45; color:var(--muted);">
+            At 160 time steps, 4th-order Suzuki&ndash;Trotter reaches <code>L2 = 1.15e-08</code> versus <code>4.41e-05</code> for 2nd-order—cutting error by <strong>3,820x</strong> on the exact same grid while AVX2+OMP runs <strong>18.04x</strong> faster at 12 qubits.
+          </p>
+        </div>
+        <div class="card-espresso">
+          <h3>The Mandatory Classical-First Gate</h3>
+          <ul class="clean" style="margin-top:8px;">
+            <li>Noisy qubits lose entanglement, which actually makes them <em>easier</em> for Pauli-propagation and MPS simulators to copy.</li>
+            <li>Before funding a quantum pilot, test whether an AVX2 statevector, MPS chain, or classical solver already solves the target scale.</li>
+            <li>Reserve quantum hardware budgets for clean, error-corrected logical circuits.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Source: results/quantum_v3_results.json (trotter_convergence &amp; trotter_scaling_benchmarks)</span>
+      <span>09 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: 2025-2026 INDUSTRY & HPC MAP -->
+  <section class="slide" data-title="2025&ndash;2026 Quantum Industry Map" data-sub="Fault-tolerant hardware, QEC software stacks &amp; Slurm 26.11 HPC integration">
+    <div>
+      <div class="kicker">Ecosystem &amp; Capital Map &bull; Verified 2025&ndash;2026 Signals</div>
+      <h2>The 2026 Stack: Logical Hardware, Real-Time QEC &amp; Hybrid HPC</h2>
+      <p class="lead">Capital and engineering have shifted away from raw noisy qubit counts toward <strong>logical qubits</strong>, <strong>dedicated decoding stacks</strong>, and <strong>native supercomputer scheduling</strong>.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card-white">
+        <div>
+          <div class="kicker">Layer 1 &bull; Fault-Tolerant Hardware</div>
+          <h3>Logical Qubit Leaders</h3>
+          <ul class="clean" style="margin-top:10px; font-size:12.5px;">
+            <li><strong>Google Willow:</strong> Below-threshold surface codes (<em>d</em> = 3, 5, 7).</li>
+            <li><strong>Quantinuum Helios:</strong> 48 logical qubits; <strong>June 2026 IPO (~$1.63B)</strong>.</li>
+            <li><strong>QuEra:</strong> 96 logical qubits (neutral atoms); $12M DOE Harvard AI-QEC (Nov 2026).</li>
+            <li><strong>Alice &amp; Bob:</strong> &gt;1 hr cat-qubit bit-flip lifetimes + unfolded codes.</li>
+            <li><strong>PsiQuantum ($7B)</strong> &amp; <strong>IQM (&gt;$1B)</strong> alongside <strong>Infleqtion</strong>, <strong>Pasqal</strong>, <strong>Xanadu</strong>.</li>
+          </ul>
+        </div>
+        <div class="pill" style="align-self:flex-start; margin-top:8px;">Goal: Logical error &lt; 10^-6</div>
+      </div>
+
+      <div class="card-white">
+        <div>
+          <div class="kicker">Layer 2 &bull; QEC &amp; Control Software</div>
+          <h3>Decoding &amp; Suppression</h3>
+          <ul class="clean" style="margin-top:10px; font-size:12.5px;">
+            <li><strong>Riverlane (Deltaflow):</strong> Hardware-agnostic FPGA/ASIC QEC decoder stack (<em>Nature Electronics</em> 2025, 2026 QEC Roadmap).</li>
+            <li><strong>Q-CTRL ($290M Series C, 2026):</strong> Quantum unicorn; <em>Fire Opal</em> expanding into fault-tolerant QEC, 100-qubit QFT on IBM.</li>
+            <li><strong>Xanadu (PennyLane):</strong> Standard hybrid simulation &amp; differentiation toolchain.</li>
+          </ul>
+        </div>
+        <div class="pill pill-ok" style="align-self:flex-start; margin-top:8px;">Goal: Sub-microsecond decoding</div>
+      </div>
+
+      <div class="card-espresso">
+        <div>
+          <div class="kicker">Layer 3 &bull; Hybrid Supercomputing</div>
+          <h3>Co-Scheduled QPU + HPC</h3>
+          <ul class="clean" style="margin-top:10px; font-size:12.5px;">
+            <li><strong>Slurm 26.11:</strong> Added <strong>native quantum scheduling</strong> so supercomputing centers schedule QPUs alongside CPU/GPU nodes.</li>
+            <li><strong>SandboxAQ ($5.75B):</strong> Commercializes classical quantum-inspired simulation &amp; post-quantum cryptography today.</li>
+            <li><strong>NorthStar-Quantum v4.0.0:</strong> Open, auditable CPU verification baseline for every layer above.</li>
+          </ul>
+        </div>
+        <div class="pill" style="background:var(--espresso-soft); color:var(--accent-light); align-self:flex-start; margin-top:8px;">Goal: Honest classical+quantum HPC</div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Verified 2025&ndash;2026 public milestones &bull; Hardware + QEC software + HPC scheduling</span>
+      <span>10 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: NORTHSTAR-QUANTUM V4.0.0 SILICON SCORECARD -->
+  <section class="slide" data-title="NorthStar-Quantum v4.0.0 Silicon Scorecard" data-sub="Complete measured results across solvers v0 to v12 and 4 frozen oracles">
+    <div>
+      <div class="kicker">Verification &amp; Proof Bundle &bull; No Self-Grading Contract</div>
+      <h2>NorthStar-Quantum v4.0.0: Full 4-Core CPU Silicon Scorecard</h2>
+      <p class="lead">Every solver (<code>v0&ndash;v12</code>) is graded by four <strong>SHA-256-frozen FP64 oracles</strong> (<code>72/72</code> tests), compiled with <code>-Wall -Wextra -Werror</code>, audited with ASan + UBSan, and wrapped in C ABI v4 + zero-dep Python.</p>
+    </div>
+    <div class="card-white" style="flex:1; margin-top:12px;">
+      <table class="ed" style="font-size:11.8px;">
+        <thead>
+          <tr><th>Version / Solver</th><th>Domain</th><th class="num">Key Silicon Measurement</th><th class="num">Oracle Accuracy</th><th>Gate</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>v0 / v1</code> Statevector</td><td>20q AVX2+OMP</td><td class="num">11.15 s &rarr; <strong>0.93 s (12.01x)</strong></td><td class="num">1.11e-17 vs scalar</td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v2</code> CHP Stabilizer</td><td>1,024q Clifford</td><td class="num"><strong>45.70 ms</strong> GHZ / <strong>74.68 ms</strong> rand</td><td class="num">12/12 dense match</td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v3</code> Surface Code + H2</td><td>QEC (d=5,7,9) &amp; VQE</td><td class="num"><strong>100%</strong> recovery; <code>0.80%</code> @ d=9,5%</td><td class="num">H2 &le; 4.44e-16 Ha</td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v4 / v5 / v6</code> v2.0 Pack</td><td>9q Kraus / 50q MPS / QAOA</td><td class="num"><strong>12.70x</strong> Kraus; <strong>9.15 ms</strong> 50q MPS</td><td class="num">Petersen <strong>0.9770</strong></td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v7 / v8 / v9</code> v3.0 Pack</td><td>Shor / 4th-Trotter / 6q LiH</td><td class="num"><strong>18.04x</strong> (12q); Shor <code>0.21&ndash;4.12 ms</code></td><td class="num">LiH &le; 1.51e-14 Ha</td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v10</code> QML Param-Shift</td><td>6q VQC (36 params)</td><td class="num"><strong>7.03x</strong> (N=64); <strong>100%</strong> test acc</td><td class="num">Grad err 3.44e-16</td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v11</code> Clifford+T Synth</td><td>Ross&ndash;Selinger Z[&omega;]</td><td class="num"><strong>607.8 angles/s</strong> (2.93x); avg 61.5 T</td><td class="num">Spec err &le; 9.71e-7</td><td><span class="pill pill-ok">PASS</span></td></tr>
+          <tr><td><code>v12</code> Lindblad RK4</td><td>1&ndash;5q Open Systems</td><td class="num"><strong>2.67x</strong> (3q) / <strong>2.37x</strong> (5q Spin)</td><td class="num">1q exact 7.26e-12</td><td><span class="pill pill-ok">PASS</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-foot">
+      <span>4-Gate CI: SHA-256 frozen oracles &bull; 72/72 tests &bull; JSON audit &bull; ASan + UBSan clean</span>
+      <span>11 / 12</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: KEYNOTE TAKEAWAY & EVERYDAY PICTURE -->
+  <section class="slide" data-title="Keynote Takeaway &amp; Decision Rules" data-sub="Mental models and three concrete rules for evaluating quantum claims">
+    <div>
+      <div class="kicker">Executive Summary &bull; First-Principles Takeaway</div>
+      <h2>Three Rules for Navigating Quantum in 2026</h2>
+      <p class="lead">Strip away the hype and two everyday pictures explain the entire field: <strong>a violin inside a thunderstorm</strong> (QEC) and <strong>a submarine versus a sports car</strong> (where quantum actually wins).</p>
+    </div>
+    <div class="grid-2" style="margin-top:16px;">
+      <div class="card-espresso">
+        <div>
+          <div class="kicker">Two Everyday Pictures to Keep</div>
+          <h3 style="margin-top:6px;">1. Violin in a Thunderstorm (QEC)</h3>
+          <p style="font-size:13.5px; line-height:1.5; margin-top:4px;">
+            One lone qubit loses pitch instantly. A surface code uses 85&ndash;145 players checking neighbor harmony while a real-time conductor fixes drifts every microsecond—and a Clifford+T composer keeps the sheet music short.
+          </p>
+          <h3 style="margin-top:18px;">2. Submarine vs. Sports Car (Algorithms)</h3>
+          <p style="font-size:13.5px; line-height:1.5; margin-top:4px;">
+            On paved roads (tabular ML, generic routing), classical CPUs/GPUs win every time. Quantum only wins underwater: strongly correlated physics, fault-tolerant chemistry (QPE), and structured period-finding.
+          </p>
+        </div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--accent-light); margin-top:14px;">
+          Verified on 4-core AVX2 CPU &bull; Zero GPU claims &bull; Zero self-grading
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card">
+          <h3>Rule 1: Demand Logical Qubits &amp; Decoder Speed</h3>
+          <p style="font-size:13px; line-height:1.45; color:var(--muted);">
+            Stop counting raw noisy physical qubits. Ask for below-threshold logical error rates, real-time decoder latency, and magic-state T-gate budgets.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Rule 2: Enforce a Classical-First Benchmark</h3>
+          <p style="font-size:13px; line-height:1.45; color:var(--muted);">
+            Always run fast AVX2 statevectors, 50-qubit MPS tensor networks, and 1,024-qubit stabilizers first so you never pay quantum prices for classically easy work.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Rule 3: Start PQC &amp; Hybrid HPC Now</h3>
+          <p style="font-size:13px; line-height:1.45; color:var(--muted);">
+            With 48&ndash;96 logical qubits demonstrated and Slurm 26.11 adding native quantum scheduling, prepare post-quantum cryptography and fault-tolerant chemistry pipelines today.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Domain 7: Quantum Simulation &amp; Error Correction &bull; NorthStar-Quantum v4.0.0</span>
+      <span>12 / 12</span>
+    </div>
+  </section>
+
+</main>
+
+<!-- Grid Overview Overlay -->
+<div class="grid-overlay" id="gridOverlay" aria-label="All slides overview">
+  <div class="grid-cards" id="gridCards"></div>
+</div>
+
+<!-- Bottom Navigation Chrome -->
+<footer class="bottombar">
+  <button class="chrome-btn" id="prevBtn">&larr; Prev</button>
+  <div class="pills" id="slidePills"></div>
+  <button class="chrome-btn" id="nextBtn">Next &rarr;</button>
+</footer>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+
+  const counterEl = document.getElementById('slideCounter');
+  const progressEl = document.getElementById('progressFill');
+  const pillsEl = document.getElementById('slidePills');
+  const gridOverlay = document.getElementById('gridOverlay');
+  const gridCards = document.getElementById('gridCards');
+  const gridToggle = document.getElementById('gridToggle');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  // Build pills and grid cards
+  slides.forEach((s, i) => {
+    const pill = document.createElement('button');
+    pill.className = 'slide-pill';
+    pill.textContent = String(i + 1);
+    pill.title = (i + 1) + '. ' + (s.dataset.title || '');
+    pill.addEventListener('click', () => { go(i); closeGrid(); });
+    pillsEl.appendChild(pill);
+
+    const card = document.createElement('div');
+    card.className = 'grid-card';
+    card.innerHTML =
+      '<div class="grid-card-num">SLIDE ' + pad(i + 1) + '</div>' +
+      '<div class="grid-card-title">' + (s.dataset.title || '') + '</div>' +
+      '<div class="grid-card-sub">' + (s.dataset.sub || '') + '</div>';
+    card.addEventListener('click', () => { go(i); closeGrid(); });
+    gridCards.appendChild(card);
+  });
+
+  const pillEls = Array.from(pillsEl.children);
+  const gridCardEls = Array.from(gridCards.children);
+
+  function go(idx) {
+    current = (idx + total) % total;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    pillEls.forEach((p, i) => p.classList.toggle('active', i === current));
+    gridCardEls.forEach((c, i) => c.classList.toggle('current', i === current));
+    counterEl.textContent = pad(current + 1) + ' / ' + pad(total);
+    progressEl.style.width = (((current + 1) / total) * 100).toFixed(2) + '%';
+  }
+
+  function toggleGrid() {
+    const open = gridOverlay.classList.toggle('open');
+    gridToggle.classList.toggle('active', open);
+  }
+  function closeGrid() {
+    gridOverlay.classList.remove('open');
+    gridToggle.classList.remove('active');
+  }
+
+  prevBtn.addEventListener('click', () => { closeGrid(); go(current - 1); });
+  nextBtn.addEventListener('click', () => { closeGrid(); go(current + 1); });
+  gridToggle.addEventListener('click', toggleGrid);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { closeGrid(); go(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { closeGrid(); go(current - 1); }
+    else if (e.key === 'g' || e.key === 'G') { toggleGrid(); }
+    else if (e.key === 'Escape') { closeGrid(); }
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
