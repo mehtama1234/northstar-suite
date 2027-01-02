@@ -2,8 +2,8 @@
   "schema": "northstar_campus_codesign.v6",
   "suite_version": "6.0.0",
   "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline",
-  "generated_at_utc": "2027-01-02T01:39:20.041043+00:00",
-  "single_process_pid": 725665,
+  "generated_at_utc": "2027-01-02T01:40:42.602785+00:00",
+  "single_process_pid": 729364,
   "python_version": "3.12.16",
   "machine": "x86_64",
   "measured_on_silicon": true,
@@ -21,7 +21,7 @@
   "stages_passed": 7,
   "all_stages_passed": true,
   "overall_status": "PASS",
-  "total_pipeline_ms": 459.014,
+  "total_pipeline_ms": 448.491,
   "stages": [
     {
       "stage": 1,
@@ -37,9 +37,9 @@
         "ns_moe_grouped_swiglu_fp32"
       ],
       "latency_ms": {
-        "flash_decode_ms": 20.3997,
-        "fused_rope_kv8_ms": 0.0762,
-        "moe_swiglu_ms": 4.6734
+        "flash_decode_ms": 13.4102,
+        "fused_rope_kv8_ms": 0.0794,
+        "moe_swiglu_ms": 5.8489
       },
       "outputs": {
         "kv_context_len": 256,
@@ -51,7 +51,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "4c7b38a341728a618ba63b86170208d1ec54efa725eab0f578eb2730ca7a51fa",
-      "elapsed_ms": 110.304,
+      "elapsed_ms": 105.526,
       "passed": true,
       "leaf_index": 0,
       "leaf_hash": "d2c2cd9d263c86f0d3ccea59d1654e4ae9d44a45b0dd3fad159f792665de4340"
@@ -80,7 +80,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "d9d2dc3f05c6269c82abcfe3f9ed3dd363ad15dcc6ce75a04b2167d61c7c6ee8",
-      "elapsed_ms": 100.784,
+      "elapsed_ms": 101.278,
       "passed": true,
       "leaf_index": 1,
       "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
@@ -111,7 +111,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "0d899607814d64a8fd7d96caabd71119d7f02cda2f9da3c25b9da19bc84a8c6a",
-      "elapsed_ms": 60.66,
+      "elapsed_ms": 56.669,
       "passed": true,
       "leaf_index": 2,
       "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
@@ -142,7 +142,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "f4e7234c4b5162397481c9792a091d0ff416db1beff8a2f97c8e52279ec82910",
-      "elapsed_ms": 122.477,
+      "elapsed_ms": 118.421,
       "passed": true,
       "leaf_index": 3,
       "leaf_hash": "e2faca2de6466a99ed293d2e1dbe88a2d8b2a3d1ebb5415ccbdb35c8caa9d576"
@@ -170,7 +170,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "35f1e12d04f845aeccac76497dbc672fd46f1d95292025f216243253c7b10cf5",
-      "elapsed_ms": 7.035,
+      "elapsed_ms": 6.509,
       "passed": true,
       "leaf_index": 4,
       "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
@@ -204,7 +204,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "ee268aa930bf217d7c8310a7a9252196400d826bbe846faaab722e3828600fc8",
-      "elapsed_ms": 16.361,
+      "elapsed_ms": 16.81,
       "passed": true,
       "leaf_index": 5,
       "leaf_hash": "16045e06460538f59ce6f45ec86e744ef078ee13354a92e2bb6a56ac3e5593fa"
@@ -231,7 +231,7 @@
         "all_checks_passed": true
       },
       "stage_digest": "6aec6cdb2dd92f7dc10726be9d41e5f01838951790a7c3fb131b6fbbf07d7448",
-      "elapsed_ms": 28.042,
+      "elapsed_ms": 29.773,
       "passed": true,
       "leaf_index": 6,
       "leaf_hash": "906242a0e7db680d401e952bf61249f301a96960602bec30c7cc83130562cbb5"

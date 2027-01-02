@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend C.2 Keynote — Coupled Physics Without Breaking Conservation Laws</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(42, 29, 23, 0.07); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(252, 248, 240, 0.14); color: #F7DEC4; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 18px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.3px; color: var(--muted); max-width: 900px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 24px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 15px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 5px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 11.8px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 8px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 11px 15px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 12.8px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend C.2 Keynote</span>
+        <span class="brand-title">Coupled Physics Without Breaking Conservation Laws · Domain 5 Multiphysics CAE</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Why real hardware fails across shared boundaries and how tight coupling + locked conservation ledgers stop interface blowups">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 5 · Subtrend C.2 · Coupled Multiphysics &amp; Discrete Conservation</span>
+            <h1 class="serif" style="margin-top:12px;">
+              Real Hardware Fails Across Shared Physics Borders.<br />
+              <span class="accent">Lock Every Coupled Interface to Machine Precision.</span>
+            </h1>
+            <p class="lead">
+              An AI processor melts its solder because flowing liquid coolant, 600× faster solid copper conduction, channel pressure bowing, and thermal warpage push against one another simultaneously. Loose file exports oscillate or lose flux, while unconstrained AI surrogates invent energy at interfaces. Trustworthy multiphysics requires accelerated tight coupling audited by read-only <code>FP64</code> conservation oracles.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-alert">600× Cu-to-Water Conductivity Jump</span>
+              <span class="tag tag-pass">18 Aitken FSI Iters vs. 102 Fixed (5.67×)</span>
+              <span class="tag tag-pass">1.52e-16 Thermo-Mechanical Balance</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Coupled multiphysics feedback loop across fluid flow, heat transfer, and nonlinear solid stress gated by a locked FP64 conservation ledger">
+              <rect x="16" y="14" width="186" height="82" rx="9" fill="#E4ECEF" stroke="#3B5566" stroke-width="1.8" />
+              <text x="109" y="37" text-anchor="middle" font-size="10.4" font-weight="700" fill="#3B5566">FLUID &amp; WAVE DOMAIN</text>
+              <text x="109" y="55" text-anchor="middle" font-size="9.6" fill="#241914">Coolant advection · 50 kPa FSI</text>
+              <text x="109" y="72" text-anchor="middle" font-size="9.4" fill="#6B594B">Shocks · Maxwell · Acoustics</text>
+
+              <rect x="228" y="14" width="186" height="82" rx="9" fill="#EFE0CE" stroke="#A85728" stroke-width="1.8" />
+              <text x="321" y="37" text-anchor="middle" font-size="10.4" font-weight="700" fill="#A85728">THERMAL CHT DOMAIN</text>
+              <text x="321" y="55" text-anchor="middle" font-size="9.6" fill="#241914">1,000 W silicon → Cu → H2O</text>
+              <text x="321" y="72" text-anchor="middle" font-size="9.4" fill="#6B594B">Harmonic interface heat flux</text>
+
+              <path d="M 204 46 H 226" stroke="#241914" stroke-width="2" />
+              <path d="M 226 62 H 204" stroke="#A85728" stroke-width="2" />
+
+              <rect x="92" y="122" width="246" height="78" rx="9" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="215" y="145" text-anchor="middle" font-size="10.4" font-weight="700" fill="#9B2C2C">NONLINEAR SOLID &amp; BUCKLING DOMAIN</text>
+              <text x="215" y="163" text-anchor="middle" font-size="9.6" fill="#241914">118.7 µm warpage · 177 MPa von Mises</text>
+              <text x="215" y="180" text-anchor="middle" font-size="9.4" fill="#6B594B">+133.16 µm FSI roof bow · det(F) &gt; 0</text>
+
+              <path d="M 135 98 L 165 120" stroke="#3B5566" stroke-width="2" />
+              <path d="M 295 98 L 265 120" stroke="#A85728" stroke-width="2" />
+
+              <rect x="16" y="218" width="398" height="68" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+              <text x="215" y="241" text-anchor="middle" font-size="10.6" font-weight="700" fill="#9FE0BF">SHA-256 LOCKED INTERFACE CONSERVATION LEDGER</text>
+              <text x="215" y="259" text-anchor="middle" font-size="9.6" fill="#FCF8F0">CHT flux 1.61e-13 · FSI gap err 8.00e-14 · Shock mom 5.55e-17</text>
+              <text x="215" y="275" text-anchor="middle" font-size="9.4" fill="#E9B88A">Thermo-mech 1.52e-16 · Poynting 1.42e-14 · Linear shortcut REJECTED</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.2 Deep Dive · NorthStar-CAE v7.0.0</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Inside a 1,000 W AI cold plate, compliant micro-channel, shock duct, and ultrasonic inspection assembly">
+        <div>
+          <div class="kicker">Why Single-Physics Silos Fail · Real Hardware Anatomy</div>
+          <h2 class="serif">University Courses Split Physics Into Silos; 1,000 W Hardware Couples Them Live</h2>
+          <p class="lead">
+            Passing static CSV files between separate fluid, thermal, and structural tools introduces stale boundary loads, mesh interpolation drift, and missed feedback loops.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 175" role="img" aria-label="Cross-section of a 1,000 W liquid-cooled AI cold plate illustrating coupled CHT, FSI micro-channel bowing, and thermo-mechanical solder warpage">
+            <!-- Flexible channel roof -->
+            <path d="M 50 54 Q 270 18 490 54" fill="none" stroke="#3B5566" stroke-width="4" />
+            <path d="M 50 54 H 490" fill="none" stroke="#6B594B" stroke-dasharray="4,4" stroke-width="1.3" />
+            <text x="270" y="22" text-anchor="middle" font-size="10.2" font-weight="700" fill="#3B5566">FSI Roof Bow: +133.16 µm under 50 kPa → Flow jumps 3.02×</text>
+
+            <!-- Coolant channel -->
+            <rect x="50" y="56" width="440" height="36" rx="4" fill="#E4ECEF" />
+            <text x="270" y="78" text-anchor="middle" font-size="10.4" font-weight="700" fill="#3B5566">FLOWING WATER COOLANT (0.25 → 2.00 m/s · k = 0.6 W/m·K)</text>
+
+            <!-- Copper cold plate -->
+            <rect x="50" y="94" width="440" height="38" rx="4" fill="#EFE0CE" stroke="#A85728" stroke-width="1.6" />
+            <text x="270" y="117" text-anchor="middle" font-size="10.4" font-weight="700" fill="#A85728">SOLID COPPER FINS &amp; SPREADER (k = 400 W/m·K · Warps 118–167 µm)</text>
+
+            <!-- Silicon Die -->
+            <rect x="165" y="134" width="210" height="28" rx="4" fill="#9B2C2C" />
+            <text x="270" y="152" text-anchor="middle" font-size="10.2" font-weight="700" fill="#FCF8F0">1,000 W AI CHIPLET + SOLDER BUMPS</text>
+
+            <!-- Right callout panel -->
+            <rect x="524" y="18" width="380" height="144" rx="10" fill="#2A1D17" stroke="#A85728" stroke-width="1.6" />
+            <text x="542" y="42" font-size="10.8" font-weight="700" fill="#E9B88A">FOUR SIMULTANEOUS COUPLED LAWS</text>
+            <text x="542" y="64" font-size="9.8" fill="#FCF8F0">1. CHT: Heat crosses Cu-to-water boundary (600× k jump).</text>
+            <text x="542" y="84" font-size="9.8" fill="#FCF8F0">2. Thermo-Mechanics: dT expands Cu → 177–250 MPa stress.</text>
+            <text x="542" y="104" font-size="9.8" fill="#FCF8F0">3. FSI: Pressure bows thin cover → drops hydraulic resistance.</text>
+            <text x="542" y="124" font-size="9.8" fill="#FCF8F0">4. Shocks &amp; NDT Waves: Must conserve energy across jumps.</text>
+            <text x="542" y="146" font-size="9.6" font-weight="700" fill="#9FE0BF">Loose CSV handoffs or pure ML have zero shared flux ledger.</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-white">
+            <h3>CHT + Thermo-Mechanical Warpage</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">Uneven cooling across a 1,000 W cold plate bows copper by over 100 µm, cracking BGA solder joints if thermal and stress solvers do not share exact fields.</p>
+          </div>
+          <div class="card-white">
+            <h3>Compliant Micro-Channel FSI</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">A 100 µm coolant channel bowing outward by 133 µm triples flow rate (<code>3.02×</code>)—meaning rigid-wall CFD mispredicts pressure drop by over 200%.</p>
+          </div>
+          <div class="card-white">
+            <h3>Shocks, Radar &amp; Ultrasonic NDT</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">Supersonic shocks, dielectric waveguides, and flaw-detection pulses must cross sharp material jumps for hundreds of steps without inventing energy or negative density.</p>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_2_coupled_physics_conservation_laws.md (§1)</span>
+          <span>Slide 2 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2" data-sub="Added-mass ping-pong instability in partitioned FSI and 600× conductivity jumps + non-symmetric advection in CHT">
+        <div>
+          <div class="kicker">First-Principles Coupling Bottlenecks · Part I</div>
+          <h2 class="serif">Wall 1: Partitioned Ping-Pong Blowup · Wall 2: 600× Non-Symmetric Jumps</h2>
+          <p class="lead">
+            Coupling two stable single-physics solvers naively often creates an unstable combined loop or destroys matrix symmetry.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 1 · Added-Mass Ping-Pong Instability</span>
+            <h3 style="margin-top:8px;">Naive Handoffs Diverge; Fixed Damping Takes 102 Rounds</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 10px;">
+              In partitioned <code>FSI</code> (fluid pushes wall → wall moves → fluid re-solves), dense liquid pushing a flexible roof over-corrects and explodes. Fixed under-relaxation (blending 20–25% movement per step) stabilizes the loop but crawls for <strong>102 iterations</strong>. Dynamic <strong>Aitken acceleration</strong> learns interface stiffness from two steps, converging to <code>8e-14</code> in <strong>18 iterations</strong> (<code>5.67×</code> faster).
+            </p>
+            <div class="draft-grid" style="padding:10px;">
+              <svg viewBox="0 0 420 145" role="img" aria-label="Comparison of diverging naive FSI, slow 102-iteration fixed relaxation, and 18-iteration Aitken dynamic acceleration">
+                <line x1="28" y1="118" x2="398" y2="118" stroke="#6B594B" stroke-width="1.2" />
+                <line x1="28" y1="20" x2="28" y2="118" stroke="#6B594B" stroke-width="1.2" />
+                <text x="215" y="136" text-anchor="middle" font-size="9.2" fill="#6B594B">PARTITIONED FSI COUPLING ITERATIONS →</text>
+                <!-- Naive diverging -->
+                <path d="M 32 75 L 52 52 L 72 102 L 92 24 L 110 112" fill="none" stroke="#9B2C2C" stroke-width="2" />
+                <text x="115" y="34" font-size="9.2" font-weight="700" fill="#9B2C2C">Naive (ω=1.0): Blows up!</text>
+                <!-- Fixed ω=0.22 -->
+                <path d="M 32 40 Q 190 88 382 110" fill="none" stroke="#A85728" stroke-width="2" stroke-dasharray="5,3" />
+                <text x="278" y="88" font-size="9.2" font-weight="700" fill="#A85728">Fixed ω=0.22: 102 iters</text>
+                <!-- Aitken -->
+                <path d="M 32 40 Q 65 104 98 112" fill="none" stroke="#2E6B4E" stroke-width="2.6" />
+                <circle cx="98" cy="112" r="4.5" fill="#2E6B4E" />
+                <text x="108" y="110" font-size="9.5" font-weight="700" fill="#2E6B4E">Aitken: 18 iters (0.17 ms, err 8e-14)</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 2 · Stiff Non-Symmetric CHT Matrices</span>
+            <h3 style="margin-top:8px;">600× Conductivity Jump + One-Way Flow Breaks Basic CG</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 10px;">
+              Copper conducts heat <strong>600× faster</strong> than water, while water carries heat downstream by bulk advection. That sharp jump plus directional flow turns the matrix <strong>non-symmetric and ill-conditioned</strong>: standard Conjugate Gradient fails outright, and Gauss-Seidel takes <strong>55,500 iterations</strong> (<code>9.16 s</code>). Harmonic-mean interface fluxes + preconditioned <strong>BiCGSTAB</strong> solve it in <strong>64 iterations</strong> (<code>139.18 ms</code>, <code>65.79×</code>).
+            </p>
+            <div class="draft-grid" style="padding:10px;">
+              <svg viewBox="0 0 420 145" role="img" aria-label="Copper-water 600x conductivity interface and BiCGSTAB versus Gauss-Seidel convergence">
+                <rect x="14" y="16" width="176" height="52" rx="6" fill="#EFE0CE" stroke="#A85728" />
+                <text x="102" y="38" text-anchor="middle" font-size="9.6" font-weight="700" fill="#A85728">COPPER SOLID (k ≈ 400)</text>
+                <text x="102" y="54" text-anchor="middle" font-size="9" fill="#241914">Symmetric diffusion</text>
+
+                <rect x="230" y="16" width="176" height="52" rx="6" fill="#E4ECEF" stroke="#3B5566" />
+                <text x="318" y="38" text-anchor="middle" font-size="9.6" font-weight="700" fill="#3B5566">MOVING WATER (k ≈ 0.6)</text>
+                <text x="318" y="54" text-anchor="middle" font-size="9" fill="#241914">One-way advection u·∇T (A ≠ A^T)</text>
+
+                <path d="M 192 42 H 228" stroke="#9B2C2C" stroke-width="2.5" />
+                <text x="210" y="33" text-anchor="middle" font-size="8.8" font-weight="700" fill="#9B2C2C">600×</text>
+
+                <rect x="14" y="82" width="392" height="50" rx="7" fill="#2A1D17" />
+                <text x="210" y="102" text-anchor="middle" font-size="9.6" font-weight="700" fill="#FCF8F0">Gauss-Seidel: 55,500 iters (9,157 ms) → BiCGSTAB: 64 iters (139.2 ms)</text>
+                <text x="210" y="120" text-anchor="middle" font-size="9.2" fill="#9FE0BF">65.79× Speedup · Advective Energy Ledger Error = 1.61e-13</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.2 · Mathematical Coupling Walls 1–2</span>
+          <span>Slide 3 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4" data-sub="Linear small-strain failure under finite bending, shock/wave overshoots, and neural operator-splitting flux leaks">
+        <div>
+          <div class="kicker">First-Principles Coupling Bottlenecks · Part II</div>
+          <h2 class="serif">Wall 3: Linear Small-Strain Cheating · Wall 4: Shock &amp; Split-Operator Leaks</h2>
+          <p class="lead">
+            Linearized mechanics and non-conservative stencils break force and energy balance the moment deflections grow large or waves hit sharp discontinuities.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 240" role="img" aria-label="Comparison of linear small-strain cantilever error versus exact Total Lagrangian finite-strain foreshortening and geometric stiffening">
+              <text x="16" y="22" font-size="10.2" font-weight="700" fill="#241914">WALL 3 · FINITE ROTATION &amp; GEOMETRIC STIFFENING (v12)</text>
+              <!-- Wall support -->
+              <rect x="24" y="42" width="14" height="122" fill="#2A1D17" />
+              <!-- Undeformed beam -->
+              <rect x="38" y="54" width="310" height="14" fill="#EFE0CE" stroke="#DACBB2" />
+              <text x="356" y="65" font-size="9" fill="#6B594B">Undeformed</text>
+
+              <!-- Linear small-strain beam (purely vertical drop, zero u_x!) -->
+              <path d="M 38 61 Q 195 75 348 164" fill="none" stroke="#9B2C2C" stroke-width="2.5" stroke-dasharray="5,4" />
+              <circle cx="348" cy="164" r="4.5" fill="#9B2C2C" />
+              <text x="235" y="178" font-size="9.2" font-weight="700" fill="#9B2C2C">Linear Shortcut: u_x = 0, u_y = -0.3158 m</text>
+              <text x="235" y="192" font-size="8.8" fill="#9B2C2C">True NL force error = 133.05 (REJECTED!)</text>
+
+              <!-- Total Lagrangian true curve (pulls inward u_x = -0.05154 m, stiffer u_y = -0.28896 m) -->
+              <path d="M 38 61 Q 185 72 316 142" fill="none" stroke="#2E6B4E" stroke-width="3" />
+              <circle cx="316" cy="142" r="5" fill="#2E6B4E" />
+              <text x="150" y="120" font-size="9.3" font-weight="700" fill="#2E6B4E">Total Lagrangian NL FEM:</text>
+              <text x="150" y="134" font-size="9" fill="#241914">u_x = -0.0515 m pull-back · +8.51% stiffer</text>
+
+              <rect x="16" y="204" width="398" height="26" rx="5" fill="#2A1D17" />
+              <text x="215" y="221" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9FE0BF">39 Newton iters (10.33 ms) · Residual 2.28e-12 · min det(F) = 0.9653 &gt; 0</text>
+            </svg>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card-white">
+              <span class="tag tag-alert">Wall 3b · Discontinuous Shocks &amp; Multi-Material Waves</span>
+              <h3 style="margin-top:8px;">Gibbs Overshoots &amp; Secular Wave-Energy Drift</h3>
+              <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">
+                Naive central stencils overshoot supersonic shock jumps, predicting negative gas density (<code>ρ &lt; 0</code>) that crashes the run. Non-symplectic time steppers slowly gain or lose radar/ultrasonic energy across reflections. Only conservative finite-volume Riemann fluxes (<code>MUSCL-HLLC</code>) and staggered symplectic grids (<code>Yee FDTD</code> / <code>Leapfrog</code>) preserve invariants to <code>10^-13..10^-17</code>.
+              </p>
+            </div>
+            <div class="card-white">
+              <span class="tag tag-alert">Wall 4 · Split Neural Operator Interface Flux Drift</span>
+              <h3 style="margin-top:8px;">Low Average L2 Error Does Not Equal Flux Balance</h3>
+              <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">
+                Coupling separate learned fluid and solid networks leaves mismatch between heat/force leaving domain A and entering domain B—feeding optimization loops fake free energy unless gated by an exact conservation referee.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.2 · Nonlinear &amp; Discontinuous Conservation Walls 3–4</span>
+          <span>Slide 4 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024–2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. 2024–2026 SOTA" data-sub="IQN-ILS / Aitken FSI, halo-blocked MUSCL-HLLC, L1-wavefront symplectic FDTD, Total Lagrangian Newton-Krylov, and Oct 2026 Operator Splitting">
+        <div>
+          <div class="kicker">2024–2026 Multiphysics Literature &amp; Kernel Breakthroughs</div>
+          <h2 class="serif">Advances in Partitioned Quasi-Newton Coupling, Symplectic Waves &amp; Operator Splitting</h2>
+          <p class="lead">
+            Recent multiphysics research focused on cutting partitioned coupling rounds without monolithic memory blowup while preserving exact discrete invariants on SIMD and GPU hardware.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 168" role="img" aria-label="2024 to 2026 SOTA milestones across coupled FSI, shock capturing, symplectic wave kernels, nonlinear FEM, and neural operator splitting">
+            <rect x="14" y="18" width="170" height="132" rx="9" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.5" />
+            <text x="99" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#3B5566">2024–2025 · Aitken &amp; IQN-ILS</text>
+            <text x="99" y="60" text-anchor="middle" font-size="9.2" fill="#241914">Interface Quasi-Newton &amp;</text>
+            <text x="99" y="75" text-anchor="middle" font-size="9.2" fill="#241914">Aitken dynamic weights cut</text>
+            <text x="99" y="90" text-anchor="middle" font-size="9.2" fill="#241914">modular FSI rounds 4×–10×</text>
+            <text x="99" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#2E6B4E">5.67× verified in v13</text>
+
+            <rect x="198" y="18" width="170" height="132" rx="9" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+            <text x="283" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#A85728">2025 · Halo MUSCL-HLLC</text>
+            <text x="283" y="60" text-anchor="middle" font-size="9.2" fill="#241914">Vectorized temporal halo</text>
+            <text x="283" y="75" text-anchor="middle" font-size="9.2" fill="#241914">blocking keeps strict mass,</text>
+            <text x="283" y="90" text-anchor="middle" font-size="9.2" fill="#241914">momentum &amp; energy jumps</text>
+            <text x="283" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#2E6B4E">6.42× verified in v10</text>
+
+            <rect x="382" y="18" width="170" height="132" rx="9" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.5" />
+            <text x="467" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#2E6B4E">2025–2026 · Fused Symplectic</text>
+            <text x="467" y="60" text-anchor="middle" font-size="9.2" fill="#241914">2-row L1-wavefront Yee FDTD</text>
+            <text x="467" y="75" text-anchor="middle" font-size="9.2" fill="#241914">&amp; acoustic leapfrog hit</text>
+            <text x="467" y="90" text-anchor="middle" font-size="9.2" fill="#241914">1.8–2.8 Gcells/s on 4 cores</text>
+            <text x="467" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#2E6B4E">Energy err 1.4e-14..1.9e-14</text>
+
+            <rect x="566" y="18" width="166" height="132" rx="9" fill="#EFE0CE" stroke="#A85728" stroke-width="1.5" />
+            <text x="649" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#6B3918">May &amp; Oct 2026 · Split NO</text>
+            <text x="649" y="60" text-anchor="middle" font-size="9.2" fill="#241914">Compositional NO (May '26)</text>
+            <text x="649" y="75" text-anchor="middle" font-size="9.2" fill="#241914">&amp; Neural Operator Splitting</text>
+            <text x="649" y="90" text-anchor="middle" font-size="9.2" fill="#241914">(Oct '26) modularize ML</text>
+            <text x="649" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#9B2C2C">Open wall: 1e-12 flux lock</text>
+
+            <rect x="746" y="18" width="160" height="132" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="826" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#9FE0BF">2026 · Locked Referees</text>
+            <text x="826" y="60" text-anchor="middle" font-size="9.2" fill="#FCF8F0">8 coupled/wave/NL solvers</text>
+            <text x="826" y="75" text-anchor="middle" font-size="9.2" fill="#FCF8F0">gated by SHA-256 read-only</text>
+            <text x="826" y="90" text-anchor="middle" font-size="9.2" fill="#FCF8F0">conservation oracles</text>
+            <text x="826" y="132" text-anchor="middle" font-size="9" font-weight="700" fill="#E9B88A">NorthStar-CAE v7.0.0</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>Key 2026 Takeaway:</strong> Modularizing multiphysics—whether via Aitken/<code>IQN-ILS</code> exact sub-solvers or October 2026 <em>Neural Operator Splitting</em>—only stays physically trustworthy when every shared boundary enforces strict flux equality and positive Jacobian/density gates.
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.2 · 2024–2026 Multiphysics Milestones</span>
+          <span>Slide 5 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Comparing Aitken/IQN-ILS FSI, MUSCL-HLLC shock capturing, Symplectic wave grids, Total Lagrangian NL FEM, and Neural Operator Splitting">
+        <div>
+          <div class="kicker">Methodological Comparison · Coupled &amp; Nonlinear Physics</div>
+          <h2 class="serif">Five SOTA Multiphysics &amp; Conservation Schemes Compared</h2>
+          <p class="lead">
+            Each physical coupling regime requires an operator discretization tailored to preserve its exact mathematical invariant.
+          </p>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Plain-English Mechanism</th>
+              <th>Conserved / Locked Invariant</th>
+              <th>Strength</th>
+              <th>Where It Hits a Wall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Aitken &amp; Interface Quasi-Newton (<code>IQN-ILS</code>)</strong></td>
+              <td>Adapts interface damping weight automatically from two consecutive fluid-wall error vectors.</td>
+              <td>Exact wet-boundary pressure/deflection equilibrium &amp; <code>h(x) &gt; 0</code>.</td>
+              <td>Cuts partitioned FSI rounds by 4×–10× while keeping solvers modular.</td>
+              <td>Extreme fluid/solid mass ratios or boiling phase change need sub-step guards.</td>
+            </tr>
+            <tr>
+              <td><strong>Conservative Shock Finite-Volume (<code>MUSCL-HLLC</code>)</strong></td>
+              <td>Slope-limited linear cell reconstruction + 3-wave Riemann jump fluxes at every face.</td>
+              <td>Discrete mass, momentum, total energy &amp; <code>ρ, p &gt; 0</code> across shocks.</td>
+              <td>Sharp Rankine-Hugoniot shocks with zero artificial Gibbs ringing.</td>
+              <td>Explicit <code>CFL</code> time step shrinks on ultra-fine boundary-layer meshes.</td>
+            </tr>
+            <tr>
+              <td><strong>Symplectic Staggered Grids (Yee &amp; Leapfrog)</strong></td>
+              <td>Staggers E/H or pressure/velocity by half-steps in space &amp; time so energy oscillates symplectically.</td>
+              <td>Discrete Poynting &amp; acoustic wave energy (<code>10^-14..10^-15</code>).</td>
+              <td>Multi-Gcell/s fused SIMD throughput with zero long-time energy drift.</td>
+              <td>Cartesian staircase error on curved walls without conformal sub-cells.</td>
+            </tr>
+            <tr>
+              <td><strong>Consistent-Tangent Total Lagrangian NL <code>FEM</code></strong></td>
+              <td>Tracks exact Green-Lagrange finite rotations/strains on undeformed reference mesh.</td>
+              <td>Nonlinear internal-force balance <code>||R|| &lt; 1e-11</code> &amp; non-inversion <code>det(F) &gt; 0</code>.</td>
+              <td>Quadratic Newton convergence; captures axial pull-back &amp; stiffening.</td>
+              <td>Deep post-buckling snap-through requires arc-length load continuation.</td>
+            </tr>
+            <tr>
+              <td><strong>Compositional &amp; Neural Operator Splitting (2026)</strong></td>
+              <td>Couples modular per-physics neural operators sequentially across steps.</td>
+              <td>Soft statistical L2 loss only (no built-in machine-precision flux lock).</td>
+              <td>Rapid multi-parameter screening before running exact signoff solvers.</td>
+              <td>Cannot guarantee <code>10^-12</code> interface flux conservation outside training shapes.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="footer-bar">
+          <span>Source Brief: c_2_coupled_physics_conservation_laws.md (§4)</span>
+          <span>Slide 6 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS (SVG #6) -->
+      <article class="slide" data-title="7. Industry Landscape" data-sub="Why chip-to-system multiphysics drove $18.3B+ M&amp;A consolidation and where specialized challengers compete">
+        <div>
+          <div class="kicker">Competitive Map · Silicon-to-Systems Giants vs. Challengers</div>
+          <h2 class="serif">Multiphysics Coupling Drove the 2025–2026 Mega-Acquisitions</h2>
+          <p class="lead">
+            Chipmakers can no longer sign off silicon without package warpage and liquid cooling—explaining why EDA giants bought mechanical CAE leaders, and where agile challengers attack.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Multiphysics Stack</th>
+                <th>Where They Hit Walls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Synopsys + Ansys</strong></td>
+                <td><code>RedHawk</code> + <code>Icepak</code> + <code>Fluent</code> + <code>Mechanical</code> + <code>HFSS</code>.</td>
+                <td>Separate product tokens &amp; heavy data translation across chip/system teams.</td>
+              </tr>
+              <tr>
+                <td><strong>Siemens + Altair</strong></td>
+                <td><code>Simcenter</code> + <code>Altair</code> CFD, acoustics, durability &amp; systems.</td>
+                <td>Coupling legacy solvers across incompatible meshes remains specialist work.</td>
+              </tr>
+              <tr>
+                <td><strong>Cadence + Hexagon D&amp;E</strong></td>
+                <td><code>Celsius</code> + <code>Fidelity</code> + <code>MSC Nastran</code> / <code>Marc</code> nonlinear FEM.</td>
+                <td>Multi-year integration across newly acquired structural/multibody decks.</td>
+              </tr>
+              <tr>
+                <td><strong>PhysicsX</strong><br /><span style="font-size:10.3px; color:var(--muted);">$300M Ser. C, Jun '26, $2.4B</span></td>
+                <td>AI-accelerated aero-thermal, propulsion &amp; chip cooling design loops.</td>
+                <td>Must pair neural predictions with exact PDE checks for regulated signoff.</td>
+              </tr>
+              <tr>
+                <td><strong>Luminary &amp; Flexcompute</strong></td>
+                <td>GPU <code>CHT</code> + Physics AI (<code>Luminary</code>); <code>Tidy3D</code> EM &amp; <code>Flow360</code> (<code>Flexcompute</code>).</td>
+                <td>Narrower nonlinear solid-structural warpage/contact depth than 40-yr suites.</td>
+              </tr>
+              <tr>
+                <td><strong>Quanscient / BeyondMath / Emmi AI / NCS</strong></td>
+                <td>Cloud multiphysics FEM (<code>Quanscient</code>); learned 3D field models.</td>
+                <td>Younger material libraries (<code>Quanscient</code>); shocks/contact challenge pure ML.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 380 275" role="img" aria-label="Silicon-to-systems multiphysics stack showing chip, package, coolant, and enclosure friction points">
+              <text x="190" y="20" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">THE "SILICON-TO-SYSTEMS" COUPLING STACK</text>
+              <rect x="26" y="34" width="328" height="44" rx="7" fill="#FFFDF8" stroke="#3B5566" />
+              <text x="190" y="53" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">1. Die Power &amp; Electromagnetics (EDA / FDTD)</text>
+              <text x="190" y="68" text-anchor="middle" font-size="8.8" fill="#6B594B">Legacy wall: Static power map CSV export</text>
+
+              <rect x="26" y="88" width="328" height="44" rx="7" fill="#EFE0CE" stroke="#A85728" />
+              <text x="190" y="107" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">2. Cold-Plate CHT &amp; Micro-Channel FSI</text>
+              <text x="190" y="122" text-anchor="middle" font-size="8.8" fill="#6B3918">Legacy wall: 600× k jump + rigid-channel assumption</text>
+
+              <rect x="26" y="142" width="328" height="44" rx="7" fill="#F7E4E4" stroke="#9B2C2C" />
+              <text x="190" y="161" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9B2C2C">3. Nonlinear Warpage, Stress &amp; Plate Buckling</text>
+              <text x="190" y="176" text-anchor="middle" font-size="8.8" fill="#9B2C2C">Legacy wall: Small-strain shortcut misses stiffening</text>
+
+              <rect x="26" y="198" width="328" height="62" rx="8" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="190" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#9FE0BF">NorthStar-CAE v7.0.0 In-Process C ABI</text>
+              <text x="190" y="237" text-anchor="middle" font-size="9" fill="#FCF8F0">Couples Grid v7 → CAE v7 (132.6 ms) → Mat v7</text>
+              <text x="190" y="251" text-anchor="middle" font-size="8.8" fill="#E9B88A">Zero CSV handoffs · 7 SHA-256 frozen FP64 oracles</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_2_coupled_physics_conservation_laws.md (§5)</span>
+          <span>Slide 7 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-CAE v7.0.0 SOLVES IT — ARCHITECTURE (SVG #7) -->
+      <article class="slide" data-title="8. NorthStar Architecture" data-sub="Eight coupled, nonlinear, and wave solvers audited by ORACLE_V3.sha256 through ORACLE_V7.sha256">
+        <div>
+          <div class="kicker">Coupled Engine Architecture · NorthStar-CAE v7.0.0</div>
+          <h2 class="serif">Eight Coupled, Wave &amp; Nonlinear Solvers Behind Immutable Conservation Gates</h2>
+          <p class="lead">
+            Every coupled interface, shock jump, symplectic wave lattice, and finite-strain solid mesh must clear an independent read-only <code>FP64</code> conservation referee before returning <code>rc = 0</code>.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 260" role="img" aria-label="Architecture of NorthStar-CAE v7.0.0 eight coupled and nonlinear solvers feeding SHA-256 locked conservation gates">
+            <!-- 4 Solver Pairs on Left -->
+            <rect x="14" y="14" width="268" height="108" rx="9" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+            <text x="28" y="35" font-size="10.4" font-weight="700" fill="#A85728">THERMO-FLUID &amp; FSI COUPLINGS</text>
+            <text x="28" y="55" font-size="9.6" font-weight="700" fill="#241914">• v7 2D CHT Cold Plate (BiCGSTAB)</text>
+            <text x="38" y="70" font-size="9" fill="#6B594B">Harmonic Cu/H2O face flux + advection</text>
+            <text x="28" y="90" font-size="9.6" font-weight="700" fill="#241914">• v13 Partitioned Aitken FSI</text>
+            <text x="38" y="105" font-size="9" fill="#6B594B">1D Reynolds lubrication ↔ Euler beam</text>
+
+            <rect x="296" y="14" width="268" height="108" rx="9" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="310" y="35" font-size="10.4" font-weight="700" fill="#9B2C2C">NONLINEAR SOLID &amp; STABILITY</text>
+            <text x="310" y="55" font-size="9.6" font-weight="700" fill="#241914">• v14 2D Thermo-Mechanical Q4</text>
+            <text x="320" y="70" font-size="9" fill="#6B594B">T(x,y) thermal strain → warpage &amp; σ_vM</text>
+            <text x="310" y="90" font-size="9.6" font-weight="700" fill="#241914">• v12 Total Lagrangian + v18 Buckling</text>
+            <text x="320" y="105" font-size="9" fill="#6B594B">Green-Lagrange Newton · Hermite &amp; BFS C¹</text>
+
+            <rect x="14" y="136" width="268" height="108" rx="9" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.6" />
+            <text x="28" y="157" font-size="10.4" font-weight="700" fill="#3B5566">SHOCKS &amp; SYMPLECTIC WAVES</text>
+            <text x="28" y="177" font-size="9.6" font-weight="700" fill="#241914">• v10 1D Euler Sod Shock (MUSCL-HLLC)</text>
+            <text x="38" y="192" font-size="9" fill="#6B594B">Minmod slope limiter + temporal halo AVX2</text>
+            <text x="28" y="212" font-size="9.6" font-weight="700" fill="#241914">• v11 Maxwell Yee &amp; v16 Acoustic NDT</text>
+            <text x="38" y="227" font-size="9" fill="#6B594B">Staggered half-step symplectic L1 fusion</text>
+
+            <rect x="296" y="136" width="268" height="108" rx="9" fill="#F3EAD9" stroke="#DACBB2" stroke-width="1.6" />
+            <text x="310" y="157" font-size="10.4" font-weight="700" fill="#6B3918">ADVERSARIAL NEGATIVE GATES</text>
+            <text x="310" y="177" font-size="9.5" fill="#241914">• Linear beam vector fed to NL oracle</text>
+            <text x="320" y="192" font-size="9" font-weight="700" fill="#9B2C2C">→ Rejected (residual 133.05 &gt;&gt; 1e-11)</text>
+            <text x="310" y="212" font-size="9.5" fill="#241914">• Inverted Jacobian det(F) &lt;= 0 or ρ &lt;= 0</text>
+            <text x="320" y="227" font-size="9" font-weight="700" fill="#9B2C2C">→ Immediate hard oracle FAIL</text>
+
+            <path d="M 568 130 H 600" stroke="#2E6B4E" stroke-width="2.4" />
+            <polygon points="604,130 596,125 596,135" fill="#2E6B4E" />
+
+            <!-- Right Oracle Box -->
+            <rect x="606" y="14" width="298" height="230" rx="11" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+            <text x="622" y="38" font-size="10.8" font-weight="700" fill="#9FE0BF">LOCKED CONSERVATION ORACLES</text>
+            <text x="622" y="56" font-size="9.4" fill="#E9B88A">ORACLE_V3.sha256 .. ORACLE_V7.sha256</text>
+            <text x="622" y="80" font-size="9.4" fill="#FCF8F0">✓ CHT energy balance: 1.61e-13</text>
+            <text x="622" y="99" font-size="9.4" fill="#FCF8F0">✓ FSI interface mismatch: 8.00e-14</text>
+            <text x="622" y="118" font-size="9.4" fill="#FCF8F0">✓ Thermo-mech ||Ku-f||: 1.52e-16</text>
+            <text x="622" y="137" font-size="9.4" fill="#FCF8F0">✓ Sod mass/mom/E: 2.3e-13 / 5.6e-17</text>
+            <text x="622" y="156" font-size="9.4" fill="#FCF8F0">✓ Maxwell Poynting err: 1.42e-14</text>
+            <text x="622" y="175" font-size="9.4" fill="#FCF8F0">✓ Acoustic symplectic err: 1.89e-14</text>
+            <text x="622" y="194" font-size="9.4" fill="#FCF8F0">✓ NL FEM min det(F): 0.9653 &gt; 0</text>
+            <text x="622" y="213" font-size="9.4" fill="#FCF8F0">✓ 64/64 Plate buckling res &lt; 4.95e-12</text>
+            <text x="622" y="233" font-size="9.2" font-weight="700" fill="#9FE0BF">All SHA-256 leaves pinned in Suite Merkle Tree</text>
+          </svg>
+        </div>
+        <div class="footer-bar">
+          <span>Live C-ABI symbols: ns_cae_fsi_channel, ns_cae_acoustic_wave_2d, ns_cae_buckling_column, ns_cae_buckling_plate</span>
+          <span>Slide 8 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #8) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="Exact 4-core AVX2+FMA telemetry across all 8 coupled, nonlinear, and wave multiphysics solvers (gpu_measured: false)">
+        <div>
+          <div class="kicker">Measured Silicon Telemetry · 4-Core Xeon AVX2+FMA (gpu_measured: false)</div>
+          <h2 class="serif">Eight Coupled &amp; Wave Solvers Verified Down to <code>10^-12..10^-17</code></h2>
+          <p class="lead">
+            Every physical effect—coolant cooling drop, micro-channel bowing, warpage cut, geometric stiffening, shock jump, and wave reflection—is measured on CPU silicon (<code>measured_on_silicon: true</code>, <code>gpu_measured: false</code>).
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Solver</th>
+                <th>Verified Physical &amp; Speed Outcome</th>
+                <th>Locked Oracle Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>v7</code> 2D CHT Plate</strong></td>
+                <td><strong>139.18 ms</strong> (<strong>65.79×</strong>); <code>0.25→2.0 m/s</code> drops <code>T_max</code> <strong>-66.25 K</strong></td>
+                <td>Res <code>5.72e-13</code>, E <code>1.61e-13</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v13</code> Aitken FSI</strong></td>
+                <td><strong>18 iters</strong> (0.17 ms) vs 102 fixed (<strong>5.67×</strong>); bow <code>133.16 µm</code>, flow <strong>3.02×</strong></td>
+                <td>Gap err <code>8.00e-14</code>, <code>h &gt; 0</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v14</code> Thermo-Mech</strong></td>
+                <td>Carved 40% Cu: <code>T_max</code> <strong>-144.22 K</strong>, warpage <strong>-29.14%</strong>, stress <strong>-29.29%</strong></td>
+                <td><code>||Ku-f|| = 1.52e-16</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v10</code> Euler Shock</strong></td>
+                <td>8k cells <strong>459.45 ms</strong> (<strong>6.42×</strong>); exact <code>p*=0.30313</code>, <code>L1(ρ)=9.8e-5</code></td>
+                <td>Mom <code>5.55e-17</code>, <code>min ρ=0.125</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v11</code> Maxwell FDTD</strong></td>
+                <td>PEC <code>256²</code> <strong>13.96 ms</strong> (<strong>12.64×</strong>); WG <code>128²</code> <strong>5.46 ms</strong> (<strong>8.19×</strong>)</td>
+                <td>Poynting <code>1.42e-14</code> / <code>4.84e-15</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v12</code> NL FEM</strong></td>
+                <td><strong>10.33 ms</strong> (39 Newton): <strong>+8.51%</strong> stiffening, pull-back <code>-0.05154 m</code></td>
+                <td>Res <code>2.28e-12</code>; linear REJECT</td>
+              </tr>
+              <tr>
+                <td><strong><code>v16</code> Acoustic NDT</strong></td>
+                <td><code>256²</code> flaw scan <strong>9.46 ms</strong> vs 78.55 ms (<strong>8.30×</strong>, <code>2,771.5 Mc/s</code>)</td>
+                <td>Energy <code>1.89e-14</code>, diff <code>8.05e-16</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v18</code> Buckling</strong></td>
+                <td>Col err <code>1.29e-7..3.28e-5</code>; plate <code>5.18e-5</code>; 64-case OMP <strong>2.97×</strong> (134.7 ms)</td>
+                <td>64/64 eigen res <code>&lt; 4.95e-12</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 380 280" role="img" aria-label="Before-and-after thermo-mechanical cold-plate and FSI micro-channel coupled hardware gains">
+              <text x="190" y="20" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">COUPLED HARDWARE GAINS AT IDENTICAL MASS</text>
+
+              <!-- Thermo-mechanical card -->
+              <rect x="14" y="34" width="352" height="114" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+              <text x="26" y="53" font-size="9.8" font-weight="700" fill="#A85728">v14 · 1,000 W COLD PLATE (UNIFORM vs. CARVED 40% Cu)</text>
+              <text x="26" y="74" font-size="9.3" fill="#241914">Peak Temp T_max: 336.18 °C → 191.96 °C</text>
+              <text x="285" y="74" font-size="9.5" font-weight="700" fill="#2E6B4E">-144.22 K</text>
+              <text x="26" y="96" font-size="9.3" fill="#241914">Thermal Warpage: 167.51 µm → 118.70 µm</text>
+              <text x="285" y="96" font-size="9.5" font-weight="700" fill="#2E6B4E">-29.14%</text>
+              <text x="26" y="118" font-size="9.3" fill="#241914">von Mises Stress: 250.42 MPa → 177.06 MPa</text>
+              <text x="285" y="118" font-size="9.5" font-weight="700" fill="#2E6B4E">-29.29%</text>
+              <text x="26" y="138" font-size="8.8" fill="#6B594B">Equilibrium ||Ku - f_th||_inf = 1.52e-16 · Energy err 3.41e-16</text>
+
+              <!-- FSI card -->
+              <rect x="14" y="160" width="352" height="104" rx="8" fill="#2A1D17" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="26" y="180" font-size="9.8" font-weight="700" fill="#9FE0BF">v13 · COMPLIANT AI MICRO-CHANNEL (50 kPa, h0 = 100 µm)</text>
+              <text x="26" y="201" font-size="9.3" fill="#FCF8F0">Fixed ω Relaxation: 102 iters → Aitken Dynamic: 18 iters (0.17 ms)</text>
+              <text x="26" y="221" font-size="9.3" fill="#FCF8F0">Channel Roof Expansion: +133.16 µm (gap 100 → 233.16 µm)</text>
+              <text x="26" y="241" font-size="9.5" font-weight="700" fill="#E9B88A">Coolant Throughput Boost: 3.02× vs. Rigid-Channel Assumption</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Telemetry files: results/cae_v3_results.json .. cae_v7_results.json · gpu_measured: false</span>
+          <span>Slide 9 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES (SVG #9) -->
+      <article class="slide" data-title="10. Honesty &amp; Open Walls" data-sub="Canonical 1D/2D couplings &amp; CPU-only timings vs. full 3D turbulent boiling FSI and split neural flux locks">
+        <div>
+          <div class="kicker">Scientific Integrity · Honest Scope &amp; Unsolved Frontiers</div>
+          <h2 class="serif">Where Our Coupled Solvers Stop Today—and What Still Needs Solving</h2>
+          <p class="lead">
+            We separate exact 1D/2D canonical multiphysics proven on 4 CPU cores today from full 3D deforming-mesh two-phase industrial multiphysics.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 240" role="img" aria-label="Scope boundary diagram for Subtrend C.2 comparing proven canonical 1D and 2D CPU couplings with open 3D boiling FSI and GPU frontiers">
+              <rect x="14" y="12" width="412" height="104" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="28" y="34" font-size="10.2" font-weight="700" fill="#9FE0BF">PROVEN IN NORTHSTAR-CAE v7.0.0 (CPU AVX2+OMP)</text>
+              <text x="28" y="53" font-size="9.4" fill="#FCF8F0">• 2D CHT (v7), 2D Thermo-Mech (v14), 2D Maxwell (v11), 2D NDT (v16)</text>
+              <text x="28" y="70" font-size="9.4" fill="#FCF8F0">• 1D Reynolds lubrication ↔ Euler-Bernoulli Aitken FSI (v13)</text>
+              <text x="28" y="87" font-size="9.4" fill="#FCF8F0">• 1D MUSCL-HLLC Shock (v10), 2D NL FEM (v12), C¹ Buckling (v18)</text>
+              <text x="28" y="104" font-size="9.2" fill="#E9B88A">All audited against clean FP64 scalar baselines (gpu_measured: false)</text>
+
+              <rect x="14" y="128" width="412" height="100" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-dasharray="5,4" stroke-width="1.6" />
+              <text x="28" y="149" font-size="10.2" font-weight="700" fill="#9B2C2C">OUTSIDE v7.0.0 SCOPE (HEAVY 3D MULTIPHYSICS FRONTIER)</text>
+              <text x="28" y="168" font-size="9.4" fill="#241914">• Full 3D two-way turbulent FSI with deforming unstructured ALE meshes</text>
+              <text x="28" y="185" font-size="9.4" fill="#241914">• Two-phase liquid-to-vapor boiling coolant &amp; 3D frictional contact</text>
+              <text x="28" y="202" font-size="9.4" fill="#241914">• Multi-GPU distributed CUDA/ROCm execution</text>
+            </svg>
+          </div>
+
+          <div class="card-white">
+            <h3>Three Industry-Wide Open Challenges</h3>
+            <ul class="clean">
+              <li><strong>1. Monolithic vs. Adaptive Partitioned Scaling in 3D:</strong> Giant monolithic 3D fluid-thermal-solid matrices blow up RAM and resist preconditioning, while partitioned loops need automatic guards when boiling or solid contact triggers sudden stiffness jumps.</li>
+              <li><strong>2. Flux-Preserving Neural Operator Splitting:</strong> October 2026 <em>Neural Operator Splitting</em> couples modular ML models, but guaranteeing exact interface flux equality (<code>q_A + q_B = 0</code> to <code>10^-12</code>) across learned domains remains unsolved.</li>
+              <li><strong>3. Automated Referees Against Optimizer Bug-Exploitation:</strong> Unsupervised AI design sweeps immediately exploit tiny energy leaks or inverted elements (<code>det(F) &lt;= 0</code>) unless gated by read-only conservation referees.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_2_coupled_physics_conservation_laws.md (§3 &amp; §6)</span>
+          <span>Slide 10 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #10) -->
+      <article class="slide" data-title="11. Physical Picture" data-sub="Two accountants sharing a joint bank account: weekly sticky notes vs. guessing AI vs. 18-round shared real-time ledger">
+        <div>
+          <div class="kicker">Plain-English Intuition · The Joint Checking Account Analogy</div>
+          <h2 class="serif">Two Accountants Managing One Joint Hardware Ledger</h2>
+          <p class="lead">
+            Why do loose CSV handoffs oscillate and pure neural surrogates drift—while Aitken-coupled conservative solvers balance to the fourteenth decimal place?
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 210" role="img" aria-label="Three-panel analogy of two accountants syncing via weekly sticky notes, an AI receipt guesser, or a real-time shared Aitken ledger">
+            <!-- Panel 1 -->
+            <rect x="14" y="14" width="282" height="182" rx="10" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="28" y="38" font-size="10.4" font-weight="700" fill="#9B2C2C">1 · WEEKLY STICKY NOTES (LOOSE CSV)</text>
+            <rect x="34" y="56" width="104" height="58" rx="6" fill="#E4ECEF" stroke="#3B5566" />
+            <text x="86" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#3B5566">Cash In</text>
+            <text x="86" y="96" text-anchor="middle" font-size="8.8" fill="#241914">(Fluid / Heat)</text>
+            <rect x="170" y="56" width="106" height="58" rx="6" fill="#F7E4E4" stroke="#9B2C2C" />
+            <text x="223" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">Bills Out</text>
+            <text x="223" y="96" text-anchor="middle" font-size="8.8" fill="#241914">(Solid Stress)</text>
+            <path d="M 140 85 H 168" stroke="#9B2C2C" stroke-dasharray="3,3" stroke-width="2" />
+            <text x="28" y="146" font-size="9.8" fill="#241914">Over-corrects or crawls 102 rounds.</text>
+            <text x="28" y="166" font-size="9.6" font-weight="700" fill="#9B2C2C">Stale balances → checks bounce!</text>
+
+            <!-- Panel 2 -->
+            <rect x="318" y="14" width="282" height="182" rx="10" fill="#EFE0CE" stroke="#A85728" stroke-width="1.6" />
+            <text x="332" y="38" font-size="10.4" font-weight="700" fill="#6B3918">2 · AI ASSISTANT GUESSING BALANCE</text>
+            <rect x="352" y="56" width="214" height="58" rx="6" fill="#FCF8F0" stroke="#A85728" />
+            <text x="459" y="79" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">Guesses from last month's receipts</text>
+            <text x="459" y="97" text-anchor="middle" font-size="9.2" fill="#9B2C2C">Heat Out: 1,000 W ≠ Heat In: 1,043 W</text>
+            <text x="332" y="146" font-size="9.8" fill="#241914">No double-entry accounting rule.</text>
+            <text x="332" y="166" font-size="9.6" font-weight="700" fill="#A85728">43 watts invented across the border.</text>
+
+            <!-- Panel 3 -->
+            <rect x="622" y="14" width="284" height="182" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="636" y="38" font-size="10.4" font-weight="700" fill="#9FE0BF">3 · SHARED LEDGER + LOCKED AUDITOR</text>
+            <rect x="640" y="56" width="248" height="58" rx="6" fill="#2E6B4E" />
+            <text x="764" y="79" text-anchor="middle" font-size="9.8" font-weight="700" fill="#FCF8F0">Aitken Sync in 18 Rounds (0.17 ms)</text>
+            <text x="764" y="97" text-anchor="middle" font-size="9.2" fill="#E3EFE8">Every Watt, Newton &amp; Joule Audited</text>
+            <text x="636" y="146" font-size="9.8" fill="#FCF8F0">Exact double-entry interface stencils.</text>
+            <text x="636" y="166" font-size="9.6" font-weight="700" fill="#9FE0BF">Zero missing energy down to 10^-14.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>The Aha Insight:</strong> Conservation laws are double-entry accounting for nature. Once every cell face and wet wall writes equal-and-opposite fluxes into a locked <code>FP64</code> ledger, coupled solvers converge rapidly and cannot silently invent physics.
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.2 · Everyday Physical Picture</span>
+          <span>Slide 11 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Takeaways &amp; Disproof" data-sub="Executive coupling rules and deterministic offline falsification tests for Subtrend C.2">
+        <div>
+          <div class="kicker">Executive Playbook &amp; Offline Falsification Gate</div>
+          <h2 class="serif">Verify Every Shared Boundary Offline—Never Trust Unchecked Couplings</h2>
+          <p class="lead">
+            Every Subtrend C.2 coupled solver is continuously exercised against interface jump imbalances, small-strain shortcuts, shock discontinuities, and wave reflections.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+              <h3>Three Executive Takeaways</h3>
+              <ul class="clean">
+                <li><strong>1. Replace Fixed Relaxation With Dynamic Interface Secants:</strong> Aitken and <code>IQN-ILS</code> keep fluid and structural modules clean while cutting coupling rounds <strong>4.6×–5.7×</strong>.</li>
+                <li><strong>2. Match Stencils to Invariants:</strong> Use harmonic face conductivities + <code>BiCGSTAB</code> for 600× CHT jumps, <code>MUSCL-HLLC</code> for shocks, symplectic staggered grids for waves, and Total Lagrangian tangents for finite bending.</li>
+                <li><strong>3. Gate Every AI/Optimization Loop With Read-Only Ledgers:</strong> Block any candidate with flux drift <code>&gt; 10^-12</code> or <code>det(F) &lt;= 0</code>.</li>
+              </ul>
+            </div>
+            <div class="card-dark">
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-bottom:4px;"># Run Live Coupled C-ABI v7 FSI, Thermal, Wave &amp; Buckling Checks</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">python3 -m unittest tests/test_cross_domain_e2e.py -v</div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <h3>Subtrend C.2 Is Disproven Offline If Any Gate Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. FSI Ping-Pong or Channel Collapse:</strong> <code>v13</code> Aitken FSI exceeds 25 iterations (<code>18</code> measured), leaves fluid/beam/interface residual <code>&gt;= 10^-12</code>, or permits <code>min h &lt;= 0</code>.</li>
+              <li><strong>2. CHT or Thermo-Mechanical Flux Leak:</strong> <code>v7</code> solid-fluid advective energy balance exceeds <code>10^-12</code> (<code>1.61e-13</code> measured), fails monotonic cooling (<code>-66.25 K</code>), or <code>v14</code> equilibrium exceeds <code>10^-12</code> (<code>1.52e-16</code> measured).</li>
+              <li><strong>3. Shock Negativity or Symplectic Wave Drift:</strong> <code>v10</code> Sod tube leaks mass/momentum/energy above <code>10^-12</code> or hits <code>ρ, p &lt;= 0</code>; or <code>v11</code>/<code>v16</code> Poynting/acoustic energy drifts above <code>10^-13</code> over 400 steps.</li>
+              <li><strong>4. Linear Shortcut Acceptance:</strong> <code>v12</code> Total Lagrangian oracle fails to reject the linear small-strain displacement vector (<code>133.05</code> residual) or allows element inversion <code>det(F) &lt;= 0</code>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.2 · Coupled Physics Without Breaking Conservation Laws · NorthStar-CAE v7.0.0</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

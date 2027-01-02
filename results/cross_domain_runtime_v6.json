@@ -2,8 +2,8 @@
   "schema": "northstar_cross_domain_runtime.v6",
   "suite_version": "6.0.0",
   "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v6 (Grid v7 -> CAE v7 -> Mat v7 -> Kernel v22 -> Verify v7 -> Quantum v5)",
-  "generated_at_utc": "2027-01-02T01:39:19.182177+00:00",
-  "single_process_pid": 725559,
+  "generated_at_utc": "2027-01-02T01:40:41.766217+00:00",
+  "single_process_pid": 729258,
   "python_version": "3.12.16",
   "machine": "x86_64",
   "measured_on_silicon": true,
@@ -14,7 +14,7 @@
   "engines_passed": 6,
   "engines_pending": 0,
   "engines_failed": 0,
-  "total_pipeline_ms": 1322.945,
+  "total_pipeline_ms": 1453.353,
   "co_design_summary": {
     "grid_ieee30_mismatch_pu": 1.3711254354120683e-14,
     "grid_pv_margin_mw": 490.1102,
@@ -33,7 +33,7 @@
     "cae_airfoil_naca2412_cl": 0.741405,
     "cae_airfoil_vn_res": 1.8735013540549517e-15,
     "cae_acoustic_energy_err": 1.3033751096754612e-15,
-    "cae_lbm_mlups": 87.33,
+    "cae_lbm_mlups": 87.5,
     "cae_buckling_col_err": 2.0602107945115547e-06,
     "mat_status": "PASS",
     "mat_ewald_madelung": 1.7475645951,
@@ -84,7 +84,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 168.824,
+      "elapsed_ms": 166.347,
       "symbols_invoked": [
         "ns_grid_version",
         "ns_grid_abi_version",
@@ -109,8 +109,8 @@
           "max_v_pu": 1.04,
           "total_load_mw": 243.4,
           "total_loss_mw": 5.8763,
-          "solve_ms": 0.2115,
-          "wall_ms": 0.263,
+          "solve_ms": 0.1886,
+          "wall_ms": 0.239,
           "passed": true
         },
         "ieee30_cpf_pv_margin": {
@@ -125,8 +125,8 @@
           "margin_mw": 490.1102,
           "weakest_v_pu": 0.517597,
           "max_mismatch_pu": 3.781142066117127e-13,
-          "runtime_ms": 4.5678,
-          "wall_ms": 5.393,
+          "runtime_ms": 5.0368,
+          "wall_ms": 6.016,
           "passed": true
         },
         "ieee30_wls_cyber_25sigma": {
@@ -145,8 +145,8 @@
           "chi2_thr_post": 185.2669,
           "max_v_err_pu": 0.0027136025035937594,
           "grad_inf_post": 2.3759806472331287e-08,
-          "runtime_ms": 2.5895,
-          "wall_ms": 2.988,
+          "runtime_ms": 2.6405,
+          "wall_ms": 2.968,
           "passed": true
         },
         "ieee30_hvdc_hybrid": {
@@ -167,8 +167,8 @@
           "total_conv_loss_mw": 3.4746,
           "wind_delivered_mw": 150.0,
           "ai_dc_delivered_mw": 100.0,
-          "runtime_ms": 0.2425,
-          "wall_ms": 0.264,
+          "runtime_ms": 0.241,
+          "wall_ms": 0.266,
           "passed": true
         },
         "ieee123_3phase_rebalance": {
@@ -186,8 +186,8 @@
           "min_v_after_pu": 1.020119,
           "max_v_after_pu": 1.044,
           "max_mismatch_pu": 1.0289258223636213e-13,
-          "runtime_ms": 91.6796,
-          "wall_ms": 91.73,
+          "runtime_ms": 92.4819,
+          "wall_ms": 92.529,
           "passed": true
         },
         "kundur_modal_pss": {
@@ -200,9 +200,9 @@
           "best_k_pss": 20.0,
           "max_eigen_residual": 9.936514677467528e-14,
           "max_part_sum_err": 2.220446049250313e-16,
-          "eigen_speedup_x": 1.41,
-          "runtime_ms": 21.5874,
-          "wall_ms": 21.641,
+          "eigen_speedup_x": 1.88,
+          "runtime_ms": 14.3622,
+          "wall_ms": 14.425,
           "passed": true
         },
         "ieee30_dlr_opf": {
@@ -218,8 +218,8 @@
           "max_conductor_temp_c": 49.74,
           "max_heat_err_w_m": 7.105427357601002e-14,
           "dlr_kirchhoff_mis_pu": 1.0117105918837051e-14,
-          "runtime_ms": 42.0387,
-          "wall_ms": 43.684,
+          "runtime_ms": 44.8408,
+          "wall_ms": 46.722,
           "passed": true
         }
       }
@@ -236,7 +236,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 111.327,
+      "elapsed_ms": 111.321,
       "symbols_invoked": [
         "ns_cae_version",
         "ns_cae_abi_version",
@@ -257,8 +257,8 @@
           "residual_inf": 2.555455846930954e-13,
           "T_max_C": 87.1981,
           "T_min_C": 25.8026,
-          "solver_ms": 3.5822,
-          "wall_ms": 4.033,
+          "solver_ms": 3.6631,
+          "wall_ms": 4.0,
           "passed": true
         },
         "microchannel_fsi": {
@@ -275,8 +275,8 @@
             100.0,
             233.1596
           ],
-          "solver_ms": 0.1355,
-          "wall_ms": 0.163,
+          "solver_ms": 0.136,
+          "wall_ms": 0.165,
           "passed": true
         },
         "airfoil_vortex_panel": {
@@ -288,8 +288,8 @@
           "vn_res": 1.8735013540549517e-15,
           "kutta_err": 0.0,
           "oracle_pass": true,
-          "solver_ms": 2.6316,
-          "wall_ms": 4.728,
+          "solver_ms": 2.7181,
+          "wall_ms": 4.79,
           "passed": true
         },
         "acoustic_wave_2d": {
@@ -299,8 +299,8 @@
           "energy_err": 1.3033751096754612e-15,
           "bc_err": 0.0,
           "oracle_pass": true,
-          "solver_ms": 0.2664,
-          "wall_ms": 0.54,
+          "solver_ms": 0.3393,
+          "wall_ms": 0.807,
           "passed": true
         },
         "lbm_poiseuille_2d": {
@@ -309,10 +309,10 @@
           "steps": 8000,
           "l2_err": 9.456333925582861e-06,
           "mass_err": 1.1102230246251565e-16,
-          "mlups": 87.33,
+          "mlups": 87.5,
           "oracle_pass": true,
-          "solver_ms": 93.8057,
-          "wall_ms": 93.929,
+          "solver_ms": 93.627,
+          "wall_ms": 93.723,
           "passed": true
         },
         "buckling_column": {
@@ -324,8 +324,8 @@
           "eigen_res": 2.3480529797104256e-12,
           "analytical_err": 2.0602107945115547e-06,
           "oracle_pass": true,
-          "solver_ms": 0.2775,
-          "wall_ms": 0.359,
+          "solver_ms": 0.2834,
+          "wall_ms": 0.313,
           "passed": true
         },
         "buckling_plate": {
@@ -336,8 +336,8 @@
           "eigen_res": 2.806241700723278e-12,
           "analytical_err": 5.179066223029885e-05,
           "oracle_pass": true,
-          "solver_ms": 5.0297,
-          "wall_ms": 5.521,
+          "solver_ms": 4.988,
+          "wall_ms": 5.451,
           "passed": true
         }
       }
@@ -354,7 +354,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 193.728,
+      "elapsed_ms": 218.564,
       "symbols_invoked": [
         "ns_mat_version",
         "ns_mat_abi_version",
@@ -372,7 +372,7 @@
           "reps": 2,
           "madelung": 1.7475645951,
           "abs_err": 4.553e-10,
-          "wall_ms": 29.389,
+          "wall_ms": 46.206,
           "passed": true
         },
         "li_cineb_barrier": {
@@ -380,7 +380,7 @@
           "electrolyte": "LLZO_Garnet",
           "barrier_eV": 0.405715,
           "saddle_grad_linf": 2.136e-10,
-          "wall_ms": 0.533,
+          "wall_ms": 0.55,
           "passed": true
         },
         "cahn_hilliard_step": {
@@ -390,7 +390,7 @@
           "free_energy": 144.413797,
           "mean_c": 0.4990485,
           "mass_drift": 0.0,
-          "wall_ms": 0.189,
+          "wall_ms": 0.2,
           "passed": true
         },
         "lbm_poiseuille": {
@@ -400,7 +400,7 @@
           "l2_rel_err": 0.0006426,
           "mass_rel_err": 1.433e-14,
           "darcy_k": 70.400811,
-          "wall_ms": 35.858,
+          "wall_ms": 34.354,
           "passed": true
         },
         "phonon_dispersion": {
@@ -410,7 +410,7 @@
           "sound_velocity_m_s": 5431.38,
           "band_gap_rad_ps": 5.9799,
           "max_eig_err": 3.152e-13,
-          "wall_ms": 0.122,
+          "wall_ms": 0.128,
           "passed": true
         },
         "tight_binding_v17": {
@@ -420,7 +420,7 @@
           "silicon_indirect_gap_eV": 1.2701,
           "silicon_direct_gap_eV": 3.43,
           "max_eig_err": 6.471e-15,
-          "wall_ms": 26.364,
+          "wall_ms": 28.071,
           "passed": true
         },
         "negf_transport_v18": {
@@ -430,7 +430,7 @@
           "peak_T": 1.0,
           "dyson_err": 3.109e-15,
           "ndr_pvr": 24.042,
-          "wall_ms": 99.458,
+          "wall_ms": 107.249,
           "passed": true
         }
       }
@@ -448,7 +448,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 274.558,
+      "elapsed_ms": 278.911,
       "symbols_invoked": [
         "ns_version",
         "ns_abi_version",
@@ -467,21 +467,21 @@
       "checks": {
         "fp16_matmul": {
           "shape": "4x64x128",
-          "kernel_ms": 6.7508,
+          "kernel_ms": 7.9844,
           "max_abs_err_vs_fp64": 8.52e-07,
           "tolerance": 1e-05,
           "passed": true
         },
         "awq_int4_g128_matmul": {
           "shape": "4x64x256",
-          "kernel_ms": 7.9378,
+          "kernel_ms": 7.2467,
           "max_abs_err_vs_fp64": 1.265e-06,
           "tolerance": 0.0001,
           "passed": true
         },
         "streaming_sink_attn_step": {
           "config": "H=6,KVH=2,D=64,S=4,W=13,steps=24",
-          "kernel_total_ms": 0.9256,
+          "kernel_total_ms": 0.9575,
           "sinks_preserved": true,
           "max_abs_err_vs_fp64": 7.422e-08,
           "tolerance": 1e-05,
@@ -489,15 +489,15 @@
         },
         "moe_grouped_swiglu_fp32": {
           "config": "M=4,D=32,FFN=64,E=4,top_k=2",
-          "kernel_ms": 6.5963,
+          "kernel_ms": 4.5546,
           "output_l2_norm": 0.177564,
           "all_finite": true,
           "passed": true
         },
         "spec_tree_attn_and_verify": {
           "config": "H=4,KVH=2,L_kv=16,K_tree=4,HD=32",
-          "attn_ms": 10.8864,
-          "verify_ms": 0.093,
+          "attn_ms": 10.9744,
+          "verify_ms": 0.0555,
           "attn_all_finite": true,
           "accepted_nodes": [
             0,
@@ -514,14 +514,14 @@
         },
         "flash_decode_splitk_fp32": {
           "config": "H=8,KVH=2,L_kv=256,HD=64,splits=auto",
-          "kernel_ms": 16.8977,
+          "kernel_ms": 17.4435,
           "max_abs_err_vs_fp64": 6.803e-09,
           "tolerance": 1e-05,
           "passed": true
         },
         "fused_rope_kv8_append": {
           "config": "M=4,H=8,KVH=2,HD=64,cache_pos=8",
-          "kernel_ms": 0.0738,
+          "kernel_ms": 0.0927,
           "q_max_abs_err_vs_fp64": 1.38e-07,
           "k_max_abs_err_vs_fp64": 1.328e-07,
           "k_dequant_max_err": 0.004936,
@@ -543,7 +543,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 5.482,
+      "elapsed_ms": 5.568,
       "certification_rate_pct": 100.0,
       "symbols_invoked": [
         "ns_verify_version",
@@ -563,7 +563,7 @@
           "certified": true,
           "leaf_count": 23,
           "max_sup_vdot": -0.0022916666666662473,
-          "wall_ms": 0.099,
+          "wall_ms": 0.102,
           "passed": true
         },
         "railway_kinduction_infinite_horizon": {
@@ -573,7 +573,7 @@
           "certified": true,
           "base_drat_steps": 7,
           "step_drat_steps": 8,
-          "wall_ms": 0.652,
+          "wall_ms": 0.803,
           "passed": true
         },
         "euf_equiv": {
@@ -581,7 +581,7 @@
           "status": "UNSAT_CERTIFIED",
           "certified": true,
           "proof_steps": 2,
-          "wall_ms": 0.035,
+          "wall_ms": 0.041,
           "passed": true
         },
         "lia_branch_bound": {
@@ -590,7 +590,7 @@
           "certified": true,
           "bnb_leaves": 2,
           "bnb_nodes": 3,
-          "wall_ms": 0.019,
+          "wall_ms": 0.025,
           "passed": true
         },
         "auflia_nelson_oppen": {
@@ -600,7 +600,7 @@
           "proof_nodes": 10,
           "mccarthy_steps": 3,
           "farkas_leaves": 4,
-          "wall_ms": 0.231,
+          "wall_ms": 0.169,
           "passed": true
         },
         "fp_kernel_affine_range": {
@@ -611,7 +611,7 @@
           "affine_width": 0.05,
           "tightening_ratio_x": 61.65,
           "samples_checked": 2057,
-          "wall_ms": 3.432,
+          "wall_ms": 3.321,
           "passed": true
         }
       }
@@ -628,7 +628,7 @@
       "loaded": true,
       "status": "PASS",
       "exit_code": 0,
-      "elapsed_ms": 558.756,
+      "elapsed_ms": 662.566,
       "symbols_invoked": [
         "ns_quantum_version",
         "ns_quantum_abi_version",
@@ -652,8 +652,8 @@
           "prob_0": 0.5,
           "prob_all1": 0.5,
           "norm_err": 2.22e-16,
-          "solver_ms": 46.2836,
-          "wall_ms": 46.708,
+          "solver_ms": 45.9729,
+          "wall_ms": 46.269,
           "passed": true
         },
         "stabilizer_1024": {
@@ -661,8 +661,8 @@
           "n_qubits": 1024,
           "depth": 10,
           "parity_ok": true,
-          "solver_ms": 122.935,
-          "wall_ms": 123.003,
+          "solver_ms": 120.5006,
+          "wall_ms": 120.569,
           "passed": true
         },
         "vqe_h2": {
@@ -672,7 +672,7 @@
           "exact_ha": -1.13727017,
           "err_ha": 4.441e-16,
           "oracle_passed": true,
-          "wall_ms": 0.282,
+          "wall_ms": 0.274,
           "passed": true
         },
         "surface_code_qec": {
@@ -683,7 +683,7 @@
           "logical_err_rate": 0.0,
           "codespace_recovery_rate": 1.0,
           "oracle_passed": true,
-          "wall_ms": 0.282,
+          "wall_ms": 0.275,
           "passed": true
         },
         "mps_ghz_50q": {
@@ -693,8 +693,8 @@
           "norm_err": 2.22e-16,
           "max_isometry_err": 0.0,
           "oracle_passed": true,
-          "solver_ms": 0.1158,
-          "wall_ms": 0.149,
+          "solver_ms": 0.0821,
+          "wall_ms": 0.113,
           "passed": true
         },
         "qaoa_maxcut": {
@@ -706,8 +706,8 @@
           "opt_cut": 12.0,
           "approx_ratio": 0.925443,
           "oracle_passed": true,
-          "solver_ms": 42.8317,
-          "wall_ms": 42.931,
+          "solver_ms": 43.3291,
+          "wall_ms": 43.405,
           "passed": true
         },
         "shor_factor": {
@@ -725,8 +725,8 @@
               "factor_p": 3,
               "factor_q": 5,
               "oracle_passed": true,
-              "solver_ms": 0.2051,
-              "wall_ms": 0.224,
+              "solver_ms": 0.2073,
+              "wall_ms": 0.256,
               "passed": true
             },
             {
@@ -738,12 +738,12 @@
               "factor_p": 3,
               "factor_q": 7,
               "oracle_passed": true,
-              "solver_ms": 5.0578,
-              "wall_ms": 5.084,
+              "solver_ms": 3.1452,
+              "wall_ms": 3.171,
               "passed": true
             }
           ],
-          "wall_ms": 5.308,
+          "wall_ms": 3.427,
           "passed": true
         },
         "qml_param_shift": {
@@ -752,10 +752,10 @@
           "train_acc": 1.0,
           "test_acc": 1.0,
           "final_loss": 0.17583,
-          "max_grad_err": 3.331e-16,
+          "max_grad_err": 2.22e-16,
           "oracle_passed": true,
-          "solver_ms": 296.4136,
-          "wall_ms": 323.321,
+          "solver_ms": 391.2795,
+          "wall_ms": 431.325,
           "passed": true
         },
         "clifford_t_synth": {
@@ -767,8 +767,8 @@
           "spectral_err": 9.247e-07,
           "unitarity_err": 1.646e-17,
           "oracle_passed": true,
-          "solver_ms": 1.858,
-          "wall_ms": 1.885,
+          "solver_ms": 1.8471,
+          "wall_ms": 1.874,
           "passed": true
         },
         "lindblad_rk4": {
@@ -780,8 +780,8 @@
           "trace_err": 2.221e-16,
           "ref_err": 7.262e-12,
           "oracle_passed": true,
-          "solver_ms": 0.1229,
-          "wall_ms": 0.153,
+          "solver_ms": 0.0981,
+          "wall_ms": 0.128,
           "passed": true
         },
         "qldpc_bposd": {
@@ -795,8 +795,8 @@
           "syndrome_satisfaction_rate": 1.0,
           "logical_err_rate": 0.002,
           "oracle_passed": true,
-          "solver_ms": 5.4237,
-          "wall_ms": 5.977,
+          "solver_ms": 5.4209,
+          "wall_ms": 5.936,
           "passed": true
         },
         "magic_state_distill": {
@@ -812,8 +812,8 @@
           "suppression_r2_x": 6078700000.0,
           "err_vs_oracle": 0.0,
           "oracle_passed": true,
-          "solver_ms": 7.5339,
-          "wall_ms": 7.645,
+          "solver_ms": 7.5632,
+          "wall_ms": 7.686,
           "passed": true
         }
       }

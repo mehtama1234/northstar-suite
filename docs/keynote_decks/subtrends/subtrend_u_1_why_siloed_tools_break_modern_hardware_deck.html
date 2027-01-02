@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend U.1 Keynote — Why Siloed Engineering Tools Break on Modern Hardware</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 18px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.3px; color: var(--muted); max-width: 900px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 22px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 15px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 24px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 11.8px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 5px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 12px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 8px 10px; font-size: 10.6px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 11px 15px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 12.8px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend U.1 Keynote</span>
+        <span class="brand-title">Why Siloed Engineering Tools Break on Modern Hardware</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Why a 100 kW AI rack shatters forty years of disconnected EDA, CAE, Grid, Kernel and Verification silos">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Trend 6 · Subtrend U.1 · Unified Multi-Domain Co-Design</span>
+            <h1 class="serif" style="margin-top:12px;">
+              A 100-Kilowatt AI Rack Breaks Five Vendor Silos at Once.<br />
+              <span class="accent">Couple Native Solvers in Memory, Not via CSV Files.</span>
+            </h1>
+            <p class="lead">
+              For forty years, engineering software lived in isolated silos: one vendor for chip layout, another for liquid cooling, another for power grids, another for math kernels, and another for formal safety proofs. Because a 1,000 W processor package and a 100 MW data center physically couple all five domains within milliseconds, static file handoffs fail—triggering over USD 45B in 2025–2026 EDA+CAE mergers and demanding shared-memory C-ABI solver co-design.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
+              <span class="tag tag-alert">USD 45B+ 2025–2026 EDA/CAE Mergers</span>
+              <span class="tag tag-pass">6 Live C-ABI Engines in 1 Process</span>
+              <span class="tag tag-pass">1,373.7 ms Full v5 / 563.9 ms Core v4</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 300" role="img" aria-label="Comparison of broken file-passing silos versus single-process C-ABI coupled physics">
+              <rect x="14" y="14" width="412" height="118" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="2" />
+              <text x="220" y="34" text-anchor="middle" font-size="10.6" font-weight="700" fill="#9B2C2C">LEGACY WEEKLY FILE HANDOFFS (BROKEN BOUNDARIES)</text>
+              <rect x="26" y="46" width="88" height="36" rx="5" fill="#FCF8F0" stroke="#9B2C2C" />
+              <text x="70" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">Chip EDA</text>
+              <text x="129" y="67" text-anchor="middle" font-size="9" fill="#9B2C2C">CSV &#8594;</text>
+              <rect x="144" y="46" width="92" height="36" rx="5" fill="#FCF8F0" stroke="#9B2C2C" />
+              <text x="190" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">Thermal CAE</text>
+              <text x="251" y="67" text-anchor="middle" font-size="9" fill="#9B2C2C">CSV &#8594;</text>
+              <rect x="266" y="46" width="72" height="36" rx="5" fill="#FCF8F0" stroke="#9B2C2C" />
+              <text x="302" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">Grid PF</text>
+              <text x="348" y="67" text-anchor="middle" font-size="9" fill="#9B2C2C">&#8594;</text>
+              <rect x="358" y="46" width="56" height="36" rx="5" fill="#FCF8F0" stroke="#9B2C2C" />
+              <text x="386" y="68" text-anchor="middle" font-size="9.5" font-weight="700" fill="#241914">Verify</text>
+              <text x="220" y="106" text-anchor="middle" font-size="9.6" fill="#9B2C2C">Assumes flat 85&#176;C chip, rigid channels &amp; steady 100 MW load &#8594; Warpage &amp; Trips</text>
+
+              <path d="M 220 136 V 158" stroke="#241914" stroke-width="2.2" />
+
+              <rect x="14" y="160" width="412" height="126" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+              <text x="220" y="182" text-anchor="middle" font-size="10.6" font-weight="700" fill="#A6DFC0">NORTHSTAR C-ABI SHARED-MEMORY CO-DESIGN (1 PID)</text>
+              <rect x="28" y="196" width="384" height="44" rx="6" fill="#FCF8F0" stroke="#A85728" />
+              <text x="220" y="214" text-anchor="middle" font-size="9.8" font-weight="700" fill="#241914">Grid &#8596; CAE &#8596; Mat &#8596; Kernel &#8596; Verify &#8596; Quantum (.so C99 ABI)</text>
+              <text x="220" y="231" text-anchor="middle" font-size="9.2" fill="#2E6B4E">Exact FP64 Pointers · Aitken FSI Relaxation · Residuals &lt; 1e-12 to 1e-16</text>
+              <text x="220" y="268" text-anchor="middle" font-size="9.8" font-weight="700" fill="#E9B88A">Zero Disk Parsing · Zero License Daemons · 34/34 Frozen SHA-256 Oracles</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend U.1 · NorthStar-Suite v5.0.0 Deep Dive</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Inside a 100 kW server cabinet and 100 MW substation where five physical worlds lock together">
+        <div>
+          <div class="kicker">The Physical Reality · 100 kW Racks &amp; 100 MW Campuses</div>
+          <h2 class="serif">Five Physical Worlds Push Back on Each Other in the Same Millisecond</h2>
+          <p class="lead">
+            One modern AI cabinet draws the power of 70 suburban homes. Synchronized training steps lock transistor hotspots, cold-plate warpage, micro-channel flow, substation stability, and floating-point control loops into one closed physical system.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 250" role="img" aria-label="Five-domain physical feedback loop inside a 100 kilowatt AI server rack">
+              <rect x="155" y="92" width="150" height="64" rx="10" fill="#2A1D17" stroke="#A85728" stroke-width="2.2" />
+              <text x="230" y="118" text-anchor="middle" font-size="10.8" font-weight="700" fill="#E9B88A">100 kW AI RACK</text>
+              <text x="230" y="136" text-anchor="middle" font-size="9.4" fill="#FCF8F0">1,000 W / Socket Coupling</text>
+
+              <rect x="14" y="14" width="148" height="54" rx="7" fill="#FCF8F0" stroke="#A85728" stroke-width="1.8" />
+              <text x="88" y="34" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">1. Silicon EDA</text>
+              <text x="88" y="51" text-anchor="middle" font-size="9" fill="#241914">Hotspots &#8594; Wire IR &amp; Delay</text>
+
+              <rect x="298" y="14" width="148" height="54" rx="7" fill="#FCF8F0" stroke="#3B5566" stroke-width="1.8" />
+              <text x="372" y="34" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">2. Cold-Plate CAE</text>
+              <text x="372" y="51" text-anchor="middle" font-size="9" fill="#241914">133 &#956;m FSI Flex &amp; Warpage</text>
+
+              <rect x="14" y="182" width="136" height="54" rx="7" fill="#FCF8F0" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="82" y="202" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">3. 100 MW Grid</text>
+              <text x="82" y="219" text-anchor="middle" font-size="9" fill="#241914">VSC-HVDC &amp; 0.53 Hz PSS</text>
+
+              <rect x="162" y="182" width="136" height="54" rx="7" fill="#FCF8F0" stroke="#A85728" stroke-width="1.8" />
+              <text x="230" y="202" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">4. AI Math Kernels</text>
+              <text x="230" y="219" text-anchor="middle" font-size="9" fill="#241914">MoE &amp; INT4 Surge Watts</text>
+
+              <rect x="310" y="182" width="136" height="54" rx="7" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="378" y="202" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">5. Formal Verify</text>
+              <text x="378" y="219" text-anchor="middle" font-size="9" fill="#241914">IEEE-754 &amp; Lyapunov Safe</text>
+
+              <line x1="130" y1="68" x2="185" y2="92" stroke="#A85728" stroke-width="1.8" />
+              <line x1="330" y1="68" x2="275" y2="92" stroke="#3B5566" stroke-width="1.8" />
+              <line x1="115" y1="182" x2="180" y2="156" stroke="#2E6B4E" stroke-width="1.8" />
+              <line x1="230" y1="182" x2="230" y2="156" stroke="#A85728" stroke-width="1.8" />
+              <line x1="345" y1="182" x2="280" y2="156" stroke="#2E6B4E" stroke-width="1.8" />
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:10px;">
+            <div class="card-white">
+              <h3>Three False Assumptions in Disconnected Teams</h3>
+              <ul class="clean">
+                <li><strong>Chip Team Assumption:</strong> Assumes a uniform <code>85 &#176;C</code> package lid boundary—missing localized boiling and copper spreader warpage that cracks outer solder bumps.</li>
+                <li><strong>Cooling Team Assumption:</strong> Assumes rigid micro-channels and uniform heat—missing compliant <code>h^3</code> hydraulic flow shifts (<code>3.02x</code> flow-rate change under <code>50 kPa</code> pressure).</li>
+                <li><strong>Utility Grid Assumption:</strong> Assumes a steady <code>100 MW</code> load—missing millisecond synchronized AI batch steps that test <code>P-V</code> collapse noses and <code>0.53 Hz</code> inter-area modes.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — TRAPS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Traps 1 &amp; 2" data-sub="15 orders of magnitude in time/space scale plus proprietary file serialization and license walls">
+        <div>
+          <div class="kicker">Why Coupling Fails in Legacy Suites · Traps 1 &amp; 2</div>
+          <h2 class="serif">15 Orders of Magnitude in Scale &amp; 90% Runtime Lost to Disk File Parsing</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 250" role="img" aria-label="Logarithmic scale chart from picosecond transistor physics to second-scale power grid oscillations">
+              <text x="230" y="22" text-anchor="middle" font-size="10.5" font-weight="700" fill="#241914">TRAP 1 · 15 ORDERS OF MAGNITUDE IN TIME &amp; LENGTH SCALE</text>
+              <line x1="36" y1="50" x2="424" y2="50" stroke="#241914" stroke-width="2" />
+              <text x="36" y="42" font-size="9" font-family="monospace" fill="#6B594B">10^-12 s (nm)</text>
+              <text x="165" y="42" font-size="9" font-family="monospace" fill="#6B594B">10^-6 s (&#956;m)</text>
+              <text x="295" y="42" font-size="9" font-family="monospace" fill="#6B594B">10^-2 s (mm)</text>
+              <text x="382" y="42" font-size="9" font-family="monospace" fill="#6B594B">10^1 s (100 km)</text>
+
+              <rect x="28" y="64" width="125" height="32" rx="5" fill="#2A1D17" />
+              <text x="90" y="84" text-anchor="middle" font-size="9.4" font-weight="700" fill="#E9B88A">NEGF &amp; Gate Delay</text>
+
+              <rect x="115" y="104" width="135" height="32" rx="5" fill="#A85728" />
+              <text x="182" y="124" text-anchor="middle" font-size="9.4" font-weight="700" fill="#FCF8F0">AVX2 / MoE Kernels</text>
+
+              <rect x="205" y="144" width="140" height="32" rx="5" fill="#3B5566" />
+              <text x="275" y="164" text-anchor="middle" font-size="9.4" font-weight="700" fill="#FCF8F0">Cold-Plate Thermal/FSI</text>
+
+              <rect x="295" y="184" width="135" height="32" rx="5" fill="#2E6B4E" />
+              <text x="362" y="204" text-anchor="middle" font-size="9.4" font-weight="700" fill="#FCF8F0">HVDC &amp; 0.53 Hz Grid</text>
+
+              <text x="230" y="236" text-anchor="middle" font-size="9.5" fill="#9B2C2C">One monolithic matrix &#8594; Condition number &gt; 10^18 (destroys FP64 precision)</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
+            <div class="card-white">
+              <h3>Trap 1: Monolithic Matrix Ill-Conditioning</h3>
+              <p style="font-size:12.6px; margin:4px 0 0;">Forcing picosecond transistor switching, millimeter fluid channels, and 100-kilometer power lines into one naive time-stepper forces picosecond steps for minute-long events. Each physics domain requires its own native solver exchanging exact <code>FP64</code> boundary state in memory.</p>
+            </div>
+            <div class="card-white">
+              <h3>Trap 2: Closed Formats &amp; FlexLM License Silos</h3>
+              <p style="font-size:12.6px; margin:4px 0 0;">Legacy suites lock meshes and netlists inside proprietary binary files gated by USD 50k–500k/seat network license servers. Glue scripts spend <code>85%–95%</code> of runtime spawning processes, checking out tokens, and truncating ASCII floats during text I/O.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — TRAPS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Traps 3 &amp; 4" data-sub="Nonlinear FSI ping-pong divergence without Aitken relaxation and compounding boundary errors">
+        <div>
+          <div class="kicker">Why Naive Co-Simulation Blows Up · Traps 3 &amp; 4</div>
+          <h2 class="serif">Naive Ping-Pong Loops Oscillate Wildly &amp; Small Proxy Errors Multiply Across Stages</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 250" role="img" aria-label="Convergence comparison of fixed relaxation taking 102 iterations versus Aitken dynamic under-relaxation taking 18 iterations">
+              <text x="230" y="22" text-anchor="middle" font-size="10.4" font-weight="700" fill="#241914">MICRO-CHANNEL FSI RESIDUAL CONVERGENCE (50 kPa INLET)</text>
+              <line x1="48" y1="205" x2="432" y2="205" stroke="#241914" stroke-width="1.6" />
+              <line x1="48" y1="38" x2="48" y2="205" stroke="#241914" stroke-width="1.6" />
+              <text x="16" y="48" font-size="8.8" font-family="monospace" fill="#6B594B">1e-1</text>
+              <text x="14" y="125" font-size="8.8" font-family="monospace" fill="#6B594B">1e-6</text>
+              <text x="10" y="200" font-size="8.8" font-family="monospace" fill="#2E6B4E">2e-12</text>
+              <text x="240" y="228" text-anchor="middle" font-size="9.3" fill="#6B594B">Coupled Fluid-Beam Iterations (18 vs. 102 iters)</text>
+
+              <polyline points="48,46 72,36 96,62 120,44 144,70 168,55 192,82 240,108 300,142 365,175 418,198" fill="none" stroke="#9B2C2C" stroke-width="2.2" stroke-dasharray="5,3" />
+              <text x="315" y="116" font-size="9.4" font-weight="700" fill="#9B2C2C">Naive Fixed Step: 101–102 iters</text>
+
+              <polyline points="48,46 65,68 82,96 99,132 116,168 132,199" fill="none" stroke="#2E6B4E" stroke-width="3" />
+              <circle cx="132" cy="199" r="4.5" fill="#2E6B4E" />
+              <text x="144" y="192" font-size="9.6" font-weight="700" fill="#2E6B4E">Aitken Dynamic: 18 iters (5.6x faster, res 4.36e-13)</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:12px;">
+            <div class="card-white" style="border-top:4px solid var(--crimson);">
+              <h3>Trap 3: Nonlinear Feedback Divergence</h3>
+              <p style="font-size:12.6px; margin:4px 0 0;">Coolant pressure bends a <code>100 &#956;m</code> channel ceiling upward; because hydraulic conductance scales with <code>h^3</code>, flow jumps <code>3.02x</code>, dropping pressure and snapping the beam back. Without <strong>Aitken dynamic under-relaxation</strong>, partitioned solvers oscillate or diverge.</p>
+            </div>
+            <div class="card-white" style="border-top:4px solid var(--caramel);">
+              <h3>Trap 4: Silent Error Multiplication</h3>
+              <p style="font-size:12.6px; margin:4px 0 0;">A 15% power estimate error shifts cold-plate peak temperature, warps mechanical stress envelopes, and tricks a formal verifier into certifying the wrong operating box. Every stage requires its own frozen physics oracle checking residuals below <code>1e-12</code>.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024-2026 SOTA RESEARCH MILESTONES -->
+      <article class="slide" data-title="5. 2024–2026 Milestones" data-sub="From single-domain neural surrogates and USD 45B mega-mergers to in-memory C-ABI co-design">
+        <div>
+          <div class="kicker">2024–2026 Research &amp; Industry Trajectory</div>
+          <h2 class="serif">Why Multi-Physics Coupling Moved to the Center of Industrial AI</h2>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Period &amp; Milestone</th>
+              <th>Technical Shift</th>
+              <th>What Worked</th>
+              <th>Remaining Engineering Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>2024: GNN &amp; Neural Operator Surrogates</strong> (GraphCast, FNO, early AI-CFD)</td>
+              <td>Trained neural networks on offline FEM/CFD archives for millisecond shape sweeps</td>
+              <td><code>100x–1,000x</code> faster interpolation inside a fixed parametric training family</td>
+              <td>Violates mass/energy/Kirchhoff conservation by <code>2%–15%</code> on novel out-of-distribution topologies</td>
+            </tr>
+            <tr>
+              <td><strong>2025: The USD 45B+ EDA + CAE Merger Wave</strong> (Synopsys+Ansys, Siemens+Altair)</td>
+              <td>Chip EDA giants bought structural/fluid CAE leaders under a "silicon-to-systems" banner</td>
+              <td>Validated that 1,000 W 3D-IC chiplets cannot sign off without thermal-mechanical feedback</td>
+              <td>Corporate M&amp;A bundles 30-year-old binaries under one contract years before unifying memory layouts</td>
+            </tr>
+            <tr>
+              <td><strong>2025–2026: Partitioned Stabilization &amp; Open PDK Flows</strong> (OpenROAD, preCICE, DLR OPF)</td>
+              <td>Quasi-Newton / Aitken interface solvers + dynamic thermal transmission line ratings (IEEE 738)</td>
+              <td>Stabilized stiff fluid-structure loops &amp; unlocked <code>+95%–102%</code> hidden grid corridor capacity</td>
+              <td>Still lacked one zero-dependency in-process runtime uniting Grid, CAE, Materials, Kernels &amp; Formal Proofs</td>
+            </tr>
+            <tr>
+              <td><strong>2026: Direct C-ABI 6-Engine Co-Design + Frozen Oracles</strong> (<code>NorthStar-Suite v5.0.0</code>)</td>
+              <td>6 compiled C++20 <code>.so</code> libraries loaded in one Python <code>ctypes</code> PID under 34 SHA-256 oracles</td>
+              <td><code>1,373.7 ms</code> full 44-check v5 run (<code>563.9 ms</code> core v4), residuals <code>1e-12..1e-16</code>, <code>0</code> license servers</td>
+              <td>Reverse-mode coupled adjoints across all 6 C-ABI boundaries &amp; proprietary 2 nm foundry decks remain open</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <strong>Key Industry Observation:</strong> Companies do not spend <code>USD 35 billion</code> (Synopsys/Ansys) and <code>USD 10 billion</code> (Siemens/Altair) in the same year unless legacy single-domain signoff has already broken on customer hardware.
+        </div>
+      </article>
+
+      <!-- SLIDE 6: 4-APPROACH COMPARISON MATRIX (SVG #5) -->
+      <article class="slide" data-title="6. 4-Approach Matrix" data-sub="Comparing file handoffs, M&amp;A bundles, neural surrogates, and in-process C-ABI native solvers">
+        <div>
+          <div class="kicker">Quantitative Architecture Comparison</div>
+          <h2 class="serif">Four Ways to Couple Multi-Domain Hardware—Measured on Speed &amp; Conservation</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 245" role="img" aria-label="Comparison chart of four multi-domain coupling approaches across latency and conservation fidelity">
+              <text x="230" y="20" text-anchor="middle" font-size="10.4" font-weight="700" fill="#241914">CO-DESIGN LOOP OVERHEAD VS. CONSERVATION FIDELITY</text>
+
+              <rect x="16" y="36" width="428" height="42" rx="6" fill="#F7E4E4" stroke="#9B2C2C" />
+              <text x="28" y="54" font-size="9.8" font-weight="700" fill="#9B2C2C">1. Manual CSV / File Handoffs Across 5 Vendors</text>
+              <text x="28" y="70" font-size="9.1" fill="#241914">Latency: Days–Weeks · Boundary Conservation: Broken (stale static guesses)</text>
+
+              <rect x="16" y="86" width="428" height="42" rx="6" fill="#FCF8F0" stroke="#A85728" />
+              <text x="28" y="104" font-size="9.8" font-weight="700" fill="#A85728">2. Incumbent M&amp;A Suite Bundles (Disk Co-Sim Bridges)</text>
+              <text x="28" y="120" font-size="9.1" fill="#241914">Latency: Minutes–Hours · High single-tool accuracy, heavy FlexLM &amp; I/O tax</text>
+
+              <rect x="16" y="136" width="428" height="42" rx="6" fill="#FCF8F0" stroke="#3B5566" />
+              <text x="28" y="154" font-size="9.8" font-weight="700" fill="#3B5566">3. Pure Neural Surrogates (GNN / Neural Operator Only)</text>
+              <text x="28" y="170" font-size="9.1" fill="#241914">Latency: 10–50 ms (after weeks of training) · Fails conservation on OOD shapes</text>
+
+              <rect x="16" y="186" width="428" height="46" rx="6" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="28" y="205" font-size="9.8" font-weight="700" fill="#2E6B4E">4. Shared-Memory C-ABI Native C++20 + Frozen Oracles (NorthStar)</text>
+              <text x="28" y="222" font-size="9.1" fill="#241914">Latency: 563.9 ms (v4) / 1,373.7 ms (v5) · Exact 1e-12..1e-16 conservation</text>
+            </svg>
+          </div>
+
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Criterion</th>
+                <th>M&amp;A Disk Suites</th>
+                <th>Neural Surrogates</th>
+                <th>NorthStar C-ABI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Memory Model</strong></td>
+                <td>Separate OS procs + files</td>
+                <td>PyTorch GPU tensors</td>
+                <td><strong>1 PID shared virtual RAM</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Kirchhoff / Mass Err</strong></td>
+                <td><code>1e-10</code> inner, stale I/O</td>
+                <td><code>1%–15%</code> OOD drift</td>
+                <td><strong><code>1.37e-14</code> / <code>1.11e-16</code></strong></td>
+              </tr>
+              <tr>
+                <td><strong>Autonomous Sweeps</strong></td>
+                <td>Blocked by seat tokens</td>
+                <td>Needs exact solver check</td>
+                <td><strong>Zero license daemons</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Referee Lock</strong></td>
+                <td>Closed vendor logs</td>
+                <td>Test-split loss metric</td>
+                <td><strong>34 SHA-256 + RFC 6962</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS TEARDOWN -->
+      <article class="slide" data-title="7. Players &amp; Walls" data-sub="Synopsys+Ansys, Siemens+Altair, Cadence+Hexagon, PhysicsX, Luminary Cloud and GridCARE">
+        <div>
+          <div class="kicker">2025–2026 Competitive Landscape Teardown</div>
+          <h2 class="serif">Who Plays in Multi-Domain Co-Design—and Where Each Camp Hits a Wall</h2>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Player / Alliance</th>
+              <th>2025–2026 Deal or Scale</th>
+              <th>Core Strength</th>
+              <th>Concrete Architectural Wall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Synopsys + Ansys</strong></td>
+              <td><code>~USD 35B</code> acquisition closed 2025</td>
+              <td>Gold-standard foundry signoff (<code>PrimeTime</code>, <code>Fusion</code>) + 3D physics (<code>Fluent</code>, <code>HFSS</code>, <code>RedHawk</code>)</td>
+              <td>Separate decades-old C++/Fortran kernels; disk handoffs and per-module licensing slow 10,000-run agent loops</td>
+            </tr>
+            <tr>
+              <td><strong>Siemens + Altair</strong></td>
+              <td><code>~USD 10B</code> acquisition closed 2025</td>
+              <td>Combines <code>Calibre</code> EDA, <code>Simcenter</code> CAE, <code>OptiStruct</code> topology, and utility <code>PSS/E</code> grid tools</td>
+              <td>Portfolio spans EDA, CAE, and Grid on paper, yet tools do not share a lightweight single-process C ABI</td>
+            </tr>
+            <tr>
+              <td><strong>Cadence + Hexagon D&amp;E</strong></td>
+              <td><code>MSC Nastran</code> / <code>Adams</code> deal (2025–2026)</td>
+              <td>Strong silicon-package-board stack + <code>Millennium</code> CFD + data-center thermal modeling</td>
+              <td>Closed commercial ecosystems prevent external cryptographic pinning of internal physics referees</td>
+            </tr>
+            <tr>
+              <td><strong>PhysicsX &amp; Luminary Cloud</strong></td>
+              <td><code>PhysicsX ~USD 2.4B</code> val; cloud GPU CAE</td>
+              <td>Fast geometry sweeps and learned aero/thermal surrogates for industrial hardware teams</td>
+              <td>Surrogates still require deterministic conservation solvers to generate data and certify final safety margins</td>
+            </tr>
+            <tr>
+              <td><strong>GridCARE &amp; LineVision</strong></td>
+              <td>AI data-center grid siting &amp; Dynamic Line Rating</td>
+              <td>Unlocks stranded utility megawatts for 100 MW AI campuses months faster than new transmission builds</td>
+              <td>Siloed from rack-level cold-plate thermal inertia and AI kernel power-spike profiles inside the building</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+
+      <!-- SLIDE 8: HOW OUR SYSTEM WORKS UNDER THE HOOD (SVG #6) -->
+      <article class="slide" data-title="8. System Architecture" data-sub="Inside NorthStar-Suite v5.0.0 single-process ctypes C-ABI pipeline across 6 compiled .so engines">
+        <div>
+          <div class="kicker">Under the Hood · NorthStar-Suite v5.0.0 Runtime</div>
+          <h2 class="serif">Six Compiled C++20 Shared Libraries Orchestrated in One Python 3.12 Process</h2>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 860 230" role="img" aria-label="Six-stage in-memory C-ABI execution pipeline of NorthStar-Suite v5.0.0">
+            <rect x="14" y="14" width="832" height="40" rx="7" fill="#2A1D17" />
+            <text x="430" y="39" text-anchor="middle" font-size="10.8" font-weight="700" fill="#E9B88A">SINGLE PYTHON 3.12 PROCESS (ctypes.CDLL · 0 External pip Packages · 58 C99 ABI Calls)</text>
+
+            <rect x="14" y="68" width="128" height="146" rx="8" fill="#FCF8F0" stroke="#2E6B4E" stroke-width="2" />
+            <text x="78" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">1. Grid (.so v7)</text>
+            <text x="78" y="106" text-anchor="middle" font-size="8.7" fill="#241914">100 MW VSC-HVDC</text>
+            <text x="78" y="122" text-anchor="middle" font-size="8.7" fill="#241914">IEEE-30 + CPF</text>
+            <text x="78" y="138" text-anchor="middle" font-size="8.7" fill="#241914">Modal PSS + DLR</text>
+            <text x="78" y="154" text-anchor="middle" font-size="8.7" fill="#241914">+25&#963; Cyber Check</text>
+            <text x="78" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#A85728">178.2 ms · PASS</text>
+
+            <text x="149" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#A85728">&#8594;</text>
+
+            <rect x="156" y="68" width="128" height="146" rx="8" fill="#FCF8F0" stroke="#3B5566" stroke-width="2" />
+            <text x="220" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">2. CAE (.so v7)</text>
+            <text x="220" y="106" text-anchor="middle" font-size="8.7" fill="#241914">1kW Cold-Plate MG</text>
+            <text x="220" y="122" text-anchor="middle" font-size="8.7" fill="#241914">Aitken Micro-FSI</text>
+            <text x="220" y="138" text-anchor="middle" font-size="8.7" fill="#241914">D2Q9 LBM Flow</text>
+            <text x="220" y="154" text-anchor="middle" font-size="8.7" fill="#241914">Col/Plate Buckling</text>
+            <text x="220" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#A85728">132.6 ms · PASS</text>
+
+            <text x="291" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#A85728">&#8594;</text>
+
+            <rect x="298" y="68" width="128" height="146" rx="8" fill="#FCF8F0" stroke="#A85728" stroke-width="2" />
+            <text x="362" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">3. Mat (.so v7)</text>
+            <text x="362" y="106" text-anchor="middle" font-size="8.7" fill="#241914">LLZO Li+ CI-NEB</text>
+            <text x="362" y="122" text-anchor="middle" font-size="8.7" fill="#241914">Ewald &amp; Phonons</text>
+            <text x="362" y="138" text-anchor="middle" font-size="8.7" fill="#241914">Graphene/Si TB</text>
+            <text x="362" y="154" text-anchor="middle" font-size="8.7" fill="#241914">NEGF RTD Dyson</text>
+            <text x="362" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#A85728">210.8 ms · PASS</text>
+
+            <text x="433" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#A85728">&#8594;</text>
+
+            <rect x="440" y="68" width="128" height="146" rx="8" fill="#FCF8F0" stroke="#A85728" stroke-width="2" />
+            <text x="504" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">4. Kernel (.so v4)</text>
+            <text x="504" y="106" text-anchor="middle" font-size="8.7" fill="#241914">AVX2 FP16 Matmul</text>
+            <text x="504" y="122" text-anchor="middle" font-size="8.7" fill="#241914">AWQ INT4-g128</text>
+            <text x="504" y="138" text-anchor="middle" font-size="8.7" fill="#241914">Grouped MoE v53</text>
+            <text x="504" y="154" text-anchor="middle" font-size="8.7" fill="#241914">Spec-Tree Attn v54</text>
+            <text x="504" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#A85728">202.9 ms · PASS</text>
+
+            <text x="575" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#A85728">&#8594;</text>
+
+            <rect x="582" y="68" width="126" height="146" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+            <text x="645" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">5. Verify (.so v7)</text>
+            <text x="645" y="106" text-anchor="middle" font-size="8.7" fill="#241914">QF_NRA Lyapunov</text>
+            <text x="645" y="122" text-anchor="middle" font-size="8.7" fill="#241914">DRAT k-Induction</text>
+            <text x="645" y="138" text-anchor="middle" font-size="8.7" fill="#241914">QF_AUFLIA Array</text>
+            <text x="645" y="154" text-anchor="middle" font-size="8.7" fill="#241914">IEEE-754 Affine</text>
+            <text x="645" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#2E6B4E">14.9 ms · 100%</text>
+
+            <text x="715" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#A85728">&#8594;</text>
+
+            <rect x="722" y="68" width="124" height="146" rx="8" fill="#FCF8F0" stroke="#3B5566" stroke-width="2" />
+            <text x="784" y="88" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">6. Quantum (.so v4)</text>
+            <text x="784" y="106" text-anchor="middle" font-size="8.7" fill="#241914">1,024q Stabilizer</text>
+            <text x="784" y="122" text-anchor="middle" font-size="8.7" fill="#241914">d=5 Surface QEC</text>
+            <text x="784" y="138" text-anchor="middle" font-size="8.7" fill="#241914">50q MPS + VQE H2</text>
+            <text x="784" y="154" text-anchor="middle" font-size="8.7" fill="#241914">Clifford+T + QML</text>
+            <text x="784" y="196" text-anchor="middle" font-size="9.4" font-weight="700" fill="#A85728">622.1 ms · PASS</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>Why Pure C99/C11 Extern "C" Boundaries Work:</strong> Passing flat contiguous <code>double*</code> and fixed C telemetry structs across <code>.so</code> boundaries avoids C++ STL ABI mangling across <code>g++ 13.3.0</code> and <code>clang++ 18.1.3</code> while pins verify every <code>.so</code> SHA-256 digest before execution.
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL CPU SILICON (SVG #7) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="Measured 4-core Intel Xeon CPU co-design gains (measured_on_silicon: true, gpu_measured: false)">
+        <div>
+          <div class="kicker">Verified CPU Silicon Telemetry · gpu_measured: false</div>
+          <h2 class="serif">What Coupled Multi-Physics Unlocks When Conservation Laws Hold to 1e-13</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="card-white">
+            <div class="kpi pass">-144.22 K</div>
+            <div class="kpi-label">1,000 W GPU cold-plate peak temp drop (<code>336.2 &#8594; 192.0 &#176;C</code>) + <code>-29.3%</code> stress</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi accent">32.54%</div>
+            <div class="kpi-label">Kundur <code>0.53 Hz</code> grid damping after modal PSS co-design (up from <code>0.54%</code>)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi pass">-13.04%</div>
+            <div class="kpi-label">IEEE-30 generation cost cut via IEEE 738 Dynamic Line Rating (<code>+95.9%</code> ampacity)</div>
+          </div>
+          <div class="card-white">
+            <div class="kpi">61.65x</div>
+            <div class="kpi-label">Tighter certified IEEE-754 affine range on <code>BatterySoC</code> in <code>10.85 ms</code> (<code>0%</code> unsound)</div>
+          </div>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 460 185" role="img" aria-label="Per-engine latency breakdown of the 1373.658 millisecond v5 C-ABI pipeline">
+              <text x="230" y="18" text-anchor="middle" font-size="10.2" font-weight="700" fill="#241914">LIVE V5 C-ABI ENGINE LATENCY ON 4-CORE XEON (TOTAL 1,373.658 ms)</text>
+
+              <text x="14" y="44" font-size="9.2" font-family="monospace" fill="#241914">Verify  14.9 ms</text>
+              <rect x="132" y="33" width="12" height="14" rx="3" fill="#2E6B4E" />
+
+              <text x="14" y="68" font-size="9.2" font-family="monospace" fill="#241914">CAE    132.6 ms</text>
+              <rect x="132" y="57" width="68" height="14" rx="3" fill="#3B5566" />
+
+              <text x="14" y="92" font-size="9.2" font-family="monospace" fill="#241914">Grid   178.2 ms</text>
+              <rect x="132" y="81" width="91" height="14" rx="3" fill="#2E6B4E" />
+
+              <text x="14" y="116" font-size="9.2" font-family="monospace" fill="#241914">Kernel 202.9 ms</text>
+              <rect x="132" y="105" width="104" height="14" rx="3" fill="#A85728" />
+
+              <text x="14" y="140" font-size="9.2" font-family="monospace" fill="#241914">Mat    210.8 ms</text>
+              <rect x="132" y="129" width="108" height="14" rx="3" fill="#A85728" />
+
+              <text x="14" y="164" font-size="9.2" font-family="monospace" fill="#241914">Quant  622.1 ms</text>
+              <rect x="132" y="153" width="310" height="14" rx="3" fill="#2A1D17" />
+              <text x="285" y="164" text-anchor="middle" font-size="8.6" fill="#FCF8F0">incl. 379.8 ms 3-layer QML training (100% acc)</text>
+            </svg>
+          </div>
+
+          <div class="card-white">
+            <h3>Exact Residuals Across Boundaries</h3>
+            <ul class="clean">
+              <li><strong>Grid HVDC &amp; AC-PF:</strong> <code>100.0 MW</code> AI campus delivered; AC mismatch <code>1.37e-14 p.u.</code>; converter balance <code>1.02e-16 p.u.</code>; <code>0</code> <code>+25&#963;</code> cyber misses.</li>
+              <li><strong>Cold-Plate &amp; FSI:</strong> Multigrid thermal residual <code>2.56e-13</code> (<code>T_max = 87.20 &#176;C</code>); Aitken FSI residual <code>4.36e-13</code> in 18 iterations; LBM mass error <code>1.11e-16</code>.</li>
+              <li><strong>Kernels &amp; Proofs:</strong> Speculative Tree-Attention <code>exact_match = true</code>; Lyapunov <code>sup Vdot = -0.00229 &lt; 0</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN FRONTIERS & EXPLICIT HONESTY BOUNDARIES (SVG #8) -->
+      <article class="slide" data-title="10. Open Frontiers" data-sub="Reverse-mode cross-domain adjoints, symplectic multi-rate transients, and open PDK vs 2 nm foundry walls">
+        <div>
+          <div class="kicker">Engineering Honesty &amp; 2026–2028 Open Frontiers</div>
+          <h2 class="serif">What Forward C-ABI Co-Design Proves Today—and What Remains Open Research</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 450 235" role="img" aria-label="Forward verified C-ABI co-design chain today versus open backward differentiable adjoint frontier">
+              <rect x="18" y="20" width="414" height="86" rx="8" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="225" y="42" text-anchor="middle" font-size="10.3" font-weight="700" fill="#2E6B4E">VERIFIED TODAY (v5.0.0): FORWARD 6-ENGINE C-ABI CHAIN</text>
+              <text x="225" y="64" text-anchor="middle" font-size="9.6" font-family="monospace" fill="#241914">Grid &#8594; CAE &#8594; Mat &#8594; Kernel &#8594; Verify &#8594; Quantum</text>
+              <text x="225" y="86" text-anchor="middle" font-size="9.2" fill="#241914">44 live checks · 34 SHA-256 frozen oracles · CPU silicon verified</text>
+
+              <path d="M 225 112 V 132" stroke="#A85728" stroke-width="2" stroke-dasharray="4,3" />
+
+              <rect x="18" y="136" width="414" height="84" rx="8" fill="#FCF8F0" stroke="#A85728" stroke-width="2" stroke-dasharray="6,3" />
+              <text x="225" y="158" text-anchor="middle" font-size="10.3" font-weight="700" fill="#A85728">OPEN FRONTIER: REVERSE-MODE COUPLED ADJOINTS</text>
+              <text x="225" y="180" text-anchor="middle" font-size="9.6" font-family="monospace" fill="#241914">d(Grid Cost + Cold-Plate Stress) / d(Chip Floorplan &amp; MoE) &#8592;</text>
+              <text x="225" y="202" text-anchor="middle" font-size="9.2" fill="#6B594B">Implicit Jacobians + multi-rate symplectic transient integrators</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns:1fr; gap:10px;">
+            <div class="card-white" style="border-top:4px solid var(--forest);">
+              <h3>Proven &amp; Shipped Today</h3>
+              <ul class="clean">
+                <li><strong>Zero-Glue In-Memory Coupling:</strong> 6 compiled C++20 <code>.so</code> solvers + read-only <code>NorthStar-EDA v15.0.0</code> audit across 4 open PDKs (<code>NG45</code>, <code>ASAP7</code>, <code>Sky130</code>, <code>IHP sg13g2</code>).</li>
+                <li><strong>Honest Hardware Flags:</strong> 100% real 4-core Xeon CPU measurements (<code>gpu_measured: false</code>).</li>
+              </ul>
+            </div>
+            <div class="card" style="border-top:4px solid var(--crimson);">
+              <h3>Explicit Honesty Boundaries</h3>
+              <ul class="clean">
+                <li><strong>Not a Proprietary 2 nm Foundry Signoff Deck:</strong> Does not replace NDA-locked TSMC N2 commercial rules or 100M-element full-aircraft crash meshes.</li>
+                <li><strong>Multi-Rate Transients &amp; Adjoints:</strong> Full minute-long symplectic GPU-to-grid waveform co-integration and end-to-end backward gradients remain active research.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #9) -->
+      <article class="slide" data-title="11. Physical Analogy" data-sub="Building a high-speed rail bridge by mailing monthly postcards versus sharing one live blueprint table">
+        <div>
+          <div class="kicker">Everyday Physical Picture &amp; Aha Insight</div>
+          <h2 class="serif">You Cannot Engineer a High-Speed Bridge If Five Contractors Only Mail Postcards</h2>
+        </div>
+
+        <div class="grid-hero">
+          <div class="draft-grid">
+            <svg viewBox="0 0 450 230" role="img" aria-label="Analogy comparing five isolated bridge contractors mailing slow postcards versus sharing one live structural table">
+              <rect x="16" y="18" width="198" height="194" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="115" y="40" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9B2C2C">POSTCARD BRIDGE DESIGN</text>
+              <text x="115" y="66" text-anchor="middle" font-size="9.3" fill="#241914">Wind team assumes rigid steel</text>
+              <text x="115" y="90" text-anchor="middle" font-size="9.3" fill="#241914">Steel team assumes calm wind</text>
+              <text x="115" y="114" text-anchor="middle" font-size="9.3" fill="#241914">Power team assumes 1 train</text>
+              <text x="115" y="138" text-anchor="middle" font-size="9.3" fill="#241914">Brakes verified on dry rails</text>
+              <rect x="32" y="160" width="166" height="36" rx="6" fill="#9B2C2C" />
+              <text x="115" y="182" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">Resonance &amp; Collapse</text>
+
+              <rect x="236" y="18" width="198" height="194" rx="9" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="2" />
+              <text x="335" y="40" text-anchor="middle" font-size="10.2" font-weight="700" fill="#2E6B4E">SHARED-MEMORY TABLE</text>
+              <text x="335" y="66" text-anchor="middle" font-size="9.3" fill="#241914">Live wind force bends beam</text>
+              <text x="335" y="90" text-anchor="middle" font-size="9.3" fill="#241914">Bent beam updates airflow</text>
+              <text x="335" y="114" text-anchor="middle" font-size="9.3" fill="#241914">Train surge updates substation</text>
+              <text x="335" y="138" text-anchor="middle" font-size="9.3" fill="#241914">Inspector checks exact laws</text>
+              <rect x="252" y="160" width="166" height="36" rx="6" fill="#2E6B4E" />
+              <text x="335" y="182" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FCF8F0">Certified in 1.37 Seconds</text>
+            </svg>
+          </div>
+
+          <div class="card-white">
+            <h3>The Aha Insight</h3>
+            <p style="font-size:13.4px; margin:6px 0 12px;">
+              Physics does not care how your company organized its software purchasing departments in 1995. Electrons, heat, copper warpage, coolant pressure, and substation voltage solve their coupled equations simultaneously in nature.
+            </p>
+            <div class="callout">
+              <strong>Core Lesson:</strong> The bottleneck in multi-domain engineering was never that individual physics equations were unknown—it was that legacy software trapped each equation behind disk I/O, incompatible memory layouts, and per-seat license walls.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Disproof Test" data-sub="Actionable executive rules and one-command local verification of the 6-engine C-ABI pipeline">
+        <div class="grid-hero">
+          <div>
+            <span class="tag tag-pass">Falsifiable Engineering Contract</span>
+            <h2 class="serif" style="margin-top:10px;">
+              Test All Six Live C-ABI Engines in One Process.<br />
+              <span class="accent">Zero Cloud. Zero License Servers.</span>
+            </h2>
+            <p class="lead">
+              Every claim in Subtrend U.1 is directly executable offline on standard Linux x86_64 silicon via Python 3.12 <code>ctypes</code> and compiled C++20 shared libraries.
+            </p>
+            <div class="card-dark" style="margin-top:14px;">
+              <div class="mono" style="font-size:11.2px; color:#E9B88A; margin-bottom:4px;"># Run Live 6-Engine C-ABI Co-Design E2E &amp; Full Ecosystem Audit</div>
+              <div class="mono" style="font-size:12.2px; color:#FCF8F0;">./scripts/verify_ecosystem.sh</div>
+              <div class="mono" style="font-size:11.2px; color:#A6DFC0; margin-top:6px;">python3 -m unittest tests/test_cross_domain_e2e.py -v</div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <h3>Executive Takeaways &amp; Disproof Conditions</h3>
+            <ul class="clean">
+              <li><strong>1. Audit Boundary Assumptions First:</strong> Ask vendors for coupled residuals across chip heat, cold-plate warpage, and substation voltage—not isolated single-tool marketing charts.</li>
+              <li><strong>2. Separate M&amp;A Bundles From Unified Kernels:</strong> Verify whether a suite couples physics in shared memory or merely glues old executables via slow disk files.</li>
+              <li><strong>3. Disproof Condition A (File-Glue Parity):</strong> Disproved if a disk-handoff multi-vendor script matches sub-1.4-second 6-domain verified execution with zero manual glue.</li>
+              <li><strong>4. Disproof Condition B (Conservation Drift):</strong> Disproved if shared-memory C-ABI execution causes any stage in <code>results/cross_domain_runtime_v5.json</code> to violate its independent frozen <code>FP64</code> physics oracle.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend U.1 · Why Siloed Engineering Tools Break on Modern Hardware</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

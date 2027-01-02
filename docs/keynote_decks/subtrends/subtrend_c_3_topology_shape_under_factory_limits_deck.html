@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subtrend C.3 Keynote — Letting Solvers Carve Better Shapes Under Real Factory Limits</title>
+  <style>
+    :root {
+      --cream: #F6F0E4; --parchment: #FCF8F0; --latte: #F3EAD9; --latte-border: #DACBB2;
+      --hairline: #DDD0BA; --espresso: #2A1D17; --espresso-border: #443127; --ink: #241914;
+      --muted: #6B594B; --caramel: #A85728; --caramel-soft: #EFE0CE; --forest: #2E6B4E;
+      --forest-soft: #E3EFE8; --crimson: #9B2C2C; --crimson-soft: #F7E4E4; --slate: #3B5566; --slate-soft: #E4ECEF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; background-color: var(--cream); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    .serif { font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.92em; background: rgba(42, 29, 23, 0.07); padding: 1px 5px; border-radius: 4px; }
+    .card-dark code { background: rgba(252, 248, 240, 0.14); color: #F7DEC4; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .badge-espresso { background: var(--espresso); color: var(--cream); padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+    .brand-title { font-size: 14px; font-weight: 600; color: #3A2920; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid var(--hairline); background: var(--parchment); color: var(--ink); transition: background 0.15s ease, opacity 0.15s ease; }
+    .btn:hover:not(:disabled) { background: #EFE5D2; }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-primary { background: var(--caramel); color: var(--parchment); border-color: var(--caramel); }
+    .btn-primary:hover:not(:disabled) { background: #8F471E; }
+    .counter { font-size: 12px; color: var(--muted); padding: 0 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { width: 100%; height: 6px; border-radius: 999px; background: #E5D9C3; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--caramel); transition: width 0.25s ease; width: 8.33%; }
+    .pill-nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--latte-border); background: var(--parchment); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+    .pill:hover { background: var(--latte); color: var(--ink); }
+    .pill.active { background: var(--espresso); color: var(--cream); border-color: var(--espresso); }
+    .grid-view { display: none; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .grid-view.open { display: grid; }
+    .grid-card { background: var(--parchment); border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; cursor: pointer; text-align: left; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .grid-card:hover { border-color: var(--caramel); transform: translateY(-2px); }
+    .grid-card.current { border: 2px solid var(--caramel); background: var(--latte); }
+    .grid-num { font-size: 11px; font-weight: 700; color: var(--caramel); margin-bottom: 4px; }
+    .grid-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+    .grid-sub { font-size: 12px; color: var(--muted); }
+    .stage { background: var(--parchment); border: 1px solid #D9CCB6; border-radius: 18px; padding: 34px 40px; min-height: 580px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 12px 32px -12px rgba(36, 25, 20, 0.12), 0 2px 6px rgba(36, 25, 20, 0.05); }
+    .stage.hidden { display: none; }
+    .slide { display: none; flex-direction: column; justify-content: space-between; gap: 18px; height: 100%; animation: fadeUp 0.25s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--caramel); margin-bottom: 6px; }
+    h1 { margin: 0; font-size: 34px; line-height: 1.13; color: var(--ink); }
+    h2 { margin: 0; font-size: 26px; line-height: 1.18; color: var(--ink); }
+    h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+    .lead { margin: 8px 0 0; font-size: 14.3px; color: var(--muted); max-width: 900px; }
+    .accent { color: var(--caramel); } .pass { color: var(--forest); } .alert { color: var(--crimson); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-hero { display: grid; grid-template-columns: 1.18fr 1fr; gap: 24px; align-items: center; }
+    .card { background: var(--latte); border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-white { background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 12px; padding: 15px; }
+    .card-dark { background: var(--espresso); color: var(--cream); border: 1px solid var(--espresso-border); border-radius: 12px; padding: 15px; }
+    .card-dark h3, .card-dark strong { color: #FFFDF8; } .card-dark p, .card-dark li { color: #D7C8B5; }
+    .draft-grid { background-color: var(--latte); background-image: radial-gradient(#D5C6AE 0.9px, transparent 0.9px); background-size: 18px 18px; border: 1px solid var(--latte-border); border-radius: 12px; padding: 14px; }
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--caramel-soft); color: #6B3918; border: 1px solid #DFC4A6; }
+    .tag-pass { background: var(--forest-soft); color: var(--forest); border-color: #B7D8C5; }
+    .tag-alert { background: var(--crimson-soft); color: var(--crimson); border-color: #E4BABA; }
+    .kpi { font-size: 25px; font-weight: 800; line-height: 1.1; color: var(--ink); }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    ul.clean { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; color: #3E2F26; }
+    ul.clean li { margin-bottom: 5px; }
+    table.editorial { width: 100%; border-collapse: collapse; font-size: 11.8px; background: #FFFDF8; border: 1px solid var(--latte-border); border-radius: 10px; overflow: hidden; }
+    table.editorial th { background: var(--espresso); color: var(--cream); text-align: left; padding: 8px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+    table.editorial td { padding: 7px 10px; border-bottom: 1px solid var(--hairline); vertical-align: top; color: #35261E; }
+    table.editorial tr:last-child td { border-bottom: none; }
+    .callout { padding: 11px 15px; border-radius: 10px; background: var(--latte); border-left: 4px solid var(--caramel); font-size: 12.8px; color: #3A2920; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12px; color: var(--muted); }
+    svg { max-width: 100%; height: auto; display: block; }
+    @media (max-width: 860px) { .stage { padding: 22px 20px; min-height: 500px; } h1 { font-size: 26px; } h2 { font-size: 22px; } .grid-hero, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-espresso">Subtrend C.3 Keynote</span>
+        <span class="brand-title">Letting Solvers Carve Better Shapes Under Real Factory Limits · Domain 5 CAE</span>
+      </div>
+      <div class="controls">
+        <button id="overviewBtn" class="btn">Grid View (G)</button>
+        <button id="prevBtn" class="btn">&larr; Prev</button>
+        <span id="counter" class="counter mono">1 / 12</span>
+        <button id="nextBtn" class="btn btn-primary">Next &rarr;</button>
+      </div>
+    </header>
+
+    <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+    <nav id="pillNav" class="pill-nav"></nav>
+    <section id="gridView" class="grid-view"></section>
+
+    <main id="stage" class="stage">
+
+      <!-- SLIDE 1: COVER & PLAIN-ENGLISH THESIS (SVG #1) -->
+      <article class="slide active" data-title="1. Cover &amp; Thesis" data-sub="Why human straight-rib parts waste mass, why naive topology optimization prints bone dust, and how adjoint + factory gates ship hardware">
+        <div class="grid-hero">
+          <div>
+            <span class="tag">Domain 5 · Subtrend C.3 · Adjoint Topology, Stability &amp; Factory Limits</span>
+            <h1 class="serif" style="margin-top:12px;">
+              Math Carves 155 K Cooler, 2× Stiffer Parts.<br />
+              <span class="accent">Lock Buckling, Stress &amp; 45° Factory Gates In-Loop.</span>
+            </h1>
+            <p class="lead">
+              Humans draw straight ribs and uniform plates because testing shapes one by one is too slow. Reverse-mode adjoint optimizers place every gram of copper or aluminum along true heat veins and stress arches—cutting peak temperatures by 155.87 K and doubling vibration resistance at identical weight. The hard wall is stopping math from carving fragile spiderwebs that buckle, resonate, or collapse on a 3D printer bed.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+              <span class="tag tag-pass">-155.87 K Carved 40%-Cu Spreader (321 ms)</span>
+              <span class="tag tag-pass">+104.76% Fundamental Freq ω_1 (Same Mass)</span>
+              <span class="tag tag-pass">94.66% 45° Overhang · &lt;5.2e-5 Plate Buckling</span>
+            </div>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 300" role="img" aria-label="Comparison of uniform human slab, naive unbuildable topology dust, and adjoint SIMP gated by factory overhang and buckling checks">
+              <rect x="14" y="12" width="402" height="72" rx="9" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+              <text x="28" y="33" font-size="10.4" font-weight="700" fill="#6B594B">1 · HUMAN INTUITION (UNIFORM SLABS &amp; STRAIGHT RIBS)</text>
+              <text x="28" y="52" font-size="9.8" fill="#241914">40% uniform Cu cold plate: T_max = 339.17 °C · MBB compliance = 1,007.0</text>
+              <text x="28" y="69" font-size="9.5" fill="#9B2C2C">Easy to machine, wastes half the mass in unloaded dead zones</text>
+
+              <rect x="14" y="96" width="402" height="76" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="28" y="117" font-size="10.4" font-weight="700" fill="#9B2C2C">2 · NAIVE UNFILTERED TOPOLOGY OPT ("BONE-LIKE DUST")</text>
+              <text x="28" y="136" font-size="9.8" fill="#241914">Corner-touching Q4 checkerboards, floating islands &amp; paper-thin struts</text>
+              <text x="28" y="154" font-size="9.5" font-weight="700" fill="#9B2C2C">Snaps via buckling, traps 3D-printer powder, collapses past 45° overhang</text>
+
+              <rect x="14" y="184" width="402" height="102" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+              <text x="28" y="206" font-size="10.5" font-weight="700" fill="#9FE0BF">3 · ADJOINT SIMP + LOCKED STABILITY &amp; FACTORY REFEREES</text>
+              <text x="28" y="226" font-size="9.6" fill="#FCF8F0">• Cone filter kills checkerboards (0.0173) · 94.66% 45° overhang OK</text>
+              <text x="28" y="244" font-size="9.6" fill="#FCF8F0">• Thermal veins: T_max 183.30 °C (-155.87 K) · Warpage -29.14%</text>
+              <text x="28" y="262" font-size="9.6" fill="#E9B88A">• Truss arch: Compliance -79.40% · ω_1 +104.76% · Buckling &lt; 5.2e-5</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.3 Deep Dive · NorthStar-CAE v7.0.0</span>
+          <span>Keys: &larr; / &rarr; to navigate · G for Grid View · Esc to close Grid</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 2: EXACT PROBLEM & INDUSTRY CONTEXT (SVG #2) -->
+      <article class="slide" data-title="2. Exact Problem" data-sub="Why fixed weight budgets require mathematical carving—and why physics paths never follow straight lines">
+        <div>
+          <div class="kicker">The Inverse Design Problem · Fixed Mass Budgets vs. Factory Reality</div>
+          <h2 class="serif">Physics Flows Along Branching Veins &amp; Curved Arches—Not Straight Lines</h2>
+          <p class="lead">
+            Given a fixed 40% copper or 50% aluminum budget, topology optimization flips CAE from "does my drawing pass?" to "let the PDEs carve the optimal part"—if the resulting geometry can actually be built.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 172" role="img" aria-label="Visual contrast between branching copper thermal veins, curved MBB principal-stress arches, and factory overhang failure modes">
+            <!-- Box 1: Thermal branching -->
+            <rect x="14" y="14" width="284" height="144" rx="10" fill="#FFFDF8" stroke="#A85728" stroke-width="1.6" />
+            <text x="28" y="36" font-size="10.4" font-weight="700" fill="#A85728">BRANCHING HEAT VEINS (40% COPPER)</text>
+            <rect x="128" y="122" width="56" height="18" rx="3" fill="#9B2C2C" />
+            <text x="156" y="135" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FCF8F0">1 kW Die</text>
+            <path d="M 156 122 V 92 M 156 98 L 92 62 M 156 98 L 220 62 M 112 73 L 62 54 M 200 73 L 250 54" fill="none" stroke="#A85728" stroke-width="5" stroke-linecap="round" />
+            <text x="156" y="152" text-anchor="middle" font-size="9.2" fill="#3A2920">Drops T_max by -155.87 K vs. flat plate</text>
+
+            <!-- Box 2: Structural MBB Arch -->
+            <rect x="318" y="14" width="284" height="144" rx="10" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.6" />
+            <text x="332" y="36" font-size="10.4" font-weight="700" fill="#2E6B4E">PRINCIPAL-STRESS ARCH (50% MASS)</text>
+            <path d="M 346 124 Q 460 36 574 124" fill="none" stroke="#2E6B4E" stroke-width="6" />
+            <line x1="346" y1="124" x2="574" y2="124" stroke="#2E6B4E" stroke-width="4" />
+            <line x1="460" y1="80" x2="460" y2="124" stroke="#2E6B4E" stroke-width="3.5" />
+            <line x1="402" y1="96" x2="460" y2="124" stroke="#2E6B4E" stroke-width="3" />
+            <line x1="518" y1="96" x2="460" y2="124" stroke="#2E6B4E" stroke-width="3" />
+            <text x="460" y="148" text-anchor="middle" font-size="9.2" fill="#3A2920">-79.40% compliance · +104.76% modal ω_1</text>
+
+            <!-- Box 3: Factory Hazards -->
+            <rect x="622" y="14" width="284" height="144" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+            <text x="636" y="36" font-size="10.4" font-weight="700" fill="#9B2C2C">THE 4 FACTORY FLOOR TRAPS</text>
+            <text x="636" y="60" font-size="9.6" fill="#241914">1. Floating islands &amp; Q4 checkerboards</text>
+            <text x="636" y="80" font-size="9.6" fill="#241914">2. Hairline struts that snap in compression</text>
+            <text x="636" y="100" font-size="9.6" fill="#241914">3. &gt;45° 3D-print overhangs &amp; trapped powder</text>
+            <text x="636" y="120" font-size="9.6" fill="#241914">4. Blind internal pockets blocking CNC mills</text>
+            <text x="636" y="144" font-size="9.4" font-weight="700" fill="#9B2C2C">Math without factory gates = scrap metal</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="card-white">
+            <h3>Strict Aerospace &amp; Rack Budgets</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">You cannot bolt a 10 kg copper brick onto an AI blade or drone spar; every gram must earn its thermal or structural keep.</p>
+          </div>
+          <div class="card-white">
+            <h3>From Forward Check to Inverse Carve</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">Instead of humans guessing 5 CAD brackets, the solver updates thousands of element densities simultaneously to minimize compliance or peak temperature.</p>
+          </div>
+          <div class="card-white">
+            <h3>The Gallery-Curiosity Trap</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 0;">Organic bone-like meshes look impressive in slides yet fail certification if thin ribs buckle, vibrate in resonance, or slump during laser sintering.</p>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_3_topology_shape_under_factory_limits.md (§1)</span>
+          <span>Slide 2 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 3: WHY IT IS HARD — WALLS 1 & 2 (SVG #3) -->
+      <article class="slide" data-title="3. Walls 1 &amp; 2" data-sub="The curse of 100,000 design variables (Adjoint vs. Finite Differences) and finite-element Q4 checkerboard cheating">
+        <div>
+          <div class="kicker">First-Principles Optimization Bottlenecks · Part I</div>
+          <h2 class="serif">Wall 1: 100,000-Variable Gradient Curse · Wall 2: Checkerboard Loopholes</h2>
+          <p class="lead">
+            Carving high-resolution parts requires exact O(1)-solve reverse sensitivities and spatial filters that stop the optimizer from exploiting finite-element discretization quirks.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-pass">Wall 1 · Adjoint Method Beats Finite Differences</span>
+            <h3 style="margin-top:8px;">100,000 Forward Solves vs. 1 Reverse Adjoint Solve</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 10px;">
+              Nudging 100,000 pixels one by one (<strong>finite differences</strong>) requires 100,000 full PDE runs for a single step. The <strong>adjoint method</strong> computes exact derivatives across <em>all</em> pixels at once in <strong>one</strong> extra linear solve (verified to <code>1.93e-7</code> against central FD). Paired with <strong>SIMP</strong> (<code>ρ^p</code> penalization), crisp shapes converge in 45–70 iterations.
+            </p>
+            <div class="draft-grid" style="padding:10px;">
+              <svg viewBox="0 0 420 142" role="img" aria-label="Comparison of 100,000 finite-difference PDE solves per step versus 1 reverse-mode adjoint solve">
+                <rect x="12" y="14" width="396" height="50" rx="7" fill="#F7E4E4" stroke="#9B2C2C" />
+                <text x="24" y="34" font-size="9.8" font-weight="700" fill="#9B2C2C">BRUTE-FORCE FINITE DIFFERENCES (N = 100,000 PIXELS)</text>
+                <text x="24" y="51" font-size="9.3" fill="#241914">100,001 PDE solves × 70 steps = 7,000,000 simulations (impossible)</text>
+
+                <rect x="12" y="76" width="396" height="54" rx="7" fill="#2A1D17" stroke="#2E6B4E" stroke-width="1.8" />
+                <text x="24" y="96" font-size="9.8" font-weight="700" fill="#9FE0BF">DISCRETE ADJOINT + SIMP (ρ^p PENALIZATION)</text>
+                <text x="24" y="114" font-size="9.3" fill="#FCF8F0">1 forward + 1 adjoint solve/step → 65×65 cold plate carved in 320.76 ms!</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 2 · Numerical Grid Cheating</span>
+            <h3 style="margin-top:8px;">Q4 Checkerboards Look Stiff in Math, Crumble in Metal</h3>
+            <p style="font-size:12.5px; color:var(--muted); margin:4px 0 10px;">
+              Unfiltered bilinear <code>Q4</code> grids contain a mathematical loophole: alternating solid-void squares lock diagonally at Gauss points and mimic high stiffness, even though metal touching only at zero-width corners falls apart in your hand. Cone sensitivity filtering enforces minimum physical rib thickness and drives checkerboard index down to <strong>0.0173</strong>.
+            </p>
+            <div class="draft-grid" style="padding:10px;">
+              <svg viewBox="0 0 420 142" role="img" aria-label="Unfiltered Q4 corner-touching checkerboard artifact versus cone-filtered continuous structural rib">
+                <text x="98" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9B2C2C">UNFILTERED CHECKERBOARD</text>
+                <!-- 4x3 checkerboard -->
+                <rect x="46" y="28" width="24" height="24" fill="#2A1D17" /><rect x="70" y="28" width="24" height="24" fill="#FCF8F0" stroke="#DACBB2" /><rect x="94" y="28" width="24" height="24" fill="#2A1D17" /><rect x="118" y="28" width="24" height="24" fill="#FCF8F0" stroke="#DACBB2" />
+                <rect x="46" y="52" width="24" height="24" fill="#FCF8F0" stroke="#DACBB2" /><rect x="70" y="52" width="24" height="24" fill="#2A1D17" /><rect x="94" y="52" width="24" height="24" fill="#FCF8F0" stroke="#DACBB2" /><rect x="118" y="52" width="24" height="24" fill="#2A1D17" />
+                <rect x="46" y="76" width="24" height="24" fill="#2A1D17" /><rect x="70" y="76" width="24" height="24" fill="#FCF8F0" stroke="#DACBB2" /><rect x="94" y="76" width="24" height="24" fill="#2A1D17" /><rect x="118" y="76" width="24" height="24" fill="#FCF8F0" stroke="#DACBB2" />
+                <text x="98" y="120" text-anchor="middle" font-size="9" fill="#9B2C2C">Zero-width corner hinges!</text>
+
+                <path d="M 176 64 H 216" stroke="#2E6B4E" stroke-width="2.2" />
+                <polygon points="220,64 212,59 212,69" fill="#2E6B4E" />
+
+                <text x="315" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E6B4E">CONE-FILTERED CONTINUOUS RIB</text>
+                <rect x="242" y="28" width="146" height="72" rx="6" fill="#FCF8F0" stroke="#2E6B4E" />
+                <path d="M 254 88 L 315 40 L 376 88" fill="none" stroke="#2E6B4E" stroke-width="14" stroke-linecap="round" />
+                <text x="315" y="120" text-anchor="middle" font-size="9" font-weight="700" fill="#2E6B4E">Checkerboard idx = 0.0173 (PASS)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.3 · Mathematical &amp; Discretization Walls 1–2</span>
+          <span>Slide 3 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 4: WHY IT IS HARD — WALLS 3 & 4 (SVG #4) -->
+      <article class="slide" data-title="4. Walls 3 &amp; 4" data-sub="Why single-metric compliance carving risks buckling, resonance, and stress spikes—plus 45° additive overhang &amp; CNC limits">
+        <div>
+          <div class="kicker">First-Principles Stability &amp; Manufacturing Bottlenecks · Part II</div>
+          <h2 class="serif">Wall 3: Single-Metric Fragility · Wall 4: 45° Print Overhangs &amp; CAD Gaps</h2>
+          <p class="lead">
+            Carving purely for static stiffness creates razor-thin compression struts and unprintable overhangs unless multi-physics stability and factory filters check the part.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card-white">
+            <span class="tag tag-alert">Wall 3 · Optimizing One Metric Breaks Three Others</span>
+            <h3 style="margin-top:8px;">Buckling, Modal Resonance &amp; Local von Mises Stress</h3>
+            <ul class="clean">
+              <li><strong>Eigenvalue Buckling (<code>K_e φ = λ K_g φ</code>):</strong> Thin unbraced struts snap sideways abruptly under compression before reaching yield stress.</li>
+              <li><strong>Modal Resonance (<code>ω_1</code>):</strong> Poor mass placement drops fundamental vibration frequency into motor or launch acoustic bands.</li>
+              <li><strong>Local Stress Concentration:</strong> Sharp carved junctions can raise local von Mises yield stress even as global sag drops—proven directly in our <code>v3(b)</code> MBB run (compliance <code>-79.40%</code>, peak local stress <code>1.4629 → 1.8470</code>).</li>
+            </ul>
+          </div>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 430 230" role="img" aria-label="Wall 4 diagram illustrating metal laser powder-bed fusion 45-degree overhang limit, CNC cutter access, and voxel-to-STEP B-Rep translation">
+              <text x="16" y="22" font-size="10.2" font-weight="700" fill="#9B2C2C">WALL 4 · ADDITIVE 45° OVERHANG &amp; CNC / B-REP LIMITS</text>
+              <!-- Build plate -->
+              <rect x="22" y="152" width="184" height="12" rx="2" fill="#2A1D17" />
+              <text x="114" y="178" text-anchor="middle" font-size="9" font-weight="700" fill="#241914">LPBF Metal Printer Build Plate</text>
+
+              <!-- Safe >= 45 deg strut -->
+              <polygon points="44,152 74,152 112,68 88,68" fill="#E3EFE8" stroke="#2E6B4E" stroke-width="1.8" />
+              <text x="64" y="58" font-size="9.2" font-weight="700" fill="#2E6B4E">&gt;= 45° Self-Supporting</text>
+
+              <!-- Unsafe shallow overhang -->
+              <polygon points="118,152 140,152 198,122 198,104" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.8" />
+              <text x="162" y="96" font-size="9.2" font-weight="700" fill="#9B2C2C">&lt; 45° Collapses / Dross!</text>
+
+              <!-- Right side CNC & B-Rep -->
+              <rect x="224" y="38" width="190" height="146" rx="9" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+              <text x="236" y="58" font-size="9.8" font-weight="700" fill="#A85728">VOXELS ≠ FACTORY STEP CAD</text>
+              <text x="236" y="78" font-size="9.2" fill="#241914">• Enclosed voids trap metal powder</text>
+              <text x="236" y="96" font-size="9.2" fill="#241914">• CNC mills need line-of-sight axes</text>
+              <text x="236" y="114" font-size="9.2" fill="#241914">• Implicit SDFs avoid broken meshes</text>
+              <text x="236" y="130" font-size="9.2" fill="#6B594B">  yet CAM shops still demand</text>
+              <text x="236" y="145" font-size="9.2" fill="#6B594B">  watertight B-Rep NURBS (STEP)</text>
+              <text x="236" y="170" font-size="9.2" font-weight="700" fill="#2E6B4E">v3(b) Gate: 94.66% 45° Overhang OK</text>
+
+              <rect x="16" y="194" width="398" height="26" rx="5" fill="#2A1D17" />
+              <text x="215" y="211" text-anchor="middle" font-size="9.2" font-weight="700" fill="#E9B88A">Rule: Pair SIMP carving with warpage (v14), modal (v6) &amp; buckling (v18)</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.3 · Stability &amp; Factory Walls 3–4</span>
+          <span>Slide 4 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 5: 2024–2026 SOTA RESEARCH MILESTONES (SVG #5) -->
+      <article class="slide" data-title="5. 2024–2026 SOTA" data-sub="Overhang-projected GPU SIMP, implicit signed-distance kernels, level-set aero-structures, KS buckling aggregation, and generative AI + PDE refinement">
+        <div>
+          <div class="kicker">2024–2026 Shape, Topology &amp; Stability Research</div>
+          <h2 class="serif">Five Milestones Turning Mathematical Sculptures Into Buildable Parts</h2>
+          <p class="lead">
+            Recent SOTA research embedded manufacturing projection filters, smooth eigenvalue aggregation, and implicit distance fields directly inside optimization loops.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 168" role="img" aria-label="Five 2024-2026 research milestones in manufacturable topology optimization and stability-constrained inverse design">
+            <rect x="12" y="16" width="172" height="136" rx="9" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+            <text x="98" y="38" text-anchor="middle" font-size="9.8" font-weight="700" fill="#A85728">1 · Overhang GPU SIMP</text>
+            <text x="98" y="58" text-anchor="middle" font-size="9.1" fill="#241914">Heaviside projection &amp;</text>
+            <text x="98" y="73" text-anchor="middle" font-size="9.1" fill="#241914">45° layer-by-layer sweep</text>
+            <text x="98" y="88" text-anchor="middle" font-size="9.1" fill="#241914">filters enforce min rib</text>
+            <text x="98" y="103" text-anchor="middle" font-size="9.1" fill="#241914">size &amp; printability</text>
+            <text x="98" y="136" text-anchor="middle" font-size="8.9" font-weight="700" fill="#2E6B4E">Exact FD-checked adjoints</text>
+
+            <rect x="194" y="16" width="172" height="136" rx="9" fill="#FFFDF8" stroke="#3B5566" stroke-width="1.5" />
+            <text x="280" y="38" text-anchor="middle" font-size="9.8" font-weight="700" fill="#3B5566">2 · Implicit SDF Design</text>
+            <text x="280" y="58" text-anchor="middle" font-size="9.1" fill="#241914">Signed-distance math</text>
+            <text x="280" y="73" text-anchor="middle" font-size="9.1" fill="#241914">fields drive gyroid &amp; fin</text>
+            <text x="280" y="88" text-anchor="middle" font-size="9.1" fill="#241914">wall thickness with zero</text>
+            <text x="280" y="103" text-anchor="middle" font-size="9.1" fill="#241914">broken triangle booleans</text>
+            <text x="280" y="136" text-anchor="middle" font-size="8.9" font-weight="700" fill="#A85728">Open gap: STEP B-Rep CAM</text>
+
+            <rect x="376" y="16" width="172" height="136" rx="9" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.5" />
+            <text x="462" y="38" text-anchor="middle" font-size="9.8" font-weight="700" fill="#2E6B4E">3 · Coupled Level-Sets</text>
+            <text x="462" y="58" text-anchor="middle" font-size="9.1" fill="#241914">Body-fitted shape</text>
+            <text x="462" y="73" text-anchor="middle" font-size="9.1" fill="#241914">derivatives evolve crisp</text>
+            <text x="462" y="88" text-anchor="middle" font-size="9.1" fill="#241914">thermo-fluid &amp; airfoil</text>
+            <text x="462" y="103" text-anchor="middle" font-size="9.1" fill="#241914">contours from step 1</text>
+            <text x="462" y="136" text-anchor="middle" font-size="8.9" font-weight="700" fill="#2E6B4E">Zero gray intermediate zone</text>
+
+            <rect x="558" y="16" width="172" height="136" rx="9" fill="#FFFDF8" stroke="#9B2C2C" stroke-width="1.5" />
+            <text x="644" y="38" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9B2C2C">4 · KS Buckling &amp; Modal</text>
+            <text x="644" y="58" text-anchor="middle" font-size="9.1" fill="#241914">Smooth eigenvalue</text>
+            <text x="644" y="73" text-anchor="middle" font-size="9.1" fill="#241914">aggregation prevents</text>
+            <text x="644" y="88" text-anchor="middle" font-size="9.1" fill="#241914">mode-crossing jitter in</text>
+            <text x="644" y="103" text-anchor="middle" font-size="9.1" fill="#241914">P_cr &amp; ω_1 optimization</text>
+            <text x="644" y="136" text-anchor="middle" font-size="8.9" font-weight="700" fill="#2E6B4E">Stops fragile thin struts</text>
+
+            <rect x="740" y="16" width="168" height="136" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="824" y="38" text-anchor="middle" font-size="9.8" font-weight="700" fill="#9FE0BF">5 · Generative + PDE Gate</text>
+            <text x="824" y="58" text-anchor="middle" font-size="9.1" fill="#FCF8F0">2025–2026 diffusion/PCNO</text>
+            <text x="824" y="73" text-anchor="middle" font-size="9.1" fill="#FCF8F0">proposes diverse seeds →</text>
+            <text x="824" y="88" text-anchor="middle" font-size="9.1" fill="#FCF8F0">refined &amp; certified by</text>
+            <text x="824" y="103" text-anchor="middle" font-size="9.1" fill="#FCF8F0">exact adjoint + buckling</text>
+            <text x="824" y="136" text-anchor="middle" font-size="8.9" font-weight="700" fill="#E9B88A">Speed + exact signoff</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>2026 Design Lesson:</strong> Generative neural models help explore disconnected shape families, while exact adjoint PDEs + C¹ eigenvalue buckling and overhang referees guarantee the winning shape survives load and fabrication.
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.3 · 2024–2026 Inverse Design Milestones</span>
+          <span>Slide 5 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 6: APPROACHES COMPARISON MATRIX -->
+      <article class="slide" data-title="6. Approaches Matrix" data-sub="Comparing Adjoint SIMP, Implicit SDF Geometry, Level-Set Shape Optimization, Eigenvalue-Constrained Opt, and Generative Physics AI">
+        <div>
+          <div class="kicker">Methodological Trade-Offs · Shape, Topology &amp; Manufacturability</div>
+          <h2 class="serif">Comparing the Five Inverse Design &amp; Geometry Engines</h2>
+          <p class="lead">
+            Choosing a shape engine means balancing topological freedom (creating new internal holes) against boundary smoothness and multi-load stability cost.
+          </p>
+        </div>
+
+        <table class="editorial">
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Plain-English Mechanism</th>
+              <th>Topological Freedom</th>
+              <th>Key Strength</th>
+              <th>Where It Hits a Hard Wall</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Density-Based <code>SIMP</code> + Adjoint Gradients</strong></td>
+              <td>Assigns density <code>0..1</code> per cell, penalizes gray cells (<code>ρ^p</code>), updates all cells in 1 reverse pass.</td>
+              <td>Highest (freely nucleates internal holes &amp; veins).</td>
+              <td>Exact FD-verifiable gradients; fast convergence in 45–70 steps.</td>
+              <td>Voxel staircase edges need smoothing; requires explicit stress &amp; overhang filters.</td>
+            </tr>
+            <tr>
+              <td><strong>Implicit Geometry &amp; Signed-Distance Fields</strong></td>
+              <td>Defines 3D parts as exact continuous math functions <code>f(x,y,z)=0</code> driven by physics fields.</td>
+              <td>High (blends lattices, gyroids &amp; variable walls).</td>
+              <td>Zero mesh boolean crashes; watertight smooth fillets at any scale.</td>
+              <td>Exporting clean parametric <code>STEP</code> / <code>B-Rep</code> CAD for legacy CNC CAM shops lags.</td>
+            </tr>
+            <tr>
+              <td><strong>Level-Set &amp; Shape-Derivative Opt</strong></td>
+              <td>Moves smooth boundary contours directly along normal shape sensitivities.</td>
+              <td>Moderate (harder to nucleate brand-new internal holes).</td>
+              <td>Crisp smooth walls from iteration 1 with zero gray density zones.</td>
+              <td>Sensitive to initial hole seeding unless paired with topological derivatives.</td>
+            </tr>
+            <tr>
+              <td><strong>Eigenvalue Buckling &amp; Modal-Constrained Opt</strong></td>
+              <td>Embeds subspace / Rayleigh-Ritz eigensolves inside optimization to raise <code>P_cr</code> &amp; <code>ω_1</code>.</td>
+              <td>Applies over any density or shape parameterization.</td>
+              <td>Eliminates razor-thin struts that pass static tests yet snap or buzz.</td>
+              <td>Solving multiple lowest eigenmodes every step multiplies linear-algebra cost.</td>
+            </tr>
+            <tr>
+              <td><strong>Generative Physics AI + Exact PDE Gate</strong></td>
+              <td>Diffusion / <code>PCNO</code> proposes candidate 3D shapes, refined &amp; audited by exact PDE solvers.</td>
+              <td>High within learned family; weak on radical unseen physics.</td>
+              <td>Rapidly screens diverse design families before heavy optimization.</td>
+              <td>Unchecked generative outputs violate tolerances &amp; conservation without exact refinement.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="footer-bar">
+          <span>Source Brief: c_3_topology_shape_under_factory_limits.md (§4)</span>
+          <span>Slide 6 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 7: INCUMBENTS & STARTUPS (SVG #6) -->
+      <article class="slide" data-title="7. Industry Landscape" data-sub="nTop, Siemens+Altair OptiStruct, Synopsys+Ansys, Cadence+Hexagon, Synera, PhysicsX ($2.4B), Neural Concept &amp; BeyondMath">
+        <div>
+          <div class="kicker">Competitive Map · Implicit Geometry, Enterprise Topology &amp; AI Challengers</div>
+          <h2 class="serif">Who Owns Automated Shape Carving &amp; Where Each Stack Hits Friction</h2>
+          <p class="lead">
+            From aerospace standard <code>OptiStruct</code> and implicit pioneer <code>nTop</code> to agentic orchestrators and $2.4B AI unicorn <code>PhysicsX</code>, every player hits either CAD handoff or solver-speed walls.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Shape &amp; Topology Offering</th>
+                <th>Where They Hit Walls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>nTop (nTopology)</strong></td>
+                <td>Implicit signed-distance geometry engine for heat exchangers &amp; lattices.</td>
+                <td>Needs coupled external CAE for deep NL physics; <code>B-Rep</code> CAD handoff friction.</td>
+              </tr>
+              <tr>
+                <td><strong>Siemens + Altair</strong></td>
+                <td><code>Altair OptiStruct</code> (industry-standard topology/buckling) + <code>NX</code>/<code>Simcenter</code>.</td>
+                <td>High license cost &amp; steep specialist workflow across separate prep tools.</td>
+              </tr>
+              <tr>
+                <td><strong>Synopsys + Ansys</strong></td>
+                <td><code>Ansys Mechanical</code> topology opt + <code>Ansys Additive</code> print distortion.</td>
+                <td>Slow iteration loops when coupling 3D <code>Fluent</code> CFD into structural carving.</td>
+              </tr>
+              <tr>
+                <td><strong>Cadence + Hexagon</strong></td>
+                <td><code>MSC Nastran</code> SOL 200 optimization + <code>Fidelity</code> aero-thermal shape opt.</td>
+                <td>Legacy batch deck workflows hinder interactive sub-second shape sweeps.</td>
+              </tr>
+              <tr>
+                <td><strong>Synera</strong></td>
+                <td>Agentic low-code workflows chaining CAD, <code>nTop</code> &amp; commercial solvers.</td>
+                <td>Total loop speed &amp; trust remain bounded by underlying third-party solvers.</td>
+              </tr>
+              <tr>
+                <td><strong>PhysicsX / NCS / BeyondMath</strong></td>
+                <td>Geometry-aware AI optimizing blades, exchangers &amp; aero surfaces ($2.4B PhysicsX).</td>
+                <td>Requires exact PDE signoff &amp; struggles on radical out-of-distribution holes.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 380 275" role="img" aria-label="End-to-end inverse design pipeline showing where implicit, AI, and legacy tools stall versus integrated exact verification">
+              <text x="190" y="20" text-anchor="middle" font-size="10.1" font-weight="700" fill="#241914">WHERE SHAPE PIPELINES STALL IN INDUSTRY</text>
+              <rect x="22" y="34" width="336" height="46" rx="7" fill="#FFFDF8" stroke="#3B5566" />
+              <text x="190" y="53" text-anchor="middle" font-size="9.7" font-weight="700" fill="#3B5566"> Implicit / Generative Shape Seed (nTop · PhysicsX · NCS)</text>
+              <text x="190" y="69" text-anchor="middle" font-size="8.8" fill="#9B2C2C">Friction 1: Exporting clean watertight STEP / mesh</text>
+
+              <rect x="22" y="90" width="336" height="46" rx="7" fill="#EFE0CE" stroke="#A85728" />
+              <text x="190" y="109" text-anchor="middle" font-size="9.7" font-weight="700" fill="#A85728">Static Compliance Carving (OptiStruct · Mechanical · SOL 200)</text>
+              <text x="190" y="125" text-anchor="middle" font-size="8.8" fill="#9B2C2C">Friction 2: Multi-hour CHT/aero coupling &amp; per-core tokens</text>
+
+              <rect x="22" y="146" width="336" height="46" rx="7" fill="#F7E4E4" stroke="#9B2C2C" />
+              <text x="190" y="165" text-anchor="middle" font-size="9.7" font-weight="700" fill="#9B2C2C">Separate Thermal Warpage, Modal &amp; Buckling Signoff</text>
+              <text x="190" y="181" text-anchor="middle" font-size="8.8" fill="#9B2C2C">Friction 3: Late failure forces manual CAD redesign!</text>
+
+              <rect x="22" y="202" width="336" height="60" rx="8" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="190" y="223" text-anchor="middle" font-size="9.9" font-weight="700" fill="#9FE0BF">NorthStar-CAE v7.0.0 Integrated Verification Chain</text>
+              <text x="190" y="240" text-anchor="middle" font-size="9" fill="#FCF8F0">Adjoint SIMP (v3) → Warpage (v14) → Modal (v6) → Buckling (v18)</text>
+              <text x="190" y="254" text-anchor="middle" font-size="8.8" fill="#E9B88A">FD-verified gradients + 94.66% 45° overhang in one C++20 binary</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_3_topology_shape_under_factory_limits.md (§5)</span>
+          <span>Slide 7 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 8: HOW NORTHSTAR-CAE v7.0.0 SOLVES IT — ARCHITECTURE (SVG #7) -->
+      <article class="slide" data-title="8. NorthStar Architecture" data-sub="Closed-loop adjoint SIMP carving chained directly into thermo-mechanical warpage, modal vibration, vortex-panel aero, and C¹ buckling gates">
+        <div>
+          <div class="kicker">Closed-Loop Inverse Design &amp; Stability Architecture · NorthStar-CAE v7.0.0</div>
+          <h2 class="serif">Carve Fast With Adjoints—Then Audit Warpage, Resonance, Aero &amp; Buckling</h2>
+          <p class="lead">
+            Instead of trusting a carved density field on static stiffness alone, <code>NorthStar-CAE v7.0.0</code> pipes carved parts directly through cross-physics stability and manufacturing oracles.
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 255" role="img" aria-label="Architecture diagram of NorthStar-CAE v7.0.0 adjoint SIMP carving pipeline feeding four physical and factory referee gates">
+            <!-- Stage 1: Adjoint Carving -->
+            <rect x="16" y="20" width="260" height="215" rx="10" fill="#FFFDF8" stroke="#A85728" stroke-width="1.8" />
+            <text x="30" y="43" font-size="10.6" font-weight="700" fill="#A85728">1 · ADJOINT SIMP CARVERS</text>
+            <rect x="30" y="58" width="232" height="72" rx="7" fill="#EFE0CE" stroke="#A85728" />
+            <text x="42" y="78" font-size="10" font-weight="700" fill="#241914">v3(a) Thermal Adjoint SIMP</text>
+            <text x="42" y="94" font-size="9" fill="#6B594B">65×65 · 40.00% Cu · 45 OC iters</text>
+            <text x="42" y="110" font-size="9" font-weight="700" fill="#2E6B4E">FD grad check: 1.19e-6 (320.8 ms)</text>
+
+            <rect x="30" y="142" width="232" height="76" rx="7" fill="#F3EAD9" stroke="#DACBB2" />
+            <text x="42" y="162" font-size="10" font-weight="700" fill="#241914">v3(b) Structural MBB SIMP</text>
+            <text x="42" y="178" font-size="9" fill="#6B594B">60×20 Q4 · 50.00% mass · Cone filter</text>
+            <text x="42" y="194" font-size="9" font-weight="700" fill="#2E6B4E">FD grad check: 1.93e-7 · 94.66% 45°</text>
+
+            <path d="M 278 128 H 314" stroke="#241914" stroke-width="2.2" />
+            <polygon points="318,128 310,123 310,133" fill="#241914" />
+
+            <!-- Stage 2: 4 Cross-Physics Gates -->
+            <rect x="320" y="20" width="322" height="215" rx="10" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.8" />
+            <text x="336" y="43" font-size="10.6" font-weight="700" fill="#2E6B4E">2 · CROSS-PHYSICS &amp; STABILITY GATES</text>
+
+            <rect x="336" y="56" width="290" height="38" rx="6" fill="#E3EFE8" />
+            <text x="348" y="73" font-size="9.6" font-weight="700" fill="#241914">v14 Coupled Thermo-Mechanical Warpage</text>
+            <text x="348" y="87" font-size="8.9" fill="#2E6B4E">Audits thermal expansion bow (µm) &amp; von Mises MPa</text>
+
+            <rect x="336" y="100" width="290" height="38" rx="6" fill="#E3EFE8" />
+            <text x="348" y="117" font-size="9.6" font-weight="700" fill="#241914">v6 Generalized Modal Vibration (Kψ = ω²Mψ)</text>
+            <text x="348" y="131" font-size="8.9" fill="#2E6B4E">Verifies carved MBB doubles natural frequency ω_1</text>
+
+            <rect x="336" y="144" width="290" height="38" rx="6" fill="#E3EFE8" />
+            <text x="348" y="161" font-size="9.6" font-weight="700" fill="#241914">v18 C¹ Hermite &amp; BFS Kirchhoff Buckling</text>
+            <text x="348" y="175" font-size="8.9" fill="#2E6B4E">Audits critical bifurcation P_cr &amp; 64-plate N_cr sweep</text>
+
+            <rect x="336" y="188" width="290" height="36" rx="6" fill="#E4ECEF" />
+            <text x="348" y="204" font-size="9.6" font-weight="700" fill="#241914">v15 NACA Vortex-Panel Aerodynamics</text>
+            <text x="348" y="217" font-size="8.9" fill="#3B5566">120-panel thickness &amp; camber lift + exact Kutta = 0.0</text>
+
+            <path d="M 644 128 H 678" stroke="#2E6B4E" stroke-width="2.2" />
+            <polygon points="682,128 674,123 674,133" fill="#2E6B4E" />
+
+            <!-- Stage 3: Frozen Oracles -->
+            <rect x="684" y="20" width="220" height="215" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2.2" />
+            <text x="698" y="43" font-size="10.4" font-weight="700" fill="#9FE0BF">3 · FROZEN SHA-256 LOCKS</text>
+            <text x="698" y="64" font-size="9.2" fill="#E9B88A">ORACLE, V2, V5, V7 Manifests</text>
+            <text x="698" y="88" font-size="9.3" fill="#FCF8F0">✓ Vol = 0.4000 / 0.5000 exact</text>
+            <text x="698" y="108" font-size="9.3" fill="#FCF8F0">✓ Checkerboard = 0.0173</text>
+            <text x="698" y="128" font-size="9.3" fill="#FCF8F0">✓ 45° Overhang = 94.66%</text>
+            <text x="698" y="148" font-size="9.3" fill="#FCF8F0">✓ M-orthogonality = 1.11e-15</text>
+            <text x="698" y="168" font-size="9.3" fill="#FCF8F0">✓ Airfoil v_n &lt; 2.64e-15</text>
+            <text x="698" y="188" font-size="9.3" fill="#FCF8F0">✓ 64/64 Buckling &lt; 4.95e-12</text>
+            <text x="698" y="216" font-size="9.1" font-weight="700" fill="#9FE0BF">Zero self-grading allowed</text>
+          </svg>
+        </div>
+        <div class="footer-bar">
+          <span>Live C-ABI symbols: ns_cae_airfoil_cl, ns_cae_buckling_column, ns_cae_buckling_plate</span>
+          <span>Slide 8 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 9: MEASURED RESULTS ON REAL 4-CORE AVX2 SILICON (SVG #8) -->
+      <article class="slide" data-title="9. Silicon Results" data-sub="Exact 4-core AVX2+FMA measurements across thermal/structural SIMP, thermo-mechanical warpage, modal ω_1, NACA aero, and C¹ buckling">
+        <div>
+          <div class="kicker">Measured Silicon Telemetry · 4-Core Xeon AVX2+FMA (gpu_measured: false)</div>
+          <h2 class="serif">-155.87 K Cooler, -79.40% Stiffer, +104.76% Higher <code>ω_1</code> at Identical Mass</h2>
+          <p class="lead">
+            All six shape, modal, aerodynamic, and stability benchmarks ran on 4 CPU cores (<code>measured_on_silicon: true</code>, <code>gpu_measured: false</code>) with SHA-256 locked finite-difference and analytical oracle checks.
+          </p>
+        </div>
+
+        <div class="grid-hero">
+          <table class="editorial">
+            <thead>
+              <tr>
+                <th>Module</th>
+                <th>Measured Result (Identical Mass)</th>
+                <th>Factory &amp; Oracle Gate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>v3(a)</code> Thermal SIMP</strong><br /><span style="font-size:10.2px; color:var(--muted);">65×65, 40% Cu, 45 iters</span></td>
+                <td><strong>320.76 ms</strong>: <code>T_max</code> <strong>-155.87 K</strong> (<code>339.17→183.30 °C</code>), compliance <strong>-50.41%</strong></td>
+                <td>Vol <code>0.4000</code>, FD err <code>1.19e-6</code>, E <code>2.10e-14</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v3(b)</code> MBB SIMP</strong><br /><span style="font-size:10.2px; color:var(--muted);">60×20 Q4, 50% vol, 70 iters</span></td>
+                <td><strong>4,291.93 ms</strong>: structural compliance <strong>-79.40%</strong> (<code>1,007.02→207.48</code>)</td>
+                <td><strong>94.66%</strong> 45° OK, chkb <code>0.0173</code>, FD <code>1.93e-7</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v14</code> Thermo-Mech</strong><br /><span style="font-size:10.2px; color:var(--muted);">Carved 40% Cu spreader</span></td>
+                <td><code>T_max</code> <strong>-144.22 K</strong>, warpage <strong>-29.14%</strong> (<code>118.7 µm</code>), stress <strong>-29.29%</strong> (<code>177.1 MPa</code>)</td>
+                <td><code>||Ku-f|| = 1.52e-16</code>, BC <code>0.0</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v6</code> Modal Check</strong><br /><span style="font-size:10.2px; color:var(--muted);">Carved vs. uniform MBB</span></td>
+                <td>Fundamental freq <strong><code>ω_1</code> +104.76%</strong>, eigenvalue <strong><code>λ_1</code> +319.29%</strong></td>
+                <td><code>M</code>-orthog <code>1.11e-15</code>, RQ <code>9.84e-12</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v15</code> Vortex-Panel</strong><br /><span style="font-size:10.2px; color:var(--muted);">NACA 0012 &amp; 2412 (N=120)</span></td>
+                <td><strong>~1.3 ms/angle</strong>: <code>dC_L/dα = 6.8956/rad</code>; camber <code>C_L(0°) = 0.25949</code></td>
+                <td>Tangency <code>&lt; 2.64e-15</code>, Kutta <code>0.0</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>v18</code> C¹ Buckling</strong><br /><span style="font-size:10.2px; color:var(--muted);">Hermite Col &amp; 6×6 BFS Plate</span></td>
+                <td>Col err <code>1.29e-7..3.28e-5</code>; plate <code>5.18e-5</code>; 64-case OMP <strong>134.71 ms</strong> (<strong>2.97×</strong>)</td>
+                <td>64/64 PASS, eigen res <code>4.94e-12</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="draft-grid">
+            <svg viewBox="0 0 380 280" role="img" aria-label="Visual summary of identical-mass topology optimization gains and 64-geometry plate buckling curve verification">
+              <text x="190" y="20" text-anchor="middle" font-size="10.1" font-weight="700" fill="#241914">SAME WEIGHT BUDGET · RADICALLY BETTER PHYSICS</text>
+
+              <rect x="16" y="34" width="166" height="94" rx="8" fill="#FFFDF8" stroke="#A85728" stroke-width="1.5" />
+              <text x="99" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#A85728">40% COPPER BUDGET</text>
+              <text x="99" y="79" text-anchor="middle" font-size="20" font-weight="800" fill="#241914">-155.9 K</text>
+              <text x="99" y="98" text-anchor="middle" font-size="9" fill="#6B594B">339.2 °C → 183.3 °C</text>
+              <text x="99" y="116" text-anchor="middle" font-size="8.8" font-weight="700" fill="#2E6B4E">Carved in 320.76 ms</text>
+
+              <rect x="198" y="34" width="166" height="94" rx="8" fill="#FFFDF8" stroke="#2E6B4E" stroke-width="1.5" />
+              <text x="281" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E6B4E">50% MBB MASS BUDGET</text>
+              <text x="281" y="79" text-anchor="middle" font-size="20" font-weight="800" fill="#241914">+104.8%</text>
+              <text x="281" y="98" text-anchor="middle" font-size="9" fill="#6B594B">Natural freq ω_1 doubled</text>
+              <text x="281" y="116" text-anchor="middle" font-size="8.8" font-weight="700" fill="#2E6B4E">94.66% 45° print overhang</text>
+
+              <!-- 64-geometry Kirchhoff garland buckling curve -->
+              <rect x="16" y="142" width="348" height="124" rx="8" fill="#2A1D17" stroke="#443127" />
+              <text x="28" y="162" font-size="9.5" font-weight="700" fill="#E9B88A">v18 · 64-PLATE KIRCHHOFF BUCKLING SWEEP (134.71 ms, 2.97×)</text>
+              <path d="M 38 182 Q 88 236 138 214 Q 182 236 226 216 Q 272 236 334 218" fill="none" stroke="#9FE0BF" stroke-width="2.5" />
+              <circle cx="96" cy="224" r="4" fill="#E9B88A" />
+              <text x="106" y="246" font-size="8.8" fill="#FCF8F0">a/b=1.0: 759,239.66 vs exact 759,200.34 N/m (err 5.18e-5)</text>
+              <text x="28" y="260" font-size="8.6" fill="#D7C8B5">Captures mode-switching garland cusps across a/b ∈ [0.6, 2.6]</text>
+            </svg>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Telemetry: results/cae_v1_results.json, cae_v2_results.json, cae_v5_results.json, cae_v7_results.json</span>
+          <span>Slide 9 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 10: OPEN CHALLENGES & EXPLICIT HONESTY BOUNDARIES (SVG #9) -->
+      <article class="slide" data-title="10. Honesty &amp; Open Walls" data-sub="2D density maps, inviscid pre-stall aero, linearized bifurcation buckling, and our documented peak von Mises stress trade-off">
+        <div>
+          <div class="kicker">Scientific Integrity · Explicit Honesty &amp; Unsolved Frontiers</div>
+          <h2 class="serif">We Report Even Where Static Compliance Carving Raises Local Stress</h2>
+          <p class="lead">
+            In <code>v3(b)</code>, dropping static compliance by <code>-79.40%</code> nudges peak local von Mises stress from <code>1.4629</code> to <code>1.8470</code>—proving on our own data why multi-constraint checks are mandatory.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="draft-grid">
+            <svg viewBox="0 0 440 242" role="img" aria-label="Honesty boundary chart showing 2D SIMP, inviscid panel aero, linearized buckling, and the documented v3(b) local stress trade-off">
+              <rect x="14" y="12" width="412" height="106" rx="9" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+              <text x="28" y="33" font-size="10.1" font-weight="700" fill="#9FE0BF">HONEST SCOPE OF NORTHSTAR-CAE v7.0.0 SHAPE MODULES</text>
+              <text x="28" y="52" font-size="9.3" fill="#FCF8F0">• 2D SIMP density arrays + quantitative factory metrics (94.66% 45° OK)</text>
+              <text x="28" y="69" font-size="9.3" fill="#FCF8F0">• v15 Airfoil: Inviscid potential lift pre-stall (not viscous drag/stall)</text>
+              <text x="28" y="86" font-size="9.3" fill="#FCF8F0">• v18 Buckling: Exact linearized bifurcation (not 3D shell post-buckling)</text>
+              <text x="28" y="103" font-size="9.2" fill="#E9B88A">• Documented v3(b) trade-off: compliance -79.4% vs peak σ_vM 1.46→1.85</text>
+
+              <rect x="14" y="130" width="412" height="98" rx="9" fill="#F7E4E4" stroke="#9B2C2C" stroke-dasharray="5,4" stroke-width="1.6" />
+              <text x="28" y="151" font-size="10.1" font-weight="700" fill="#9B2C2C">NOT CLAIMED IN v7.0.0 (FUTURE 3D MANUFACTURING WORK)</text>
+              <text x="28" y="170" font-size="9.3" fill="#241914">• Automated 3D watertight STEP / B-Rep NURBS CAD export</text>
+              <text x="28" y="187" font-size="9.3" fill="#241914">• 5-axis CNC cutter collision &amp; toolpath accessibility constraints</text>
+              <text x="28" y="204" font-size="9.3" fill="#241914">• Imperfection-sensitive 3D curved shell arc-length snap-through</text>
+            </svg>
+          </div>
+
+          <div class="card-white">
+            <h3>Three Industry-Wide Open Frontiers</h3>
+            <ul class="clean">
+              <li><strong>1. Simultaneous 3D Stress + Buckling + Overhang Optimization:</strong> Coupling millions of local von Mises constraints with repeated 3D buckling eigensolves and 45° overhang projections often stalls standard <code>OC</code> and <code>MMA</code> updaters.</li>
+              <li><strong>2. Closed-Loop Aero-Structural Wing Carving:</strong> Changing outer airfoil camber shifts aerodynamic pressure, which shifts internal spar bending and buckling margins—requiring remesh-free coupled adjoints.</li>
+              <li><strong>3. Lossless Implicit-to-Native-CAD Translation:</strong> Converting implicit signed-distance fields or voxel densities into clean tolerance-annotated <code>STEP</code> assemblies without manual redrawing.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Source Brief: c_3_topology_shape_under_factory_limits.md (§3 &amp; §6)</span>
+          <span>Slide 10 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 11: EVERYDAY PHYSICAL PICTURE & AHA INSIGHT (SVG #10) -->
+      <article class="slide" data-title="11. Physical Picture" data-sub="Stacking heavy flat concrete slabs vs. a master stone-arch sculptor paired with a strict building inspector">
+        <div>
+          <div class="kicker">Plain-English Intuition · The Stone Arch Sculptor &amp; The Building Inspector</div>
+          <h2 class="serif">Feeling the Tension in Every Pebble—While Enforcing the Building Code</h2>
+          <p class="lead">
+            Why does adjoint topology optimization paired with locked buckling and overhang referees transform mechanical design?
+          </p>
+        </div>
+
+        <div class="draft-grid">
+          <svg viewBox="0 0 920 210" role="img" aria-label="Three-panel physical analogy comparing flat concrete slabs, an unchecked spiderweb sculpture, and a verified stone arch with building inspector">
+            <!-- Panel 1 -->
+            <rect x="14" y="14" width="282" height="182" rx="10" fill="#FFFDF8" stroke="#DACBB2" stroke-width="1.6" />
+            <text x="28" y="38" font-size="10.4" font-weight="700" fill="#6B594B">1 · HUMAN STACKING FLAT SLABS</text>
+            <rect x="44" y="74" width="222" height="32" fill="#DACBB2" stroke="#6B594B" />
+            <rect x="44" y="106" width="28" height="36" fill="#6B594B" />
+            <rect x="238" y="106" width="28" height="36" fill="#6B594B" />
+            <text x="28" y="162" font-size="9.8" fill="#241914">Heavy dead stone in the middle;</text>
+            <text x="28" y="180" font-size="9.6" font-weight="700" fill="#9B2C2C">still sags &amp; traps heat at 339 °C.</text>
+
+            <!-- Panel 2 -->
+            <rect x="318" y="14" width="282" height="182" rx="10" fill="#F7E4E4" stroke="#9B2C2C" stroke-width="1.6" />
+            <text x="332" y="38" font-size="10.4" font-weight="700" fill="#9B2C2C">2 · SCULPTOR WITHOUT INSPECTOR</text>
+            <path d="M 350 136 Q 459 48 568 136" fill="none" stroke="#9B2C2C" stroke-width="1.5" stroke-dasharray="3,2" />
+            <line x1="390" y1="100" x2="528" y2="100" stroke="#9B2C2C" stroke-width="1" />
+            <text x="459" y="88" text-anchor="middle" font-size="9.4" font-weight="700" fill="#9B2C2C">Paper-thin spiderweb</text>
+            <text x="332" y="162" font-size="9.8" fill="#241914">Passes one static downward push—</text>
+            <text x="332" y="180" font-size="9.6" font-weight="700" fill="#9B2C2C">collapses on printer bed or buckles!</text>
+
+            <!-- Panel 3 -->
+            <rect x="622" y="14" width="284" height="182" rx="10" fill="#2A1D17" stroke="#2E6B4E" stroke-width="2" />
+            <text x="636" y="38" font-size="10.4" font-weight="700" fill="#9FE0BF">3 · ADJOINT SCULPTOR + INSPECTOR</text>
+            <path d="M 652 136 Q 764 52 876 136" fill="none" stroke="#E9B88A" stroke-width="8" stroke-linecap="round" />
+            <rect x="706" y="106" width="116" height="28" rx="5" fill="#2E6B4E" />
+            <text x="764" y="124" text-anchor="middle" font-size="9.2" font-weight="700" fill="#FCF8F0">45° &amp; P_cr Locked</text>
+            <text x="636" y="162" font-size="9.8" fill="#FCF8F0">50% mass arch: 2× ω_1, -155 K cooler,</text>
+            <text x="636" y="180" font-size="9.6" font-weight="700" fill="#9FE0BF">certified printable &amp; buckle-safe.</text>
+          </svg>
+        </div>
+
+        <div class="callout">
+          <strong>The Aha Insight:</strong> The adjoint method gives the sculptor instant X-ray vision across every voxel in one solve; locked buckling, modal, stress, and overhang oracles act as the building inspector who refuses any unbuildable shortcut.
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.3 · Everyday Physical Picture</span>
+          <span>Slide 11 of 12</span>
+        </div>
+      </article>
+
+      <!-- SLIDE 12: EXECUTIVE TAKEAWAYS & OFFLINE DISPROOF TEST -->
+      <article class="slide" data-title="12. Takeaways &amp; Disproof" data-sub="Three executive inverse-design rules and deterministic offline falsification criteria for Subtrend C.3">
+        <div>
+          <div class="kicker">Executive Playbook &amp; Offline Falsification Gate</div>
+          <h2 class="serif">Turn Topology Optimization From Gallery Art Into Certified Hardware</h2>
+          <p class="lead">
+            Every Subtrend C.3 gradient, overhang metric, modal gain, airfoil lift slope, and plate buckling curve is audited offline by read-only SHA-256 oracles.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="card">
+              <h3>Three Executive Takeaways</h3>
+              <ul class="clean">
+                <li><strong>1. Never Guess Shapes Humans Can Carve With Adjoints:</strong> At fixed copper or aluminum weight, reverse-mode adjoints drop cold-plate <code>T_max</code> by <strong>155.87 K</strong> in <code>321 ms</code> and cut structural compliance by <strong>79.40%</strong>.</li>
+                <li><strong>2. Never Ship Static-Compliance Topologies Unchecked:</strong> Chain thermal warpage, local von Mises stress, modal vibration, and C¹ eigenvalue buckling directly behind every shape carver.</li>
+                <li><strong>3. Quantify Factory Readiness In-Loop:</strong> Gate checkerboards (<code>&lt; 0.02</code>), grayness, and 45° additive overhangs (<code>&gt; 90%</code>) before exporting geometry.</li>
+              </ul>
+            </div>
+            <div class="card-dark">
+              <div class="mono" style="font-size:11px; color:#E9B88A; margin-bottom:4px;"># Verify Live Airfoil, Column/Plate Buckling &amp; Frozen SHA-256 Oracles</div>
+              <div class="mono" style="font-size:12px; color:#FCF8F0;">./scripts/verify_ecosystem.sh</div>
+            </div>
+          </div>
+
+          <div class="card-white">
+            <h3>Subtrend C.3 Is Disproven Offline If Any Gate Fails:</h3>
+            <ul class="clean">
+              <li><strong>1. Adjoint vs. Finite-Difference Mismatch:</strong> <code>v3(a)</code> or <code>v3(b)</code> analytical adjoint gradients diverge from central finite-difference perturbations above <code>10^-5</code> (<code>1.19e-6</code> and <code>1.93e-7</code> measured) or break exact <code>0.4000</code>/<code>0.5000</code> volume constraints.</li>
+              <li><strong>2. Checkerboard or Overhang Violation:</strong> Filtered MBB carving exceeds <code>0.05</code> checkerboard index (<code>0.0173</code> measured) or drops below <code>90%</code> 45° additive overhang compliance (<code>94.66%</code> measured).</li>
+              <li><strong>3. Cross-Physics Regression:</strong> Carved topologies fail to reduce <code>v14</code> thermal warpage (<code>-29.14%</code>) and von Mises stress (<code>-29.29%</code>) or fail to boost <code>v6</code> fundamental frequency <code>ω_1</code> (<code>+104.76%</code>).</li>
+              <li><strong>4. Aero or C¹ Buckling Analytical Drift:</strong> <code>v15</code> NACA panels violate wall tangency (<code>2.64e-15</code>) or Kutta condition (<code>0.0</code>), or <code>v18</code> Hermite column / <code>BFS</code> Kirchhoff plate buckling exceeds <code>10^-4</code> analytical error on canonical square/pinned tests (<code>2.06e-6</code> and <code>5.18e-5</code> measured).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bar">
+          <span>Subtrend C.3 · Letting Solvers Carve Better Shapes Under Real Factory Limits · NorthStar-CAE v7.0.0</span>
+          <span>100% Self-Contained Zero-CDN HTML · Press G for Slide Grid</span>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const stage = document.getElementById('stage');
+      const gridView = document.getElementById('gridView');
+      const pillNav = document.getElementById('pillNav');
+      const counter = document.getElementById('counter');
+      const progressBar = document.getElementById('progressBar');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const overviewBtn = document.getElementById('overviewBtn');
+      let current = 0; let isGrid = false;
+
+      function buildNav() {
+        pillNav.replaceChildren(); gridView.replaceChildren();
+        slides.forEach(function (s, idx) {
+          const title = s.dataset.title || ('Slide ' + (idx + 1));
+          const sub = s.dataset.sub || '';
+          const pill = document.createElement('button');
+          pill.className = 'pill' + (idx === current ? ' active' : '');
+          pill.textContent = title;
+          pill.addEventListener('click', function () { isGrid = false; go(idx); });
+          pillNav.appendChild(pill);
+
+          const card = document.createElement('button');
+          card.className = 'grid-card' + (idx === current ? ' current' : '');
+          const n = document.createElement('div'); n.className = 'grid-num mono'; n.textContent = 'SLIDE ' + String(idx + 1).padStart(2, '0');
+          const t = document.createElement('div'); t.className = 'grid-title'; t.textContent = title;
+          const b = document.createElement('div'); b.className = 'grid-sub'; b.textContent = sub;
+          card.appendChild(n); card.appendChild(t); card.appendChild(b);
+          card.addEventListener('click', function () { isGrid = false; go(idx); });
+          gridView.appendChild(card);
+        });
+      }
+      function render() {
+        slides.forEach(function (s, i) { s.classList.toggle('active', i === current); });
+        pillNav.querySelectorAll('.pill').forEach(function (p, i) { p.classList.toggle('active', i === current); });
+        gridView.querySelectorAll('.grid-card').forEach(function (c, i) { c.classList.toggle('current', i === current); });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        progressBar.style.width = (((current + 1) / slides.length) * 100).toFixed(2) + '%';
+        prevBtn.disabled = current === 0; nextBtn.disabled = current === slides.length - 1;
+        stage.classList.toggle('hidden', isGrid); gridView.classList.toggle('open', isGrid);
+        overviewBtn.textContent = isGrid ? 'Back to Stage (G)' : 'Grid View (G)';
+        const activePill = pillNav.querySelectorAll('.pill')[current];
+        if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      function go(idx) { current = Math.max(0, Math.min(slides.length - 1, idx)); render(); }
+      prevBtn.addEventListener('click', function () { isGrid = false; go(current - 1); });
+      nextBtn.addEventListener('click', function () { isGrid = false; go(current + 1); });
+      overviewBtn.addEventListener('click', function () { isGrid = !isGrid; render(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { if (!isGrid) { e.preventDefault(); go(current + 1); } }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (!isGrid) { e.preventDefault(); go(current - 1); } }
+        else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); isGrid = !isGrid; render(); }
+        else if (e.key === 'Escape') { if (isGrid) { e.preventDefault(); isGrid = false; render(); } }
+        else if (e.key === 'Home') { e.preventDefault(); isGrid = false; go(0); }
+        else if (e.key === 'End') { e.preventDefault(); isGrid = false; go(slides.length - 1); }
+      });
+      buildNav(); render();
+    })();
+  </script>
+</body>
+</html>

@@ -273,35 +273,39 @@ def render_overview_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <div>
-            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (39 Briefs &middot; 16 Decks)</h3>
-            <span class="muted small">Plain-English, Zero-CDN research briefs &amp; interactive keynote decks across all 7 physical engineering domains</span>
+            <h3>SOTA Deep-Dive &amp; Visionary Keynote Library (75 Writeups &middot; 63 Decks)</h3>
+            <span class="muted small">1-to-1 plain-English SOTA research writeups &amp; Zero-CDN keynote decks across all 9 Worlds, Domains &amp; Subbullets</span>
           </div>
           <span class="badge badge-pass">ZERO-CDN LIBRARY</span>
         </div>
         <div class="mini-kpi-grid" style="margin-bottom:0">
           <div class="mini-kpi">
             <div class="stat-label">Master Index</div>
-            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">39 Briefs &middot; 16 Decks Index &rarr;</a></div>
+            <div class="mini-kpi-val"><a href="../docs/sota_deep_dives/README.md" style="color:var(--accent);text-decoration:none">75 Writeups &middot; 63 Decks Index &rarr;</a></div>
             <div class="muted tiny mono">docs/sota_deep_dives/README.md</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Flagship Master Keynote</div>
-            <div class="mini-kpi-val"><a href="../docs/keynote_decks/master_northstar_all7_visionary_keynote.html" style="color:#f97316;text-decoration:none">One Playbook, Seven Physical Worlds &rarr;</a></div>
-            <div class="muted tiny mono">16-slide Zero-CDN Coffee &amp; Cream deck</div>
+            <div class="stat-label">All-22-Decks Suite Hub</div>
+            <div class="mini-kpi-val"><a href="../docs/keynote_decks/all_suite_keynotes_interactive_hub.html" style="color:#f97316;text-decoration:none">22 Suite Decks (283 Slides) &rarr;</a></div>
+            <div class="muted tiny mono">Grand Flagship + Reference + 5 Domains + 15 Subtrends</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Trend 6 Co-Design Deck</div>
-            <div class="mini-kpi-val"><a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Unified Co-Design &amp; Tamper-Proof Receipts &rarr;</a></div>
-            <div class="muted tiny mono">12-slide Zero-CDN executive deck</div>
+            <div class="stat-label">Grand Flagship &amp; Co-Design</div>
+            <div class="mini-kpi-val" style="font-size:0.9rem">
+              <a href="../docs/keynote_decks/flagship_visionary_keynote_all_nine_worlds.html" style="color:#f97316;text-decoration:none">All-9-Worlds Flagship</a> &bull;
+              <a href="../docs/keynote_decks/trend6_unified_codesign_deck.html" style="color:#38bdf8;text-decoration:none">Co-Design &rarr;</a>
+            </div>
+            <div class="muted tiny mono">22 slides (71 SVGs) + U.1, U.2, U.3 subtrend decks</div>
           </div>
           <div class="mini-kpi">
-            <div class="stat-label">Domain 5–7 Keynote Decks</div>
+            <div class="stat-label">Domain 5–8 Keynote Decks</div>
             <div class="mini-kpi-val" style="font-size:0.88rem">
               <a href="../docs/keynote_decks/domain5_multiphysics_cae_deck.html" style="color:#f59e0b;text-decoration:none">CAE</a> &bull;
               <a href="../docs/keynote_decks/domain6_materials_and_batteries_deck.html" style="color:#fb7185;text-decoration:none">Mat</a> &bull;
-              <a href="../docs/keynote_decks/domain7_quantum_simulation_qec_deck.html" style="color:#22d3ee;text-decoration:none">Quantum</a>
+              <a href="../docs/keynote_decks/domain7_quantum_simulation_qec_deck.html" style="color:#22d3ee;text-decoration:none">Quantum</a> &bull;
+              <a href="../docs/keynote_decks/domain8_verifiable_ai_swarms_deck.html" style="color:#10b981;text-decoration:none">Swarms</a>
             </div>
-            <div class="muted tiny mono">+ 11 EDA &amp; Domains 1–4 decks in northstar-eda</div>
+            <div class="muted tiny mono">+ 12 C/M/Q/S subtrend decks + 11 EDA + 30 Swarm decks</div>
           </div>
         </div>
       </div>
