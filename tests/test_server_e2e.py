@@ -63,16 +63,18 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with urlopen(req, timeout=15.0) as resp:
             return resp.status, resp.headers.get("Content-Type", ""), resp.read()
 
-    def test_all_eight_endpoints_and_live_merkle_proof(self) -> None:
+    def test_all_nine_endpoints_and_live_merkle_proof(self) -> None:
         # 1. GET / -> Zero-CDN interactive portal
         status, ctype, raw_html = self._get("/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", ctype)
         html_text = raw_html.decode("utf-8")
-        self.assertIn("NorthStar-Suite v6.0.0", html_text)
+        self.assertIn("NorthStar-Suite v7.0.0", html_text)
         self.assertIn("NorthStar-EDA", html_text)
         self.assertIn("NorthStar-OR", html_text)
         self.assertIn("100 MW AI Campus End-to-End Co-Design Pipeline", html_text)
+        self.assertIn("Multi-Scenario Pareto Frontier", html_text)
+        self.assertIn("pareto-frontier-svg", html_text)
         self.assertIn("Merkle Inclusion Verifier", html_text)
         self.assertIn("NorthStar-Quantum", html_text)
         self.assertIn("Live C-ABI Engine Latency Breakdown", html_text)
@@ -84,32 +86,33 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertIn("application/json", ctype)
         health = json.loads(raw_health.decode("utf-8"))
         self.assertEqual(health["status"], "ok")
-        self.assertEqual(health["suite_version"], "6.0.0")
+        self.assertEqual(health["suite_version"], "7.0.0")
         self.assertEqual(health["overall_status"], "PASS")
         self.assertRegex(health["merkle_root"], r"^[0-9a-f]{64}$")
-        self.assertGreaterEqual(health["oracles_passed"], 1)
+        self.assertEqual(health["oracles_passed"], 40)
         self.assertEqual(health["oracles_failed"], 0)
         self.assertGreaterEqual(health["engines_loaded"], 4)
         self.assertEqual(health["engines_passed"], health["engines_loaded"])
         self.assertEqual(len(health["loaded_engines"]), 6)
+        self.assertEqual(health["campus_pareto_status"], "PASS")
 
         # 3. GET /api/bundle
         status, ctype, raw_bundle = self._get("/api/bundle")
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         bundle = json.loads(raw_bundle.decode("utf-8"))
-        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v6")
-        self.assertEqual(bundle["suite_version"], "6.0.0")
+        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v7")
+        self.assertEqual(bundle["suite_version"], "7.0.0")
         self.assertEqual(bundle["summary"]["merkle_root"], health["merkle_root"])
-        self.assertTrue(len(bundle["oracle_registry"]) >= 1)
+        self.assertEqual(len(bundle["oracle_registry"]), 40)
 
         # 4. GET /api/runtime
         status, ctype, raw_rt = self._get("/api/runtime")
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         runtime = json.loads(raw_rt.decode("utf-8"))
-        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v6")
-        self.assertEqual(runtime["suite_version"], "6.0.0")
+        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v7")
+        self.assertEqual(runtime["suite_version"], "7.0.0")
         self.assertEqual(runtime["overall_status"], "PASS")
         self.assertEqual(runtime["engines_total"], 6)
 
@@ -118,7 +121,7 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         eng_payload = json.loads(raw_eng.decode("utf-8"))
-        self.assertEqual(eng_payload["suite_version"], "6.0.0")
+        self.assertEqual(eng_payload["suite_version"], "7.0.0")
         self.assertEqual(eng_payload["overall_status"], "PASS")
         self.assertEqual(eng_payload["engines_total"], 6)
         self.assertEqual(len(eng_payload["engines"]), 6)
@@ -135,15 +138,17 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         summary = json.loads(raw_sum.decode("utf-8"))
-        self.assertEqual(summary["suite_version"], "6.0.0")
-        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v6")
+        self.assertEqual(summary["suite_version"], "7.0.0")
+        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v7")
         self.assertEqual(summary["overall_status"], "PASS")
         self.assertEqual(summary["repos_total"], 8)
         self.assertEqual(summary["frozen_oracles_failed"], 0)
-        self.assertGreaterEqual(summary["frozen_oracles_passed"], 1)
+        self.assertEqual(summary["frozen_oracles_passed"], 40)
         self.assertGreater(summary["verified_checks"], 0)
         self.assertEqual(summary["merkle_root"], health["merkle_root"])
         self.assertGreater(summary["total_live_pipeline_ms"], 0.0)
+        self.assertEqual(summary["campus_pareto_status"], "PASS")
+        self.assertEqual(summary["campus_pareto_points_total"], 6)
 
         # 7. GET /api/proof/<repo>/<oracle_basename>
         target = bundle["oracle_registry"][0]
@@ -163,7 +168,6 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(proof["proof_length"], expected_hops)
         self.assertEqual(len(proof["proof_path"]), expected_hops)
 
-        # Standalone cryptographic verification MUST pass
         self.assertTrue(
             verify_inclusion_proof(
                 proof["leaf_hash"],
@@ -172,7 +176,6 @@ class TestControlPlaneServerE2E(unittest.TestCase):
             )
         )
 
-        # Tampering with the leaf hash MUST fail
         tampered_leaf = ("0" if proof["leaf_hash"][0] != "0" else "1") + proof["leaf_hash"][1:]
         self.assertFalse(
             verify_inclusion_proof(
@@ -182,7 +185,6 @@ class TestControlPlaneServerE2E(unittest.TestCase):
             )
         )
 
-        # Tampering with a sibling hash in proof_path MUST fail
         if proof["proof_path"]:
             tampered_path = [dict(step) for step in proof["proof_path"]]
             orig = tampered_path[0]["hash"]
@@ -206,8 +208,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         cd_resp = json.loads(raw_cd.decode("utf-8"))
-        self.assertEqual(cd_resp["schema"], "northstar_campus_codesign.v6")
-        self.assertEqual(cd_resp["suite_version"], "6.0.0")
+        self.assertEqual(cd_resp["schema"], "northstar_campus_codesign.v7")
+        self.assertEqual(cd_resp["suite_version"], "7.0.0")
         self.assertTrue(cd_resp["all_stages_passed"])
         self.assertTrue(cd_resp["measured_on_silicon"])
         self.assertFalse(cd_resp["gpu_measured"])
@@ -227,6 +229,31 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with self.assertRaises(HTTPError) as ctx_bad:
             self._post_json("/api/codesign", b"{bad json")
         self.assertEqual(ctx_bad.exception.code, 400)
+
+        # 9. POST /api/codesign/pareto (Live Multi-Scenario Pareto Co-Design Engine)
+        status, ctype, raw_par = self._post_json("/api/codesign/pareto", b"{}")
+        self.assertEqual(status, 200)
+        self.assertIn("application/json", ctype)
+        par_resp = json.loads(raw_par.decode("utf-8"))
+        self.assertEqual(par_resp["schema"], "northstar_campus_pareto.v7")
+        self.assertEqual(par_resp["suite_version"], "7.0.0")
+        self.assertTrue(par_resp["all_points_verified"])
+        self.assertTrue(par_resp["measured_on_silicon"])
+        self.assertFalse(par_resp["gpu_measured"])
+        self.assertEqual(par_resp["points_total"], 6)
+        self.assertGreaterEqual(par_resp["pareto_frontier_count"], 2)
+        par_receipt = par_resp["merkle_receipt"]
+        self.assertRegex(par_receipt["merkle_root"], r"^[0-9a-f]{64}$")
+        self.assertTrue(par_receipt["all_point_proofs_verified"])
+        for pp in par_receipt["point_proofs"]:
+            self.assertTrue(
+                verify_inclusion_proof(pp["leaf_hash"], pp["proof_path"], par_receipt["merkle_root"])
+            )
+
+        # Malformed JSON on POST /api/codesign/pareto MUST return 400
+        with self.assertRaises(HTTPError) as ctx_bad_par:
+            self._post_json("/api/codesign/pareto", b"{bad json")
+        self.assertEqual(ctx_bad_par.exception.code, 400)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,442 @@
+{
+  "schema": "northstar_campus_pareto.v7",
+  "suite_version": "7.0.0",
+  "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine",
+  "generated_at_utc": "2027-01-02T03:26:52.014545+00:00",
+  "single_process_pid": 760103,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "objectives": {
+    "daily_cost_usd": "minimize",
+    "cht_3d_T_max_C": "minimize",
+    "gfm_nadir_hz": "maximize",
+    "formal_certified": "hard_constraint_pass"
+  },
+  "symbols_invoked": [
+    "ns_cae_cht_3d_coldplate",
+    "ns_grid_microgrid_bess_100mw",
+    "ns_grid_gfm_vsm_stability",
+    "ns_verify_nn_crown_bench",
+    "ns_verify_timed_automaton_bench"
+  ],
+  "points_total": 6,
+  "pareto_frontier_count": 4,
+  "dominated_count": 2,
+  "all_points_verified": true,
+  "overall_status": "PASS",
+  "total_sweep_ms": 879.921,
+  "pareto_frontier_ids": [
+    "C1_eco_flat_bess",
+    "C2_balanced_pinfin",
+    "C3_highflow_thermal",
+    "C4_ultra_resilient"
+  ],
+  "points": [
+    {
+      "config_id": "C1_eco_flat_bess",
+      "label": "Eco Flat + Oversized Solar/BESS",
+      "parameters": {
+        "config_id": "C1_eco_flat_bess",
+        "label": "Eco Flat + Oversized Solar/BESS",
+        "has_pin_fins": 0,
+        "gpu_power_w": 1000.0,
+        "mass_flow_kg_s": 0.045,
+        "bess_solar_scale": 1.15,
+        "gfm_inertia_scale": 0.85,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 210548.79,
+      "cht_3d_T_max_C": 190.3657,
+      "cht_3d_T_out_bulk_C": 30.3138,
+      "gfm_nadir_hz": 59.6593,
+      "gfm_max_rocof_hz_s": 0.8539,
+      "microgrid_cost_savings_pct": 41.4267,
+      "microgrid_peak_reduction_pct": 25.0,
+      "nn_crown_certified": true,
+      "nn_crown_tightening_x": 2.73,
+      "timed_automaton_certified": true,
+      "timed_automaton_zones": 5,
+      "formal_certified": true,
+      "verified": true,
+      "elapsed_ms": 204.509,
+      "point_digest": "348680398bc82e47224628b66b595325aea6d1b6ef3a1a5777e2e04db573a6b9",
+      "dominated_by": [],
+      "pareto_optimal": true,
+      "leaf_index": 0,
+      "leaf_hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2"
+    },
+    {
+      "config_id": "C2_balanced_pinfin",
+      "label": "Balanced 3D Pin-Fin + Nominal VSM",
+      "parameters": {
+        "config_id": "C2_balanced_pinfin",
+        "label": "Balanced 3D Pin-Fin + Nominal VSM",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.05,
+        "gfm_inertia_scale": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 216988.42,
+      "cht_3d_T_max_C": 184.1395,
+      "cht_3d_T_out_bulk_C": 28.7861,
+      "gfm_nadir_hz": 59.6859,
+      "gfm_max_rocof_hz_s": 0.7258,
+      "microgrid_cost_savings_pct": 41.4267,
+      "microgrid_peak_reduction_pct": 25.0,
+      "nn_crown_certified": true,
+      "nn_crown_tightening_x": 2.73,
+      "timed_automaton_certified": true,
+      "timed_automaton_zones": 5,
+      "formal_certified": true,
+      "verified": true,
+      "elapsed_ms": 163.973,
+      "point_digest": "54ce9d99811a08c46402239d2bb696eef77ac3ea50dd3284bd0607e02e3e4ae6",
+      "dominated_by": [],
+      "pareto_optimal": true,
+      "leaf_index": 1,
+      "leaf_hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5"
+    },
+    {
+      "config_id": "C3_highflow_thermal",
+      "label": "High-Flow Cold-Plate + Stiff VSM",
+      "parameters": {
+        "config_id": "C3_highflow_thermal",
+        "label": "High-Flow Cold-Plate + Stiff VSM",
+        "has_pin_fins": 0,
+        "gpu_power_w": 920.0,
+        "mass_flow_kg_s": 0.095,
+        "bess_solar_scale": 0.98,
+        "gfm_inertia_scale": 1.12,
+        "nn_bench_id": 3,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 223958.25,
+      "cht_3d_T_max_C": 162.9453,
+      "cht_3d_T_out_bulk_C": 27.3157,
+      "gfm_nadir_hz": 59.7032,
+      "gfm_max_rocof_hz_s": 0.648,
+      "microgrid_cost_savings_pct": 41.4267,
+      "microgrid_peak_reduction_pct": 25.0,
+      "nn_crown_certified": true,
+      "nn_crown_tightening_x": 3.52,
+      "timed_automaton_certified": true,
+      "timed_automaton_zones": 5,
+      "formal_certified": true,
+      "verified": true,
+      "elapsed_ms": 141.94,
+      "point_digest": "a904b11b7f701a3d0a36871683740087f2ba8cc09962aca254b6248a414de42c",
+      "dominated_by": [],
+      "pareto_optimal": true,
+      "leaf_index": 2,
+      "leaf_hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01"
+    },
+    {
+      "config_id": "C4_ultra_resilient",
+      "label": "Ultra-Cool 3D Pin-Fin + Max Inertia",
+      "parameters": {
+        "config_id": "C4_ultra_resilient",
+        "label": "Ultra-Cool 3D Pin-Fin + Max Inertia",
+        "has_pin_fins": 1,
+        "gpu_power_w": 880.0,
+        "mass_flow_kg_s": 0.12,
+        "bess_solar_scale": 0.92,
+        "gfm_inertia_scale": 1.25,
+        "nn_bench_id": 0,
+        "ta_bench_id": 0
+      },
+      "daily_cost_usd": 235457.06,
+      "cht_3d_T_max_C": 166.7259,
+      "cht_3d_T_out_bulk_C": 26.7535,
+      "gfm_nadir_hz": 59.7191,
+      "gfm_max_rocof_hz_s": 0.5806,
+      "microgrid_cost_savings_pct": 41.4267,
+      "microgrid_peak_reduction_pct": 25.0,
+      "nn_crown_certified": true,
+      "nn_crown_tightening_x": 8.72,
+      "timed_automaton_certified": true,
+      "timed_automaton_zones": 5,
+      "formal_certified": true,
+      "verified": true,
+      "elapsed_ms": 142.929,
+      "point_digest": "487b712e9ff3c6f32e1b89e8dd8a8035b435e32c642b2b63ae51e2b855363820",
+      "dominated_by": [],
+      "pareto_optimal": true,
+      "leaf_index": 3,
+      "leaf_hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036"
+    },
+    {
+      "config_id": "C5_undercooled_legacy",
+      "label": "Under-Cooled High-TDP Legacy",
+      "parameters": {
+        "config_id": "C5_undercooled_legacy",
+        "label": "Under-Cooled High-TDP Legacy",
+        "has_pin_fins": 1,
+        "gpu_power_w": 1050.0,
+        "mass_flow_kg_s": 0.042,
+        "bess_solar_scale": 0.88,
+        "gfm_inertia_scale": 0.85,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 219889.65,
+      "cht_3d_T_max_C": 206.7456,
+      "cht_3d_T_out_bulk_C": 30.978,
+      "gfm_nadir_hz": 59.6593,
+      "gfm_max_rocof_hz_s": 0.8539,
+      "microgrid_cost_savings_pct": 41.4267,
+      "microgrid_peak_reduction_pct": 25.0,
+      "nn_crown_certified": true,
+      "nn_crown_tightening_x": 2.73,
+      "timed_automaton_certified": true,
+      "timed_automaton_zones": 5,
+      "formal_certified": true,
+      "verified": true,
+      "elapsed_ms": 129.579,
+      "point_digest": "ba1612bb26e341bb6c2d021b1ac508d716ae3f4dd3350b8e807c0176509f6c74",
+      "dominated_by": [
+        "C1_eco_flat_bess",
+        "C2_balanced_pinfin"
+      ],
+      "pareto_optimal": false,
+      "leaf_index": 4,
+      "leaf_hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e"
+    },
+    {
+      "config_id": "C6_overpriced_midflow",
+      "label": "Low-BESS Mid-Flow Conservative",
+      "parameters": {
+        "config_id": "C6_overpriced_midflow",
+        "label": "Low-BESS Mid-Flow Conservative",
+        "has_pin_fins": 1,
+        "gpu_power_w": 1020.0,
+        "mass_flow_kg_s": 0.055,
+        "bess_solar_scale": 0.82,
+        "gfm_inertia_scale": 0.95,
+        "nn_bench_id": 3,
+        "ta_bench_id": 2
+      },
+      "daily_cost_usd": 223127.13,
+      "cht_3d_T_max_C": 197.0727,
+      "cht_3d_T_out_bulk_C": 29.4346,
+      "gfm_nadir_hz": 59.6777,
+      "gfm_max_rocof_hz_s": 0.764,
+      "microgrid_cost_savings_pct": 41.4267,
+      "microgrid_peak_reduction_pct": 25.0,
+      "nn_crown_certified": true,
+      "nn_crown_tightening_x": 3.52,
+      "timed_automaton_certified": true,
+      "timed_automaton_zones": 5,
+      "formal_certified": true,
+      "verified": true,
+      "elapsed_ms": 92.744,
+      "point_digest": "54f5c6223d0cddb3a7ffcd0d5a4c384fed3736cb1bd28324c1e5a7bf06d61e56",
+      "dominated_by": [
+        "C2_balanced_pinfin"
+      ],
+      "pareto_optimal": false,
+      "leaf_index": 5,
+      "leaf_hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 6,
+    "tree_height": 3,
+    "merkle_root": "e0c0c42511e4b2f32f4a3daddae525501b1d90dddac846ae91dbb973a87b974c",
+    "all_point_proofs_verified": true,
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "pareto_point",
+        "repo": "northstar-suite",
+        "path": "C1_eco_flat_bess",
+        "sha256": "348680398bc82e47224628b66b595325aea6d1b6ef3a1a5777e2e04db573a6b9",
+        "leaf_hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "pareto_point",
+        "repo": "northstar-suite",
+        "path": "C2_balanced_pinfin",
+        "sha256": "54ce9d99811a08c46402239d2bb696eef77ac3ea50dd3284bd0607e02e3e4ae6",
+        "leaf_hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "pareto_point",
+        "repo": "northstar-suite",
+        "path": "C3_highflow_thermal",
+        "sha256": "a904b11b7f701a3d0a36871683740087f2ba8cc09962aca254b6248a414de42c",
+        "leaf_hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "pareto_point",
+        "repo": "northstar-suite",
+        "path": "C4_ultra_resilient",
+        "sha256": "487b712e9ff3c6f32e1b89e8dd8a8035b435e32c642b2b63ae51e2b855363820",
+        "leaf_hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "pareto_point",
+        "repo": "northstar-suite",
+        "path": "C5_undercooled_legacy",
+        "sha256": "ba1612bb26e341bb6c2d021b1ac508d716ae3f4dd3350b8e807c0176509f6c74",
+        "leaf_hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "pareto_point",
+        "repo": "northstar-suite",
+        "path": "C6_overpriced_midflow",
+        "sha256": "54f5c6223d0cddb3a7ffcd0d5a4c384fed3736cb1bd28324c1e5a7bf06d61e56",
+        "leaf_hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c"
+      }
+    ],
+    "point_proofs": [
+      {
+        "config_id": "C1_eco_flat_bess",
+        "pareto_optimal": true,
+        "leaf_index": 0,
+        "leaf_hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5"
+          },
+          {
+            "position": "right",
+            "hash": "65a593a2ac276d9af7c7303a3412024034aacd05cd9be145de3e655c1fc7fee8"
+          },
+          {
+            "position": "right",
+            "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C2_balanced_pinfin",
+        "pareto_optimal": true,
+        "leaf_index": 1,
+        "leaf_hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2"
+          },
+          {
+            "position": "right",
+            "hash": "65a593a2ac276d9af7c7303a3412024034aacd05cd9be145de3e655c1fc7fee8"
+          },
+          {
+            "position": "right",
+            "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C3_highflow_thermal",
+        "pareto_optimal": true,
+        "leaf_index": 2,
+        "leaf_hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036"
+          },
+          {
+            "position": "left",
+            "hash": "07e43b775fee4af08044ba9be5a7ec27bb55bee190c7a95ec5887a22a4372e5e"
+          },
+          {
+            "position": "right",
+            "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C4_ultra_resilient",
+        "pareto_optimal": true,
+        "leaf_index": 3,
+        "leaf_hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01"
+          },
+          {
+            "position": "left",
+            "hash": "07e43b775fee4af08044ba9be5a7ec27bb55bee190c7a95ec5887a22a4372e5e"
+          },
+          {
+            "position": "right",
+            "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C5_undercooled_legacy",
+        "pareto_optimal": false,
+        "leaf_index": 4,
+        "leaf_hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c"
+          },
+          {
+            "position": "right",
+            "hash": "55bb9a5cd0db377a2b0be4d5091d4c27377d6ccb8576d500192002128813f07f"
+          },
+          {
+            "position": "left",
+            "hash": "67842e31569fbef20b78fe350c660a773f154125997ca1e0a7524f0e68f21981"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C6_overpriced_midflow",
+        "pareto_optimal": false,
+        "leaf_index": 5,
+        "leaf_hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e"
+          },
+          {
+            "position": "right",
+            "hash": "55bb9a5cd0db377a2b0be4d5091d4c27377d6ccb8576d500192002128813f07f"
+          },
+          {
+            "position": "left",
+            "hash": "67842e31569fbef20b78fe350c660a773f154125997ca1e0a7524f0e68f21981"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}

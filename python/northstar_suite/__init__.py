@@ -1,8 +1,12 @@
-"""NorthStar-Suite v6.0.0 — Unified 8-Repo Proof Auditor, 6-Engine C ABI Runtime, 7-Stage Co-Design Pipeline & Control-Plane Package."""
+"""NorthStar-Suite v7.0.0 — Unified 8-Repo Proof Auditor, 6-Engine C ABI Runtime, 7-Stage Co-Design & Multi-Scenario Pareto Control-Plane Package."""
 
 from __future__ import annotations
 
-from .codesign_pipeline import run_campus_codesign
+from .codesign_pipeline import (
+    compute_pareto_dominance,
+    run_campus_codesign,
+    run_campus_pareto_sweep,
+)
 from .merkle import (
     ALGORITHM_ID as MERKLE_ALGORITHM_ID,
     build_merkle_tree,
@@ -15,18 +19,20 @@ from .merkle import (
 )
 from .runtime import CrossDomainRuntime, run_co_design_pipeline
 
-__version__ = "6.0.0"
+__version__ = "7.0.0"
 
 __all__ = [
     "CrossDomainRuntime",
     "MERKLE_ALGORITHM_ID",
     "build_merkle_tree",
     "canonicalize_leaf_records",
+    "compute_pareto_dominance",
     "generate_inclusion_proof",
     "generate_inclusion_proof_from_hashes",
     "hash_leaf",
     "hash_node",
     "run_campus_codesign",
+    "run_campus_pareto_sweep",
     "run_co_design_pipeline",
     "verify_inclusion_proof",
     "__version__",

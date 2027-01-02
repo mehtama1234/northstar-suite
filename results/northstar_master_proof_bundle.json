@@ -1,7 +1,7 @@
 {
-  "schema": "northstar_master_proof_bundle.v6",
-  "suite_version": "6.0.0",
-  "generated_at_utc": "2027-01-02T01:40:43.872441+00:00",
+  "schema": "northstar_master_proof_bundle.v7",
+  "suite_version": "7.0.0",
+  "generated_at_utc": "2027-01-02T03:26:54.484583+00:00",
   "overall_status": "PASS",
   "measured_on_silicon": true,
   "gpu_measured": false,
@@ -30,25 +30,29 @@
     "repos_passed": 8,
     "repos_pending": 0,
     "repos_failed": 0,
-    "total_frozen_oracles": 37,
-    "oracles_passed": 37,
+    "total_frozen_oracles": 40,
+    "oracles_passed": 40,
     "oracles_failed": 0,
-    "total_ingested_result_jsons": 78,
-    "total_verified_checks": 1104,
+    "total_ingested_result_jsons": 81,
+    "total_verified_checks": 1119,
     "merkle_algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
-    "merkle_root": "5c13311a050f23dd8105f4299056e8fc839e0a691ac498bd84ec831142f3b517",
-    "merkle_leaf_count": 117,
+    "merkle_root": "bf70d029df123b5bce756d2ec9e44507f2ccdee0ad8ca594883d467756cd2265",
+    "merkle_leaf_count": 124,
     "merkle_tree_height": 7,
     "live_cabi_status": "PASS",
     "live_cabi_engines_loaded": 6,
     "live_cabi_engines_passed": 6,
     "live_cabi_engines_pending": 0,
     "live_cabi_engines_total": 6,
-    "live_cabi_pipeline_ms": 1453.353,
+    "live_cabi_pipeline_ms": 1586.616,
     "campus_codesign_status": "PASS",
     "campus_codesign_stages_passed": 7,
     "campus_codesign_stages_total": 7,
-    "campus_codesign_merkle_root": "19202df267bbb02b50eefedec6981a2d6b82b6bdca3ddb8462c1ec8eb181ae4e"
+    "campus_codesign_merkle_root": "f19ae509f39bd7eb9b925d803387bbbca2d806d9ffdfe03896ef9f99e09eaa27",
+    "campus_pareto_status": "PASS",
+    "campus_pareto_points_total": 6,
+    "campus_pareto_frontier_count": 4,
+    "campus_pareto_merkle_root": "e0c0c42511e4b2f32f4a3daddae525501b1d90dddac846ae91dbb973a87b974c"
   },
   "merkle": {
     "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
@@ -56,20 +60,28 @@
       "leaf_prefix": "0x00",
       "node_prefix": "0x01"
     },
-    "leaf_count": 117,
+    "leaf_count": 124,
     "tree_height": 7,
-    "merkle_root": "5c13311a050f23dd8105f4299056e8fc839e0a691ac498bd84ec831142f3b517",
+    "merkle_root": "bf70d029df123b5bce756d2ec9e44507f2ccdee0ad8ca594883d467756cd2265",
     "leaves": [
       {
         "leaf_index": 0,
         "kind": "codesign_campus",
         "repo": "northstar-suite",
-        "path": "results/codesign_campus_v6.json",
-        "sha256": "22b9051002699499ba3d7b13075b2ce4034136b21e4a86827b7787f8de11f80e",
-        "leaf_hash": "99d6867a7a5067ef59db8b09e1a6a1edb914f476582793526928b19d0a05cbb9"
+        "path": "results/codesign_campus_v7.json",
+        "sha256": "537d0017121838cab2122585c21380e5af69690ce7c6d25b1a1a57bbfa7ca840",
+        "leaf_hash": "dbfda0a2ad36d5cbc6d3e585321c5c9dd479b4e31e15ec06ae614ecf8aafac8a"
       },
       {
         "leaf_index": 1,
+        "kind": "codesign_pareto",
+        "repo": "northstar-suite",
+        "path": "results/codesign_pareto_v7.json",
+        "sha256": "69e67a29b7b5d0a99a6c77f8d9b2f4d2bab287ae3995c0b09bcb445a967ff412",
+        "leaf_hash": "b7264019bfc24dcb7c53a4e1bac43e60a007325a3de80f01c81912f48c837bfd"
+      },
+      {
+        "leaf_index": 2,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/cae_v3_oracle.hpp",
@@ -77,7 +89,7 @@
         "leaf_hash": "8c179eb9a3c749db6430a77019143c89392bc573cc94f7d687bbc6b4286768d7"
       },
       {
-        "leaf_index": 2,
+        "leaf_index": 3,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/cae_v4_oracle.hpp",
@@ -85,7 +97,7 @@
         "leaf_hash": "207747423a616d525980dbec3755b4f795accf63a688540e2f8b1669f83f2fd5"
       },
       {
-        "leaf_index": 3,
+        "leaf_index": 4,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/cae_v5_oracle.hpp",
@@ -93,7 +105,7 @@
         "leaf_hash": "b96993119e2ada46d8b7c9790ffdf00e4cd89da16e915a48334f5b0b576f356a"
       },
       {
-        "leaf_index": 4,
+        "leaf_index": 5,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/cae_v6_oracle.hpp",
@@ -101,7 +113,7 @@
         "leaf_hash": "57ee024c189e30b90cdb30e5675ba8b4d5ed28a5b223a34369ade0e4b94ab0b1"
       },
       {
-        "leaf_index": 5,
+        "leaf_index": 6,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/cae_v7_oracle.hpp",
@@ -109,7 +121,15 @@
         "leaf_hash": "62aa337b978ee97f685ed0b108d36e326b542b5976ac178be3a734e11b1be87b"
       },
       {
-        "leaf_index": 6,
+        "leaf_index": 7,
+        "kind": "oracle",
+        "repo": "northstar-cae",
+        "path": "oracle/cae_v8_oracle.hpp",
+        "sha256": "88f1be199d2a524e2a968afea49dec67b016b465ca1a202da0e0250b30c41d99",
+        "leaf_hash": "ecd430a6a45e17b3f3394c56f4adde8a0b3518c6c381efdd3a9326e6054fc46b"
+      },
+      {
+        "leaf_index": 8,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/cfd_modal_oracle.hpp",
@@ -117,7 +137,7 @@
         "leaf_hash": "f64a46243f8ad1900e43dc1f22b8782b3d041dc97b28d7b7954e828520cf8186"
       },
       {
-        "leaf_index": 7,
+        "leaf_index": 9,
         "kind": "oracle",
         "repo": "northstar-cae",
         "path": "oracle/pde_oracle.hpp",
@@ -125,7 +145,7 @@
         "leaf_hash": "78bea344999d69a65c6ef9eb7fc50e41431b1ce4701afeac5da1439dfec0042c"
       },
       {
-        "leaf_index": 8,
+        "leaf_index": 10,
         "kind": "oracle",
         "repo": "northstar-grid",
         "path": "oracle/ac_powerflow_oracle.hpp",
@@ -133,7 +153,7 @@
         "leaf_hash": "103bfd2b3e15c0e8da4fd3d2a5f4710f6dbb205dacda45d4fa3bdacca97fcc76"
       },
       {
-        "leaf_index": 9,
+        "leaf_index": 11,
         "kind": "oracle",
         "repo": "northstar-grid",
         "path": "oracle/grid_v3_oracle.hpp",
@@ -141,7 +161,7 @@
         "leaf_hash": "465efd40ab6d69d805c38b90d705e3703bbb182995d57b1f1bd1eb1799d8621e"
       },
       {
-        "leaf_index": 10,
+        "leaf_index": 12,
         "kind": "oracle",
         "repo": "northstar-grid",
         "path": "oracle/grid_v4_oracle.hpp",
@@ -149,7 +169,7 @@
         "leaf_hash": "2de79f9bdf094b158c2ee9ba6448b1518da986d49fc8b9eb8dcfc5577e7f47cd"
       },
       {
-        "leaf_index": 11,
+        "leaf_index": 13,
         "kind": "oracle",
         "repo": "northstar-grid",
         "path": "oracle/grid_v5_oracle.hpp",
@@ -157,7 +177,7 @@
         "leaf_hash": "09820bd4aeedbadcf2e048cabfcd222c988151c752daf191705debbfbf6511fc"
       },
       {
-        "leaf_index": 12,
+        "leaf_index": 14,
         "kind": "oracle",
         "repo": "northstar-grid",
         "path": "oracle/grid_v6_oracle.hpp",
@@ -165,7 +185,7 @@
         "leaf_hash": "6ef09780cccee87ab2c52cc05279076cdf85226ec9e9080b03f0ca9e938d77af"
       },
       {
-        "leaf_index": 13,
+        "leaf_index": 15,
         "kind": "oracle",
         "repo": "northstar-grid",
         "path": "oracle/grid_v7_oracle.hpp",
@@ -173,7 +193,15 @@
         "leaf_hash": "03ea085de4a7f46b505bfd00d65a2986ea671b318b690b6833851629f6080b68"
       },
       {
-        "leaf_index": 14,
+        "leaf_index": 16,
+        "kind": "oracle",
+        "repo": "northstar-grid",
+        "path": "oracle/grid_v8_oracle.hpp",
+        "sha256": "c01f68c24a5447c2440ff262b96b5d6de3269611767d49dca697072db46c9ff8",
+        "leaf_hash": "3b7830124c0855f14c79f73f354ba21f4113de677cd7548930f696db4a9a8be5"
+      },
+      {
+        "leaf_index": 17,
         "kind": "oracle",
         "repo": "northstar-kernel",
         "path": "oracle/bench_harness.cpp",
@@ -181,7 +209,7 @@
         "leaf_hash": "b0ca07892f00f9caa70d1f228d8811dcbe48d8dc50cb3a3184259d0ce5b3db81"
       },
       {
-        "leaf_index": 15,
+        "leaf_index": 18,
         "kind": "oracle",
         "repo": "northstar-kernel",
         "path": "oracle/oracle_flash_decode_kv.hpp",
@@ -189,7 +217,7 @@
         "leaf_hash": "a6f8876615ee0627716b602c1420eca5bffa7ca9c47f13c716cb13cafc7b1c21"
       },
       {
-        "leaf_index": 16,
+        "leaf_index": 19,
         "kind": "oracle",
         "repo": "northstar-kernel",
         "path": "oracle/oracle_ref.hpp",
@@ -197,7 +225,7 @@
         "leaf_hash": "94349e3bbc02607bdbdf8606fc7f63a1f32674421af4b5f5d42c7cc0ff5b7b1c"
       },
       {
-        "leaf_index": 17,
+        "leaf_index": 20,
         "kind": "oracle",
         "repo": "northstar-kernel",
         "path": "oracle/oracle_speculative_moe.hpp",
@@ -205,7 +233,7 @@
         "leaf_hash": "11d93d6db27ba3227e157a2393e251f349bfed6cef9ce2f5b2ad441f6ce7f32c"
       },
       {
-        "leaf_index": 18,
+        "leaf_index": 21,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/mat_v3_oracle.hpp",
@@ -213,7 +241,7 @@
         "leaf_hash": "aa9f47709183f108b68a4d1dc34dbffe0d189f1ac518d816bef6c52ed43d5487"
       },
       {
-        "leaf_index": 19,
+        "leaf_index": 22,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/mat_v4_oracle.hpp",
@@ -221,7 +249,7 @@
         "leaf_hash": "acac6f2301a13e0203f729454587008bf2c2b4d374973be5c6c3fad7d6550257"
       },
       {
-        "leaf_index": 20,
+        "leaf_index": 23,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/mat_v5_oracle.hpp",
@@ -229,7 +257,7 @@
         "leaf_hash": "83245dc325d5cd393a3c15ae53a3d33457ffba485e3a737f1b67531e60639893"
       },
       {
-        "leaf_index": 21,
+        "leaf_index": 24,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/mat_v6_oracle.hpp",
@@ -237,7 +265,7 @@
         "leaf_hash": "a5d764d8e20e80aa0d9b7f71c91a304dfb6d7301efd6ff8606c954a55698e818"
       },
       {
-        "leaf_index": 22,
+        "leaf_index": 25,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/mat_v7_oracle.hpp",
@@ -245,7 +273,7 @@
         "leaf_hash": "1fdfbb5560c47b4e1951b872323048a59b25eabd0df4849e5efe321e8e44b3cb"
       },
       {
-        "leaf_index": 23,
+        "leaf_index": 26,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/md_oracle.hpp",
@@ -253,7 +281,7 @@
         "leaf_hash": "a1b527f75a12cd799a6946def40bb2f5b5154f561332297bb154549f4c1c25a6"
       },
       {
-        "leaf_index": 24,
+        "leaf_index": 27,
         "kind": "oracle",
         "repo": "northstar-mat",
         "path": "oracle/mlip_dock_oracle.hpp",
@@ -261,7 +289,7 @@
         "leaf_hash": "8b18364d7165b8fc933b8fad7aadca105c1e0d40f4a8d8792899ffb9f0cf840d"
       },
       {
-        "leaf_index": 25,
+        "leaf_index": 28,
         "kind": "oracle",
         "repo": "northstar-or",
         "path": "oracle/verify.py",
@@ -269,7 +297,7 @@
         "leaf_hash": "0beb52139f592392819c61b3387c85e9465350e78d3a3c818eed4ebba0d2e7ea"
       },
       {
-        "leaf_index": 26,
+        "leaf_index": 29,
         "kind": "oracle",
         "repo": "northstar-quantum",
         "path": "oracle/quantum_oracle.hpp",
@@ -277,7 +305,7 @@
         "leaf_hash": "14a5e14bd139e9689abb43e75d3bb33d9af06e621a097b9f6d1f2f877df97c69"
       },
       {
-        "leaf_index": 27,
+        "leaf_index": 30,
         "kind": "oracle",
         "repo": "northstar-quantum",
         "path": "oracle/quantum_v2_oracle.hpp",
@@ -285,7 +313,7 @@
         "leaf_hash": "d2495e7429a96c6abfde2c5dfe52a930880af4ef9440a05dbe44a6b45a015bd6"
       },
       {
-        "leaf_index": 28,
+        "leaf_index": 31,
         "kind": "oracle",
         "repo": "northstar-quantum",
         "path": "oracle/quantum_v3_oracle.hpp",
@@ -293,7 +321,7 @@
         "leaf_hash": "30763d4ff3e77a6cd2095f86345c25e0b1f3b2471fd3c8ef6eb7342259707eba"
       },
       {
-        "leaf_index": 29,
+        "leaf_index": 32,
         "kind": "oracle",
         "repo": "northstar-quantum",
         "path": "oracle/quantum_v4_oracle.hpp",
@@ -301,7 +329,7 @@
         "leaf_hash": "22b5de5f1d9391e802ef1bc739c8935a78cf810dca2335d1907c34d2a0a22978"
       },
       {
-        "leaf_index": 30,
+        "leaf_index": 33,
         "kind": "oracle",
         "repo": "northstar-quantum",
         "path": "oracle/quantum_v5_oracle.hpp",
@@ -309,7 +337,7 @@
         "leaf_hash": "f5a9a803a14b95b639e444e30fc966cea5d3d35ea31c1154878d5f1e75fd25c9"
       },
       {
-        "leaf_index": 31,
+        "leaf_index": 34,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/auflia_fp_oracle.hpp",
@@ -317,7 +345,7 @@
         "leaf_hash": "b7276340a74f4b0e7ab237ec38788263949b1e678092dcc1ed2062038a704d24"
       },
       {
-        "leaf_index": 32,
+        "leaf_index": 35,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/drat_checker.hpp",
@@ -325,7 +353,7 @@
         "leaf_hash": "efca2e6f5b0dcb3a73c64432e7deae147f704201f94bd770c8bc4cea4dfcecf2"
       },
       {
-        "leaf_index": 33,
+        "leaf_index": 36,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/euf_lia_oracle.hpp",
@@ -333,7 +361,7 @@
         "leaf_hash": "6dc3c6b77068894f02432e7ae1247fe9cf906d24697cd768e51ada3bdbcb17f8"
       },
       {
-        "leaf_index": 34,
+        "leaf_index": 37,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/farkas_oracle.hpp",
@@ -341,7 +369,7 @@
         "leaf_hash": "2a356654ea135445963e80056ecc0b7523baf5d813e19dcfce249fce998700ba"
       },
       {
-        "leaf_index": 35,
+        "leaf_index": 38,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/maxsat_oracle.hpp",
@@ -349,7 +377,15 @@
         "leaf_hash": "181ebb2bebdbfa89cb73a56e405e9ac96f202a4f29c962fd7d705b42fb313ab1"
       },
       {
-        "leaf_index": 36,
+        "leaf_index": 39,
+        "kind": "oracle",
+        "repo": "northstar-verify",
+        "path": "oracle/nn_timed_oracle.hpp",
+        "sha256": "0160b6383bf82d23fb4d683c655118d39cc1ed479ff9e0250b369f576e11c8b8",
+        "leaf_hash": "e0b90b2ac0514c77536c506127f47b826f0e6c3c67eddb391991fba40fb36dc9"
+      },
+      {
+        "leaf_index": 40,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/nra_kinduction_oracle.hpp",
@@ -357,7 +393,7 @@
         "leaf_hash": "a8221c49bbd8796483fdf73add829419efa8e60a275f6789c1b20cf46abbf843"
       },
       {
-        "leaf_index": 37,
+        "leaf_index": 41,
         "kind": "oracle",
         "repo": "northstar-verify",
         "path": "oracle/sat_oracle.hpp",
@@ -365,7 +401,7 @@
         "leaf_hash": "537441d51a0bab5b10581f70361f5156f64bcc566281c49a1c8f0e048b072053"
       },
       {
-        "leaf_index": 38,
+        "leaf_index": 42,
         "kind": "provenance_audit",
         "repo": "northstar-eda",
         "path": "docs/PROVENANCE_AUDIT.md",
@@ -373,119 +409,135 @@
         "leaf_hash": "862f2e5f56a0142c32ec325f47462d15f1ba3d769acc4ab319dc794ccfe3c4d8"
       },
       {
-        "leaf_index": 39,
-        "kind": "result_json",
-        "repo": "northstar-cae",
-        "path": "results/cae_v1_results.json",
-        "sha256": "b2cb77a5bd5acba20dc5669fa51abc6faf85c77c1d52c348d8a939f393d54015",
-        "leaf_hash": "947937d9987cd64c7bced05f376ce0b03a58363d11bbdc82d199a06ec257c3c3"
-      },
-      {
-        "leaf_index": 40,
-        "kind": "result_json",
-        "repo": "northstar-cae",
-        "path": "results/cae_v2_results.json",
-        "sha256": "cf4096cbc3a95ed3e799cc1a33f645c7347ec38436006d44217ace9249b8536a",
-        "leaf_hash": "c77f0b207b42fa08fe76b79a6de373fe6f49556f460ad2c37e38b18b3a1ac0e9"
-      },
-      {
-        "leaf_index": 41,
-        "kind": "result_json",
-        "repo": "northstar-cae",
-        "path": "results/cae_v3_results.json",
-        "sha256": "e04f8d7b782a611e1b858987f0b39d9d96c3fd85be823c7991a68f5c6063b87c",
-        "leaf_hash": "989a44adededadc79f817199d06a1fe7db1bf58fd4a36562d62e63989fcfb86c"
-      },
-      {
-        "leaf_index": 42,
-        "kind": "result_json",
-        "repo": "northstar-cae",
-        "path": "results/cae_v4_results.json",
-        "sha256": "dc257ebb03b8c9988975896d5fbc7c9eef255d808370cb6452fbcf133beb80ef",
-        "leaf_hash": "06e1ea3350440a33dd4e9fdefab4dfb3511843cd23eebdd84e70c349056681f3"
-      },
-      {
         "leaf_index": 43,
         "kind": "result_json",
         "repo": "northstar-cae",
-        "path": "results/cae_v5_results.json",
-        "sha256": "9dc9227654a216775e1c247d5005648ee81ce5bf144c3e6cc6bc95964c189d9e",
-        "leaf_hash": "9b95d2742fc5027157cb091e6adc2e96294f3cd2a9f3ab3b034812c7065030bd"
+        "path": "results/cae_v1_results.json",
+        "sha256": "019de4107e02e8a0d1676d6c2660ba869ad9a51248a2daa2cf2d07e6736d3cc3",
+        "leaf_hash": "b25af9726b7766fc1e29a16f4742c71f6bbaa13259b1c7d23e0d545117e089ba"
       },
       {
         "leaf_index": 44,
         "kind": "result_json",
         "repo": "northstar-cae",
-        "path": "results/cae_v6_results.json",
-        "sha256": "d6d4bddf08d982c7ee318156ae0d39da44b2c60e8fb8b9b75958e3e4752a4033",
-        "leaf_hash": "21db40ff0279b8e50a25d0daca0bd6b060af9c344b3d345761699f50a99c9374"
+        "path": "results/cae_v2_results.json",
+        "sha256": "ca1adfb04d3a602819a2b1a2da9264f20db5dce89c5df1e17cd4d3f554b3a4fa",
+        "leaf_hash": "2cbbd9435a1530c06ff88a5bcce7dc5ea7a57bf9110f730f26f99e4f788a3804"
       },
       {
         "leaf_index": 45,
         "kind": "result_json",
         "repo": "northstar-cae",
-        "path": "results/cae_v7_results.json",
-        "sha256": "1edc1a840c222dad95ae8c18c4a020b2f6f2fe6db7db0bfeec414ac483d4bf79",
-        "leaf_hash": "fcf86fb07e1fb8f2996caa72f01a3392b7574c0177b9dbc2346550b5269c85eb"
+        "path": "results/cae_v3_results.json",
+        "sha256": "240b27bb1361026337f1379c6d623b42ad42a700e0d2bf50b0f34f2d413505d5",
+        "leaf_hash": "05b2d7b512ffc8f9681f3da97bcd1769275c904658e6809deb83d3adc5729a61"
       },
       {
         "leaf_index": 46,
         "kind": "result_json",
-        "repo": "northstar-grid",
-        "path": "results/grid_receipt.json",
-        "sha256": "247eef2fb52df3daaf312c372456e6f0040621f9d9b112ddf480613144c9e65f",
-        "leaf_hash": "b3db322d9957f081646993acecc7169a181430479a36901e605533721ed11d4d"
+        "repo": "northstar-cae",
+        "path": "results/cae_v4_results.json",
+        "sha256": "377710296bdaca55c8acdb68d140f135c5dbba3e02fe0e3aff0c0b4fe1bcf4c2",
+        "leaf_hash": "53529a1fc4af8721362126327c78b797a6e3fdc3efba49fec679fbeb78d0f633"
       },
       {
         "leaf_index": 47,
         "kind": "result_json",
-        "repo": "northstar-grid",
-        "path": "results/grid_v2_results.json",
-        "sha256": "36f31cdae26086f3bfedffd799288263d1b1f0156b44e5a83f90718d656b734f",
-        "leaf_hash": "99a732da43229734c31eb13fa90217f346bb994ce3bcd6389af37444abf1989b"
+        "repo": "northstar-cae",
+        "path": "results/cae_v5_results.json",
+        "sha256": "cf1a8735539465d9867e14497c83cd00a63e4d7835e2fb830692454ad39c8830",
+        "leaf_hash": "92dbde8e2b900a6414c8c84c056b0959aad75940cf95f6f311a05ca67e4151fd"
       },
       {
         "leaf_index": 48,
         "kind": "result_json",
-        "repo": "northstar-grid",
-        "path": "results/grid_v3_results.json",
-        "sha256": "b4b25cfaaf909fcec52c62fc5966dc1e3c6ec26c01e88fba79984bcfa0b758e1",
-        "leaf_hash": "2bd5dfc101d59466673fe33d8625b8b3440c30e70c00821604b33823e0e6a871"
+        "repo": "northstar-cae",
+        "path": "results/cae_v6_results.json",
+        "sha256": "f8d963ead0b67ea687ada2fdedc0593dc202cb43dfa0917260e514d0132d1b77",
+        "leaf_hash": "6a3e1f0b7aecab13f5f7af33bd0a3e24f9672f3309e4123fb2079c55a2188eae"
       },
       {
         "leaf_index": 49,
         "kind": "result_json",
-        "repo": "northstar-grid",
-        "path": "results/grid_v4_results.json",
-        "sha256": "ac53160def238b0a731df469c2c422699a66b01db1add94d09e4298893d9a933",
-        "leaf_hash": "688198c5c98e7adf04a9d320d7e1b850f852f2182da37fc77d809f974ae7ab31"
+        "repo": "northstar-cae",
+        "path": "results/cae_v7_results.json",
+        "sha256": "eac5d3b627d7fe035b1cd1fd665412b3c69314a43681be25c5f9468f574931fb",
+        "leaf_hash": "44411cbe25d260a601893e6cbea89ecfa7bf1bd06d60ebee1ffeaf163b7fcebb"
       },
       {
         "leaf_index": 50,
         "kind": "result_json",
-        "repo": "northstar-grid",
-        "path": "results/grid_v5_results.json",
-        "sha256": "6dbc53764755dc5de9ff18eb615b4c432ee3d42a0dbcfee96f715ae4bd9f6033",
-        "leaf_hash": "80f8162c4dc006d60d669efc3578833fc2880cb159fbff86ffa787529266ad64"
+        "repo": "northstar-cae",
+        "path": "results/cae_v8_results.json",
+        "sha256": "52c6566e429a9dbb7843e96025169a0a8f0924c251960f57992b9fc1af1ddc7f",
+        "leaf_hash": "49b9e6b9b9812a5aa9c0e33ee251fe74319106c2250a295e369a038fa9c8f236"
       },
       {
         "leaf_index": 51,
         "kind": "result_json",
         "repo": "northstar-grid",
-        "path": "results/grid_v6_results.json",
-        "sha256": "d89c3b7f553c3dc1b7f07bc5ad7d84647220bb787dfe6561a9bcc3705a16a049",
-        "leaf_hash": "b6ba6a41e0a5621d169798380da2621b9f8f86a47a7bd0c3b59f96fcde607354"
+        "path": "results/grid_receipt.json",
+        "sha256": "a77c749987f7cfc453a6147b7208495ad795262de5c967f40047602a0785fad3",
+        "leaf_hash": "a80977a89b9ed2e47d0629f7f3856520feb9c1187fad41b55ed9dc8eadbc800b"
       },
       {
         "leaf_index": 52,
         "kind": "result_json",
         "repo": "northstar-grid",
-        "path": "results/grid_v7_benchmarks.json",
-        "sha256": "ef815f90800edb25601cef8a3bb30265c6a2d4a769e26b531198ad4e73eac32e",
-        "leaf_hash": "cfb30384ba0fde09999125a6d0227a0b65a4ffaf54f238ded3b6d387b0194f05"
+        "path": "results/grid_v2_results.json",
+        "sha256": "015bda7e3d25a62b3de42214fdeaa5062f2bc39129e5697f26db7510dae5ceda",
+        "leaf_hash": "afcaccb39687d3cb6086bf01b5ea5a6d68313fea44f0681aca6310f8ce0206ab"
       },
       {
         "leaf_index": 53,
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v3_results.json",
+        "sha256": "5adaddf3866c8bcb4621c853335d7ec4e88bf68285032a6d889312f6cbd75d39",
+        "leaf_hash": "361b263fd4812f45961e3f78964c0f6982b17bdea8478e76094a8bea60f9de4a"
+      },
+      {
+        "leaf_index": 54,
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v4_results.json",
+        "sha256": "1e7ad8718b61ced84cca16535f440d3a46b256d1f2f72fb0936ee7ab24f8ca0a",
+        "leaf_hash": "d1dd0046803ba9c3d85bdd7648ea17b2f1bcccc1433121f4fdecad454e9dc2c9"
+      },
+      {
+        "leaf_index": 55,
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v5_results.json",
+        "sha256": "2f259888bdcc1b00d76ec28689cefad43afda8b5de9c8b64ebe8025aab1d50a3",
+        "leaf_hash": "81888f6a6f12717019c2d6a42188ea1ff744f41ffa4e8fca620d26c621f01720"
+      },
+      {
+        "leaf_index": 56,
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v6_results.json",
+        "sha256": "eeefff00409714047f5a7885ea229965c1681f40ec9639d40141dda36b338c72",
+        "leaf_hash": "318cdaca219b2873821fa495df0299603f042a2957a138d91defa1bf4d249a6a"
+      },
+      {
+        "leaf_index": 57,
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v7_benchmarks.json",
+        "sha256": "84ef4d2dadbd17d0b089336c0fc20da4976993051ef1b4b5bed37ad67e4b6d87",
+        "leaf_hash": "4b4fb09e58cd594ad616f665dd7d0173d7ad5cb46bff6e957de1a028a9febc54"
+      },
+      {
+        "leaf_index": 58,
+        "kind": "result_json",
+        "repo": "northstar-grid",
+        "path": "results/grid_v8_benchmarks.json",
+        "sha256": "b2830c29cfae96af74604513b7fd744ac1fc188baa4b67ed8ba0e9fa5a9a7b89",
+        "leaf_hash": "11d65a70c62b2b61e9b0232bbbec68474fc277e299781f0d390f95c5d0315049"
+      },
+      {
+        "leaf_index": 59,
         "kind": "result_json",
         "repo": "northstar-kernel",
         "path": "results/silicon_receipt_x86_avx2.json",
@@ -493,7 +545,7 @@
         "leaf_hash": "f66c81d2c682fccdcc46300895c09090e8452d62df61cb9e876eb2c1d824ad69"
       },
       {
-        "leaf_index": 54,
+        "leaf_index": 60,
         "kind": "result_json",
         "repo": "northstar-kernel",
         "path": "results/v53_moe_grouped_leaderboard.json",
@@ -501,7 +553,7 @@
         "leaf_hash": "97e3f7025b4c1e61eefa6f00a15e3c96bc0564ac8dd64f8fd63070c6efd87675"
       },
       {
-        "leaf_index": 55,
+        "leaf_index": 61,
         "kind": "result_json",
         "repo": "northstar-kernel",
         "path": "results/v54_spec_tree_attn_leaderboard.json",
@@ -509,7 +561,7 @@
         "leaf_hash": "b059dfa945b4a9eb9cf96dba9d2ceff7bbec9bc4fc7be5050dc9ceae126e7d9d"
       },
       {
-        "leaf_index": 56,
+        "leaf_index": 62,
         "kind": "result_json",
         "repo": "northstar-kernel",
         "path": "results/v55_flash_decode_leaderboard.json",
@@ -517,7 +569,7 @@
         "leaf_hash": "4839d92e3697d5e2ab7a9d4dd66dc62ad18a7ca37d6a7f8d1b35515b6840a3f9"
       },
       {
-        "leaf_index": 57,
+        "leaf_index": 63,
         "kind": "result_json",
         "repo": "northstar-kernel",
         "path": "results/v56_fused_rope_kv8_leaderboard.json",
@@ -525,7 +577,7 @@
         "leaf_hash": "9528bfb57a0e109545cd2258ed8438842b9f03e51b83664819e5871aed1203d0"
       },
       {
-        "leaf_index": 58,
+        "leaf_index": 64,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v1_results.json",
@@ -533,7 +585,7 @@
         "leaf_hash": "514db11461c87ad8f94c005d7f00426daa3538a7e698b6e7cf2857c895ae14ac"
       },
       {
-        "leaf_index": 59,
+        "leaf_index": 65,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v2_results.json",
@@ -541,7 +593,7 @@
         "leaf_hash": "eb5dc0e2c812af962453a8c428b3af97ef9970597bf9e1daee987725b85a7ad1"
       },
       {
-        "leaf_index": 60,
+        "leaf_index": 66,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v3_results.json",
@@ -549,7 +601,7 @@
         "leaf_hash": "bb86142000a6ef392457644881e6afd32fc0e3b8de58f0f748ca863b408c2c64"
       },
       {
-        "leaf_index": 61,
+        "leaf_index": 67,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v4_results.json",
@@ -557,7 +609,7 @@
         "leaf_hash": "213d57ecd40894b2294e253442937d72ea574bf0751d672abc8b150f6bc2848d"
       },
       {
-        "leaf_index": 62,
+        "leaf_index": 68,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v5_results.json",
@@ -565,7 +617,7 @@
         "leaf_hash": "67e9128e8bc3831dae1a08861ed850ac2da0b6fce75ca71b7b7901b64dfd37ed"
       },
       {
-        "leaf_index": 63,
+        "leaf_index": 69,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v6_results.json",
@@ -573,7 +625,7 @@
         "leaf_hash": "469f141614aba528fbc73f922b6dbe853417fd7584c4816d2ca38e4178cc2c9f"
       },
       {
-        "leaf_index": 64,
+        "leaf_index": 70,
         "kind": "result_json",
         "repo": "northstar-mat",
         "path": "results/mat_v7_results.json",
@@ -581,7 +633,7 @@
         "leaf_hash": "d89cca95077b6c2997ecf7a37bc0af2ba15713b24d4a1df91ba9667a5e2eb5e3"
       },
       {
-        "leaf_index": 65,
+        "leaf_index": 71,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/align_leaderboard.json",
@@ -589,7 +641,7 @@
         "leaf_hash": "1a3371be87bffb48a9ac79999d44f72710583da31610870db186a791840e3b0d"
       },
       {
-        "leaf_index": 66,
+        "leaf_index": 72,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/ann_leaderboard.json",
@@ -597,7 +649,7 @@
         "leaf_hash": "942d47c71598e9bc06453eed30fc1a3f423332e25d987c5743de84a499e2527c"
       },
       {
-        "leaf_index": 67,
+        "leaf_index": 73,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/blake3_leaderboard.json",
@@ -605,7 +657,7 @@
         "leaf_hash": "79a2ed40e7bb172bbdde1d4703ca50753f110110242a5034d12adffc6f707b1c"
       },
       {
-        "leaf_index": 68,
+        "leaf_index": 74,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/bpp2d_leaderboard.json",
@@ -613,7 +665,7 @@
         "leaf_hash": "cf8f59f76cb7cec0d99a8f6f261dcf8dd8b9017e8677be2c0c8f9d7baf9b04dd"
       },
       {
-        "leaf_index": 69,
+        "leaf_index": 75,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/bpp3d_leaderboard.json",
@@ -621,7 +673,7 @@
         "leaf_hash": "b13d0da13b81f1e5cf68307a5fb2b84eb85f0f80ac1bae0dfa1b6605ae7e8458"
       },
       {
-        "leaf_index": 70,
+        "leaf_index": 76,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/cflp_leaderboard.json",
@@ -629,7 +681,7 @@
         "leaf_hash": "5f0f188650731f662d24e6dd10fb6ba92aa05aef442d9566dddbdac54c4a869f"
       },
       {
-        "leaf_index": 71,
+        "leaf_index": 77,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/cholesky_leaderboard.json",
@@ -637,7 +689,7 @@
         "leaf_hash": "9fbe0e9cca4b1c2f2e70b7aa5f9876b8b1835bafe857cbe507fbe3a13ea527df"
       },
       {
-        "leaf_index": 72,
+        "leaf_index": 78,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/compress_leaderboard.json",
@@ -645,7 +697,7 @@
         "leaf_hash": "6dde24c3d1635c61b51c74d708d2179439a9a66f4586066f19ca6acf8760028b"
       },
       {
-        "leaf_index": 73,
+        "leaf_index": 79,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/conv2d_leaderboard.json",
@@ -653,7 +705,7 @@
         "leaf_hash": "835d717d97eef3d141b15fa7be5f5f9582c9156a27b0fb78a5de8d6827cfbb19"
       },
       {
-        "leaf_index": 74,
+        "leaf_index": 80,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/ec_leaderboard.json",
@@ -661,7 +713,7 @@
         "leaf_hash": "c9934f85c6381ac517598e9f71a0e174f848964f42e03c44f6af835da40590e3"
       },
       {
-        "leaf_index": 75,
+        "leaf_index": 81,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/fft_leaderboard.json",
@@ -669,7 +721,7 @@
         "leaf_hash": "4cfa43d77a1196bdaf21667d2b36f98c120496916871e2b5c147b873a3b752d0"
       },
       {
-        "leaf_index": 76,
+        "leaf_index": 82,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/fjsp_leaderboard.json",
@@ -677,7 +729,7 @@
         "leaf_hash": "e53d2847b77e5145dfd821a4c8c15a30b73914db106fb5c235fd5664ef5ea634"
       },
       {
-        "leaf_index": 77,
+        "leaf_index": 83,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/flash_leaderboard.json",
@@ -685,7 +737,7 @@
         "leaf_hash": "332491c0e66b88957864b0b3e763bea8bdb9ae8d9d7722fb31fa3ecf644627b8"
       },
       {
-        "leaf_index": 78,
+        "leaf_index": 84,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/gap_leaderboard.json",
@@ -693,7 +745,7 @@
         "leaf_hash": "46d339c29190ebaca79d7ced73eb2bd70b5c1134aa97c4ec185abba450176fe9"
       },
       {
-        "leaf_index": 79,
+        "leaf_index": 85,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/gcp_leaderboard.json",
@@ -701,7 +753,7 @@
         "leaf_hash": "93f7f203f01eb2983d1553f37b3dbd685831f27ab7008675fa5cab987aee8d9c"
       },
       {
-        "leaf_index": 80,
+        "leaf_index": 86,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/gp_leaderboard.json",
@@ -709,7 +761,7 @@
         "leaf_hash": "412cff1c68e53a552f15daf9a57b00f635ccef10345d415ad6377b8432a42ac1"
       },
       {
-        "leaf_index": 81,
+        "leaf_index": 87,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/join_leaderboard.json",
@@ -717,7 +769,7 @@
         "leaf_hash": "e80722a3fd63a9eb6ce7fa499eb63445b69fc87e573c9fd2f08acdea265429de"
       },
       {
-        "leaf_index": 82,
+        "leaf_index": 88,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/json_leaderboard.json",
@@ -725,7 +777,7 @@
         "leaf_hash": "5157fc1e0521c7b4eaef4d1103a6b0fc5e40103c01d51e7954039a5ffce8a198"
       },
       {
-        "leaf_index": 83,
+        "leaf_index": 89,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/kmeans_leaderboard.json",
@@ -733,7 +785,7 @@
         "leaf_hash": "24bb68f54e5ae8d834245e572eb07be09fa0afed2424d3d67a7452773032ec9a"
       },
       {
-        "leaf_index": 84,
+        "leaf_index": 90,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/leaderboard.json",
@@ -741,7 +793,7 @@
         "leaf_hash": "42a052818240093c5eca068f57b4851417e7dd7511d2cd5b4ece9b98c139b176"
       },
       {
-        "leaf_index": 85,
+        "leaf_index": 91,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/maxcut_leaderboard.json",
@@ -749,7 +801,7 @@
         "leaf_hash": "85939efa14675213b1554847e10f5eff76cf338e0da04ef74edddaa4d16b1b53"
       },
       {
-        "leaf_index": 86,
+        "leaf_index": 92,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/mkp_leaderboard.json",
@@ -757,7 +809,7 @@
         "leaf_hash": "bb8230e8bf132c99e6bb75902ff783c440a8e504c186d97c5b293c18d0b5f513"
       },
       {
-        "leaf_index": 87,
+        "leaf_index": 93,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/mlkem_leaderboard.json",
@@ -765,7 +817,7 @@
         "leaf_hash": "6f09eb781f8f3defb6573aafc7fcd40125b4eb87d22a227aca39d56538d2a770"
       },
       {
-        "leaf_index": 88,
+        "leaf_index": 94,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/mwis_leaderboard.json",
@@ -773,7 +825,7 @@
         "leaf_hash": "cc785a7fd897bed66e9fdd34637fa0acaa011331837e6700c723b5a72706eb37"
       },
       {
-        "leaf_index": 89,
+        "leaf_index": 95,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/nbody_leaderboard.json",
@@ -781,7 +833,7 @@
         "leaf_hash": "6270f1e5c1e6667a45677e342d1d7e8a7f60f3b2fd2527d3db0103571e66df98"
       },
       {
-        "leaf_index": 90,
+        "leaf_index": 96,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/nrp_leaderboard.json",
@@ -789,7 +841,7 @@
         "leaf_hash": "ae8caa0f85f34e28eac8e9481edf5e05936a7d0cee4971c98a40c2bb69631afe"
       },
       {
-        "leaf_index": 91,
+        "leaf_index": 97,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/ntt_leaderboard.json",
@@ -797,7 +849,7 @@
         "leaf_hash": "51a8a564ff60a4d86cec1d6f1fccbf3523f6b52e395ca8778100088ef5e90848"
       },
       {
-        "leaf_index": 92,
+        "leaf_index": 98,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/pfsp_leaderboard.json",
@@ -805,7 +857,7 @@
         "leaf_hash": "4d0b76c8b46fc66d9c248d889a6fc3c138cc6683bf568452a39a8c73f8702a5a"
       },
       {
-        "leaf_index": 93,
+        "leaf_index": 99,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/qap_leaderboard.json",
@@ -813,7 +865,7 @@
         "leaf_hash": "ef96863090df953a775b8da8da3581ee85c3a389aa90e8627221eb98fc1eb05e"
       },
       {
-        "leaf_index": 94,
+        "leaf_index": 100,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/qgemm_leaderboard.json",
@@ -821,7 +873,7 @@
         "leaf_hash": "679375d659fcd432dc60592a3d1bccba6e8c944ae9e7c4b7c79b2b86b16182c1"
       },
       {
-        "leaf_index": 95,
+        "leaf_index": 101,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/rcpsp_leaderboard.json",
@@ -829,7 +881,7 @@
         "leaf_hash": "b2f04fc99e63932609d4e4563de6a4d82ab950ebe48cf0e9d64900984732fe80"
       },
       {
-        "leaf_index": 96,
+        "leaf_index": 102,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/sat_leaderboard.json",
@@ -837,7 +889,7 @@
         "leaf_hash": "be6a27dedf3012e48aff121376e2d19d41d767c2912656a80804d850e798b382"
       },
       {
-        "leaf_index": 97,
+        "leaf_index": 103,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/scp_leaderboard.json",
@@ -845,7 +897,7 @@
         "leaf_hash": "ea1dcd0c9756edb7076d9d0ecc738182c8c72fd5d91418c7848376b21dbd2bac"
       },
       {
-        "leaf_index": 98,
+        "leaf_index": 104,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/sort_leaderboard.json",
@@ -853,7 +905,7 @@
         "leaf_hash": "1273c3c51930a8ee7547b33b80cba54fdb364a095c1a7a1118e81b16f3a5dcff"
       },
       {
-        "leaf_index": 99,
+        "leaf_index": 105,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/spmm_leaderboard.json",
@@ -861,7 +913,7 @@
         "leaf_hash": "b7d2f5ca767179b9ef1b46069b9c0ac22f912847bf62201ee56c87d4c46aa0d7"
       },
       {
-        "leaf_index": 100,
+        "leaf_index": 106,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/sssp_leaderboard.json",
@@ -869,7 +921,7 @@
         "leaf_hash": "fb0be473f8aaaa32eb377feeee35faa9febb51540f2463a1e2c69ca8eaa98892"
       },
       {
-        "leaf_index": 101,
+        "leaf_index": 107,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/stencil_leaderboard.json",
@@ -877,7 +929,7 @@
         "leaf_hash": "63bbbc1372d5dd822e1eef7f517b533cbc04268528d35a4c42c70452c1087424"
       },
       {
-        "leaf_index": 102,
+        "leaf_index": 108,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/stp_leaderboard.json",
@@ -885,7 +937,7 @@
         "leaf_hash": "8b8c18ba203616c6b8b69c6e61a47c0e73079ad016d783c5cd59e1059bc882c0"
       },
       {
-        "leaf_index": 103,
+        "leaf_index": 109,
         "kind": "result_json",
         "repo": "northstar-or",
         "path": "results/tsp_leaderboard.json",
@@ -893,7 +945,7 @@
         "leaf_hash": "4d0a2b49097dc66c3c1b8796d092fe840f043bac0fd42650ef2fe0c470ce036f"
       },
       {
-        "leaf_index": 104,
+        "leaf_index": 110,
         "kind": "result_json",
         "repo": "northstar-quantum",
         "path": "results/quantum_v1_results.json",
@@ -901,7 +953,7 @@
         "leaf_hash": "4518ad2bb2725c8a0173d8eee8405f3c5e211adacd0c429970df9e41e5839554"
       },
       {
-        "leaf_index": 105,
+        "leaf_index": 111,
         "kind": "result_json",
         "repo": "northstar-quantum",
         "path": "results/quantum_v2_results.json",
@@ -909,7 +961,7 @@
         "leaf_hash": "da9098a15360e660df73667a88956f4f17c85afae7bb94e67cd817e385d17c2b"
       },
       {
-        "leaf_index": 106,
+        "leaf_index": 112,
         "kind": "result_json",
         "repo": "northstar-quantum",
         "path": "results/quantum_v3_results.json",
@@ -917,7 +969,7 @@
         "leaf_hash": "3c4966a97ae3c47710d60997e016e3f73dc91d9daedd9d7f9d0eff37a41f4d6a"
       },
       {
-        "leaf_index": 107,
+        "leaf_index": 113,
         "kind": "result_json",
         "repo": "northstar-quantum",
         "path": "results/quantum_v4_results.json",
@@ -925,7 +977,7 @@
         "leaf_hash": "66e4c0ac7afdb76269e4ecc60f7ed27ca8af40ed446d49485dd06df5fbd39c0f"
       },
       {
-        "leaf_index": 108,
+        "leaf_index": 114,
         "kind": "result_json",
         "repo": "northstar-quantum",
         "path": "results/quantum_v5_results.json",
@@ -933,77 +985,85 @@
         "leaf_hash": "c24c094bf5dfcb7e943eeda9800195acd70cc7a9bedecb824531cff0594f16e6"
       },
       {
-        "leaf_index": 109,
-        "kind": "result_json",
-        "repo": "northstar-verify",
-        "path": "results/verify_receipt.json",
-        "sha256": "73e33f1d6d1ccbd851136f3544cf7bf05c426af0ac3d1c44be01481e67e8ce1f",
-        "leaf_hash": "381b97c92d9aabc35b1d2162368fb93edea016e9e34e9facfe62130f8883fa63"
-      },
-      {
-        "leaf_index": 110,
-        "kind": "result_json",
-        "repo": "northstar-verify",
-        "path": "results/verify_v2_results.json",
-        "sha256": "7249c57c289bc1c8c8a5f45e36bb7dcd0757a7472af606a8c95fc2dddbc30f62",
-        "leaf_hash": "a762b5a754c3e2fc7ef2175c07b94a34148703448642ffe376418e739d0950e4"
-      },
-      {
-        "leaf_index": 111,
-        "kind": "result_json",
-        "repo": "northstar-verify",
-        "path": "results/verify_v3_results.json",
-        "sha256": "f7b1e3742047660f67d51bd2afb8e73af27e966e8cc2c11c7accd33cd5db3205",
-        "leaf_hash": "c9c685e0995dabed9ea0ab517f99e337c31b40fe8df61e26c611a068b697b724"
-      },
-      {
-        "leaf_index": 112,
-        "kind": "result_json",
-        "repo": "northstar-verify",
-        "path": "results/verify_v4_results.json",
-        "sha256": "a85d31a2621896aadf5e78828ccb6480245a1846395835e5152f27a3325e2824",
-        "leaf_hash": "fbe8c49dcd58f073e268ce22e8defebcbc3faf05e6a4b7726a4a4ae517200d77"
-      },
-      {
-        "leaf_index": 113,
-        "kind": "result_json",
-        "repo": "northstar-verify",
-        "path": "results/verify_v5_results.json",
-        "sha256": "311044e2c6ca98f358fc073dfb9300402ba76c665b2a96c5e46312f66d9fb3e3",
-        "leaf_hash": "921f3da8f1d194c190315b74050a189eea3145f4a450e07dbf446cfffebaac4f"
-      },
-      {
-        "leaf_index": 114,
-        "kind": "result_json",
-        "repo": "northstar-verify",
-        "path": "results/verify_v6_results.json",
-        "sha256": "c78b6cda7883a0fe9ce18783297fb6cf4eeeab3267c97680be4832bd69e32645",
-        "leaf_hash": "3b94893089c48b9580061619cf6f49c0a141ebb11c06a0d93dbe04ab480bf237"
-      },
-      {
         "leaf_index": 115,
         "kind": "result_json",
         "repo": "northstar-verify",
-        "path": "results/verify_v7_benchmarks.json",
-        "sha256": "d215ea0c48566b4c4129457788288f2798e409c3a7dbe41404cc98b2389c15a6",
-        "leaf_hash": "4b6aac1f5817d01c3962988a4e0152ac59e85dc39f12048636b1a53fc04ad464"
+        "path": "results/verify_receipt.json",
+        "sha256": "d0b0d9facf85b7cfd2233db5620a4ce7b4445ac15a5b0eac0db8b3739d977bb3",
+        "leaf_hash": "94bb40bccc5956da1e4a0b4e1d1c5447a9382e5465a34371d36ac3369f1912ea"
       },
       {
         "leaf_index": 116,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v2_results.json",
+        "sha256": "bf51954d42834915acd92c9e91d7d6050e3a96d84e88aa9793b04bb329f84722",
+        "leaf_hash": "0922d814e2aef57f4b910b00ecb19e8cdaded182605946e6aa7d8bea4805e4d8"
+      },
+      {
+        "leaf_index": 117,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v3_results.json",
+        "sha256": "3a3ab05b0444f2322d2181c834ace4b220ce6fd04142bb0c8743345e6e169c70",
+        "leaf_hash": "2e5aabe9ae8a2959de956cc4298853e542beb09f153b4d1303071e6ead0f863f"
+      },
+      {
+        "leaf_index": 118,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v4_results.json",
+        "sha256": "0909b3353ef7a79007d746d95133235dac7350c0052a3b108af63ad1bb3e6e73",
+        "leaf_hash": "570f95491a81ebeb30ed72dc1d75acb69b5ab50a13531a4cbcd596d296784c0a"
+      },
+      {
+        "leaf_index": 119,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v5_results.json",
+        "sha256": "1d572df2da05807dffdb7b48efc27d132a6f58995d8bc87924ef38506a5a5ed5",
+        "leaf_hash": "3d9306db054fc0bc508d09c06a6d7f5809c20d8448a3a7477baffcf4d43b292f"
+      },
+      {
+        "leaf_index": 120,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v6_results.json",
+        "sha256": "e7555b26065f4ea8fc2874ab3f94135a8bb10dee261218f45c57f71088069878",
+        "leaf_hash": "411a5d1e3cb82e7286e10a671bac26a7017c5fe1ed8dd102a500cefc8fb270c1"
+      },
+      {
+        "leaf_index": 121,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v7_benchmarks.json",
+        "sha256": "50ae309c14755c79e10a66d53eee65d973f545dbb2f39e0f8cefafdec722130c",
+        "leaf_hash": "2351a99fbdaf6d2102aab672cbbd3f95dac7900546c3335039eb1f7f720d405a"
+      },
+      {
+        "leaf_index": 122,
+        "kind": "result_json",
+        "repo": "northstar-verify",
+        "path": "results/verify_v8_benchmarks.json",
+        "sha256": "c922fc0dd79ba10c693bf49d84558b6afc8366cdd08ec85ccc6a72d2b83c9073",
+        "leaf_hash": "8fa0a369c54b96f98a35642dee4dc82424260dd366aecef530adebce6ae1809f"
+      },
+      {
+        "leaf_index": 123,
         "kind": "runtime_cabi",
         "repo": "northstar-suite",
-        "path": "results/cross_domain_runtime_v6.json",
-        "sha256": "cf1d9c29bfe2a2c7c3722747bc83784cabfb73cb8227351135884c3c487b809b",
-        "leaf_hash": "bed359ad081d505df5607dba159e0bb59942fafe314ea1c81492a72bf99266b4"
+        "path": "results/cross_domain_runtime_v7.json",
+        "sha256": "62200422f8d4c539bc58c9bc424b468c5aac7f723c5abe758fbeacef4745cae9",
+        "leaf_hash": "043b02781ed40112578b52e433365eea58206577c47f87629e9d136fee2f148f"
       }
     ]
   },
   "cross_domain_runtime": {
-    "schema": "northstar_cross_domain_runtime.v6",
-    "suite_version": "6.0.0",
-    "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v6 (Grid v7 -> CAE v7 -> Mat v7 -> Kernel v22 -> Verify v7 -> Quantum v5)",
-    "generated_at_utc": "2027-01-02T01:40:41.766217+00:00",
-    "single_process_pid": 729258,
+    "schema": "northstar_cross_domain_runtime.v7",
+    "suite_version": "7.0.0",
+    "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v7 (Grid v8 -> CAE v8 -> Mat v7 -> Kernel v22 -> Verify v8 -> Quantum v5)",
+    "generated_at_utc": "2027-01-02T03:26:50.692088+00:00",
+    "single_process_pid": 759997,
     "python_version": "3.12.16",
     "machine": "x86_64",
     "measured_on_silicon": true,
@@ -1014,7 +1074,7 @@
     "engines_passed": 6,
     "engines_pending": 0,
     "engines_failed": 0,
-    "total_pipeline_ms": 1453.353,
+    "total_pipeline_ms": 1586.616,
     "co_design_summary": {
       "grid_ieee30_mismatch_pu": 1.3711254354120683e-14,
       "grid_pv_margin_mw": 490.1102,
@@ -1026,6 +1086,11 @@
       "grid_modal_pss_damping_after_pct": 32.5408,
       "grid_dlr_cost_savings_pct": 13.0362,
       "grid_dlr_ampacity_gain_pct": 95.9342,
+      "grid_microgrid_opt_cost_usd": 213935.97,
+      "grid_microgrid_cost_savings_pct": 41.4267,
+      "grid_microgrid_peak_reduction_pct": 25.0,
+      "grid_gfm_nadir_hz": 59.6859,
+      "grid_gfm_max_rocof_hz_s": 0.7258,
       "cae_gpu_coldplate_T_max_C": 87.1981,
       "cae_thermal_residual_inf": 2.555455846930954e-13,
       "cae_fsi_residual_inf": 4.3565151486291143e-13,
@@ -1033,8 +1098,12 @@
       "cae_airfoil_naca2412_cl": 0.741405,
       "cae_airfoil_vn_res": 1.8735013540549517e-15,
       "cae_acoustic_energy_err": 1.3033751096754612e-15,
-      "cae_lbm_mlups": 87.5,
+      "cae_lbm_mlups": 69.95,
       "cae_buckling_col_err": 2.0602107945115547e-06,
+      "cae_cht_3d_T_max_C": 192.5153,
+      "cae_cht_3d_energy_err": 7.173639460234004e-14,
+      "cae_vibro_peak_spl_db": 118.65,
+      "cae_vibro_peak_freq_hz": 106.45,
       "mat_status": "PASS",
       "mat_ewald_madelung": 1.7475645951,
       "mat_cineb_barrier_eV": 0.405715,
@@ -1053,6 +1122,8 @@
       "verify_kinduction_drat_steps": 15,
       "verify_auflia_mccarthy_steps": 3,
       "verify_fp_affine_tightening_x": 61.65,
+      "verify_nn_crown_tightening_x": 2.73,
+      "verify_timed_automaton_zones": 5,
       "quantum_status": "PASS",
       "quantum_checks_passed": 12,
       "quantum_checks_total": 12,
@@ -1076,15 +1147,15 @@
         "engine_id": "northstar-grid",
         "name": "NorthStar-Grid",
         "stage": 1,
-        "role": "AI Data-Center Power Delivery, VSC-HVDC, 3-Phase Rebalance, Modal PSS & IEEE 738 DLR",
+        "role": "AI Data-Center Power Delivery, VSC-HVDC, Modal PSS, IEEE 738 DLR, 100 MW Microgrid+BESS & GFM-VSM",
         "library_path": "/home/antigravity/northstar-grid/lib/libnorthstar_grid.so",
-        "library_sha256": "119bd23b2f98a7e20e3bee5c74553a75068ffea0218817f9c4816b73dbc35bf3",
-        "version": "7.0.0",
-        "abi_version": 7,
+        "library_sha256": "1715c71d1ddbbd57c9d12e2245969da2bdb1ba2c3e178462e4665be728f14829",
+        "version": "8.0.0",
+        "abi_version": 8,
         "loaded": true,
         "status": "PASS",
         "exit_code": 0,
-        "elapsed_ms": 166.347,
+        "elapsed_ms": 213.19,
         "symbols_invoked": [
           "ns_grid_version",
           "ns_grid_abi_version",
@@ -1094,7 +1165,9 @@
           "ns_grid_hvdc_hybrid_ieee30",
           "ns_grid_3phase_rebalance_123",
           "ns_grid_modal_pss_kundur",
-          "ns_grid_dlr_opf_ieee30"
+          "ns_grid_dlr_opf_ieee30",
+          "ns_grid_microgrid_bess_100mw",
+          "ns_grid_gfm_vsm_stability"
         ],
         "checks": {
           "ieee30_ac_power_flow": {
@@ -1109,8 +1182,8 @@
             "max_v_pu": 1.04,
             "total_load_mw": 243.4,
             "total_loss_mw": 5.8763,
-            "solve_ms": 0.1886,
-            "wall_ms": 0.239,
+            "solve_ms": 0.2441,
+            "wall_ms": 0.302,
             "passed": true
           },
           "ieee30_cpf_pv_margin": {
@@ -1125,8 +1198,8 @@
             "margin_mw": 490.1102,
             "weakest_v_pu": 0.517597,
             "max_mismatch_pu": 3.781142066117127e-13,
-            "runtime_ms": 5.0368,
-            "wall_ms": 6.016,
+            "runtime_ms": 6.2261,
+            "wall_ms": 7.149,
             "passed": true
           },
           "ieee30_wls_cyber_25sigma": {
@@ -1145,8 +1218,8 @@
             "chi2_thr_post": 185.2669,
             "max_v_err_pu": 0.0027136025035937594,
             "grad_inf_post": 2.3759806472331287e-08,
-            "runtime_ms": 2.6405,
-            "wall_ms": 2.968,
+            "runtime_ms": 2.7469,
+            "wall_ms": 3.197,
             "passed": true
           },
           "ieee30_hvdc_hybrid": {
@@ -1167,8 +1240,8 @@
             "total_conv_loss_mw": 3.4746,
             "wind_delivered_mw": 150.0,
             "ai_dc_delivered_mw": 100.0,
-            "runtime_ms": 0.241,
-            "wall_ms": 0.266,
+            "runtime_ms": 0.2729,
+            "wall_ms": 0.298,
             "passed": true
           },
           "ieee123_3phase_rebalance": {
@@ -1186,8 +1259,8 @@
             "min_v_after_pu": 1.020119,
             "max_v_after_pu": 1.044,
             "max_mismatch_pu": 1.0289258223636213e-13,
-            "runtime_ms": 92.4819,
-            "wall_ms": 92.529,
+            "runtime_ms": 93.8877,
+            "wall_ms": 93.933,
             "passed": true
           },
           "kundur_modal_pss": {
@@ -1200,9 +1273,9 @@
             "best_k_pss": 20.0,
             "max_eigen_residual": 9.936514677467528e-14,
             "max_part_sum_err": 2.220446049250313e-16,
-            "eigen_speedup_x": 1.88,
-            "runtime_ms": 14.3622,
-            "wall_ms": 14.425,
+            "eigen_speedup_x": 1.25,
+            "runtime_ms": 16.3451,
+            "wall_ms": 16.403,
             "passed": true
           },
           "ieee30_dlr_opf": {
@@ -1218,8 +1291,44 @@
             "max_conductor_temp_c": 49.74,
             "max_heat_err_w_m": 7.105427357601002e-14,
             "dlr_kirchhoff_mis_pu": 1.0117105918837051e-14,
-            "runtime_ms": 44.8408,
-            "wall_ms": 46.722,
+            "runtime_ms": 42.6794,
+            "wall_ms": 44.323,
+            "passed": true
+          },
+          "microgrid_bess_100mw": {
+            "rc": 0,
+            "oracle_ok": true,
+            "horizon_hours": 24,
+            "naive_total_cost_usd": 365245.0,
+            "opt_total_cost_usd": 213935.97,
+            "opt_energy_cost_usd": 153935.97,
+            "opt_demand_cost_usd": 60000.0,
+            "cost_savings_pct": 41.4267,
+            "naive_peak_grid_mw": 100.0,
+            "opt_peak_grid_mw": 75.0,
+            "peak_reduction_pct": 25.0,
+            "max_power_balance_err_mw": 0.0,
+            "max_soc_err_mwh": 0.0,
+            "end_soc_mwh": 100.0,
+            "runtime_ms": 30.8504,
+            "wall_ms": 30.891,
+            "passed": true
+          },
+          "gfm_vsm_stability": {
+            "rc": 0,
+            "oracle_ok": true,
+            "gfl_violates_nadir": true,
+            "gfm_meets_grid_code": true,
+            "num_samples": 1001,
+            "gfl_nadir_hz": 57.2279,
+            "gfl_max_rocof_hz_s": 3.75,
+            "gfl_final_hz": 58.7419,
+            "gfm_nadir_hz": 59.6859,
+            "gfm_max_rocof_hz_s": 0.7258,
+            "gfm_final_hz": 59.7185,
+            "max_traj_err_hz": 6.622258297284134e-12,
+            "runtime_ms": 2.455,
+            "wall_ms": 13.14,
             "passed": true
           }
         }
@@ -1228,15 +1337,15 @@
         "engine_id": "northstar-cae",
         "name": "NorthStar-CAE",
         "stage": 2,
-        "role": "GPU Cold-Plate Thermal MG, FSI, Airfoil, Acoustic Wave, D2Q9 LBM & Buckling",
+        "role": "GPU Cold-Plate 2D/3D Pin-Fin CHT, FSI, Airfoil, Acoustic, D2Q9 LBM, Buckling & Vibro-Acoustics",
         "library_path": "/home/antigravity/northstar-cae/lib/libnorthstar_cae.so",
-        "library_sha256": "dcc9fe06139ffff200631297d4f3dc75c9843041324ca3a44874b5106e451e71",
-        "version": "7.0.0",
-        "abi_version": 7,
+        "library_sha256": "98f7d66b4f52a1287a237529104b4e08b046a98cb39794534afd43bf4c209697",
+        "version": "8.0.0",
+        "abi_version": 8,
         "loaded": true,
         "status": "PASS",
         "exit_code": 0,
-        "elapsed_ms": 111.321,
+        "elapsed_ms": 305.759,
         "symbols_invoked": [
           "ns_cae_version",
           "ns_cae_abi_version",
@@ -1246,7 +1355,9 @@
           "ns_cae_acoustic_wave_2d",
           "ns_cae_lbm_poiseuille_2d",
           "ns_cae_buckling_column",
-          "ns_cae_buckling_plate"
+          "ns_cae_buckling_plate",
+          "ns_cae_cht_3d_coldplate",
+          "ns_cae_vibro_acoustic_sweep"
         ],
         "checks": {
           "gpu_coldplate_thermal_mg_2d": {
@@ -1257,8 +1368,8 @@
             "residual_inf": 2.555455846930954e-13,
             "T_max_C": 87.1981,
             "T_min_C": 25.8026,
-            "solver_ms": 3.6631,
-            "wall_ms": 4.0,
+            "solver_ms": 4.5402,
+            "wall_ms": 5.498,
             "passed": true
           },
           "microchannel_fsi": {
@@ -1275,8 +1386,8 @@
               100.0,
               233.1596
             ],
-            "solver_ms": 0.136,
-            "wall_ms": 0.165,
+            "solver_ms": 0.1597,
+            "wall_ms": 0.192,
             "passed": true
           },
           "airfoil_vortex_panel": {
@@ -1288,8 +1399,8 @@
             "vn_res": 1.8735013540549517e-15,
             "kutta_err": 0.0,
             "oracle_pass": true,
-            "solver_ms": 2.7181,
-            "wall_ms": 4.79,
+            "solver_ms": 2.8162,
+            "wall_ms": 5.061,
             "passed": true
           },
           "acoustic_wave_2d": {
@@ -1299,8 +1410,8 @@
             "energy_err": 1.3033751096754612e-15,
             "bc_err": 0.0,
             "oracle_pass": true,
-            "solver_ms": 0.3393,
-            "wall_ms": 0.807,
+            "solver_ms": 0.304,
+            "wall_ms": 1.487,
             "passed": true
           },
           "lbm_poiseuille_2d": {
@@ -1309,10 +1420,10 @@
             "steps": 8000,
             "l2_err": 9.456333925582861e-06,
             "mass_err": 1.1102230246251565e-16,
-            "mlups": 87.5,
+            "mlups": 69.95,
             "oracle_pass": true,
-            "solver_ms": 93.627,
-            "wall_ms": 93.723,
+            "solver_ms": 117.1129,
+            "wall_ms": 117.207,
             "passed": true
           },
           "buckling_column": {
@@ -1324,8 +1435,8 @@
             "eigen_res": 2.3480529797104256e-12,
             "analytical_err": 2.0602107945115547e-06,
             "oracle_pass": true,
-            "solver_ms": 0.2834,
-            "wall_ms": 0.313,
+            "solver_ms": 0.317,
+            "wall_ms": 0.374,
             "passed": true
           },
           "buckling_plate": {
@@ -1336,8 +1447,39 @@
             "eigen_res": 2.806241700723278e-12,
             "analytical_err": 5.179066223029885e-05,
             "oracle_pass": true,
-            "solver_ms": 4.988,
-            "wall_ms": 5.451,
+            "solver_ms": 5.7015,
+            "wall_ms": 6.246,
+            "passed": true
+          },
+          "cht_3d_coldplate": {
+            "rc": 0,
+            "grid": "21x21x11",
+            "has_pin_fins": true,
+            "total_power_w": 1000.0,
+            "mass_flow_kg_s": 0.06,
+            "T_max_C": 192.5153,
+            "T_out_bulk_C": 28.9853,
+            "rel_res": 1.4604561568192828e-12,
+            "energy_err": 7.173639460234004e-14,
+            "oracle_pass": true,
+            "solver_ms": 144.9111,
+            "wall_ms": 145.239,
+            "passed": true
+          },
+          "vibro_acoustic_sweep": {
+            "rc": 0,
+            "mesh": "8x6_Q2_Hermite",
+            "n_freqs": 32,
+            "f_range_hz": [
+              50.0,
+              400.0
+            ],
+            "peak_spl_db": 118.65,
+            "peak_freq_hz": 106.45,
+            "max_rel_res": 7.104979754488264e-13,
+            "oracle_pass": true,
+            "solver_ms": 21.3531,
+            "wall_ms": 21.956,
             "passed": true
           }
         }
@@ -1354,7 +1496,7 @@
         "loaded": true,
         "status": "PASS",
         "exit_code": 0,
-        "elapsed_ms": 218.564,
+        "elapsed_ms": 161.966,
         "symbols_invoked": [
           "ns_mat_version",
           "ns_mat_abi_version",
@@ -1372,7 +1514,7 @@
             "reps": 2,
             "madelung": 1.7475645951,
             "abs_err": 4.553e-10,
-            "wall_ms": 46.206,
+            "wall_ms": 1.104,
             "passed": true
           },
           "li_cineb_barrier": {
@@ -1380,7 +1522,7 @@
             "electrolyte": "LLZO_Garnet",
             "barrier_eV": 0.405715,
             "saddle_grad_linf": 2.136e-10,
-            "wall_ms": 0.55,
+            "wall_ms": 0.614,
             "passed": true
           },
           "cahn_hilliard_step": {
@@ -1390,7 +1532,7 @@
             "free_energy": 144.413797,
             "mean_c": 0.4990485,
             "mass_drift": 0.0,
-            "wall_ms": 0.2,
+            "wall_ms": 0.248,
             "passed": true
           },
           "lbm_poiseuille": {
@@ -1400,7 +1542,7 @@
             "l2_rel_err": 0.0006426,
             "mass_rel_err": 1.433e-14,
             "darcy_k": 70.400811,
-            "wall_ms": 34.354,
+            "wall_ms": 39.047,
             "passed": true
           },
           "phonon_dispersion": {
@@ -1410,7 +1552,7 @@
             "sound_velocity_m_s": 5431.38,
             "band_gap_rad_ps": 5.9799,
             "max_eig_err": 3.152e-13,
-            "wall_ms": 0.128,
+            "wall_ms": 0.143,
             "passed": true
           },
           "tight_binding_v17": {
@@ -1420,7 +1562,7 @@
             "silicon_indirect_gap_eV": 1.2701,
             "silicon_direct_gap_eV": 3.43,
             "max_eig_err": 6.471e-15,
-            "wall_ms": 28.071,
+            "wall_ms": 14.31,
             "passed": true
           },
           "negf_transport_v18": {
@@ -1430,7 +1572,7 @@
             "peak_T": 1.0,
             "dyson_err": 3.109e-15,
             "ndr_pvr": 24.042,
-            "wall_ms": 107.249,
+            "wall_ms": 104.716,
             "passed": true
           }
         }
@@ -1448,7 +1590,7 @@
         "loaded": true,
         "status": "PASS",
         "exit_code": 0,
-        "elapsed_ms": 278.911,
+        "elapsed_ms": 317.301,
         "symbols_invoked": [
           "ns_version",
           "ns_abi_version",
@@ -1467,21 +1609,21 @@
         "checks": {
           "fp16_matmul": {
             "shape": "4x64x128",
-            "kernel_ms": 7.9844,
+            "kernel_ms": 4.3964,
             "max_abs_err_vs_fp64": 8.52e-07,
             "tolerance": 1e-05,
             "passed": true
           },
           "awq_int4_g128_matmul": {
             "shape": "4x64x256",
-            "kernel_ms": 7.2467,
+            "kernel_ms": 13.7588,
             "max_abs_err_vs_fp64": 1.265e-06,
             "tolerance": 0.0001,
             "passed": true
           },
           "streaming_sink_attn_step": {
             "config": "H=6,KVH=2,D=64,S=4,W=13,steps=24",
-            "kernel_total_ms": 0.9575,
+            "kernel_total_ms": 1.0754,
             "sinks_preserved": true,
             "max_abs_err_vs_fp64": 7.422e-08,
             "tolerance": 1e-05,
@@ -1489,15 +1631,15 @@
           },
           "moe_grouped_swiglu_fp32": {
             "config": "M=4,D=32,FFN=64,E=4,top_k=2",
-            "kernel_ms": 4.5546,
+            "kernel_ms": 4.6427,
             "output_l2_norm": 0.177564,
             "all_finite": true,
             "passed": true
           },
           "spec_tree_attn_and_verify": {
             "config": "H=4,KVH=2,L_kv=16,K_tree=4,HD=32",
-            "attn_ms": 10.9744,
-            "verify_ms": 0.0555,
+            "attn_ms": 13.7632,
+            "verify_ms": 0.0232,
             "attn_all_finite": true,
             "accepted_nodes": [
               0,
@@ -1514,14 +1656,14 @@
           },
           "flash_decode_splitk_fp32": {
             "config": "H=8,KVH=2,L_kv=256,HD=64,splits=auto",
-            "kernel_ms": 17.4435,
+            "kernel_ms": 12.8121,
             "max_abs_err_vs_fp64": 6.803e-09,
             "tolerance": 1e-05,
             "passed": true
           },
           "fused_rope_kv8_append": {
             "config": "M=4,H=8,KVH=2,HD=64,cache_pos=8",
-            "kernel_ms": 0.0927,
+            "kernel_ms": 0.0728,
             "q_max_abs_err_vs_fp64": 1.38e-07,
             "k_max_abs_err_vs_fp64": 1.328e-07,
             "k_dequant_max_err": 0.004936,
@@ -1535,15 +1677,15 @@
         "engine_id": "northstar-verify",
         "name": "NorthStar-Verify",
         "stage": 5,
-        "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, EUF, LIA, QF_AUFLIA & IEEE-754)",
+        "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, EUF, LIA, QF_AUFLIA, IEEE-754, NN CROWN & Timed DBM)",
         "library_path": "/home/antigravity/northstar-verify/lib/libnorthstar_verify.so",
-        "library_sha256": "53bb6b6ae4bd0ccb5c8df1e66171ab097483f7719b3addd2c180c4002038da5e",
-        "version": "7.0.0",
-        "abi_version": 7,
+        "library_sha256": "8b17c30e865a1c628d2e1f2716f001da987b8f6d13ba9cfeafadffe18a51c2d6",
+        "version": "8.0.0",
+        "abi_version": 8,
         "loaded": true,
         "status": "PASS",
         "exit_code": 0,
-        "elapsed_ms": 5.568,
+        "elapsed_ms": 13.336,
         "certification_rate_pct": 100.0,
         "symbols_invoked": [
           "ns_verify_version",
@@ -1553,7 +1695,9 @@
           "ns_verify_euf_equiv",
           "ns_verify_lia_branch_bound",
           "ns_verify_auflia",
-          "ns_verify_fp_kernel_range"
+          "ns_verify_fp_kernel_range",
+          "ns_verify_nn_crown_bench",
+          "ns_verify_timed_automaton_bench"
         ],
         "checks": {
           "nra_lyapunov_stability": {
@@ -1563,7 +1707,7 @@
             "certified": true,
             "leaf_count": 23,
             "max_sup_vdot": -0.0022916666666662473,
-            "wall_ms": 0.102,
+            "wall_ms": 0.099,
             "passed": true
           },
           "railway_kinduction_infinite_horizon": {
@@ -1573,7 +1717,7 @@
             "certified": true,
             "base_drat_steps": 7,
             "step_drat_steps": 8,
-            "wall_ms": 0.803,
+            "wall_ms": 0.607,
             "passed": true
           },
           "euf_equiv": {
@@ -1581,7 +1725,7 @@
             "status": "UNSAT_CERTIFIED",
             "certified": true,
             "proof_steps": 2,
-            "wall_ms": 0.041,
+            "wall_ms": 0.038,
             "passed": true
           },
           "lia_branch_bound": {
@@ -1590,7 +1734,7 @@
             "certified": true,
             "bnb_leaves": 2,
             "bnb_nodes": 3,
-            "wall_ms": 0.025,
+            "wall_ms": 0.023,
             "passed": true
           },
           "auflia_nelson_oppen": {
@@ -1600,7 +1744,7 @@
             "proof_nodes": 10,
             "mccarthy_steps": 3,
             "farkas_leaves": 4,
-            "wall_ms": 0.169,
+            "wall_ms": 0.11,
             "passed": true
           },
           "fp_kernel_affine_range": {
@@ -1611,7 +1755,34 @@
             "affine_width": 0.05,
             "tightening_ratio_x": 61.65,
             "samples_checked": 2057,
-            "wall_ms": 3.321,
+            "wall_ms": 3.512,
+            "passed": true
+          },
+          "nn_crown_relu": {
+            "rc": 0,
+            "benchmark": "PowerGridDroop",
+            "bench_id": 2,
+            "status": "UNSAT_SAFE",
+            "certified": true,
+            "ibp_width": 2.787073,
+            "crown_width": 1.019349,
+            "bnb_lo": 1.883335,
+            "tightening_ratio_x": 2.73,
+            "bnb_leaves": 1,
+            "samples_checked": 2048,
+            "wall_ms": 7.316,
+            "passed": true
+          },
+          "timed_automaton_dbm": {
+            "rc": 0,
+            "benchmark": "PowerGrid-SAFE",
+            "bench_id": 1,
+            "status": "UNSAT_SAFE",
+            "certified": true,
+            "invariant_zones": 5,
+            "transitions_checked": 5,
+            "trace_len": 0,
+            "wall_ms": 0.309,
             "passed": true
           }
         }
@@ -1628,7 +1799,7 @@
         "loaded": true,
         "status": "PASS",
         "exit_code": 0,
-        "elapsed_ms": 662.566,
+        "elapsed_ms": 563.626,
         "symbols_invoked": [
           "ns_quantum_version",
           "ns_quantum_abi_version",
@@ -1652,8 +1823,8 @@
             "prob_0": 0.5,
             "prob_all1": 0.5,
             "norm_err": 2.22e-16,
-            "solver_ms": 45.9729,
-            "wall_ms": 46.269,
+            "solver_ms": 50.6065,
+            "wall_ms": 51.004,
             "passed": true
           },
           "stabilizer_1024": {
@@ -1661,8 +1832,8 @@
             "n_qubits": 1024,
             "depth": 10,
             "parity_ok": true,
-            "solver_ms": 120.5006,
-            "wall_ms": 120.569,
+            "solver_ms": 123.7059,
+            "wall_ms": 123.773,
             "passed": true
           },
           "vqe_h2": {
@@ -1672,7 +1843,7 @@
             "exact_ha": -1.13727017,
             "err_ha": 4.441e-16,
             "oracle_passed": true,
-            "wall_ms": 0.274,
+            "wall_ms": 0.311,
             "passed": true
           },
           "surface_code_qec": {
@@ -1683,7 +1854,7 @@
             "logical_err_rate": 0.0,
             "codespace_recovery_rate": 1.0,
             "oracle_passed": true,
-            "wall_ms": 0.275,
+            "wall_ms": 1.143,
             "passed": true
           },
           "mps_ghz_50q": {
@@ -1693,8 +1864,8 @@
             "norm_err": 2.22e-16,
             "max_isometry_err": 0.0,
             "oracle_passed": true,
-            "solver_ms": 0.0821,
-            "wall_ms": 0.113,
+            "solver_ms": 0.093,
+            "wall_ms": 0.127,
             "passed": true
           },
           "qaoa_maxcut": {
@@ -1706,8 +1877,8 @@
             "opt_cut": 12.0,
             "approx_ratio": 0.925443,
             "oracle_passed": true,
-            "solver_ms": 43.3291,
-            "wall_ms": 43.405,
+            "solver_ms": 54.1407,
+            "wall_ms": 54.214,
             "passed": true
           },
           "shor_factor": {
@@ -1725,8 +1896,8 @@
                 "factor_p": 3,
                 "factor_q": 5,
                 "oracle_passed": true,
-                "solver_ms": 0.2073,
-                "wall_ms": 0.256,
+                "solver_ms": 0.2313,
+                "wall_ms": 0.252,
                 "passed": true
               },
               {
@@ -1738,12 +1909,12 @@
                 "factor_p": 3,
                 "factor_q": 7,
                 "oracle_passed": true,
-                "solver_ms": 3.1452,
-                "wall_ms": 3.171,
+                "solver_ms": 4.0988,
+                "wall_ms": 4.151,
                 "passed": true
               }
             ],
-            "wall_ms": 3.427,
+            "wall_ms": 4.404,
             "passed": true
           },
           "qml_param_shift": {
@@ -1752,10 +1923,10 @@
             "train_acc": 1.0,
             "test_acc": 1.0,
             "final_loss": 0.17583,
-            "max_grad_err": 2.22e-16,
+            "max_grad_err": 2.776e-16,
             "oracle_passed": true,
-            "solver_ms": 391.2795,
-            "wall_ms": 431.325,
+            "solver_ms": 311.2042,
+            "wall_ms": 321.642,
             "passed": true
           },
           "clifford_t_synth": {
@@ -1767,8 +1938,8 @@
             "spectral_err": 9.247e-07,
             "unitarity_err": 1.646e-17,
             "oracle_passed": true,
-            "solver_ms": 1.8471,
-            "wall_ms": 1.874,
+            "solver_ms": 1.9946,
+            "wall_ms": 2.028,
             "passed": true
           },
           "lindblad_rk4": {
@@ -1780,8 +1951,8 @@
             "trace_err": 2.221e-16,
             "ref_err": 7.262e-12,
             "oracle_passed": true,
-            "solver_ms": 0.0981,
-            "wall_ms": 0.128,
+            "solver_ms": 0.1414,
+            "wall_ms": 0.175,
             "passed": true
           },
           "qldpc_bposd": {
@@ -1795,8 +1966,8 @@
             "syndrome_satisfaction_rate": 1.0,
             "logical_err_rate": 0.002,
             "oracle_passed": true,
-            "solver_ms": 5.4209,
-            "wall_ms": 5.936,
+            "solver_ms": 2.7744,
+            "wall_ms": 3.341,
             "passed": true
           },
           "magic_state_distill": {
@@ -1812,21 +1983,21 @@
             "suppression_r2_x": 6078700000.0,
             "err_vs_oracle": 0.0,
             "oracle_passed": true,
-            "solver_ms": 7.5632,
-            "wall_ms": 7.686,
+            "solver_ms": 0.3235,
+            "wall_ms": 0.423,
             "passed": true
           }
         }
       }
     ],
-    "artifact_sha256": "cf1d9c29bfe2a2c7c3722747bc83784cabfb73cb8227351135884c3c487b809b"
+    "artifact_sha256": "62200422f8d4c539bc58c9bc424b468c5aac7f723c5abe758fbeacef4745cae9"
   },
   "campus_codesign": {
-    "schema": "northstar_campus_codesign.v6",
-    "suite_version": "6.0.0",
-    "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline",
-    "generated_at_utc": "2027-01-02T01:40:42.602785+00:00",
-    "single_process_pid": 729364,
+    "schema": "northstar_campus_codesign.v7",
+    "suite_version": "7.0.0",
+    "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v7.0.0)",
+    "generated_at_utc": "2027-01-02T03:26:52.806479+00:00",
+    "single_process_pid": 760103,
     "python_version": "3.12.16",
     "machine": "x86_64",
     "measured_on_silicon": true,
@@ -1844,7 +2015,7 @@
     "stages_passed": 7,
     "all_stages_passed": true,
     "overall_status": "PASS",
-    "total_pipeline_ms": 448.491,
+    "total_pipeline_ms": 788.631,
     "stages": [
       {
         "stage": 1,
@@ -1860,9 +2031,9 @@
           "ns_moe_grouped_swiglu_fp32"
         ],
         "latency_ms": {
-          "flash_decode_ms": 13.4102,
-          "fused_rope_kv8_ms": 0.0794,
-          "moe_swiglu_ms": 5.8489
+          "flash_decode_ms": 21.5115,
+          "fused_rope_kv8_ms": 0.0852,
+          "moe_swiglu_ms": 2.5629
         },
         "outputs": {
           "kv_context_len": 256,
@@ -1874,23 +2045,25 @@
           "all_checks_passed": true
         },
         "stage_digest": "4c7b38a341728a618ba63b86170208d1ec54efa725eab0f578eb2730ca7a51fa",
-        "elapsed_ms": 105.526,
+        "elapsed_ms": 107.911,
         "passed": true,
         "leaf_index": 0,
         "leaf_hash": "d2c2cd9d263c86f0d3ccea59d1654e4ae9d44a45b0dd3fad159f792665de4340"
       },
       {
         "stage": 2,
-        "stage_id": "stage2_cae_v7",
+        "stage_id": "stage2_cae_v8",
         "repo": "northstar-cae",
-        "title": "Liquid Cold-Plate CFD & Rack Structural Buckling (CAE v7)",
-        "engine_version": "7.0.0",
-        "abi_version": 7,
-        "library_sha256": "dcc9fe06139ffff200631297d4f3dc75c9843041324ca3a44874b5106e451e71",
+        "title": "3D Pin-Fin CHT Cold-Plate, LBM CFD, Buckling & Vibro-Acoustics (CAE v8)",
+        "engine_version": "8.0.0",
+        "abi_version": 8,
+        "library_sha256": "98f7d66b4f52a1287a237529104b4e08b046a98cb39794534afd43bf4c209697",
         "symbols_invoked": [
           "ns_cae_lbm_poiseuille_2d",
           "ns_cae_buckling_column",
-          "ns_cae_buckling_plate"
+          "ns_cae_buckling_plate",
+          "ns_cae_cht_3d_coldplate",
+          "ns_cae_vibro_acoustic_sweep"
         ],
         "outputs": {
           "lbm_mass_conservation_residual": 1.11e-16,
@@ -1900,25 +2073,32 @@
           "column_safety_factor": 41.45,
           "plate_ncr_N_m": 759239.66,
           "plate_analytical_err": 5.179e-05,
+          "cht_3d_pinfin_T_max_C": 192.5153,
+          "cht_3d_T_out_bulk_C": 28.9853,
+          "cht_3d_energy_err": 7.174e-14,
+          "vibro_peak_spl_db": 118.65,
+          "vibro_peak_freq_hz": 106.45,
           "all_checks_passed": true
         },
-        "stage_digest": "d9d2dc3f05c6269c82abcfe3f9ed3dd363ad15dcc6ce75a04b2167d61c7c6ee8",
-        "elapsed_ms": 101.278,
+        "stage_digest": "13887f309b363eeb17b9c5403e1a965bf377580fcf83efa2edb36f957c532a77",
+        "elapsed_ms": 289.996,
         "passed": true,
         "leaf_index": 1,
-        "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
+        "leaf_hash": "b90f4f45c493e77eb7dce26212c7b6d88fc3622655c426f1c576702280a856b5"
       },
       {
         "stage": 3,
-        "stage_id": "stage3_grid_v7",
+        "stage_id": "stage3_grid_v8",
         "repo": "northstar-grid",
-        "title": "IEEE 738 DLR AC-OPF & Wide-Area Modal PSS Stability (Grid v7)",
-        "engine_version": "7.0.0",
-        "abi_version": 7,
-        "library_sha256": "119bd23b2f98a7e20e3bee5c74553a75068ffea0218817f9c4816b73dbc35bf3",
+        "title": "IEEE 738 DLR, Modal PSS, 100 MW Microgrid+BESS & GFM-VSM (Grid v8)",
+        "engine_version": "8.0.0",
+        "abi_version": 8,
+        "library_sha256": "1715c71d1ddbbd57c9d12e2245969da2bdb1ba2c3e178462e4665be728f14829",
         "symbols_invoked": [
           "ns_grid_dlr_opf_ieee30",
-          "ns_grid_modal_pss_kundur"
+          "ns_grid_modal_pss_kundur",
+          "ns_grid_microgrid_bess_100mw",
+          "ns_grid_gfm_vsm_stability"
         ],
         "outputs": {
           "campus_power_mw": 100.0,
@@ -1931,13 +2111,19 @@
           "pss_damping_after_pct": 32.5408,
           "pss_interarea_freq_hz": 0.5332,
           "pss_max_eigen_residual": 9.937e-14,
+          "microgrid_opt_daily_cost_usd": 213935.97,
+          "microgrid_cost_savings_pct": 41.4267,
+          "microgrid_peak_reduction_pct": 25.0,
+          "gfm_vsm_nadir_hz": 59.6859,
+          "gfm_vsm_max_rocof_hz_s": 0.7258,
+          "gfl_collapse_nadir_hz": 57.2279,
           "all_checks_passed": true
         },
-        "stage_digest": "0d899607814d64a8fd7d96caabd71119d7f02cda2f9da3c25b9da19bc84a8c6a",
-        "elapsed_ms": 56.669,
+        "stage_digest": "2ea799e129e570308bd2a06e3ea93a9bff30faa911814e18c10ca8f930e34dad",
+        "elapsed_ms": 121.751,
         "passed": true,
         "leaf_index": 2,
-        "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
+        "leaf_hash": "1d000190f49d41cec3dedbc674129be6e2152cf57a1df318a63bde6229e88e7e"
       },
       {
         "stage": 4,
@@ -1965,22 +2151,24 @@
           "all_checks_passed": true
         },
         "stage_digest": "f4e7234c4b5162397481c9792a091d0ff416db1beff8a2f97c8e52279ec82910",
-        "elapsed_ms": 118.421,
+        "elapsed_ms": 163.627,
         "passed": true,
         "leaf_index": 3,
         "leaf_hash": "e2faca2de6466a99ed293d2e1dbe88a2d8b2a3d1ebb5415ccbdb35c8caa9d576"
       },
       {
         "stage": 5,
-        "stage_id": "stage5_verify_v7",
+        "stage_id": "stage5_verify_v8",
         "repo": "northstar-verify",
-        "title": "Formal QF_AUFLIA & IEEE-754 Safety Certification (Verify v7)",
-        "engine_version": "7.0.0",
-        "abi_version": 7,
-        "library_sha256": "53bb6b6ae4bd0ccb5c8df1e66171ab097483f7719b3addd2c180c4002038da5e",
+        "title": "Formal QF_AUFLIA, IEEE-754, NN CROWN & Timed-Automata DBM (Verify v8)",
+        "engine_version": "8.0.0",
+        "abi_version": 8,
+        "library_sha256": "8b17c30e865a1c628d2e1f2716f001da987b8f6d13ba9cfeafadffe18a51c2d6",
         "symbols_invoked": [
           "ns_verify_auflia",
-          "ns_verify_fp_kernel_range"
+          "ns_verify_fp_kernel_range",
+          "ns_verify_nn_crown_bench",
+          "ns_verify_timed_automaton_bench"
         ],
         "outputs": {
           "auflia_certified": true,
@@ -1989,14 +2177,20 @@
           "fp_affine_certified": true,
           "fp_affine_tightening_x": 61.65,
           "fp_samples_checked": 2057,
+          "nn_crown_certified": true,
+          "nn_crown_tightening_x": 2.73,
+          "nn_crown_bnb_lo": 1.883335,
+          "timed_automaton_certified": true,
+          "timed_automaton_zones": 5,
+          "timed_automaton_transitions": 5,
           "unsoundness_rate_pct": 0.0,
           "all_checks_passed": true
         },
-        "stage_digest": "35f1e12d04f845aeccac76497dbc672fd46f1d95292025f216243253c7b10cf5",
-        "elapsed_ms": 6.509,
+        "stage_digest": "8367fe439b86e57754f67191e1b1b9586a713a9ee089009a9cedddefc45f16d9",
+        "elapsed_ms": 22.658,
         "passed": true,
         "leaf_index": 4,
-        "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
+        "leaf_hash": "0cca1c92ee768062e052391555d6f7924615fe8fabbb6dae3458c36c06da5687"
       },
       {
         "stage": 6,
@@ -2027,7 +2221,7 @@
           "all_checks_passed": true
         },
         "stage_digest": "ee268aa930bf217d7c8310a7a9252196400d826bbe846faaab722e3828600fc8",
-        "elapsed_ms": 16.81,
+        "elapsed_ms": 20.137,
         "passed": true,
         "leaf_index": 5,
         "leaf_hash": "16045e06460538f59ce6f45ec86e744ef078ee13354a92e2bb6a56ac3e5593fa"
@@ -2054,7 +2248,7 @@
           "all_checks_passed": true
         },
         "stage_digest": "6aec6cdb2dd92f7dc10726be9d41e5f01838951790a7c3fb131b6fbbf07d7448",
-        "elapsed_ms": 29.773,
+        "elapsed_ms": 47.832,
         "passed": true,
         "leaf_index": 6,
         "leaf_hash": "906242a0e7db680d401e952bf61249f301a96960602bec30c7cc83130562cbb5"
@@ -2068,7 +2262,7 @@
       },
       "leaf_count": 7,
       "tree_height": 3,
-      "merkle_root": "19202df267bbb02b50eefedec6981a2d6b82b6bdca3ddb8462c1ec8eb181ae4e",
+      "merkle_root": "f19ae509f39bd7eb9b925d803387bbbca2d806d9ffdfe03896ef9f99e09eaa27",
       "all_stage_proofs_verified": true,
       "leaves": [
         {
@@ -2083,17 +2277,17 @@
           "leaf_index": 1,
           "kind": "codesign_stage",
           "repo": "northstar-cae",
-          "path": "stage2_cae_v7",
-          "sha256": "d9d2dc3f05c6269c82abcfe3f9ed3dd363ad15dcc6ce75a04b2167d61c7c6ee8",
-          "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
+          "path": "stage2_cae_v8",
+          "sha256": "13887f309b363eeb17b9c5403e1a965bf377580fcf83efa2edb36f957c532a77",
+          "leaf_hash": "b90f4f45c493e77eb7dce26212c7b6d88fc3622655c426f1c576702280a856b5"
         },
         {
           "leaf_index": 2,
           "kind": "codesign_stage",
           "repo": "northstar-grid",
-          "path": "stage3_grid_v7",
-          "sha256": "0d899607814d64a8fd7d96caabd71119d7f02cda2f9da3c25b9da19bc84a8c6a",
-          "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
+          "path": "stage3_grid_v8",
+          "sha256": "2ea799e129e570308bd2a06e3ea93a9bff30faa911814e18c10ca8f930e34dad",
+          "leaf_hash": "1d000190f49d41cec3dedbc674129be6e2152cf57a1df318a63bde6229e88e7e"
         },
         {
           "leaf_index": 3,
@@ -2107,9 +2301,9 @@
           "leaf_index": 4,
           "kind": "codesign_stage",
           "repo": "northstar-verify",
-          "path": "stage5_verify_v7",
-          "sha256": "35f1e12d04f845aeccac76497dbc672fd46f1d95292025f216243253c7b10cf5",
-          "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
+          "path": "stage5_verify_v8",
+          "sha256": "8367fe439b86e57754f67191e1b1b9586a713a9ee089009a9cedddefc45f16d9",
+          "leaf_hash": "0cca1c92ee768062e052391555d6f7924615fe8fabbb6dae3458c36c06da5687"
         },
         {
           "leaf_index": 5,
@@ -2138,24 +2332,24 @@
           "proof_path": [
             {
               "position": "right",
-              "hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
+              "hash": "b90f4f45c493e77eb7dce26212c7b6d88fc3622655c426f1c576702280a856b5"
             },
             {
               "position": "right",
-              "hash": "04d78056377c268422f4eaf0da8c7de69bce46ec2f777dfea992e2e529a7a9b1"
+              "hash": "a2a5d243c69009d08799d8f313e0c046ec62cc614ae5626a42e0fc24a0b413c5"
             },
             {
               "position": "right",
-              "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+              "hash": "0e6e9f884b3ec4c4d5eff50f09166132571045af556097363752a1406f2eb66f"
             }
           ],
           "verified": true
         },
         {
           "stage": 2,
-          "stage_id": "stage2_cae_v7",
+          "stage_id": "stage2_cae_v8",
           "leaf_index": 1,
-          "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b",
+          "leaf_hash": "b90f4f45c493e77eb7dce26212c7b6d88fc3622655c426f1c576702280a856b5",
           "proof_length": 3,
           "proof_path": [
             {
@@ -2164,20 +2358,20 @@
             },
             {
               "position": "right",
-              "hash": "04d78056377c268422f4eaf0da8c7de69bce46ec2f777dfea992e2e529a7a9b1"
+              "hash": "a2a5d243c69009d08799d8f313e0c046ec62cc614ae5626a42e0fc24a0b413c5"
             },
             {
               "position": "right",
-              "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+              "hash": "0e6e9f884b3ec4c4d5eff50f09166132571045af556097363752a1406f2eb66f"
             }
           ],
           "verified": true
         },
         {
           "stage": 3,
-          "stage_id": "stage3_grid_v7",
+          "stage_id": "stage3_grid_v8",
           "leaf_index": 2,
-          "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e",
+          "leaf_hash": "1d000190f49d41cec3dedbc674129be6e2152cf57a1df318a63bde6229e88e7e",
           "proof_length": 3,
           "proof_path": [
             {
@@ -2186,11 +2380,11 @@
             },
             {
               "position": "left",
-              "hash": "69127f8c8f58e54f6a70e9e254a24f1ec9b2b00b08b80dd05a69d4821824ff5a"
+              "hash": "6885c4c23e0ec137039b96d0728c6325f91b434c1348ab060b0f7e8c8f984f2a"
             },
             {
               "position": "right",
-              "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+              "hash": "0e6e9f884b3ec4c4d5eff50f09166132571045af556097363752a1406f2eb66f"
             }
           ],
           "verified": true
@@ -2204,24 +2398,24 @@
           "proof_path": [
             {
               "position": "left",
-              "hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
+              "hash": "1d000190f49d41cec3dedbc674129be6e2152cf57a1df318a63bde6229e88e7e"
             },
             {
               "position": "left",
-              "hash": "69127f8c8f58e54f6a70e9e254a24f1ec9b2b00b08b80dd05a69d4821824ff5a"
+              "hash": "6885c4c23e0ec137039b96d0728c6325f91b434c1348ab060b0f7e8c8f984f2a"
             },
             {
               "position": "right",
-              "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+              "hash": "0e6e9f884b3ec4c4d5eff50f09166132571045af556097363752a1406f2eb66f"
             }
           ],
           "verified": true
         },
         {
           "stage": 5,
-          "stage_id": "stage5_verify_v7",
+          "stage_id": "stage5_verify_v8",
           "leaf_index": 4,
-          "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd",
+          "leaf_hash": "0cca1c92ee768062e052391555d6f7924615fe8fabbb6dae3458c36c06da5687",
           "proof_length": 3,
           "proof_path": [
             {
@@ -2234,7 +2428,7 @@
             },
             {
               "position": "left",
-              "hash": "0607ac65cd5ee42b82789de0459fd097d0be3c361705250389b5468dadec229e"
+              "hash": "6279ad9daf6cfc38ea3506f2b3fa290380e32a5118357b6625d7afc680144095"
             }
           ],
           "verified": true
@@ -2248,7 +2442,7 @@
           "proof_path": [
             {
               "position": "left",
-              "hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
+              "hash": "0cca1c92ee768062e052391555d6f7924615fe8fabbb6dae3458c36c06da5687"
             },
             {
               "position": "right",
@@ -2256,7 +2450,7 @@
             },
             {
               "position": "left",
-              "hash": "0607ac65cd5ee42b82789de0459fd097d0be3c361705250389b5468dadec229e"
+              "hash": "6279ad9daf6cfc38ea3506f2b3fa290380e32a5118357b6625d7afc680144095"
             }
           ],
           "verified": true
@@ -2274,18 +2468,461 @@
             },
             {
               "position": "left",
-              "hash": "0266e8d3a6d4d503e2ef3f67ec9ce93f5cf426de3d6ea1d2be575d471eeb446d"
+              "hash": "9b5eeb49f5f319259683b2fe23bdeae6f21468b22c84ab74c3da3da9a1c82637"
             },
             {
               "position": "left",
-              "hash": "0607ac65cd5ee42b82789de0459fd097d0be3c361705250389b5468dadec229e"
+              "hash": "6279ad9daf6cfc38ea3506f2b3fa290380e32a5118357b6625d7afc680144095"
             }
           ],
           "verified": true
         }
       ]
     },
-    "artifact_sha256": "22b9051002699499ba3d7b13075b2ce4034136b21e4a86827b7787f8de11f80e"
+    "artifact_sha256": "537d0017121838cab2122585c21380e5af69690ce7c6d25b1a1a57bbfa7ca840"
+  },
+  "campus_pareto": {
+    "schema": "northstar_campus_pareto.v7",
+    "suite_version": "7.0.0",
+    "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine",
+    "generated_at_utc": "2027-01-02T03:26:52.014545+00:00",
+    "single_process_pid": 760103,
+    "python_version": "3.12.16",
+    "machine": "x86_64",
+    "measured_on_silicon": true,
+    "gpu_measured": false,
+    "objectives": {
+      "daily_cost_usd": "minimize",
+      "cht_3d_T_max_C": "minimize",
+      "gfm_nadir_hz": "maximize",
+      "formal_certified": "hard_constraint_pass"
+    },
+    "symbols_invoked": [
+      "ns_cae_cht_3d_coldplate",
+      "ns_grid_microgrid_bess_100mw",
+      "ns_grid_gfm_vsm_stability",
+      "ns_verify_nn_crown_bench",
+      "ns_verify_timed_automaton_bench"
+    ],
+    "points_total": 6,
+    "pareto_frontier_count": 4,
+    "dominated_count": 2,
+    "all_points_verified": true,
+    "overall_status": "PASS",
+    "total_sweep_ms": 879.921,
+    "pareto_frontier_ids": [
+      "C1_eco_flat_bess",
+      "C2_balanced_pinfin",
+      "C3_highflow_thermal",
+      "C4_ultra_resilient"
+    ],
+    "points": [
+      {
+        "config_id": "C1_eco_flat_bess",
+        "label": "Eco Flat + Oversized Solar/BESS",
+        "parameters": {
+          "config_id": "C1_eco_flat_bess",
+          "label": "Eco Flat + Oversized Solar/BESS",
+          "has_pin_fins": 0,
+          "gpu_power_w": 1000.0,
+          "mass_flow_kg_s": 0.045,
+          "bess_solar_scale": 1.15,
+          "gfm_inertia_scale": 0.85,
+          "nn_bench_id": 2,
+          "ta_bench_id": 1
+        },
+        "daily_cost_usd": 210548.79,
+        "cht_3d_T_max_C": 190.3657,
+        "cht_3d_T_out_bulk_C": 30.3138,
+        "gfm_nadir_hz": 59.6593,
+        "gfm_max_rocof_hz_s": 0.8539,
+        "microgrid_cost_savings_pct": 41.4267,
+        "microgrid_peak_reduction_pct": 25.0,
+        "nn_crown_certified": true,
+        "nn_crown_tightening_x": 2.73,
+        "timed_automaton_certified": true,
+        "timed_automaton_zones": 5,
+        "formal_certified": true,
+        "verified": true,
+        "elapsed_ms": 204.509,
+        "point_digest": "348680398bc82e47224628b66b595325aea6d1b6ef3a1a5777e2e04db573a6b9",
+        "dominated_by": [],
+        "pareto_optimal": true,
+        "leaf_index": 0,
+        "leaf_hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2"
+      },
+      {
+        "config_id": "C2_balanced_pinfin",
+        "label": "Balanced 3D Pin-Fin + Nominal VSM",
+        "parameters": {
+          "config_id": "C2_balanced_pinfin",
+          "label": "Balanced 3D Pin-Fin + Nominal VSM",
+          "has_pin_fins": 1,
+          "gpu_power_w": 950.0,
+          "mass_flow_kg_s": 0.06,
+          "bess_solar_scale": 1.05,
+          "gfm_inertia_scale": 1.0,
+          "nn_bench_id": 2,
+          "ta_bench_id": 1
+        },
+        "daily_cost_usd": 216988.42,
+        "cht_3d_T_max_C": 184.1395,
+        "cht_3d_T_out_bulk_C": 28.7861,
+        "gfm_nadir_hz": 59.6859,
+        "gfm_max_rocof_hz_s": 0.7258,
+        "microgrid_cost_savings_pct": 41.4267,
+        "microgrid_peak_reduction_pct": 25.0,
+        "nn_crown_certified": true,
+        "nn_crown_tightening_x": 2.73,
+        "timed_automaton_certified": true,
+        "timed_automaton_zones": 5,
+        "formal_certified": true,
+        "verified": true,
+        "elapsed_ms": 163.973,
+        "point_digest": "54ce9d99811a08c46402239d2bb696eef77ac3ea50dd3284bd0607e02e3e4ae6",
+        "dominated_by": [],
+        "pareto_optimal": true,
+        "leaf_index": 1,
+        "leaf_hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5"
+      },
+      {
+        "config_id": "C3_highflow_thermal",
+        "label": "High-Flow Cold-Plate + Stiff VSM",
+        "parameters": {
+          "config_id": "C3_highflow_thermal",
+          "label": "High-Flow Cold-Plate + Stiff VSM",
+          "has_pin_fins": 0,
+          "gpu_power_w": 920.0,
+          "mass_flow_kg_s": 0.095,
+          "bess_solar_scale": 0.98,
+          "gfm_inertia_scale": 1.12,
+          "nn_bench_id": 3,
+          "ta_bench_id": 1
+        },
+        "daily_cost_usd": 223958.25,
+        "cht_3d_T_max_C": 162.9453,
+        "cht_3d_T_out_bulk_C": 27.3157,
+        "gfm_nadir_hz": 59.7032,
+        "gfm_max_rocof_hz_s": 0.648,
+        "microgrid_cost_savings_pct": 41.4267,
+        "microgrid_peak_reduction_pct": 25.0,
+        "nn_crown_certified": true,
+        "nn_crown_tightening_x": 3.52,
+        "timed_automaton_certified": true,
+        "timed_automaton_zones": 5,
+        "formal_certified": true,
+        "verified": true,
+        "elapsed_ms": 141.94,
+        "point_digest": "a904b11b7f701a3d0a36871683740087f2ba8cc09962aca254b6248a414de42c",
+        "dominated_by": [],
+        "pareto_optimal": true,
+        "leaf_index": 2,
+        "leaf_hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01"
+      },
+      {
+        "config_id": "C4_ultra_resilient",
+        "label": "Ultra-Cool 3D Pin-Fin + Max Inertia",
+        "parameters": {
+          "config_id": "C4_ultra_resilient",
+          "label": "Ultra-Cool 3D Pin-Fin + Max Inertia",
+          "has_pin_fins": 1,
+          "gpu_power_w": 880.0,
+          "mass_flow_kg_s": 0.12,
+          "bess_solar_scale": 0.92,
+          "gfm_inertia_scale": 1.25,
+          "nn_bench_id": 0,
+          "ta_bench_id": 0
+        },
+        "daily_cost_usd": 235457.06,
+        "cht_3d_T_max_C": 166.7259,
+        "cht_3d_T_out_bulk_C": 26.7535,
+        "gfm_nadir_hz": 59.7191,
+        "gfm_max_rocof_hz_s": 0.5806,
+        "microgrid_cost_savings_pct": 41.4267,
+        "microgrid_peak_reduction_pct": 25.0,
+        "nn_crown_certified": true,
+        "nn_crown_tightening_x": 8.72,
+        "timed_automaton_certified": true,
+        "timed_automaton_zones": 5,
+        "formal_certified": true,
+        "verified": true,
+        "elapsed_ms": 142.929,
+        "point_digest": "487b712e9ff3c6f32e1b89e8dd8a8035b435e32c642b2b63ae51e2b855363820",
+        "dominated_by": [],
+        "pareto_optimal": true,
+        "leaf_index": 3,
+        "leaf_hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036"
+      },
+      {
+        "config_id": "C5_undercooled_legacy",
+        "label": "Under-Cooled High-TDP Legacy",
+        "parameters": {
+          "config_id": "C5_undercooled_legacy",
+          "label": "Under-Cooled High-TDP Legacy",
+          "has_pin_fins": 1,
+          "gpu_power_w": 1050.0,
+          "mass_flow_kg_s": 0.042,
+          "bess_solar_scale": 0.88,
+          "gfm_inertia_scale": 0.85,
+          "nn_bench_id": 2,
+          "ta_bench_id": 1
+        },
+        "daily_cost_usd": 219889.65,
+        "cht_3d_T_max_C": 206.7456,
+        "cht_3d_T_out_bulk_C": 30.978,
+        "gfm_nadir_hz": 59.6593,
+        "gfm_max_rocof_hz_s": 0.8539,
+        "microgrid_cost_savings_pct": 41.4267,
+        "microgrid_peak_reduction_pct": 25.0,
+        "nn_crown_certified": true,
+        "nn_crown_tightening_x": 2.73,
+        "timed_automaton_certified": true,
+        "timed_automaton_zones": 5,
+        "formal_certified": true,
+        "verified": true,
+        "elapsed_ms": 129.579,
+        "point_digest": "ba1612bb26e341bb6c2d021b1ac508d716ae3f4dd3350b8e807c0176509f6c74",
+        "dominated_by": [
+          "C1_eco_flat_bess",
+          "C2_balanced_pinfin"
+        ],
+        "pareto_optimal": false,
+        "leaf_index": 4,
+        "leaf_hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e"
+      },
+      {
+        "config_id": "C6_overpriced_midflow",
+        "label": "Low-BESS Mid-Flow Conservative",
+        "parameters": {
+          "config_id": "C6_overpriced_midflow",
+          "label": "Low-BESS Mid-Flow Conservative",
+          "has_pin_fins": 1,
+          "gpu_power_w": 1020.0,
+          "mass_flow_kg_s": 0.055,
+          "bess_solar_scale": 0.82,
+          "gfm_inertia_scale": 0.95,
+          "nn_bench_id": 3,
+          "ta_bench_id": 2
+        },
+        "daily_cost_usd": 223127.13,
+        "cht_3d_T_max_C": 197.0727,
+        "cht_3d_T_out_bulk_C": 29.4346,
+        "gfm_nadir_hz": 59.6777,
+        "gfm_max_rocof_hz_s": 0.764,
+        "microgrid_cost_savings_pct": 41.4267,
+        "microgrid_peak_reduction_pct": 25.0,
+        "nn_crown_certified": true,
+        "nn_crown_tightening_x": 3.52,
+        "timed_automaton_certified": true,
+        "timed_automaton_zones": 5,
+        "formal_certified": true,
+        "verified": true,
+        "elapsed_ms": 92.744,
+        "point_digest": "54f5c6223d0cddb3a7ffcd0d5a4c384fed3736cb1bd28324c1e5a7bf06d61e56",
+        "dominated_by": [
+          "C2_balanced_pinfin"
+        ],
+        "pareto_optimal": false,
+        "leaf_index": 5,
+        "leaf_hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c"
+      }
+    ],
+    "merkle_receipt": {
+      "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+      "domain_separation": {
+        "leaf_prefix": "0x00",
+        "node_prefix": "0x01"
+      },
+      "leaf_count": 6,
+      "tree_height": 3,
+      "merkle_root": "e0c0c42511e4b2f32f4a3daddae525501b1d90dddac846ae91dbb973a87b974c",
+      "all_point_proofs_verified": true,
+      "leaves": [
+        {
+          "leaf_index": 0,
+          "kind": "pareto_point",
+          "repo": "northstar-suite",
+          "path": "C1_eco_flat_bess",
+          "sha256": "348680398bc82e47224628b66b595325aea6d1b6ef3a1a5777e2e04db573a6b9",
+          "leaf_hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2"
+        },
+        {
+          "leaf_index": 1,
+          "kind": "pareto_point",
+          "repo": "northstar-suite",
+          "path": "C2_balanced_pinfin",
+          "sha256": "54ce9d99811a08c46402239d2bb696eef77ac3ea50dd3284bd0607e02e3e4ae6",
+          "leaf_hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5"
+        },
+        {
+          "leaf_index": 2,
+          "kind": "pareto_point",
+          "repo": "northstar-suite",
+          "path": "C3_highflow_thermal",
+          "sha256": "a904b11b7f701a3d0a36871683740087f2ba8cc09962aca254b6248a414de42c",
+          "leaf_hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01"
+        },
+        {
+          "leaf_index": 3,
+          "kind": "pareto_point",
+          "repo": "northstar-suite",
+          "path": "C4_ultra_resilient",
+          "sha256": "487b712e9ff3c6f32e1b89e8dd8a8035b435e32c642b2b63ae51e2b855363820",
+          "leaf_hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036"
+        },
+        {
+          "leaf_index": 4,
+          "kind": "pareto_point",
+          "repo": "northstar-suite",
+          "path": "C5_undercooled_legacy",
+          "sha256": "ba1612bb26e341bb6c2d021b1ac508d716ae3f4dd3350b8e807c0176509f6c74",
+          "leaf_hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e"
+        },
+        {
+          "leaf_index": 5,
+          "kind": "pareto_point",
+          "repo": "northstar-suite",
+          "path": "C6_overpriced_midflow",
+          "sha256": "54f5c6223d0cddb3a7ffcd0d5a4c384fed3736cb1bd28324c1e5a7bf06d61e56",
+          "leaf_hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c"
+        }
+      ],
+      "point_proofs": [
+        {
+          "config_id": "C1_eco_flat_bess",
+          "pareto_optimal": true,
+          "leaf_index": 0,
+          "leaf_hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2",
+          "proof_length": 3,
+          "proof_path": [
+            {
+              "position": "right",
+              "hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5"
+            },
+            {
+              "position": "right",
+              "hash": "65a593a2ac276d9af7c7303a3412024034aacd05cd9be145de3e655c1fc7fee8"
+            },
+            {
+              "position": "right",
+              "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+            }
+          ],
+          "verified": true
+        },
+        {
+          "config_id": "C2_balanced_pinfin",
+          "pareto_optimal": true,
+          "leaf_index": 1,
+          "leaf_hash": "30a90098cb697cb1d22a89fb873c25a820424f9679fe3bc21b4db3ce80ebfed5",
+          "proof_length": 3,
+          "proof_path": [
+            {
+              "position": "left",
+              "hash": "17aaea53caea0f4d2c576ae8b0d0ce9eba5137cedf3f4d9c67ffe39a31d63cb2"
+            },
+            {
+              "position": "right",
+              "hash": "65a593a2ac276d9af7c7303a3412024034aacd05cd9be145de3e655c1fc7fee8"
+            },
+            {
+              "position": "right",
+              "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+            }
+          ],
+          "verified": true
+        },
+        {
+          "config_id": "C3_highflow_thermal",
+          "pareto_optimal": true,
+          "leaf_index": 2,
+          "leaf_hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01",
+          "proof_length": 3,
+          "proof_path": [
+            {
+              "position": "right",
+              "hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036"
+            },
+            {
+              "position": "left",
+              "hash": "07e43b775fee4af08044ba9be5a7ec27bb55bee190c7a95ec5887a22a4372e5e"
+            },
+            {
+              "position": "right",
+              "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+            }
+          ],
+          "verified": true
+        },
+        {
+          "config_id": "C4_ultra_resilient",
+          "pareto_optimal": true,
+          "leaf_index": 3,
+          "leaf_hash": "861f2e980676cb39f5f4a4a3157ed4505398b76773fe0a9bf0ac4c51717fa036",
+          "proof_length": 3,
+          "proof_path": [
+            {
+              "position": "left",
+              "hash": "1228e98ba7c1569550f3fa26eb1e0c4ca9af781e906b96aa9d25822762063a01"
+            },
+            {
+              "position": "left",
+              "hash": "07e43b775fee4af08044ba9be5a7ec27bb55bee190c7a95ec5887a22a4372e5e"
+            },
+            {
+              "position": "right",
+              "hash": "f7fbe26b94109c9af604b0ee9a9b9d4aad799b18d165bfccc6bcfcdcc9cd12f2"
+            }
+          ],
+          "verified": true
+        },
+        {
+          "config_id": "C5_undercooled_legacy",
+          "pareto_optimal": false,
+          "leaf_index": 4,
+          "leaf_hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e",
+          "proof_length": 3,
+          "proof_path": [
+            {
+              "position": "right",
+              "hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c"
+            },
+            {
+              "position": "right",
+              "hash": "55bb9a5cd0db377a2b0be4d5091d4c27377d6ccb8576d500192002128813f07f"
+            },
+            {
+              "position": "left",
+              "hash": "67842e31569fbef20b78fe350c660a773f154125997ca1e0a7524f0e68f21981"
+            }
+          ],
+          "verified": true
+        },
+        {
+          "config_id": "C6_overpriced_midflow",
+          "pareto_optimal": false,
+          "leaf_index": 5,
+          "leaf_hash": "7e7b7993634d55544edc76d13da478930053e9991fe95dc11467e3c64740384c",
+          "proof_length": 3,
+          "proof_path": [
+            {
+              "position": "left",
+              "hash": "8221edb7c9c627639a0e8c717e843e8f993992b7f11671250aab1534a7e9a56e"
+            },
+            {
+              "position": "right",
+              "hash": "55bb9a5cd0db377a2b0be4d5091d4c27377d6ccb8576d500192002128813f07f"
+            },
+            {
+              "position": "left",
+              "hash": "67842e31569fbef20b78fe350c660a773f154125997ca1e0a7524f0e68f21981"
+            }
+          ],
+          "verified": true
+        }
+      ]
+    },
+    "artifact_sha256": "69e67a29b7b5d0a99a6c77f8d9b2f4d2bab287ae3995c0b09bcb445a967ff412"
   },
   "repositories": [
     {
@@ -2321,7 +2958,7 @@
         "tier_a": 52,
         "tier_b": 44,
         "tier_c": 8,
-        "leaf_index": 38,
+        "leaf_index": 42,
         "leaf_hash": "862f2e5f56a0142c32ec325f47462d15f1ba3d769acc4ab319dc794ccfe3c4d8"
       },
       "oracle_manifests_count": 0,
@@ -2417,7 +3054,7 @@
           "actual_sha256": "d2697193c0b942fcc310c596c6455713ab57bccea05230bd52642be94e169392",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 25,
+          "leaf_index": 28,
           "leaf_hash": "0beb52139f592392819c61b3387c85e9465350e78d3a3c818eed4ebba0d2e7ea"
         }
       ],
@@ -2848,7 +3485,7 @@
           "actual_sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 16,
+          "leaf_index": 19,
           "leaf_hash": "94349e3bbc02607bdbdf8606fc7f63a1f32674421af4b5f5d42c7cc0ff5b7b1c"
         },
         {
@@ -2860,7 +3497,7 @@
           "actual_sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 14,
+          "leaf_index": 17,
           "leaf_hash": "b0ca07892f00f9caa70d1f228d8811dcbe48d8dc50cb3a3184259d0ce5b3db81"
         },
         {
@@ -2872,7 +3509,7 @@
           "actual_sha256": "3cd63a5704cadb148f45d965a47effe3d283da7fb5e584a45ecaa36dde8c6d43",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 17,
+          "leaf_index": 20,
           "leaf_hash": "11d93d6db27ba3227e157a2393e251f349bfed6cef9ce2f5b2ad441f6ce7f32c"
         },
         {
@@ -2884,7 +3521,7 @@
           "actual_sha256": "3999e3273a820d0b1ae31589eaf2984dfc83a72141f7c562f708ed8aadf0e139",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 15,
+          "leaf_index": 18,
           "leaf_hash": "a6f8876615ee0627716b602c1420eca5bffa7ca9c47f13c716cb13cafc7b1c21"
         }
       ],
@@ -3158,21 +3795,21 @@
     {
       "id": "northstar-cae",
       "name": "NorthStar-CAE",
-      "domain": "Multiphysics PDE, CFD, Thermal, LBM & Structural Buckling FEA",
+      "domain": "Multiphysics PDE, 3D Pin-Fin CHT, Vibro-Acoustics, LBM & Structural Buckling FEA",
       "path": "/home/antigravity/northstar-cae",
       "exists": true,
       "status": "PASS",
       "git": {
-        "head": "35397c6ec4b2ab95b05631941e617a79ccbd3730",
-        "head_short": "35397c6",
-        "latest_tag": "v7.0.0",
+        "head": "2bc0233094a78904cf98183c7e1141f89d2f5759",
+        "head_short": "2bc0233",
+        "latest_tag": "v8.0.0",
         "branch": "main",
         "clean": true,
         "dirty_count": 0
       },
-      "oracle_manifests_count": 7,
-      "oracles_total": 7,
-      "oracles_passed": 7,
+      "oracle_manifests_count": 8,
+      "oracles_total": 8,
+      "oracles_passed": 8,
       "oracles_failed": 0,
       "oracles": [
         {
@@ -3184,7 +3821,7 @@
           "actual_sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 7,
+          "leaf_index": 9,
           "leaf_hash": "78bea344999d69a65c6ef9eb7fc50e41431b1ce4701afeac5da1439dfec0042c"
         },
         {
@@ -3196,7 +3833,7 @@
           "actual_sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 6,
+          "leaf_index": 8,
           "leaf_hash": "f64a46243f8ad1900e43dc1f22b8782b3d041dc97b28d7b7954e828520cf8186"
         },
         {
@@ -3208,7 +3845,7 @@
           "actual_sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 1,
+          "leaf_index": 2,
           "leaf_hash": "8c179eb9a3c749db6430a77019143c89392bc573cc94f7d687bbc6b4286768d7"
         },
         {
@@ -3220,7 +3857,7 @@
           "actual_sha256": "851e6e5e6a6235ae2ab6b23c83907a7899b2b762b0ade2491a2a66fd80458668",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 2,
+          "leaf_index": 3,
           "leaf_hash": "207747423a616d525980dbec3755b4f795accf63a688540e2f8b1669f83f2fd5"
         },
         {
@@ -3232,7 +3869,7 @@
           "actual_sha256": "5e5970967cca617d384a3768d88640caec8556361b99a7a6a91609e3752f646b",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 3,
+          "leaf_index": 4,
           "leaf_hash": "b96993119e2ada46d8b7c9790ffdf00e4cd89da16e915a48334f5b0b576f356a"
         },
         {
@@ -3244,7 +3881,7 @@
           "actual_sha256": "8e95c3e642b916c70399fe345e0296f651b582a591c21d36c72d7adbeb62a423",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 4,
+          "leaf_index": 5,
           "leaf_hash": "57ee024c189e30b90cdb30e5675ba8b4d5ed28a5b223a34369ade0e4b94ab0b1"
         },
         {
@@ -3256,116 +3893,134 @@
           "actual_sha256": "8df96ef7b0972bf96ead4f1ed5978f2868ba030463c1a38a5f0e0a2be2f92093",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 5,
+          "leaf_index": 6,
           "leaf_hash": "62aa337b978ee97f685ed0b108d36e326b542b5976ac178be3a734e11b1be87b"
+        },
+        {
+          "repo": "northstar-cae",
+          "manifest": "ORACLE_V8.sha256",
+          "oracle_file": "oracle/cae_v8_oracle.hpp",
+          "raw_path": "oracle/cae_v8_oracle.hpp",
+          "expected_sha256": "88f1be199d2a524e2a968afea49dec67b016b465ca1a202da0e0250b30c41d99",
+          "actual_sha256": "88f1be199d2a524e2a968afea49dec67b016b465ca1a202da0e0250b30c41d99",
+          "status": "PASS",
+          "sha256sum_rc": 0,
+          "leaf_index": 7,
+          "leaf_hash": "ecd430a6a45e17b3f3394c56f4adde8a0b3518c6c381efdd3a9326e6054fc46b"
         }
       ],
-      "total_result_json_files_in_repo": 7,
+      "total_result_json_files_in_repo": 8,
       "ingested_result_artifacts": [
         {
           "file": "results/cae_v1_results.json",
           "basename": "cae_v1_results.json",
-          "sha256": "b2cb77a5bd5acba20dc5669fa51abc6faf85c77c1d52c348d8a939f393d54015",
-          "size_bytes": 24166
+          "sha256": "019de4107e02e8a0d1676d6c2660ba869ad9a51248a2daa2cf2d07e6736d3cc3",
+          "size_bytes": 24167
         },
         {
           "file": "results/cae_v2_results.json",
           "basename": "cae_v2_results.json",
-          "sha256": "cf4096cbc3a95ed3e799cc1a33f645c7347ec38436006d44217ace9249b8536a",
+          "sha256": "ca1adfb04d3a602819a2b1a2da9264f20db5dce89c5df1e17cd4d3f554b3a4fa",
           "size_bytes": 33997
         },
         {
           "file": "results/cae_v3_results.json",
           "basename": "cae_v3_results.json",
-          "sha256": "e04f8d7b782a611e1b858987f0b39d9d96c3fd85be823c7991a68f5c6063b87c",
+          "sha256": "240b27bb1361026337f1379c6d623b42ad42a700e0d2bf50b0f34f2d413505d5",
           "size_bytes": 26682
         },
         {
           "file": "results/cae_v4_results.json",
           "basename": "cae_v4_results.json",
-          "sha256": "dc257ebb03b8c9988975896d5fbc7c9eef255d808370cb6452fbcf133beb80ef",
-          "size_bytes": 32389
+          "sha256": "377710296bdaca55c8acdb68d140f135c5dbba3e02fe0e3aff0c0b4fe1bcf4c2",
+          "size_bytes": 32386
         },
         {
           "file": "results/cae_v5_results.json",
           "basename": "cae_v5_results.json",
-          "sha256": "9dc9227654a216775e1c247d5005648ee81ce5bf144c3e6cc6bc95964c189d9e",
+          "sha256": "cf1a8735539465d9867e14497c83cd00a63e4d7835e2fb830692454ad39c8830",
           "size_bytes": 21547
         },
         {
           "file": "results/cae_v6_results.json",
           "basename": "cae_v6_results.json",
-          "sha256": "d6d4bddf08d982c7ee318156ae0d39da44b2c60e8fb8b9b75958e3e4752a4033",
-          "size_bytes": 42263
+          "sha256": "f8d963ead0b67ea687ada2fdedc0593dc202cb43dfa0917260e514d0132d1b77",
+          "size_bytes": 42264
         },
         {
           "file": "results/cae_v7_results.json",
           "basename": "cae_v7_results.json",
-          "sha256": "1edc1a840c222dad95ae8c18c4a020b2f6f2fe6db7db0bfeec414ac483d4bf79",
+          "sha256": "eac5d3b627d7fe035b1cd1fd665412b3c69314a43681be25c5f9468f574931fb",
           "size_bytes": 20067
+        },
+        {
+          "file": "results/cae_v8_results.json",
+          "basename": "cae_v8_results.json",
+          "sha256": "52c6566e429a9dbb7843e96025169a0a8f0924c251960f57992b9fc1af1ddc7f",
+          "size_bytes": 13465
         }
       ],
       "metrics": {
         "speedups": [
           {
             "label": "2D Thermal Multigrid (129x129)",
-            "speedup_x": 10.99,
+            "speedup_x": 10.8,
             "source_file": "cae_v1_results.json",
-            "metric_detail": "9.921 ms (17 V-cycles)"
+            "metric_detail": "10.194 ms (17 V-cycles)"
           },
           {
             "label": "2D Thermal Multigrid (257x257)",
-            "speedup_x": 11.08,
+            "speedup_x": 13.35,
             "source_file": "cae_v1_results.json",
-            "metric_detail": "77.128 ms (18 V-cycles)"
+            "metric_detail": "66.183 ms (18 V-cycles)"
           },
           {
             "label": "2D Thermal Multigrid (513x513)",
-            "speedup_x": 50.03,
+            "speedup_x": 43.98,
             "source_file": "cae_v1_results.json",
-            "metric_detail": "183.953 ms (19 V-cycles)"
+            "metric_detail": "226.429 ms (19 V-cycles)"
           },
           {
             "label": "3D Thermal Multigrid (33x33x33)",
-            "speedup_x": 26.03,
+            "speedup_x": 27.51,
             "source_file": "cae_v2_results.json",
-            "metric_detail": "40.169 ms (13 V-cycles)"
+            "metric_detail": "39.571 ms (13 V-cycles)"
           },
           {
             "label": "3D Thermal Multigrid (65x65x65)",
-            "speedup_x": 70.38,
+            "speedup_x": 63.87,
             "source_file": "cae_v2_results.json",
-            "metric_detail": "239.554 ms (13 V-cycles)"
+            "metric_detail": "277.128 ms (13 V-cycles)"
           },
           {
             "label": "CHT Coldplate BiCGSTAB (65x65)",
-            "speedup_x": 13.6,
+            "speedup_x": 14.9,
             "source_file": "cae_v3_results.json",
-            "metric_detail": "46.61 ms (33 iters)"
+            "metric_detail": "43.276 ms (33 iters)"
           },
           {
             "label": "CHT Coldplate BiCGSTAB (129x129)",
-            "speedup_x": 65.79,
+            "speedup_x": 69.78,
             "source_file": "cae_v3_results.json",
-            "metric_detail": "139.182 ms (64 iters)"
+            "metric_detail": "131.349 ms (60 iters)"
           },
           {
             "label": "3D Hex8 Elasticity PCG (24x8x8)",
-            "speedup_x": 6.68,
+            "speedup_x": 5.48,
             "source_file": "cae_v3_results.json",
-            "metric_detail": "23.511 ms (5832 DOFs)"
+            "metric_detail": "28.306 ms (5832 DOFs)"
           },
           {
             "label": "Helmholtz Waveguide (65x65)",
-            "speedup_x": 3.33,
+            "speedup_x": 4.26,
             "source_file": "cae_v3_results.json",
-            "metric_detail": "191.96 ms (51 iters)"
+            "metric_detail": "146.74 ms (54 iters)"
           },
           {
             "label": "Helmholtz Waveguide (129x129)",
-            "speedup_x": 35.36,
+            "speedup_x": 40.75,
             "source_file": "cae_v3_results.json",
-            "metric_detail": "296.321 ms (46 iters)"
+            "metric_detail": "254.579 ms (51 iters)"
           }
         ],
         "precision_rows": [
@@ -3436,14 +4091,14 @@
             "benchmark": "CHT Coldplate 65x65",
             "source_file": "cae_v3_results.json",
             "metric_name": "residual_inf / energy_bal",
-            "value": "5.867e-13 / 6.651e-14",
+            "value": "6.682e-13 / 6.219e-14",
             "verified": true
           },
           {
             "benchmark": "CHT Coldplate 129x129",
             "source_file": "cae_v3_results.json",
             "metric_name": "residual_inf / energy_bal",
-            "value": "5.722e-13 / 1.605e-13",
+            "value": "5.318e-13 / 1.947e-13",
             "verified": true
           },
           {
@@ -3457,22 +4112,22 @@
             "benchmark": "Helmholtz Waveguide 65x65",
             "source_file": "cae_v3_results.json",
             "metric_name": "residual_inf / bc_err_inf",
-            "value": "2.840e-13 / 0.0",
+            "value": "4.881e-13 / 0.0",
             "verified": true
           },
           {
             "benchmark": "Helmholtz Waveguide 129x129",
             "source_file": "cae_v3_results.json",
             "metric_name": "residual_inf / bc_err_inf",
-            "value": "4.336e-13 / 0.0",
+            "value": "3.520e-13 / 0.0",
             "verified": true
           }
         ],
         "highlights": [
           {
             "label": "Peak Verified Speedup",
-            "value": "70.38x (3D Thermal Multigrid (65x65x65))",
-            "source_file": "cae_v2_results.json"
+            "value": "69.78x (CHT Coldplate BiCGSTAB (129x129))",
+            "source_file": "cae_v3_results.json"
           },
           {
             "label": "Verified Physics Checks",
@@ -3486,21 +4141,21 @@
     {
       "id": "northstar-grid",
       "name": "NorthStar-Grid",
-      "domain": "AC Power Flow, SC-AC-OPF, VSC-HVDC, Modal PSS & IEEE 738 DLR",
+      "domain": "AC Power Flow, VSC-HVDC, Modal PSS, IEEE 738 DLR, 100 MW Microgrid+BESS & GFM-VSM",
       "path": "/home/antigravity/northstar-grid",
       "exists": true,
       "status": "PASS",
       "git": {
-        "head": "628d495328b31012f7f3299c4b5a2f5f38678a4e",
-        "head_short": "628d495",
-        "latest_tag": "v7.0.0",
+        "head": "e7345c1f9dfd1025fb09b5f6357ca6d3cfab8d89",
+        "head_short": "e7345c1",
+        "latest_tag": "v8.0.0",
         "branch": "main",
         "clean": true,
         "dirty_count": 0
       },
-      "oracle_manifests_count": 6,
-      "oracles_total": 6,
-      "oracles_passed": 6,
+      "oracle_manifests_count": 7,
+      "oracles_total": 7,
+      "oracles_passed": 7,
       "oracles_failed": 0,
       "oracles": [
         {
@@ -3512,7 +4167,7 @@
           "actual_sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 8,
+          "leaf_index": 10,
           "leaf_hash": "103bfd2b3e15c0e8da4fd3d2a5f4710f6dbb205dacda45d4fa3bdacca97fcc76"
         },
         {
@@ -3524,7 +4179,7 @@
           "actual_sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 9,
+          "leaf_index": 11,
           "leaf_hash": "465efd40ab6d69d805c38b90d705e3703bbb182995d57b1f1bd1eb1799d8621e"
         },
         {
@@ -3536,7 +4191,7 @@
           "actual_sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 10,
+          "leaf_index": 12,
           "leaf_hash": "2de79f9bdf094b158c2ee9ba6448b1518da986d49fc8b9eb8dcfc5577e7f47cd"
         },
         {
@@ -3548,7 +4203,7 @@
           "actual_sha256": "17228515e9b4ceb12a1148f991733c0b854391075bff7ecbecc4eeda01677f4e",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 11,
+          "leaf_index": 13,
           "leaf_hash": "09820bd4aeedbadcf2e048cabfcd222c988151c752daf191705debbfbf6511fc"
         },
         {
@@ -3560,7 +4215,7 @@
           "actual_sha256": "def980f62a77d24c2a4d779d542db8ed2b3a30b4f69d5dfe9524b4359422ec08",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 12,
+          "leaf_index": 14,
           "leaf_hash": "6ef09780cccee87ab2c52cc05279076cdf85226ec9e9080b03f0ca9e938d77af"
         },
         {
@@ -3572,96 +4227,114 @@
           "actual_sha256": "1a8fd8773a050a181470d7563d0a6fdbce17ad227ea8517039d09819a557469b",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 13,
+          "leaf_index": 15,
           "leaf_hash": "03ea085de4a7f46b505bfd00d65a2986ea671b318b690b6833851629f6080b68"
+        },
+        {
+          "repo": "northstar-grid",
+          "manifest": "oracle/ORACLE_V8.sha256",
+          "oracle_file": "oracle/grid_v8_oracle.hpp",
+          "raw_path": "oracle/grid_v8_oracle.hpp",
+          "expected_sha256": "c01f68c24a5447c2440ff262b96b5d6de3269611767d49dca697072db46c9ff8",
+          "actual_sha256": "c01f68c24a5447c2440ff262b96b5d6de3269611767d49dca697072db46c9ff8",
+          "status": "PASS",
+          "sha256sum_rc": 0,
+          "leaf_index": 16,
+          "leaf_hash": "3b7830124c0855f14c79f73f354ba21f4113de677cd7548930f696db4a9a8be5"
         }
       ],
-      "total_result_json_files_in_repo": 8,
+      "total_result_json_files_in_repo": 9,
       "ingested_result_artifacts": [
         {
           "file": "results/grid_receipt.json",
           "basename": "grid_receipt.json",
-          "sha256": "247eef2fb52df3daaf312c372456e6f0040621f9d9b112ddf480613144c9e65f",
-          "size_bytes": 9821
+          "sha256": "a77c749987f7cfc453a6147b7208495ad795262de5c967f40047602a0785fad3",
+          "size_bytes": 11069
         },
         {
           "file": "results/grid_v2_results.json",
           "basename": "grid_v2_results.json",
-          "sha256": "36f31cdae26086f3bfedffd799288263d1b1f0156b44e5a83f90718d656b734f",
-          "size_bytes": 49608
+          "sha256": "015bda7e3d25a62b3de42214fdeaa5062f2bc39129e5697f26db7510dae5ceda",
+          "size_bytes": 49609
         },
         {
           "file": "results/grid_v3_results.json",
           "basename": "grid_v3_results.json",
-          "sha256": "b4b25cfaaf909fcec52c62fc5966dc1e3c6ec26c01e88fba79984bcfa0b758e1",
-          "size_bytes": 11499
+          "sha256": "5adaddf3866c8bcb4621c853335d7ec4e88bf68285032a6d889312f6cbd75d39",
+          "size_bytes": 11498
         },
         {
           "file": "results/grid_v4_results.json",
           "basename": "grid_v4_results.json",
-          "sha256": "ac53160def238b0a731df469c2c422699a66b01db1add94d09e4298893d9a933",
-          "size_bytes": 4152
+          "sha256": "1e7ad8718b61ced84cca16535f440d3a46b256d1f2f72fb0936ee7ab24f8ca0a",
+          "size_bytes": 4153
         },
         {
           "file": "results/grid_v5_results.json",
           "basename": "grid_v5_results.json",
-          "sha256": "6dbc53764755dc5de9ff18eb615b4c432ee3d42a0dbcfee96f715ae4bd9f6033",
+          "sha256": "2f259888bdcc1b00d76ec28689cefad43afda8b5de9c8b64ebe8025aab1d50a3",
           "size_bytes": 9954
         },
         {
           "file": "results/grid_v6_results.json",
           "basename": "grid_v6_results.json",
-          "sha256": "d89c3b7f553c3dc1b7f07bc5ad7d84647220bb787dfe6561a9bcc3705a16a049",
-          "size_bytes": 4325
+          "sha256": "eeefff00409714047f5a7885ea229965c1681f40ec9639d40141dda36b338c72",
+          "size_bytes": 4327
         },
         {
           "file": "results/grid_v7_benchmarks.json",
           "basename": "grid_v7_benchmarks.json",
-          "sha256": "ef815f90800edb25601cef8a3bb30265c6a2d4a769e26b531198ad4e73eac32e",
+          "sha256": "84ef4d2dadbd17d0b089336c0fc20da4976993051ef1b4b5bed37ad67e4b6d87",
           "size_bytes": 4412
+        },
+        {
+          "file": "results/grid_v8_benchmarks.json",
+          "basename": "grid_v8_benchmarks.json",
+          "sha256": "b2830c29cfae96af74604513b7fd744ac1fc188baa4b67ed8ba0e9fa5a9a7b89",
+          "size_bytes": 28161
         }
       ],
       "metrics": {
         "speedups": [
           {
             "label": "AC Power Flow RCM-LU (IEEE-30)",
-            "speedup_x": 1.29,
+            "speedup_x": 1.39,
             "source_file": "grid_v2_results.json",
             "metric_detail": "30 buses, 4 iters"
           },
           {
             "label": "AC Power Flow RCM-LU (IEEE-57)",
-            "speedup_x": 1.31,
+            "speedup_x": 1.42,
             "source_file": "grid_v2_results.json",
             "metric_detail": "57 buses, 4 iters"
           },
           {
             "label": "AC Power Flow RCM-LU (IEEE-118)",
-            "speedup_x": 1.32,
+            "speedup_x": 1.43,
             "source_file": "grid_v2_results.json",
             "metric_detail": "118 buses, 4 iters"
           },
           {
             "label": "AC Power Flow RCM-LU (IEEE-300)",
-            "speedup_x": 8.05,
+            "speedup_x": 8.61,
             "source_file": "grid_v2_results.json",
             "metric_detail": "300 buses, 4 iters"
           },
           {
             "label": "AC Power Flow RCM-LU (Synthetic-1000)",
-            "speedup_x": 41.79,
+            "speedup_x": 40.17,
             "source_file": "grid_v2_results.json",
             "metric_detail": "1000 buses, 5 iters"
           },
           {
             "label": "Continental RCM-LU vs Sparse (Synthetic-1000)",
-            "speedup_x": 10.11,
+            "speedup_x": 9.97,
             "source_file": "grid_v3_results.json",
             "metric_detail": "1000 buses, BW 33.8x tighter"
           },
           {
             "label": "Continental RCM-LU vs Sparse (Synthetic-5000)",
-            "speedup_x": 8.6,
+            "speedup_x": 8.95,
             "source_file": "grid_v3_results.json",
             "metric_detail": "5000 buses, BW 47.4x tighter"
           }
@@ -3741,14 +4414,14 @@
             "benchmark": "Continental Power Flow Synthetic-1000 (1000 buses)",
             "source_file": "grid_v3_results.json",
             "metric_name": "v2_max_mismatch_pu",
-            "value": "8.111e-14 pu (45.4 ms)",
+            "value": "8.111e-14 pu (45.2 ms)",
             "verified": true
           },
           {
             "benchmark": "Continental Power Flow Synthetic-5000 (5000 buses)",
             "source_file": "grid_v3_results.json",
             "metric_name": "v2_max_mismatch_pu",
-            "value": "6.893e-14 pu (487.7 ms)",
+            "value": "6.893e-14 pu (466.5 ms)",
             "verified": true
           },
           {
@@ -3797,7 +4470,7 @@
         "highlights": [
           {
             "label": "Peak Verified Speedup",
-            "value": "41.79x (AC Power Flow RCM-LU (Synthetic-1000))",
+            "value": "40.17x (AC Power Flow RCM-LU (Synthetic-1000))",
             "source_file": "grid_v2_results.json"
           },
           {
@@ -3807,31 +4480,31 @@
           },
           {
             "label": "Verified Power-Flow & Contingency Checks",
-            "value": "361 oracle-verified checks",
+            "value": "363 oracle-verified checks",
             "source_file": "grid_v2..latest"
           }
         ],
-        "verified_checks_count": 361
+        "verified_checks_count": 363
       }
     },
     {
       "id": "northstar-verify",
       "name": "NorthStar-Verify",
-      "domain": "SAT/CDCL, DRAT, SMT, QF_AUFLIA & IEEE-754 Affine Certification",
+      "domain": "SAT/CDCL, SMT, QF_AUFLIA, IEEE-754 Affine, ReLU NN CROWN B&B & Timed-Automata DBM",
       "path": "/home/antigravity/northstar-verify",
       "exists": true,
       "status": "PASS",
       "git": {
-        "head": "f82570e482d5faf172e276cc79305e739e5b53cc",
-        "head_short": "f82570e",
-        "latest_tag": "v7.0.0",
+        "head": "60b151a61971b322027039696c0754ce5aa0db2a",
+        "head_short": "60b151a",
+        "latest_tag": "v8.0.0",
         "branch": "main",
         "clean": true,
         "dirty_count": 0
       },
-      "oracle_manifests_count": 7,
-      "oracles_total": 7,
-      "oracles_passed": 7,
+      "oracle_manifests_count": 8,
+      "oracles_total": 8,
+      "oracles_passed": 8,
       "oracles_failed": 0,
       "oracles": [
         {
@@ -3843,7 +4516,7 @@
           "actual_sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 37,
+          "leaf_index": 41,
           "leaf_hash": "537441d51a0bab5b10581f70361f5156f64bcc566281c49a1c8f0e048b072053"
         },
         {
@@ -3855,7 +4528,7 @@
           "actual_sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 32,
+          "leaf_index": 35,
           "leaf_hash": "efca2e6f5b0dcb3a73c64432e7deae147f704201f94bd770c8bc4cea4dfcecf2"
         },
         {
@@ -3867,7 +4540,7 @@
           "actual_sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 35,
+          "leaf_index": 38,
           "leaf_hash": "181ebb2bebdbfa89cb73a56e405e9ac96f202a4f29c962fd7d705b42fb313ab1"
         },
         {
@@ -3879,7 +4552,7 @@
           "actual_sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 34,
+          "leaf_index": 37,
           "leaf_hash": "2a356654ea135445963e80056ecc0b7523baf5d813e19dcfce249fce998700ba"
         },
         {
@@ -3891,7 +4564,7 @@
           "actual_sha256": "6166b049f283296f64c900c319491bbd87f350a75b82c7b91d13d07c5bc22b0d",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 36,
+          "leaf_index": 40,
           "leaf_hash": "a8221c49bbd8796483fdf73add829419efa8e60a275f6789c1b20cf46abbf843"
         },
         {
@@ -3903,7 +4576,7 @@
           "actual_sha256": "e9ef7c8d889bdd0de1a3ece00c9d3e1d2fc28dfe0775b04fe8769121beb7e1ae",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 33,
+          "leaf_index": 36,
           "leaf_hash": "6dc3c6b77068894f02432e7ae1247fe9cf906d24697cd768e51ada3bdbcb17f8"
         },
         {
@@ -3915,90 +4588,102 @@
           "actual_sha256": "c860756b2b46b62d0ee0604e14208aff36b41ad938677da73f74722b64b5dd09",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 31,
+          "leaf_index": 34,
           "leaf_hash": "b7276340a74f4b0e7ab237ec38788263949b1e678092dcc1ed2062038a704d24"
+        },
+        {
+          "repo": "northstar-verify",
+          "manifest": "oracle/ORACLE_V8.sha256",
+          "oracle_file": "oracle/nn_timed_oracle.hpp",
+          "raw_path": "oracle/nn_timed_oracle.hpp",
+          "expected_sha256": "0160b6383bf82d23fb4d683c655118d39cc1ed479ff9e0250b369f576e11c8b8",
+          "actual_sha256": "0160b6383bf82d23fb4d683c655118d39cc1ed479ff9e0250b369f576e11c8b8",
+          "status": "PASS",
+          "sha256sum_rc": 0,
+          "leaf_index": 39,
+          "leaf_hash": "e0b90b2ac0514c77536c506127f47b826f0e6c3c67eddb391991fba40fb36dc9"
         }
       ],
-      "total_result_json_files_in_repo": 8,
+      "total_result_json_files_in_repo": 9,
       "ingested_result_artifacts": [
         {
           "file": "results/verify_receipt.json",
           "basename": "verify_receipt.json",
-          "sha256": "73e33f1d6d1ccbd851136f3544cf7bf05c426af0ac3d1c44be01481e67e8ce1f",
+          "sha256": "d0b0d9facf85b7cfd2233db5620a4ce7b4445ac15a5b0eac0db8b3739d977bb3",
           "size_bytes": 677
         },
         {
           "file": "results/verify_v2_results.json",
           "basename": "verify_v2_results.json",
-          "sha256": "7249c57c289bc1c8c8a5f45e36bb7dcd0757a7472af606a8c95fc2dddbc30f62",
+          "sha256": "bf51954d42834915acd92c9e91d7d6050e3a96d84e88aa9793b04bb329f84722",
           "size_bytes": 11560
         },
         {
           "file": "results/verify_v3_results.json",
           "basename": "verify_v3_results.json",
-          "sha256": "f7b1e3742047660f67d51bd2afb8e73af27e966e8cc2c11c7accd33cd5db3205",
-          "size_bytes": 16967
+          "sha256": "3a3ab05b0444f2322d2181c834ace4b220ce6fd04142bb0c8743345e6e169c70",
+          "size_bytes": 16966
         },
         {
           "file": "results/verify_v4_results.json",
           "basename": "verify_v4_results.json",
-          "sha256": "a85d31a2621896aadf5e78828ccb6480245a1846395835e5152f27a3325e2824",
-          "size_bytes": 8588
+          "sha256": "0909b3353ef7a79007d746d95133235dac7350c0052a3b108af63ad1bb3e6e73",
+          "size_bytes": 8589
         },
         {
           "file": "results/verify_v5_results.json",
           "basename": "verify_v5_results.json",
-          "sha256": "311044e2c6ca98f358fc073dfb9300402ba76c665b2a96c5e46312f66d9fb3e3",
+          "sha256": "1d572df2da05807dffdb7b48efc27d132a6f58995d8bc87924ef38506a5a5ed5",
           "size_bytes": 4250
         },
         {
           "file": "results/verify_v6_results.json",
           "basename": "verify_v6_results.json",
-          "sha256": "c78b6cda7883a0fe9ce18783297fb6cf4eeeab3267c97680be4832bd69e32645",
+          "sha256": "e7555b26065f4ea8fc2874ab3f94135a8bb10dee261218f45c57f71088069878",
           "size_bytes": 6129
         },
         {
           "file": "results/verify_v7_benchmarks.json",
           "basename": "verify_v7_benchmarks.json",
-          "sha256": "d215ea0c48566b4c4129457788288f2798e409c3a7dbe41404cc98b2389c15a6",
-          "size_bytes": 8434
+          "sha256": "50ae309c14755c79e10a66d53eee65d973f545dbb2f39e0f8cefafdec722130c",
+          "size_bytes": 8440
+        },
+        {
+          "file": "results/verify_v8_benchmarks.json",
+          "basename": "verify_v8_benchmarks.json",
+          "sha256": "c922fc0dd79ba10c693bf49d84558b6afc8366cdd08ec85ccc6a72d2b83c9073",
+          "size_bytes": 7818
         }
       ],
       "metrics": {
         "speedups": [
           {
             "label": "parallel_drat_portfolio: PHP-8",
-            "speedup_x": 5.73,
+            "speedup_x": 9.04,
             "source_file": "verify_v4_results.json",
             "metric_detail": "speedup"
           },
           {
             "label": "parallel_drat_portfolio: PHP-7",
-            "speedup_x": 1.66,
-            "source_file": "verify_v4_results.json",
-            "metric_detail": "speedup"
-          },
-          {
-            "label": "parallel_drat_portfolio: Miter-Adder-12bit",
-            "speedup_x": 1.49,
+            "speedup_x": 1.63,
             "source_file": "verify_v4_results.json",
             "metric_detail": "speedup"
           },
           {
             "label": "CDCL v4 Inproc (PHP-7)",
-            "speedup_x": 1.23,
+            "speedup_x": 1.21,
             "source_file": "verify_v2_results.json",
-            "metric_detail": "61.51 ms vs 75.64 ms (DRAT certified)"
+            "metric_detail": "61.78 ms vs 74.89 ms (DRAT certified)"
           },
           {
-            "label": "CDCL v4 Inproc (NQueens-12)",
-            "speedup_x": 1.16,
-            "source_file": "verify_v2_results.json",
-            "metric_detail": "0.65 ms vs 0.76 ms (DRAT certified)"
+            "label": "parallel_drat_portfolio: Miter-Adder-12bit",
+            "speedup_x": 0.95,
+            "source_file": "verify_v4_results.json",
+            "metric_detail": "speedup"
           },
           {
             "label": "parallel_drat_portfolio: NQueens-20",
-            "speedup_x": 0.42,
+            "speedup_x": 0.52,
             "source_file": "verify_v4_results.json",
             "metric_detail": "speedup"
           }
@@ -4057,7 +4742,7 @@
         "highlights": [
           {
             "label": "Total Formally Certified Checks",
-            "value": "188 (100% pass, 0 false positives)",
+            "value": "201 (100% pass, 0 false positives)",
             "source_file": "verify_v1..latest"
           },
           {
@@ -4089,9 +4774,14 @@
             "label": "v7.0.0 Certification Suite",
             "value": "13/13 (100.0%)",
             "source_file": "verify_v7_benchmarks.json"
+          },
+          {
+            "label": "v8.0.0 Certification Suite",
+            "value": "13/13 (100.0%)",
+            "source_file": "verify_v8_benchmarks.json"
           }
         ],
-        "verified_checks_count": 188
+        "verified_checks_count": 201
       }
     },
     {
@@ -4123,7 +4813,7 @@
           "actual_sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 23,
+          "leaf_index": 26,
           "leaf_hash": "a1b527f75a12cd799a6946def40bb2f5b5154f561332297bb154549f4c1c25a6"
         },
         {
@@ -4135,7 +4825,7 @@
           "actual_sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 24,
+          "leaf_index": 27,
           "leaf_hash": "8b18364d7165b8fc933b8fad7aadca105c1e0d40f4a8d8792899ffb9f0cf840d"
         },
         {
@@ -4147,7 +4837,7 @@
           "actual_sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 18,
+          "leaf_index": 21,
           "leaf_hash": "aa9f47709183f108b68a4d1dc34dbffe0d189f1ac518d816bef6c52ed43d5487"
         },
         {
@@ -4159,7 +4849,7 @@
           "actual_sha256": "d134804822b9bb28a115051c1c64e2ca80bf2f4abd8c6e824a385f34dc6184dc",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 19,
+          "leaf_index": 22,
           "leaf_hash": "acac6f2301a13e0203f729454587008bf2c2b4d374973be5c6c3fad7d6550257"
         },
         {
@@ -4171,7 +4861,7 @@
           "actual_sha256": "8e738d5449035e11d23a35686820c41b65e88d091a25d15b3ff121638acfbaf4",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 20,
+          "leaf_index": 23,
           "leaf_hash": "83245dc325d5cd393a3c15ae53a3d33457ffba485e3a737f1b67531e60639893"
         },
         {
@@ -4183,7 +4873,7 @@
           "actual_sha256": "059289f47d721ed11ec98d7aa8c24aa7dd1ac0a015470ae2ec8dc604ecd6ba19",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 21,
+          "leaf_index": 24,
           "leaf_hash": "a5d764d8e20e80aa0d9b7f71c91a304dfb6d7301efd6ff8606c954a55698e818"
         },
         {
@@ -4195,7 +4885,7 @@
           "actual_sha256": "460fc38a621721cd9b8b5d621d62dea47c5728041725a11aad035fde8e9885df",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 22,
+          "leaf_index": 25,
           "leaf_hash": "1fdfbb5560c47b4e1951b872323048a59b25eabd0df4849e5efe321e8e44b3cb"
         }
       ],
@@ -4455,7 +5145,7 @@
           "actual_sha256": "aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 26,
+          "leaf_index": 29,
           "leaf_hash": "14a5e14bd139e9689abb43e75d3bb33d9af06e621a097b9f6d1f2f877df97c69"
         },
         {
@@ -4467,7 +5157,7 @@
           "actual_sha256": "505227572bc14dc5c51494e482d073ea8a8aa997bbe8e1b095b16941ba83b362",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 27,
+          "leaf_index": 30,
           "leaf_hash": "d2495e7429a96c6abfde2c5dfe52a930880af4ef9440a05dbe44a6b45a015bd6"
         },
         {
@@ -4479,7 +5169,7 @@
           "actual_sha256": "cb42b38fdad88cec2ac2c7fa5f3a574fb7770e08710ddb2798e21b97731d11cb",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 28,
+          "leaf_index": 31,
           "leaf_hash": "30763d4ff3e77a6cd2095f86345c25e0b1f3b2471fd3c8ef6eb7342259707eba"
         },
         {
@@ -4491,7 +5181,7 @@
           "actual_sha256": "6252cddbe8a96ca591d205caa791369573f27b40fd05c95afd0eda058436f5b3",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 29,
+          "leaf_index": 32,
           "leaf_hash": "22b5de5f1d9391e802ef1bc739c8935a78cf810dca2335d1907c34d2a0a22978"
         },
         {
@@ -4503,7 +5193,7 @@
           "actual_sha256": "34baa57d032ea6cd41e64a6f05ebeed360f90e187c4224e5a16c15b0c0c42fde",
           "status": "PASS",
           "sha256sum_rc": 0,
-          "leaf_index": 30,
+          "leaf_index": 33,
           "leaf_hash": "f5a9a803a14b95b639e444e30fc966cea5d3d35ea31c1154878d5f1e75fd25c9"
         }
       ],
@@ -4714,7 +5404,7 @@
       "actual_sha256": "d2697193c0b942fcc310c596c6455713ab57bccea05230bd52642be94e169392",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 25,
+      "leaf_index": 28,
       "leaf_hash": "0beb52139f592392819c61b3387c85e9465350e78d3a3c818eed4ebba0d2e7ea"
     },
     {
@@ -4726,7 +5416,7 @@
       "actual_sha256": "9b650339c435eb685dd46dcd761bfd266c13c5efb03b759c23ca3336d76cbdca",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 16,
+      "leaf_index": 19,
       "leaf_hash": "94349e3bbc02607bdbdf8606fc7f63a1f32674421af4b5f5d42c7cc0ff5b7b1c"
     },
     {
@@ -4738,7 +5428,7 @@
       "actual_sha256": "b0ceb9adc6b7346a639ccb0874054e52e51d380462e0eab55683dc8d9fbd9607",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 14,
+      "leaf_index": 17,
       "leaf_hash": "b0ca07892f00f9caa70d1f228d8811dcbe48d8dc50cb3a3184259d0ce5b3db81"
     },
     {
@@ -4750,7 +5440,7 @@
       "actual_sha256": "3cd63a5704cadb148f45d965a47effe3d283da7fb5e584a45ecaa36dde8c6d43",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 17,
+      "leaf_index": 20,
       "leaf_hash": "11d93d6db27ba3227e157a2393e251f349bfed6cef9ce2f5b2ad441f6ce7f32c"
     },
     {
@@ -4762,7 +5452,7 @@
       "actual_sha256": "3999e3273a820d0b1ae31589eaf2984dfc83a72141f7c562f708ed8aadf0e139",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 15,
+      "leaf_index": 18,
       "leaf_hash": "a6f8876615ee0627716b602c1420eca5bffa7ca9c47f13c716cb13cafc7b1c21"
     },
     {
@@ -4774,7 +5464,7 @@
       "actual_sha256": "265b084609da9fc36af5340e72b0fd6e3d0942976c0f4eb2b5c81432cbf0ac55",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 7,
+      "leaf_index": 9,
       "leaf_hash": "78bea344999d69a65c6ef9eb7fc50e41431b1ce4701afeac5da1439dfec0042c"
     },
     {
@@ -4786,7 +5476,7 @@
       "actual_sha256": "2cbf8498deaa6dff6e09fae9df45e64848db9446184de372bdbdd6381417f091",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 6,
+      "leaf_index": 8,
       "leaf_hash": "f64a46243f8ad1900e43dc1f22b8782b3d041dc97b28d7b7954e828520cf8186"
     },
     {
@@ -4798,7 +5488,7 @@
       "actual_sha256": "ee964f7a47341de97f53893ddb5bd73badd8a1c540c447ee6d319005fa612cdd",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 1,
+      "leaf_index": 2,
       "leaf_hash": "8c179eb9a3c749db6430a77019143c89392bc573cc94f7d687bbc6b4286768d7"
     },
     {
@@ -4810,7 +5500,7 @@
       "actual_sha256": "851e6e5e6a6235ae2ab6b23c83907a7899b2b762b0ade2491a2a66fd80458668",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 2,
+      "leaf_index": 3,
       "leaf_hash": "207747423a616d525980dbec3755b4f795accf63a688540e2f8b1669f83f2fd5"
     },
     {
@@ -4822,7 +5512,7 @@
       "actual_sha256": "5e5970967cca617d384a3768d88640caec8556361b99a7a6a91609e3752f646b",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 3,
+      "leaf_index": 4,
       "leaf_hash": "b96993119e2ada46d8b7c9790ffdf00e4cd89da16e915a48334f5b0b576f356a"
     },
     {
@@ -4834,7 +5524,7 @@
       "actual_sha256": "8e95c3e642b916c70399fe345e0296f651b582a591c21d36c72d7adbeb62a423",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 4,
+      "leaf_index": 5,
       "leaf_hash": "57ee024c189e30b90cdb30e5675ba8b4d5ed28a5b223a34369ade0e4b94ab0b1"
     },
     {
@@ -4846,8 +5536,20 @@
       "actual_sha256": "8df96ef7b0972bf96ead4f1ed5978f2868ba030463c1a38a5f0e0a2be2f92093",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 5,
+      "leaf_index": 6,
       "leaf_hash": "62aa337b978ee97f685ed0b108d36e326b542b5976ac178be3a734e11b1be87b"
+    },
+    {
+      "repo": "northstar-cae",
+      "manifest": "ORACLE_V8.sha256",
+      "oracle_file": "oracle/cae_v8_oracle.hpp",
+      "raw_path": "oracle/cae_v8_oracle.hpp",
+      "expected_sha256": "88f1be199d2a524e2a968afea49dec67b016b465ca1a202da0e0250b30c41d99",
+      "actual_sha256": "88f1be199d2a524e2a968afea49dec67b016b465ca1a202da0e0250b30c41d99",
+      "status": "PASS",
+      "sha256sum_rc": 0,
+      "leaf_index": 7,
+      "leaf_hash": "ecd430a6a45e17b3f3394c56f4adde8a0b3518c6c381efdd3a9326e6054fc46b"
     },
     {
       "repo": "northstar-grid",
@@ -4858,7 +5560,7 @@
       "actual_sha256": "73d719ff33540bf69e118c8ae19b32ad7d0014e302192e270a2120e51a7236c3",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 8,
+      "leaf_index": 10,
       "leaf_hash": "103bfd2b3e15c0e8da4fd3d2a5f4710f6dbb205dacda45d4fa3bdacca97fcc76"
     },
     {
@@ -4870,7 +5572,7 @@
       "actual_sha256": "3b27af375e012967c20f128511b6de388bd0fafcf0bfdf2236df82b2965c2d16",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 9,
+      "leaf_index": 11,
       "leaf_hash": "465efd40ab6d69d805c38b90d705e3703bbb182995d57b1f1bd1eb1799d8621e"
     },
     {
@@ -4882,7 +5584,7 @@
       "actual_sha256": "3f0736b7882790c224fbe3331e0ef530cd722902b5299fd8d2f47c64bf794240",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 10,
+      "leaf_index": 12,
       "leaf_hash": "2de79f9bdf094b158c2ee9ba6448b1518da986d49fc8b9eb8dcfc5577e7f47cd"
     },
     {
@@ -4894,7 +5596,7 @@
       "actual_sha256": "17228515e9b4ceb12a1148f991733c0b854391075bff7ecbecc4eeda01677f4e",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 11,
+      "leaf_index": 13,
       "leaf_hash": "09820bd4aeedbadcf2e048cabfcd222c988151c752daf191705debbfbf6511fc"
     },
     {
@@ -4906,7 +5608,7 @@
       "actual_sha256": "def980f62a77d24c2a4d779d542db8ed2b3a30b4f69d5dfe9524b4359422ec08",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 12,
+      "leaf_index": 14,
       "leaf_hash": "6ef09780cccee87ab2c52cc05279076cdf85226ec9e9080b03f0ca9e938d77af"
     },
     {
@@ -4918,8 +5620,20 @@
       "actual_sha256": "1a8fd8773a050a181470d7563d0a6fdbce17ad227ea8517039d09819a557469b",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 13,
+      "leaf_index": 15,
       "leaf_hash": "03ea085de4a7f46b505bfd00d65a2986ea671b318b690b6833851629f6080b68"
+    },
+    {
+      "repo": "northstar-grid",
+      "manifest": "oracle/ORACLE_V8.sha256",
+      "oracle_file": "oracle/grid_v8_oracle.hpp",
+      "raw_path": "oracle/grid_v8_oracle.hpp",
+      "expected_sha256": "c01f68c24a5447c2440ff262b96b5d6de3269611767d49dca697072db46c9ff8",
+      "actual_sha256": "c01f68c24a5447c2440ff262b96b5d6de3269611767d49dca697072db46c9ff8",
+      "status": "PASS",
+      "sha256sum_rc": 0,
+      "leaf_index": 16,
+      "leaf_hash": "3b7830124c0855f14c79f73f354ba21f4113de677cd7548930f696db4a9a8be5"
     },
     {
       "repo": "northstar-verify",
@@ -4930,7 +5644,7 @@
       "actual_sha256": "e1f242df2b165775cf36cc67b15f2d14e77d8319a2d9dc75ca517c4efa09475e",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 37,
+      "leaf_index": 41,
       "leaf_hash": "537441d51a0bab5b10581f70361f5156f64bcc566281c49a1c8f0e048b072053"
     },
     {
@@ -4942,7 +5656,7 @@
       "actual_sha256": "805b7f707df09be6870d451583ba66d2dd4c41135c9ac8f74264880f3bda5ba1",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 32,
+      "leaf_index": 35,
       "leaf_hash": "efca2e6f5b0dcb3a73c64432e7deae147f704201f94bd770c8bc4cea4dfcecf2"
     },
     {
@@ -4954,7 +5668,7 @@
       "actual_sha256": "e054629e6b0718140545ca9596fc41c9fd51934f3faeb5fa7ef056f4c0ff0746",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 35,
+      "leaf_index": 38,
       "leaf_hash": "181ebb2bebdbfa89cb73a56e405e9ac96f202a4f29c962fd7d705b42fb313ab1"
     },
     {
@@ -4966,7 +5680,7 @@
       "actual_sha256": "03780100a78c81c1b3fe822319c0765adf01f9cdc76b0abb74f6e5705705ebf9",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 34,
+      "leaf_index": 37,
       "leaf_hash": "2a356654ea135445963e80056ecc0b7523baf5d813e19dcfce249fce998700ba"
     },
     {
@@ -4978,7 +5692,7 @@
       "actual_sha256": "6166b049f283296f64c900c319491bbd87f350a75b82c7b91d13d07c5bc22b0d",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 36,
+      "leaf_index": 40,
       "leaf_hash": "a8221c49bbd8796483fdf73add829419efa8e60a275f6789c1b20cf46abbf843"
     },
     {
@@ -4990,7 +5704,7 @@
       "actual_sha256": "e9ef7c8d889bdd0de1a3ece00c9d3e1d2fc28dfe0775b04fe8769121beb7e1ae",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 33,
+      "leaf_index": 36,
       "leaf_hash": "6dc3c6b77068894f02432e7ae1247fe9cf906d24697cd768e51ada3bdbcb17f8"
     },
     {
@@ -5002,8 +5716,20 @@
       "actual_sha256": "c860756b2b46b62d0ee0604e14208aff36b41ad938677da73f74722b64b5dd09",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 31,
+      "leaf_index": 34,
       "leaf_hash": "b7276340a74f4b0e7ab237ec38788263949b1e678092dcc1ed2062038a704d24"
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE_V8.sha256",
+      "oracle_file": "oracle/nn_timed_oracle.hpp",
+      "raw_path": "oracle/nn_timed_oracle.hpp",
+      "expected_sha256": "0160b6383bf82d23fb4d683c655118d39cc1ed479ff9e0250b369f576e11c8b8",
+      "actual_sha256": "0160b6383bf82d23fb4d683c655118d39cc1ed479ff9e0250b369f576e11c8b8",
+      "status": "PASS",
+      "sha256sum_rc": 0,
+      "leaf_index": 39,
+      "leaf_hash": "e0b90b2ac0514c77536c506127f47b826f0e6c3c67eddb391991fba40fb36dc9"
     },
     {
       "repo": "northstar-mat",
@@ -5014,7 +5740,7 @@
       "actual_sha256": "8879027ccd9786660ce48157cff28c991891b5b0d3caf0cecc3f093b7099a96b",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 23,
+      "leaf_index": 26,
       "leaf_hash": "a1b527f75a12cd799a6946def40bb2f5b5154f561332297bb154549f4c1c25a6"
     },
     {
@@ -5026,7 +5752,7 @@
       "actual_sha256": "8ca9084c01bd6a0bd27bd7d76654563e69aae4c322ce917b6860287dd5705939",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 24,
+      "leaf_index": 27,
       "leaf_hash": "8b18364d7165b8fc933b8fad7aadca105c1e0d40f4a8d8792899ffb9f0cf840d"
     },
     {
@@ -5038,7 +5764,7 @@
       "actual_sha256": "5c98f4fa5fdff81426867ed4c6d5f1c1a56c992d2108b9c21ecd645a1f477af6",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 18,
+      "leaf_index": 21,
       "leaf_hash": "aa9f47709183f108b68a4d1dc34dbffe0d189f1ac518d816bef6c52ed43d5487"
     },
     {
@@ -5050,7 +5776,7 @@
       "actual_sha256": "d134804822b9bb28a115051c1c64e2ca80bf2f4abd8c6e824a385f34dc6184dc",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 19,
+      "leaf_index": 22,
       "leaf_hash": "acac6f2301a13e0203f729454587008bf2c2b4d374973be5c6c3fad7d6550257"
     },
     {
@@ -5062,7 +5788,7 @@
       "actual_sha256": "8e738d5449035e11d23a35686820c41b65e88d091a25d15b3ff121638acfbaf4",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 20,
+      "leaf_index": 23,
       "leaf_hash": "83245dc325d5cd393a3c15ae53a3d33457ffba485e3a737f1b67531e60639893"
     },
     {
@@ -5074,7 +5800,7 @@
       "actual_sha256": "059289f47d721ed11ec98d7aa8c24aa7dd1ac0a015470ae2ec8dc604ecd6ba19",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 21,
+      "leaf_index": 24,
       "leaf_hash": "a5d764d8e20e80aa0d9b7f71c91a304dfb6d7301efd6ff8606c954a55698e818"
     },
     {
@@ -5086,7 +5812,7 @@
       "actual_sha256": "460fc38a621721cd9b8b5d621d62dea47c5728041725a11aad035fde8e9885df",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 22,
+      "leaf_index": 25,
       "leaf_hash": "1fdfbb5560c47b4e1951b872323048a59b25eabd0df4849e5efe321e8e44b3cb"
     },
     {
@@ -5098,7 +5824,7 @@
       "actual_sha256": "aaf50344b54701c79be3933c1eca3d8d078353c641bc880e5d01214d86f866e4",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 26,
+      "leaf_index": 29,
       "leaf_hash": "14a5e14bd139e9689abb43e75d3bb33d9af06e621a097b9f6d1f2f877df97c69"
     },
     {
@@ -5110,7 +5836,7 @@
       "actual_sha256": "505227572bc14dc5c51494e482d073ea8a8aa997bbe8e1b095b16941ba83b362",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 27,
+      "leaf_index": 30,
       "leaf_hash": "d2495e7429a96c6abfde2c5dfe52a930880af4ef9440a05dbe44a6b45a015bd6"
     },
     {
@@ -5122,7 +5848,7 @@
       "actual_sha256": "cb42b38fdad88cec2ac2c7fa5f3a574fb7770e08710ddb2798e21b97731d11cb",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 28,
+      "leaf_index": 31,
       "leaf_hash": "30763d4ff3e77a6cd2095f86345c25e0b1f3b2471fd3c8ef6eb7342259707eba"
     },
     {
@@ -5134,7 +5860,7 @@
       "actual_sha256": "6252cddbe8a96ca591d205caa791369573f27b40fd05c95afd0eda058436f5b3",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 29,
+      "leaf_index": 32,
       "leaf_hash": "22b5de5f1d9391e802ef1bc739c8935a78cf810dca2335d1907c34d2a0a22978"
     },
     {
@@ -5146,7 +5872,7 @@
       "actual_sha256": "34baa57d032ea6cd41e64a6f05ebeed360f90e187c4224e5a16c15b0c0c42fde",
       "status": "PASS",
       "sha256sum_rc": 0,
-      "leaf_index": 30,
+      "leaf_index": 33,
       "leaf_hash": "f5a9a803a14b95b639e444e30fc966cea5d3d35ea31c1154878d5f1e75fd25c9"
     }
   ]

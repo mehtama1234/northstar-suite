@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v6.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+NorthStar-Suite v7.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
 
 Reads `results/northstar_master_proof_bundle.json` (covering all 8 flagship repos:
-EDA v15, OR Wave 41, Kernel v22, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v5,
-plus live 6-engine C ABI telemetry from `results/cross_domain_runtime_v6.json`,
-the 7-stage 100 MW AI Campus Co-Design Pipeline from `results/codesign_campus_v6.json`,
+EDA v15, OR Wave 41, Kernel v22, CAE v8, Grid v8, Verify v8, Mat v7, Quantum v5,
+plus live 6-engine C ABI telemetry from `results/cross_domain_runtime_v7.json`,
+the 7-stage 100 MW AI Campus Co-Design Pipeline from `results/codesign_campus_v7.json`,
+the Multi-Scenario Pareto Frontier from `results/codesign_pareto_v7.json`,
 and RFC-6962 Merkle inclusion metadata) and generates a self-contained, dark-mode,
 Zero-CDN interactive HTML5/SVG portal at `site/index.html`.
 Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
@@ -630,6 +631,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         dlr = checks.get("ieee30_dlr_opf")
         if isinstance(dlr, dict):
             parts.append(f"DLR -{ _fmt_num(dlr.get('cost_savings_pct')) }% cost (+{_fmt_num(dlr.get('avg_ampacity_gain_pct'))}% amp)")
+        mg = checks.get("microgrid_bess_100mw")
+        if isinstance(mg, dict):
+            parts.append(f"v8 Microgrid ${_fmt_num(mg.get('opt_total_cost_usd'))}/d (-{_fmt_num(mg.get('cost_savings_pct'))}%)")
+        gfm = checks.get("gfm_vsm_stability")
+        if isinstance(gfm, dict):
+            parts.append(f"v8 GFM-VSM nadir={_fmt_num(gfm.get('gfm_nadir_hz'))} Hz")
         return "; ".join(parts)
     if eid == "northstar-cae":
         th = checks.get("gpu_coldplate_thermal_mg_2d", {})
@@ -650,6 +657,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         col = checks.get("buckling_column")
         if isinstance(col, dict):
             parts.append(f"Buckling Col err={_fmt_num(col.get('analytical_err'))}")
+        cht = checks.get("cht_3d_coldplate")
+        if isinstance(cht, dict):
+            parts.append(f"v8 3D Pin-Fin CHT Tmax={_fmt_num(cht.get('T_max_C'))} °C")
+        va = checks.get("vibro_acoustic_sweep")
+        if isinstance(va, dict):
+            parts.append(f"v8 Vibro {va.get('peak_spl_db')} dB @ {va.get('peak_freq_hz')} Hz")
         return "; ".join(parts)
     if eid == "northstar-mat":
         ew = checks.get("nacl_ewald_madelung", {})
@@ -709,6 +722,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         fp = checks.get("fp_kernel_affine_range")
         if isinstance(fp, dict):
             parts.append(f"v7 IEEE-754 Affine {fp.get('tightening_ratio_x')}x tighter")
+        nn = checks.get("nn_crown_relu")
+        if isinstance(nn, dict):
+            parts.append(f"v8 NN CROWN {nn.get('tightening_ratio_x')}x tighter")
+        ta = checks.get("timed_automaton_dbm")
+        if isinstance(ta, dict):
+            parts.append(f"v8 Timed DBM ({ta.get('invariant_zones')} zones SAFE)")
         return "; ".join(parts)
     if eid == "northstar-quantum":
         ghz = checks.get("ghz_statevec", {})
@@ -910,7 +929,7 @@ def render_campus_codesign_section(bundle: dict[str, Any]) -> str:
         <div class="box-header">
           <div>
             <h3>100 MW AI Campus End-to-End Co-Design Pipeline (7 Chained Stages)</h3>
-            <span class="muted small">Kernel v22 &rarr; CAE v7 &rarr; Grid v7 &rarr; Mat v7 &rarr; Verify v7 &rarr; Quantum v5 &rarr; EDA v15 + OR Wave 41 Merkle Seal &bull; Artifact: results/codesign_campus_v6.json</span>
+            <span class="muted small">Kernel v22 &rarr; CAE v8 &rarr; Grid v8 &rarr; Mat v7 &rarr; Verify v8 &rarr; Quantum v5 &rarr; EDA v15 + OR Wave 41 Merkle Seal &bull; Artifact: results/codesign_campus_v7.json</span>
           </div>
           <div class="banner-badges">
             <span class="pill mono">{float(cd_pipe.get('total_pipeline_ms', 0.0)):.2f} ms E2E</span>
@@ -947,16 +966,183 @@ def render_campus_codesign_section(bundle: dict[str, Any]) -> str:
     """
 
 
+def render_pareto_frontier_section(bundle: dict[str, Any]) -> str:
+    """Render the inline Zero-CDN SVG Pareto Frontier Scatter Plot & Multi-Scenario Co-Design Engine."""
+    pareto = bundle.get("campus_pareto")
+    if not isinstance(pareto, dict) or not pareto.get("points"):
+        return """
+        <div class="panel-box" style="border-left: 4px solid #f59e0b">
+          <div class="box-header">
+            <h3>Live Multi-Scenario Pareto Frontier (Daily Cost vs. 3D Junction T_max &amp; GFM Nadir)</h3>
+            <span class="badge badge-dirty">NOT RUN YET</span>
+          </div>
+          <p class="muted">Run <code>PYTHONPATH=python python3 -m northstar_suite.codesign_pipeline</code> or <code>POST /api/codesign/pareto</code> to compute the Pareto frontier.</p>
+        </div>
+        """
+
+    points = pareto.get("points", [])
+    receipt = pareto.get("merkle_receipt", {})
+    p_root = str(receipt.get("merkle_root", "N/A"))
+    st_cls = "badge-pass" if pareto.get("all_points_verified") else "badge-fail"
+
+    # Build Zero-CDN inline SVG Scatter Plot (X = Daily Cost $, Y = 3D Junction T_max °C)
+    width, height = 860, 340
+    left_pad, right_pad, top_pad, bottom_pad = 86, 44, 48, 56
+    plot_w = width - left_pad - right_pad
+    plot_h = height - top_pad - bottom_pad
+
+    costs = [float(p["daily_cost_usd"]) for p in points]
+    temps = [float(p["cht_3d_T_max_C"]) for p in points]
+    c_min, c_max = min(costs), max(costs)
+    t_min, t_max = min(temps), max(temps)
+    c_span = max(c_max - c_min, 1000.0)
+    t_span = max(t_max - t_min, 5.0)
+    x_lo, x_hi = c_min - 0.08 * c_span, c_max + 0.10 * c_span
+    y_lo, y_hi = t_min - 0.12 * t_span, t_max + 0.12 * t_span
+
+    def map_x(cost: float) -> float:
+        return left_pad + ((cost - x_lo) / (x_hi - x_lo)) * plot_w
+
+    def map_y(temp: float) -> float:
+        return top_pad + plot_h - ((temp - y_lo) / (y_hi - y_lo)) * plot_h
+
+    svg: list[str] = [
+        f'<svg id="pareto-frontier-svg" class="bar-svg" viewBox="0 0 {width} {height}" role="img" aria-label="Pareto Frontier Scatter Plot: Daily Cost vs 3D Pin-Fin Junction Temperature">',
+        '  <text x="0" y="20" class="svg-title">Multi-Scenario Pareto Frontier: Daily Cost ($) vs. 3D CHT Junction T_max (&deg;C)</text>',
+        f'  <text x="{width}" y="20" text-anchor="end" class="svg-sub">Emerald = Pareto-Optimal (labeled with GFM Nadir Hz) &bull; Slate = Dominated &bull; Lower-Left = Better</text>',
+        f'  <rect x="{left_pad}" y="{top_pad}" width="{plot_w}" height="{plot_h}" rx="6" fill="#0f172a" stroke="#25334d" stroke-width="1"/>',
+    ]
+
+    # Gridlines & axis ticks
+    for i in range(5):
+        frac = i / 4.0
+        gx = left_pad + frac * plot_w
+        c_val = x_lo + frac * (x_hi - x_lo)
+        svg.append(f'  <line x1="{gx:.1f}" y1="{top_pad}" x2="{gx:.1f}" y2="{top_pad + plot_h}" class="svg-grid"/>')
+        svg.append(f'  <text x="{gx:.1f}" y="{top_pad + plot_h + 18}" text-anchor="middle" class="svg-sub">${c_val / 1000.0:.1f}k</text>')
+
+        gy = top_pad + plot_h - frac * plot_h
+        t_val = y_lo + frac * (y_hi - y_lo)
+        svg.append(f'  <line x1="{left_pad}" y1="{gy:.1f}" x2="{left_pad + plot_w}" y2="{gy:.1f}" class="svg-grid"/>')
+        svg.append(f'  <text x="{left_pad - 10}" y="{gy + 4:.1f}" text-anchor="end" class="svg-sub">{t_val:.1f}&deg;C</text>')
+
+    svg.append(f'  <text x="{left_pad + plot_w / 2:.1f}" y="{height - 10}" text-anchor="middle" class="svg-label">100 MW Microgrid+BESS Daily Cost (USD/day, minimize &larr;)</text>')
+    svg.append(f'  <text x="18" y="{top_pad + plot_h / 2:.1f}" text-anchor="middle" class="svg-label" transform="rotate(-90 18 {top_pad + plot_h / 2:.1f})">3D CHT Junction T_max (&deg;C, minimize &darr;)</text>')
+
+    # Connect Pareto-optimal points sorted by Daily Cost
+    frontier_pts = sorted([p for p in points if p.get("pareto_optimal")], key=lambda p: float(p["daily_cost_usd"]))
+    if len(frontier_pts) >= 2:
+        poly = " ".join(f"{map_x(float(p['daily_cost_usd'])):.1f},{map_y(float(p['cht_3d_T_max_C'])):.1f}" for p in frontier_pts)
+        svg.append(f'  <polyline points="{poly}" fill="none" stroke="#10b981" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.85"/>')
+
+    # Draw scatter points
+    for idx, p in enumerate(points):
+        px = map_x(float(p["daily_cost_usd"]))
+        py = map_y(float(p["cht_3d_T_max_C"]))
+        is_opt = bool(p.get("pareto_optimal"))
+        fill = "#10b981" if is_opt else "#64748b"
+        stroke = "#a7f3d0" if is_opt else "#94a3b8"
+        r = 8 if is_opt else 6
+        cid = str(p["config_id"]).split("_")[0]
+        nadir = float(p["gfm_nadir_hz"])
+        tip = f"{p['config_id']} ({p['label']}): ${float(p['daily_cost_usd']):,.2f}/d, Tmax={float(p['cht_3d_T_max_C']):.2f} °C, GFM Nadir={nadir:.4f} Hz, Pareto={'OPTIMAL' if is_opt else 'DOMINATED'}"
+        lbl_y = py - 13 if (idx % 2 == 0) else py + 20
+        svg.append("  <g>")
+        svg.append(f"    <title>{esc(tip)}</title>")
+        if is_opt:
+            svg.append(f'    <circle cx="{px:.1f}" cy="{py:.1f}" r="13" fill="#10b981" fill-opacity="0.16"/>')
+        svg.append(f'    <circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
+        svg.append(f'    <text x="{px:.1f}" y="{lbl_y:.1f}" text-anchor="middle" fill="{stroke}" font-size="10.5" font-weight="700" font-family="monospace">{esc(cid)} ({nadir:.3f}Hz)</text>')
+        svg.append("  </g>")
+
+    svg.append("</svg>")
+
+    pt_rows: list[str] = []
+    for p in points:
+        is_opt = bool(p.get("pareto_optimal"))
+        dom = ", ".join(p.get("dominated_by", [])) if not is_opt else "NON-DOMINATED"
+        par_badge = '<span class="badge badge-pass">PARETO OPTIMAL</span>' if is_opt else '<span class="badge badge-dirty">DOMINATED</span>'
+        cert_badge = '<span class="badge badge-pass">CERTIFIED</span>' if p.get("formal_certified") else '<span class="badge badge-fail">FAIL</span>'
+        params = p.get("parameters", {})
+        geom = "3D Pin-Fin" if params.get("has_pin_fins") else "Flat Base"
+        pt_rows.append(
+            f"""
+            <tr>
+              <td class="mono"><strong>{esc(p['config_id'])}</strong><div class="tiny muted">{esc(p['label'])}</div></td>
+              <td class="mono small">{geom}, {params.get('mass_flow_kg_s')} kg/s, {params.get('gpu_power_w')} W</td>
+              <td class="mono">${float(p['daily_cost_usd']):,.2f}</td>
+              <td class="mono">{float(p['cht_3d_T_max_C']):.2f} &deg;C</td>
+              <td class="mono">{float(p['gfm_nadir_hz']):.4f} Hz</td>
+              <td>{cert_badge}</td>
+              <td>{par_badge}<div class="tiny mono muted">{esc(dom)}</div></td>
+            </tr>
+            """
+        )
+
+    embedded_pareto = json.dumps(
+        {
+            "overall_status": pareto.get("overall_status"),
+            "points_total": pareto.get("points_total"),
+            "pareto_frontier_count": pareto.get("pareto_frontier_count"),
+            "total_sweep_ms": pareto.get("total_sweep_ms"),
+            "pareto_frontier_ids": pareto.get("pareto_frontier_ids"),
+            "merkle_root": p_root,
+        }
+    )
+
+    return f"""
+      <div class="panel-box" style="border-left: 4px solid #f59e0b">
+        <div class="box-header">
+          <div>
+            <h3>Live Multi-Scenario Pareto Frontier (Daily Cost vs. 3D Pin-Fin T_max &amp; GFM Nadir)</h3>
+            <span class="muted small">6 live C-ABI configurations (CAE v8 3D CHT + Grid v8 Microgrid/GFM-VSM + Verify v8 NN CROWN &amp; Timed DBM) &bull; Artifact: results/codesign_pareto_v7.json</span>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{float(pareto.get('total_sweep_ms', 0.0)):.2f} ms sweep</span>
+            <span class="badge {st_cls}">{pareto.get('pareto_frontier_count', 0)}/{pareto.get('points_total', 6)} PARETO OPTIMAL</span>
+          </div>
+        </div>
+        {"".join(svg)}
+        <div class="merkle-banner mono small" style="margin-top:12px">Pareto RFC-6962 Merkle Root ({receipt.get('leaf_count', 6)} config leaves, height {receipt.get('tree_height', 3)}): {esc(p_root)} <button class="copy-mini" type="button" data-copy="{esc(p_root)}">Copy</button></div>
+        <div class="verifier-controls">
+          <button id="pareto-run-btn" class="copy-btn" type="button">Run Live Pareto Sweep (POST /api/codesign/pareto)</button>
+        </div>
+        <pre id="pareto-live-output" class="merkle-banner mono small">Click "Run Live Pareto Sweep (POST /api/codesign/pareto)" to re-evaluate all 6 100 MW AI Campus designs live on silicon via the HTTP Control Plane.</pre>
+        <script id="pareto-receipt-data" type="application/json">{embedded_pareto}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Configuration</th>
+                <th>3D CHT Setup</th>
+                <th>Daily Cost (min)</th>
+                <th>3D T_max (min)</th>
+                <th>GFM Nadir (max)</th>
+                <th>Formal Gate</th>
+                <th>Pareto Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(pt_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
     campus_html = render_campus_codesign_section(bundle)
+    pareto_html = render_pareto_frontier_section(bundle)
     if not rt:
         return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
           {campus_html}
+          {pareto_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v6.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v7.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -1052,11 +1238,12 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
     return f"""
     <section id="panel-codesign" class="tab-panel" role="tabpanel">
       {campus_html}
+      {pareto_html}
 
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v6 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v7 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -1067,21 +1254,21 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
 
       <div class="mini-kpi-grid">
         <div class="mini-kpi">
-          <div class="stat-label">Grid v7 HVDC, PSS &amp; DLR</div>
-          <div class="mini-kpi-val" style="color:#10b981">PSS {_fmt_num(cd.get('grid_modal_pss_damping_after_pct'))}% &bull; DLR -{_fmt_num(cd.get('grid_dlr_cost_savings_pct'))}%</div>
-          <div class="muted tiny mono">HVDC {_fmt_num(cd.get('grid_hvdc_ai_dc_delivered_mw'))} MW | +25&sigma; misses={cd.get('grid_cyber_25sigma_misses', 0)}</div>
+          <div class="stat-label">Grid v8 Microgrid+BESS &amp; GFM-VSM</div>
+          <div class="mini-kpi-val" style="color:#10b981">GFM {_fmt_num(cd.get('grid_gfm_nadir_hz'))} Hz &bull; -{_fmt_num(cd.get('grid_microgrid_cost_savings_pct'))}% cost</div>
+          <div class="muted tiny mono">PSS {_fmt_num(cd.get('grid_modal_pss_damping_after_pct'))}% | DLR -{_fmt_num(cd.get('grid_dlr_cost_savings_pct'))}% | Peak -{_fmt_num(cd.get('grid_microgrid_peak_reduction_pct'))}%</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">CAE v7 Thermal, LBM &amp; Buckling</div>
-          <div class="mini-kpi-val" style="color:#f59e0b">Tmax {_fmt_num(cd.get('cae_gpu_coldplate_T_max_C'))} &deg;C &bull; LBM {_fmt_num(cd.get('cae_lbm_mlups'))} MLUPS</div>
-          <div class="muted tiny mono">CL {_fmt_num(cd.get('cae_airfoil_naca2412_cl'))} | Buckling err={_fmt_num(cd.get('cae_buckling_col_err'))}</div>
+          <div class="stat-label">CAE v8 3D Pin-Fin CHT &amp; Vibro</div>
+          <div class="mini-kpi-val" style="color:#f59e0b">3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C &bull; {_fmt_num(cd.get('cae_vibro_peak_spl_db'))} dB</div>
+          <div class="muted tiny mono">LBM {_fmt_num(cd.get('cae_lbm_mlups'))} MLUPS | Buckling err={_fmt_num(cd.get('cae_buckling_col_err'))}</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Mat v7 BESS, Band &amp; NEGF</div>
@@ -1094,9 +1281,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} | AWQ {_fmt_num(cd.get('kernel_awq_max_err'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Verify v7 AUFLIA &amp; IEEE-754</div>
-          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_certification_rate_pct'))}% &bull; Affine {_fmt_num(cd.get('verify_fp_affine_tightening_x'))}x</div>
-          <div class="muted tiny mono">AUFLIA {cd.get('verify_auflia_mccarthy_steps', 0)} McCarthy | {cd.get('verify_kinduction_drat_steps', 0)} DRAT</div>
+          <div class="stat-label">Verify v8 NN CROWN &amp; Timed DBM</div>
+          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_certification_rate_pct'))}% &bull; CROWN {_fmt_num(cd.get('verify_nn_crown_tightening_x'))}x</div>
+          <div class="muted tiny mono">Timed DBM {cd.get('verify_timed_automaton_zones', 0)} zones | Affine {_fmt_num(cd.get('verify_fp_affine_tightening_x'))}x</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Quantum v5 qLDPC &amp; 15-to-1 MSD</div>
@@ -1120,7 +1307,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v6.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v7.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1549,7 +1736,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
         <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
-        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v22, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v5 ({s.get('repos_pending', 0)} pending)</div>
+        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v22, CAE v8, Grid v8, Verify v8, Mat v7, Quantum v5 ({s.get('repos_pending', 0)} pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>
@@ -1791,6 +1978,44 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             cdOutEl.textContent = 'Co-Design error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive Live Multi-Scenario Pareto Frontier Runner (Zero-CDN)
+      const parRunBtn = document.getElementById('pareto-run-btn');
+      const parOutEl = document.getElementById('pareto-live-output');
+      const parDataEl = document.getElementById('pareto-receipt-data');
+      if (parRunBtn && parOutEl) {{
+        parRunBtn.addEventListener('click', async function () {{
+          parOutEl.textContent = 'Running live 6-configuration Pareto sweep via POST /api/codesign/pareto...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign/pareto', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{}})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              parOutEl.textContent = [
+                'LIVE PARETO SWEEP: ' + res.overall_status + ' (' + res.pareto_frontier_count + '/' + res.points_total + ' Pareto-optimal in ' + res.total_sweep_ms + ' ms)',
+                'Frontier IDs     : ' + (res.pareto_frontier_ids || []).join(', '),
+                'Pareto Root      : ' + mr.merkle_root + ' (RFC-6962, all proofs verified=' + mr.all_point_proofs_verified + ')'
+              ].join('\\n');
+            }} else if (parDataEl) {{
+              const off = JSON.parse(parDataEl.textContent || '{{}}');
+              parOutEl.textContent = [
+                'OFFLINE PARETO RECEIPT: ' + off.overall_status + ' (' + off.pareto_frontier_count + '/' + off.points_total + ' Pareto-optimal in ' + off.total_sweep_ms + ' ms)',
+                'Frontier IDs          : ' + (off.pareto_frontier_ids || []).join(', '),
+                'Pareto Root           : ' + off.merkle_root + ' (start northstar_suite.server for live POST /api/codesign/pareto)'
+              ].join('\\n');
+            }}
+          }} catch (err) {{
+            parOutEl.textContent = 'Pareto sweep error: ' + String(err);
           }}
         }});
       }}

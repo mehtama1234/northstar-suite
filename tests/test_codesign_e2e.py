@@ -23,19 +23,23 @@ SUITE_ROOT = Path(__file__).resolve().parent.parent
 BASE_DIR = Path("/home/antigravity")
 sys.path.insert(0, str(SUITE_ROOT / "python"))
 
-from northstar_suite.codesign_pipeline import run_campus_codesign  # noqa: E402
+from northstar_suite.codesign_pipeline import (  # noqa: E402
+    compute_pareto_dominance,
+    run_campus_codesign,
+    run_campus_pareto_sweep,
+)
 from northstar_suite.merkle import verify_inclusion_proof  # noqa: E402
 
 
 class TestCampusCodesignE2E(unittest.TestCase):
     def test_seven_stage_pipeline_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_campus_v6.json"
+        out_path = SUITE_ROOT / "results" / "codesign_campus_v7.json"
         res = run_campus_codesign(workspace_root=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v6")
-        self.assertEqual(persisted["suite_version"], "6.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v7")
+        self.assertEqual(persisted["suite_version"], "7.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_stages_passed"])
@@ -54,27 +58,37 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertEqual(s1["kv_compression_x"], 4.0)
         self.assertLess(s1["flash_decode_max_abs_err_fp64"], 1e-5)
 
-        # Stage 2: CAE v7
+        # Stage 2: CAE v8
         s2 = by_stage[2]["outputs"]
         self.assertLess(s2["lbm_mass_conservation_residual"], 1e-13)
         self.assertGreater(s2["column_safety_factor"], 1.0)
+        self.assertGreater(s2["cht_3d_pinfin_T_max_C"], 25.0)
+        self.assertLess(s2["cht_3d_energy_err"], 1e-10)
+        self.assertGreater(s2["vibro_peak_spl_db"], 0.0)
 
-        # Stage 3: Grid v7
+        # Stage 3: Grid v8
         s3 = by_stage[3]["outputs"]
         self.assertEqual(s3["dlr_temp_violations"], 0)
         self.assertGreater(s3["dlr_cost_savings_pct"], 0.0)
         self.assertGreaterEqual(s3["pss_damping_after_pct"], 15.0)
+        self.assertGreater(s3["microgrid_cost_savings_pct"], 0.0)
+        self.assertGreater(s3["microgrid_peak_reduction_pct"], 0.0)
+        self.assertGreaterEqual(s3["gfm_vsm_nadir_hz"], 59.50)
 
         # Stage 4: Mat v7
         s4 = by_stage[4]["outputs"]
         self.assertAlmostEqual(s4["rtd_peak_transmission"], 1.0, places=10)
         self.assertEqual(s4["phonon_soft_modes"], 0)
 
-        # Stage 5: Verify v7
+        # Stage 5: Verify v8
         s5 = by_stage[5]["outputs"]
         self.assertEqual(s5["unsoundness_rate_pct"], 0.0)
         self.assertTrue(s5["auflia_certified"])
         self.assertTrue(s5["fp_affine_certified"])
+        self.assertTrue(s5["nn_crown_certified"])
+        self.assertGreater(s5["nn_crown_tightening_x"], 1.0)
+        self.assertTrue(s5["timed_automaton_certified"])
+        self.assertGreaterEqual(s5["timed_automaton_zones"], 1)
 
         # Stage 6: Quantum v5
         s6 = by_stage[6]["outputs"]
@@ -98,10 +112,8 @@ class TestCampusCodesignE2E(unittest.TestCase):
 
         for sp in receipt["stage_proofs"]:
             self.assertTrue(verify_inclusion_proof(sp["leaf_hash"], sp["proof_path"], mroot))
-            # Tampered leaf hash MUST fail
             bad_leaf = ("0" if sp["leaf_hash"][0] != "0" else "1") + sp["leaf_hash"][1:]
             self.assertFalse(verify_inclusion_proof(bad_leaf, sp["proof_path"], mroot))
-            # Tampered sibling hash MUST fail
             bad_path = [dict(step) for step in sp["proof_path"]]
             h0 = bad_path[0]["hash"]
             bad_path[0]["hash"] = ("0" if h0[0] != "0" else "1") + h0[1:]
@@ -110,6 +122,72 @@ class TestCampusCodesignE2E(unittest.TestCase):
         # Determinism check: identical scenario produces identical Merkle Root
         res2 = run_campus_codesign(workspace_root=BASE_DIR)
         self.assertEqual(res["merkle_receipt"]["merkle_root"], res2["merkle_receipt"]["merkle_root"])
+
+    def test_multi_scenario_pareto_sweep_and_merkle_tamper_detection(self) -> None:
+        out_path = SUITE_ROOT / "results" / "codesign_pareto_v7.json"
+        pareto = run_campus_pareto_sweep(base_dir=BASE_DIR, output_path=out_path)
+
+        self.assertTrue(out_path.is_file())
+        persisted = json.loads(out_path.read_text(encoding="utf-8"))
+        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v7")
+        self.assertEqual(persisted["suite_version"], "7.0.0")
+        self.assertTrue(persisted["measured_on_silicon"])
+        self.assertFalse(persisted["gpu_measured"])
+        self.assertTrue(persisted["all_points_verified"])
+        self.assertEqual(persisted["overall_status"], "PASS")
+        self.assertEqual(persisted["points_total"], 6)
+        self.assertGreaterEqual(persisted["pareto_frontier_count"], 2)
+        self.assertGreaterEqual(persisted["dominated_count"], 1)
+        self.assertEqual(
+            persisted["pareto_frontier_count"] + persisted["dominated_count"],
+            persisted["points_total"],
+        )
+
+        # Verify Pareto dominance mathematical invariant on every point
+        pts = persisted["points"]
+        for p in pts:
+            self.assertTrue(p["verified"])
+            self.assertTrue(p["formal_certified"])
+            self.assertGreaterEqual(p["gfm_nadir_hz"], 59.50)
+            if p["pareto_optimal"]:
+                self.assertEqual(p["dominated_by"], [])
+                # No other certified point may dominate p
+                for q in pts:
+                    if q["config_id"] == p["config_id"]:
+                        continue
+                    dominates = (
+                        q["daily_cost_usd"] <= p["daily_cost_usd"]
+                        and q["cht_3d_T_max_C"] <= p["cht_3d_T_max_C"]
+                        and q["gfm_nadir_hz"] >= p["gfm_nadir_hz"]
+                        and (
+                            q["daily_cost_usd"] < p["daily_cost_usd"]
+                            or q["cht_3d_T_max_C"] < p["cht_3d_T_max_C"]
+                            or q["gfm_nadir_hz"] > p["gfm_nadir_hz"]
+                        )
+                    )
+                    self.assertFalse(dominates, f"{q['config_id']} unexpectedly dominates {p['config_id']}")
+            else:
+                self.assertGreaterEqual(len(p["dominated_by"]), 1)
+
+        # Verify RFC-6962 Pareto Merkle Receipt & tamper detection
+        receipt = persisted["merkle_receipt"]
+        proot = receipt["merkle_root"]
+        self.assertRegex(proot, r"^[0-9a-f]{64}$")
+        self.assertEqual(receipt["leaf_count"], 6)
+        self.assertTrue(receipt["all_point_proofs_verified"])
+        for pp in receipt["point_proofs"]:
+            self.assertTrue(verify_inclusion_proof(pp["leaf_hash"], pp["proof_path"], proot))
+            bad_leaf = ("0" if pp["leaf_hash"][0] != "0" else "1") + pp["leaf_hash"][1:]
+            self.assertFalse(verify_inclusion_proof(bad_leaf, pp["proof_path"], proot))
+
+        # Synthetic hard-constraint test: uncertified point can never be Pareto-optimal
+        synth = [
+            {"config_id": "A", "daily_cost_usd": 100.0, "cht_3d_T_max_C": 50.0, "gfm_nadir_hz": 59.9, "formal_certified": False},
+            {"config_id": "B", "daily_cost_usd": 200.0, "cht_3d_T_max_C": 80.0, "gfm_nadir_hz": 59.6, "formal_certified": True},
+        ]
+        compute_pareto_dominance(synth)
+        self.assertFalse(synth[0]["pareto_optimal"])
+        self.assertTrue(synth[1]["pareto_optimal"])
 
 
 if __name__ == "__main__":
