@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v11.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
+NorthStar-Suite v13.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
 + Live Multi-Scenario Pareto Co-Design Engine + Live Closed-Loop Multi-Domain SLA Auto-Tuner
 + Live 6-Shock Campus Resilience Suite + Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine
-+ Live Auditable AI-Campus Engineering Compliance Certificate Pipeline.
++ Live Auditable AI-Campus Engineering Compliance Certificate Pipeline
++ Live Frontier Hardware Roadmap Pipeline + Live Extreme Stress & Reliability Envelope Pipeline.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on all 8 sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Executes a deterministic 7-stage cross-domain pipeline:
-  Stage 1 (northstar-kernel v24):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8 + v59 GLA + v60 Paged INT4 KV
-  Stage 2 (northstar-cae v10):     D2Q9 LBM + Buckling + 3D Pin-Fin CHT + Vibro-Acoustics + 3D Magnetostatics + Fracture J-Integral + Natural Convection + 3D Elastodynamics
-  Stage 3 (northstar-grid v10):    IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM + Harmonic THD + Black-Start + AC-OPF LMP+FTR + IEC 60909 Short-Circuit
-  Stage 4 (northstar-mat v9):      Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical + v21 Thermoelectric BTE + v22 3D Percolation RRN
-  Stage 5 (northstar-verify v10):  QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed DBM + SOS Lyapunov + DTMC PCTL + LTL Büchi + Hybrid Flowpipe
-  Stage 6 (northstar-quantum v7):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT + v17 QSP/QSVT + v18 Gibbs Thermal
+  Stage 1 (northstar-kernel v25):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8 + v59 GLA + v60 Paged INT4 KV + v61 MLA + v62 OCP FP8
+  Stage 2 (northstar-cae v11):     D2Q9 LBM + Buckling + 3D Pin-Fin CHT + Vibro-Acoustics + 3D Magnetostatics + Fracture J-Integral + Natural Convection + 3D Elastodynamics + v25 J2 Plasticity + v26 Joule Heating
+  Stage 3 (northstar-grid v11):    IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM + Harmonic THD + Black-Start + AC-OPF LMP+FTR + IEC 60909 Short-Circuit + v21 CPF+VAR + v22 Multi-Area AGC
+  Stage 4 (northstar-mat v10):     Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical + v21 Thermoelectric BTE + v22 3D Percolation RRN + v23 LGD Ferroelectric + v24 Nernst-Planck SCL
+  Stage 5 (northstar-verify v11):  QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed DBM + SOS Lyapunov + DTMC PCTL + LTL Büchi + Hybrid Flowpipe + v25 MILP Branch-and-Cut + v26 CTMC Fox-Glynn CSL
+  Stage 6 (northstar-quantum v8):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT + v17 QSP/QSVT + v18 Gibbs Thermal + v19 HHL + v20 Color-Code QEC
   Stage 7 (northstar-eda v15 + northstar-or Wave 41): Provenance Audit & RFC-6962 Binary Merkle Receipt
 
 Emits:
-    results/codesign_campus_v12.json
-    results/codesign_pareto_v12.json
-    results/codesign_autotune_v12.json
-    results/codesign_resilience_v12.json
-    results/codesign_twin_v12.json
-    results/codesign_certificate_v12.json
-    results/codesign_roadmap_v12.json
+    results/codesign_campus_v13.json
+    results/codesign_pareto_v13.json
+    results/codesign_autotune_v13.json
+    results/codesign_resilience_v13.json
+    results/codesign_twin_v13.json
+    results/codesign_certificate_v13.json
+    results/codesign_roadmap_v13.json
+    results/codesign_envelope_v13.json
 """
 
 from __future__ import annotations
@@ -59,7 +61,9 @@ from .runtime import (
     _NSLmpOpfResult,
     _NSMicrogridBESSResult,
     _NSModalResult,
+    _NSMultiAreaAgcResult,
     _NSShortCircuitResult,
+    _NSVoltageCollapseVarResult,
     _f32_ptr,
     _i8_ptr,
     _i32_ptr,
@@ -1240,8 +1244,8 @@ def run_campus_codesign(
     all_stages_passed = (stages_passed == len(stages)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_codesign.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_campus_codesign.v13",
+        "suite_version": "13.0.0",
         "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -1697,8 +1701,8 @@ def run_campus_pareto_sweep(
     all_points_verified = bool(points) and all(bool(pt["verified"]) for pt in points) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_pareto.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_campus_pareto.v13",
+        "suite_version": "13.0.0",
         "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -2129,8 +2133,8 @@ def run_campus_autotuner(
     )
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_autotune.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_campus_autotune.v13",
+        "suite_version": "13.0.0",
         "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -2658,8 +2662,8 @@ def run_campus_resilience_suite(
     all_shocks_passed = (shocks_passed == len(shocks)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_resilience.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_campus_resilience.v13",
+        "suite_version": "13.0.0",
         "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -3165,8 +3169,8 @@ def run_campus_digital_twin(
     overall_pass = all_hours_within_sla and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_twin.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_campus_twin.v13",
+        "suite_version": "13.0.0",
         "engine_name": "Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -3742,8 +3746,8 @@ def run_campus_compliance_certificate(
     )
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_certificate.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_campus_certificate.v13",
+        "suite_version": "13.0.0",
         "engine_name": "Auditable AI-Campus Engineering Compliance Certificate Pipeline (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -4310,8 +4314,8 @@ def run_frontier_hardware_roadmap(
     )
 
     result: dict[str, Any] = {
-        "schema": "northstar_frontier_roadmap.v12",
-        "suite_version": "12.0.0",
+        "schema": "northstar_frontier_roadmap.v13",
+        "suite_version": "13.0.0",
         "engine_name": "Next-Gen AI + Solid-State + Quantum Frontier Hardware Roadmap Pipeline (v12.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
@@ -4357,10 +4361,593 @@ def run_frontier_hardware_roadmap(
     return result
 
 
+def _normalize_envelope_profile(profile: dict[str, Any] | None) -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "j2_nr": 24,
+        "j2_ntheta": 24,
+        "j2_r_inner_mm": 100.0,
+        "j2_r_outer_mm": 200.0,
+        "j2_pressure_MPa": 165.0,
+        "j2_sigma_y0_MPa": 250.0,
+        "j2_H_MPa": 0.0,
+        "joule_nx": 64,
+        "joule_ny": 32,
+        "joule_has_constriction": 1,
+        "joule_target_current_A": 1000.0,
+        "joule_alpha_T": 0.00393,
+        "milp_opt_bench_id": 1,
+        "milp_inf_bench_id": 4,
+        "ctmc_safe_bench_id": 0,
+        "ctmc_spof_bench_id": 2,
+    }
+    if not profile:
+        return defaults
+    out = dict(defaults)
+    for k, v in profile.items():
+        if k not in defaults:
+            raise ValueError(f"Unknown envelope profile parameter: {k}")
+        if isinstance(defaults[k], int):
+            out[k] = int(v)
+        else:
+            out[k] = float(v)
+    return out
+
+
+def run_campus_stress_envelope(
+    profile: dict[str, Any] | None = None,
+    base_dir: Path | str = Path("/home/antigravity"),
+    output_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Live Extreme Stress & Reliability Envelope Pipeline (v13.0.0).
+
+    Invokes all 6 new v11 C-ABI symbols across Grid, CAE, and Verify on silicon:
+      E1. Voltage-Collapse Stability Margin (ns_grid_voltage_collapse_cpf_ieee30)
+      E2. Multi-Area Tie-Line AGC Frequency Restoration (ns_grid_multiarea_agc_bench)
+      E3. Structural Elasto-Plastic Yield Margin (ns_cae_j2_plasticity_2d)
+      E4. High-Current Busbar Electro-Thermal Limit (ns_cae_joule_electrothermal_2d)
+      E5. Certified Integer Dispatch Optimality (ns_verify_milp_cert_bench)
+      E6. Certified CTMC Mission-Time Reliability (ns_verify_ctmc_csl_bench)
+
+    Seals all 6 envelope check leaves + the 3 v11 frozen oracle manifests under
+    a 9th RFC-6962 Binary Merkle Root (`envelope_merkle_root_sha256`).
+    """
+    t_env = time.perf_counter()
+    prof = _normalize_envelope_profile(profile)
+    root = Path(base_dir)
+    c_dbl_p = ctypes.POINTER(ctypes.c_double)
+    c_int_p = ctypes.POINTER(ctypes.c_int)
+    c_u64_p = ctypes.POINTER(ctypes.c_uint64)
+
+    grid_lib = ctypes.CDLL(str(root / "northstar-grid" / "lib" / "libnorthstar_grid.so"))
+    cae_lib = ctypes.CDLL(str(root / "northstar-cae" / "lib" / "libnorthstar_cae.so"))
+    ver_lib = ctypes.CDLL(str(root / "northstar-verify" / "lib" / "libnorthstar_verify.so"))
+
+    checks: list[dict[str, Any]] = []
+
+    # E1. Voltage-Collapse Stability Margin (Grid v11: ns_grid_voltage_collapse_cpf_ieee30)
+    t0 = time.perf_counter()
+    grid_lib.ns_grid_voltage_collapse_cpf_ieee30.argtypes = [ctypes.POINTER(_NSVoltageCollapseVarResult)]
+    grid_lib.ns_grid_voltage_collapse_cpf_ieee30.restype = ctypes.c_int32
+    vc = _NSVoltageCollapseVarResult()
+    rc_vc = int(grid_lib.ns_grid_voltage_collapse_cpf_ieee30(ctypes.byref(vc)))
+    e1_ms = (time.perf_counter() - t0) * 1000.0
+    e1_ok = (
+        rc_vc == 0
+        and bool(vc.oracle_ok)
+        and float(vc.margin_uplift_pct) >= 15.0
+        and float(vc.max_kirchhoff_mismatch_pu) < 1e-11
+    )
+    checks.append(
+        {
+            "check_id": "E1_voltage_collapse_stability_margin",
+            "pillar": "E1 Voltage-Collapse Stability Margin",
+            "repo": "northstar-grid",
+            "symbol": "ns_grid_voltage_collapse_cpf_ieee30",
+            "standard": "IEEE-30 Continuation Power Flow + Optimal Shunt VAR Uplift (v21)",
+            "passed": e1_ok,
+            "elapsed_ms": round(e1_ms, 3),
+            "metrics": {
+                "rc": rc_vc,
+                "oracle_ok": bool(vc.oracle_ok),
+                "buses": int(vc.buses),
+                "weakest_bus": int(vc.weakest_bus),
+                "var_buses_used": int(vc.var_buses_used),
+                "base_lambda_max": round(float(vc.base_lambda_max), 6),
+                "comp_lambda_max": round(float(vc.comp_lambda_max), 6),
+                "base_margin_mw": round(float(vc.base_margin_mw), 4),
+                "comp_margin_mw": round(float(vc.comp_margin_mw), 4),
+                "margin_uplift_pct": round(float(vc.margin_uplift_pct), 4),
+                "total_var_mvar": round(float(vc.total_var_mvar), 4),
+                "weakest_v_base_pu": round(float(vc.weakest_v_base_pu), 5),
+                "sigma_min_base": float(vc.sigma_min_base),
+                "sigma_min_nose": float(vc.sigma_min_nose),
+                "max_kirchhoff_mismatch_pu": float(vc.max_kirchhoff_mismatch_pu),
+                "solver_ms": round(float(vc.runtime_ms), 4),
+            },
+        }
+    )
+
+    # E2. Multi-Area Tie-Line AGC Frequency Restoration (Grid v11: ns_grid_multiarea_agc_bench)
+    t0 = time.perf_counter()
+    grid_lib.ns_grid_multiarea_agc_bench.argtypes = [ctypes.POINTER(_NSMultiAreaAgcResult)]
+    grid_lib.ns_grid_multiarea_agc_bench.restype = ctypes.c_int32
+    agc = _NSMultiAreaAgcResult()
+    rc_agc = int(grid_lib.ns_grid_multiarea_agc_bench(ctypes.byref(agc)))
+    e2_ms = (time.perf_counter() - t0) * 1000.0
+    e2_ok = (
+        rc_agc == 0
+        and bool(agc.oracle_ok)
+        and bool(agc.nerc_bal001_ok)
+        and float(agc.agc_nadir_hz) > 59.5
+        and abs(float(agc.agc_ss_freq_err_hz)) < 1e-3
+        and abs(float(agc.agc_ss_ace_pu)) < 1e-3
+        and float(agc.max_traj_err) < 1e-9
+    )
+    checks.append(
+        {
+            "check_id": "E2_multiarea_tie_line_agc",
+            "pillar": "E2 Multi-Area Tie-Line AGC Frequency Restoration",
+            "repo": "northstar-grid",
+            "symbol": "ns_grid_multiarea_agc_bench",
+            "standard": "NERC BAL-001 3-Area Interconnected Tie-Line AGC (100 MW Step, v22)",
+            "passed": e2_ok,
+            "elapsed_ms": round(e2_ms, 3),
+            "metrics": {
+                "rc": rc_agc,
+                "oracle_ok": bool(agc.oracle_ok),
+                "num_areas": int(agc.num_areas),
+                "nerc_bal001_ok": bool(agc.nerc_bal001_ok),
+                "load_step_mw": round(float(agc.load_step_mw), 3),
+                "droop_nadir_hz": round(float(agc.droop_nadir_hz), 5),
+                "droop_ss_freq_err_hz": float(agc.droop_ss_freq_err_hz),
+                "agc_nadir_hz": round(float(agc.agc_nadir_hz), 5),
+                "agc_ss_freq_err_hz": float(agc.agc_ss_freq_err_hz),
+                "agc_ss_ace_pu": float(agc.agc_ss_ace_pu),
+                "agc_ss_tie_mw": float(agc.agc_ss_tie_mw),
+                "max_traj_err": float(agc.max_traj_err),
+                "solver_ms": round(float(agc.runtime_ms), 4),
+            },
+        }
+    )
+
+    # E3. Structural Elasto-Plastic Yield Margin (CAE v11: ns_cae_j2_plasticity_2d)
+    t0 = time.perf_counter()
+    cae_lib.ns_cae_j2_plasticity_2d.argtypes = [
+        ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    cae_lib.ns_cae_j2_plasticity_2d.restype = ctypes.c_int
+    j2_vm = ctypes.c_double(0.0)
+    j2_eps = ctypes.c_double(0.0)
+    j2_rp_fem = ctypes.c_double(0.0)
+    j2_rp_exact = ctypes.c_double(0.0)
+    j2_eq_res = ctypes.c_double(0.0)
+    j2_f_viol = ctypes.c_double(0.0)
+    j2_ms = ctypes.c_double(0.0)
+    j2_ok_flag = ctypes.c_int(0)
+    rc_j2 = int(
+        cae_lib.ns_cae_j2_plasticity_2d(
+            prof["j2_nr"], prof["j2_ntheta"],
+            prof["j2_r_inner_mm"], prof["j2_r_outer_mm"],
+            prof["j2_pressure_MPa"], prof["j2_sigma_y0_MPa"], prof["j2_H_MPa"],
+            ctypes.byref(j2_vm), ctypes.byref(j2_eps),
+            ctypes.byref(j2_rp_fem), ctypes.byref(j2_rp_exact),
+            ctypes.byref(j2_eq_res), ctypes.byref(j2_f_viol),
+            ctypes.byref(j2_ms), ctypes.byref(j2_ok_flag),
+        )
+    )
+    e3_ms = (time.perf_counter() - t0) * 1000.0
+    rp_err_pct = (
+        abs(float(j2_rp_fem.value) - float(j2_rp_exact.value))
+        / max(float(j2_rp_exact.value), 1e-12)
+        * 100.0
+    )
+    e3_ok = (
+        rc_j2 == 0
+        and bool(j2_ok_flag.value)
+        and rp_err_pct < 3.0
+        and float(j2_f_viol.value) <= 1e-11
+        and float(j2_eq_res.value) < 1e-10
+    )
+    checks.append(
+        {
+            "check_id": "E3_structural_j2_plasticity_yield",
+            "pillar": "E3 Structural Elasto-Plastic Yield Margin",
+            "repo": "northstar-cae",
+            "symbol": "ns_cae_j2_plasticity_2d",
+            "standard": "2D Plane-Strain von Mises J2 Lamé-Hill Elasto-Plasticity FEM (v25)",
+            "passed": e3_ok,
+            "elapsed_ms": round(e3_ms, 3),
+            "metrics": {
+                "rc": rc_j2,
+                "oracle_pass": bool(j2_ok_flag.value),
+                "mesh": f"{prof['j2_nr']}x{prof['j2_ntheta']}",
+                "pressure_MPa": prof["j2_pressure_MPa"],
+                "sigma_y0_MPa": prof["j2_sigma_y0_MPa"],
+                "max_von_mises_MPa": round(float(j2_vm.value), 4),
+                "max_eq_plastic_strain": float(j2_eps.value),
+                "plastic_radius_fem_mm": round(float(j2_rp_fem.value), 4),
+                "plastic_radius_exact_mm": round(float(j2_rp_exact.value), 4),
+                "plastic_radius_rel_err_pct": round(rp_err_pct, 4),
+                "equilibrium_res": float(j2_eq_res.value),
+                "max_yield_violation": float(j2_f_viol.value),
+                "solver_ms": round(float(j2_ms.value), 4),
+            },
+        }
+    )
+
+    # E4. High-Current Busbar Electro-Thermal Limit (CAE v11: ns_cae_joule_electrothermal_2d)
+    t0 = time.perf_counter()
+    cae_lib.ns_cae_joule_electrothermal_2d.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    cae_lib.ns_cae_joule_electrothermal_2d.restype = ctypes.c_int
+    jt_cur = ctypes.c_double(0.0)
+    jt_pj = ctypes.c_double(0.0)
+    jt_tmax = ctypes.c_double(0.0)
+    jt_cres = ctypes.c_double(0.0)
+    jt_hres = ctypes.c_double(0.0)
+    jt_eerr = ctypes.c_double(0.0)
+    jt_ms = ctypes.c_double(0.0)
+    jt_ok_flag = ctypes.c_int(0)
+    rc_jt = int(
+        cae_lib.ns_cae_joule_electrothermal_2d(
+            prof["joule_nx"], prof["joule_ny"], prof["joule_has_constriction"],
+            prof["joule_target_current_A"], prof["joule_alpha_T"],
+            None, None,
+            ctypes.byref(jt_cur), ctypes.byref(jt_pj), ctypes.byref(jt_tmax),
+            ctypes.byref(jt_cres), ctypes.byref(jt_hres), ctypes.byref(jt_eerr),
+            ctypes.byref(jt_ms), ctypes.byref(jt_ok_flag),
+        )
+    )
+    e4_ms = (time.perf_counter() - t0) * 1000.0
+    e4_ok = (
+        rc_jt == 0
+        and bool(jt_ok_flag.value)
+        and float(jt_eerr.value) < 1e-10
+        and float(jt_cres.value) < 1e-11
+        and float(jt_hres.value) < 1e-11
+    )
+    checks.append(
+        {
+            "check_id": "E4_busbar_electrothermal_joule_limit",
+            "pillar": "E4 High-Current Busbar Electro-Thermal Limit",
+            "repo": "northstar-cae",
+            "symbol": "ns_cae_joule_electrothermal_2d",
+            "standard": "2D Coupled Electro-Thermal 1,000 A Copper Busbar Joule PDE (v26)",
+            "passed": e4_ok,
+            "elapsed_ms": round(e4_ms, 3),
+            "metrics": {
+                "rc": rc_jt,
+                "oracle_pass": bool(jt_ok_flag.value),
+                "grid": f"{prof['joule_nx']}x{prof['joule_ny']}",
+                "has_constriction": bool(prof["joule_has_constriction"]),
+                "target_current_A": prof["joule_target_current_A"],
+                "current_A": round(float(jt_cur.value), 4),
+                "P_joule_W": round(float(jt_pj.value), 4),
+                "T_max_C": round(float(jt_tmax.value), 4),
+                "current_res": float(jt_cres.value),
+                "heat_res": float(jt_hres.value),
+                "energy_err": float(jt_eerr.value),
+                "solver_ms": round(float(jt_ms.value), 4),
+            },
+        }
+    )
+
+    # E5. Certified Integer Dispatch Optimality (Verify v11: ns_verify_milp_cert_bench)
+    t0 = time.perf_counter()
+    ver_lib.ns_verify_milp_cert_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_dbl_p, c_u64_p, c_u64_p, c_u64_p, c_u64_p,
+    ]
+    ver_lib.ns_verify_milp_cert_bench.restype = ctypes.c_int
+    m_cert_opt = ctypes.c_int(0)
+    m_obj_opt = ctypes.c_double(0.0)
+    m_nodes_opt = ctypes.c_uint64(0)
+    m_cuts_opt = ctypes.c_uint64(0)
+    m_fl_opt = ctypes.c_uint64(0)
+    m_dl_opt = ctypes.c_uint64(0)
+    m_cert_inf = ctypes.c_int(0)
+    m_obj_inf = ctypes.c_double(0.0)
+    m_nodes_inf = ctypes.c_uint64(0)
+    m_cuts_inf = ctypes.c_uint64(0)
+    m_fl_inf = ctypes.c_uint64(0)
+    m_dl_inf = ctypes.c_uint64(0)
+    rc_m_opt = int(
+        ver_lib.ns_verify_milp_cert_bench(
+            prof["milp_opt_bench_id"],
+            ctypes.byref(m_cert_opt), ctypes.byref(m_obj_opt),
+            ctypes.byref(m_nodes_opt), ctypes.byref(m_cuts_opt),
+            ctypes.byref(m_fl_opt), ctypes.byref(m_dl_opt),
+        )
+    )
+    rc_m_inf = int(
+        ver_lib.ns_verify_milp_cert_bench(
+            prof["milp_inf_bench_id"],
+            ctypes.byref(m_cert_inf), ctypes.byref(m_obj_inf),
+            ctypes.byref(m_nodes_inf), ctypes.byref(m_cuts_inf),
+            ctypes.byref(m_fl_inf), ctypes.byref(m_dl_inf),
+        )
+    )
+    e5_ms = (time.perf_counter() - t0) * 1000.0
+    e5_ok = (
+        rc_m_opt == 1
+        and bool(m_cert_opt.value)
+        and int(m_cuts_opt.value) > 0
+        and int(m_dl_opt.value) > 0
+        and rc_m_inf == 0
+        and bool(m_cert_inf.value)
+        and int(m_fl_inf.value) > 0
+    )
+    checks.append(
+        {
+            "check_id": "E5_certified_milp_dispatch_optimality",
+            "pillar": "E5 Certified Integer Dispatch Optimality",
+            "repo": "northstar-verify",
+            "symbol": "ns_verify_milp_cert_bench",
+            "standard": "Certified MILP Branch-and-Cut (Chvátal-Gomory + LP-Dual / Farkas Trees, v25)",
+            "passed": e5_ok,
+            "elapsed_ms": round(e5_ms, 3),
+            "metrics": {
+                "rc_opt": rc_m_opt,
+                "rc_inf": rc_m_inf,
+                "opt_status": "OPTIMAL" if rc_m_opt == 1 else "UNEXPECTED",
+                "inf_status": "INFEASIBLE" if rc_m_inf == 0 else "UNEXPECTED",
+                "opt_certified": bool(m_cert_opt.value),
+                "inf_certified": bool(m_cert_inf.value),
+                "optimal_obj": round(float(m_obj_opt.value), 6),
+                "opt_nodes_verified": int(m_nodes_opt.value),
+                "opt_cg_cuts_verified": int(m_cuts_opt.value),
+                "opt_farkas_leaves": int(m_fl_opt.value),
+                "opt_dual_bound_leaves": int(m_dl_opt.value),
+                "inf_nodes_verified": int(m_nodes_inf.value),
+                "inf_farkas_leaves": int(m_fl_inf.value),
+            },
+        }
+    )
+
+    # E6. Certified CTMC Mission-Time Reliability (Verify v11: ns_verify_ctmc_csl_bench)
+    t0 = time.perf_counter()
+    ver_lib.ns_verify_ctmc_csl_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p, c_int_p,
+    ]
+    ver_lib.ns_verify_ctmc_csl_bench.restype = ctypes.c_int
+    c_cert_ok = ctypes.c_int(0)
+    c_plo_ok = ctypes.c_double(0.0)
+    c_phi_ok = ctypes.c_double(0.0)
+    c_fg_ok = ctypes.c_double(0.0)
+    c_ss_ok = ctypes.c_double(0.0)
+    c_fgl_ok = ctypes.c_int(0)
+    c_fgr_ok = ctypes.c_int(0)
+    c_cert_viol = ctypes.c_int(0)
+    c_plo_viol = ctypes.c_double(0.0)
+    c_phi_viol = ctypes.c_double(0.0)
+    c_fg_viol = ctypes.c_double(0.0)
+    c_ss_viol = ctypes.c_double(0.0)
+    c_fgl_viol = ctypes.c_int(0)
+    c_fgr_viol = ctypes.c_int(0)
+    rc_c_ok = int(
+        ver_lib.ns_verify_ctmc_csl_bench(
+            prof["ctmc_safe_bench_id"],
+            ctypes.byref(c_cert_ok), ctypes.byref(c_plo_ok), ctypes.byref(c_phi_ok),
+            ctypes.byref(c_fg_ok), ctypes.byref(c_ss_ok),
+            ctypes.byref(c_fgl_ok), ctypes.byref(c_fgr_ok),
+        )
+    )
+    rc_c_viol = int(
+        ver_lib.ns_verify_ctmc_csl_bench(
+            prof["ctmc_spof_bench_id"],
+            ctypes.byref(c_cert_viol), ctypes.byref(c_plo_viol), ctypes.byref(c_phi_viol),
+            ctypes.byref(c_fg_viol), ctypes.byref(c_ss_viol),
+            ctypes.byref(c_fgl_viol), ctypes.byref(c_fgr_viol),
+        )
+    )
+    e6_ms = (time.perf_counter() - t0) * 1000.0
+    e6_ok = (
+        rc_c_ok == 0
+        and bool(c_cert_ok.value)
+        and float(c_fg_ok.value) < 1e-12
+        and float(c_ss_ok.value) < 1e-13
+        and rc_c_viol == 1
+        and bool(c_cert_viol.value)
+        and float(c_fg_viol.value) < 1e-12
+        and float(c_ss_viol.value) < 1e-13
+    )
+    checks.append(
+        {
+            "check_id": "E6_certified_ctmc_mission_reliability",
+            "pillar": "E6 Certified CTMC Mission-Time Reliability",
+            "repo": "northstar-verify",
+            "symbol": "ns_verify_ctmc_csl_bench",
+            "standard": "100 MW AI-Campus N+2 CTMC Fox-Glynn Uniformization CSL (v26)",
+            "passed": e6_ok,
+            "elapsed_ms": round(e6_ms, 3),
+            "metrics": {
+                "rc_safe": rc_c_ok,
+                "rc_spof": rc_c_viol,
+                "safe_status": "SATISFIED" if rc_c_ok == 0 else "UNEXPECTED",
+                "spof_status": "VIOLATED" if rc_c_viol == 1 else "UNEXPECTED",
+                "safe_certified": bool(c_cert_ok.value),
+                "spof_certified": bool(c_cert_viol.value),
+                "safe_prob_lo": float(c_plo_ok.value),
+                "safe_prob_hi": float(c_phi_ok.value),
+                "safe_fg_tail_bound": float(c_fg_ok.value),
+                "safe_steady_residual": float(c_ss_ok.value),
+                "safe_fg_left": int(c_fgl_ok.value),
+                "safe_fg_right": int(c_fgr_ok.value),
+                "spof_prob_lo": float(c_plo_viol.value),
+                "spof_prob_hi": float(c_phi_viol.value),
+                "spof_fg_tail_bound": float(c_fg_viol.value),
+                "spof_steady_residual": float(c_ss_viol.value),
+            },
+        }
+    )
+
+    # Pin the 3 new v11 frozen oracle manifests into the 9th RFC-6962 Envelope Merkle Tree
+    oracle_specs = [
+        ("northstar-grid", "oracle/ORACLE_V11.sha256"),
+        ("northstar-cae", "ORACLE_V11.sha256"),
+        ("northstar-verify", "oracle/ORACLE_V11.sha256"),
+    ]
+    oracle_digests: list[dict[str, Any]] = []
+    leaf_records: list[dict[str, str]] = []
+    all_oracles_present = True
+    for repo_id, rel_path in oracle_specs:
+        full_p = root / repo_id / rel_path
+        if full_p.is_file():
+            digest = _sha256_file(full_p)
+            present = True
+        else:
+            digest = hashlib.sha256(f"MISSING:{repo_id}/{rel_path}".encode("utf-8")).hexdigest()
+            present = False
+            all_oracles_present = False
+        oracle_digests.append(
+            {
+                "repo": repo_id,
+                "manifest": rel_path,
+                "present": present,
+                "sha256": digest,
+            }
+        )
+        leaf_records.append(
+            {
+                "kind": "frozen_oracle_manifest",
+                "repo": repo_id,
+                "path": f"oracle_digest/{repo_id}/{rel_path}",
+                "sha256": digest,
+            }
+        )
+
+    for ch in checks:
+        payload_bytes = json.dumps(
+            {
+                "check_id": ch["check_id"],
+                "repo": ch["repo"],
+                "symbol": ch["symbol"],
+                "passed": ch["passed"],
+                "metrics": ch["metrics"],
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        digest = hashlib.sha256(payload_bytes).hexdigest()
+        ch["check_sha256"] = digest
+        leaf_records.append(
+            {
+                "kind": "envelope_check",
+                "repo": ch["repo"],
+                "path": f"envelope/{ch['check_id']}",
+                "sha256": digest,
+            }
+        )
+
+    tree = build_merkle_tree(leaf_records)
+    envelope_root = tree["merkle_root"]
+    leaf_hashes = [lf["leaf_hash"] for lf in tree["leaves"]]
+    path_to_idx = {lf["path"]: idx for idx, lf in enumerate(tree["leaves"])}
+
+    check_proofs: list[dict[str, Any]] = []
+    all_proofs_valid = True
+    for ch in checks:
+        lidx = path_to_idx[f"envelope/{ch['check_id']}"]
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+        ok = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], envelope_root)
+        if not ok:
+            all_proofs_valid = False
+        check_proofs.append(
+            {
+                "check_id": ch["check_id"],
+                "leaf_index": lidx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok,
+            }
+        )
+
+    oracle_proofs: list[dict[str, Any]] = []
+    for od in oracle_digests:
+        lidx = path_to_idx[f"oracle_digest/{od['repo']}/{od['manifest']}"]
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+        ok = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], envelope_root)
+        if not ok:
+            all_proofs_valid = False
+        oracle_proofs.append(
+            {
+                "repo": od["repo"],
+                "manifest": od["manifest"],
+                "leaf_index": lidx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok,
+            }
+        )
+
+    total_env_ms = (time.perf_counter() - t_env) * 1000.0
+    checks_passed = sum(1 for ch in checks if bool(ch["passed"]))
+    envelope_passed = (
+        checks_passed == len(checks)
+        and all_oracles_present
+        and all_proofs_valid
+    )
+
+    result: dict[str, Any] = {
+        "schema": "northstar_campus_envelope.v13",
+        "suite_version": "13.0.0",
+        "engine_name": "Extreme Stress & Reliability Envelope Pipeline (v13.0.0)",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "single_process_pid": os.getpid(),
+        "python_version": platform.python_version(),
+        "machine": platform.machine(),
+        "measured_on_silicon": True,
+        "gpu_measured": False,
+        "profile": prof,
+        "overall_status": "PASS" if envelope_passed else "FAIL",
+        "envelope_passed": envelope_passed,
+        "checks_total": len(checks),
+        "checks_passed": checks_passed,
+        "total_envelope_ms": round(total_env_ms, 3),
+        "envelope_merkle_root_sha256": envelope_root,
+        "symbols_invoked": [
+            "ns_grid_voltage_collapse_cpf_ieee30",
+            "ns_grid_multiarea_agc_bench",
+            "ns_cae_j2_plasticity_2d",
+            "ns_cae_joule_electrothermal_2d",
+            "ns_verify_milp_cert_bench",
+            "ns_verify_ctmc_csl_bench",
+        ],
+        "oracle_digests": oracle_digests,
+        "checks": checks,
+        "merkle_receipt": {
+            "algorithm": MERKLE_ALGORITHM_ID,
+            "domain_separation": tree["domain_separation"],
+            "leaf_count": tree["leaf_count"],
+            "tree_height": tree["tree_height"],
+            "merkle_root": envelope_root,
+            "all_check_proofs_verified": all_proofs_valid,
+            "leaves": tree["leaves"],
+            "check_proofs": check_proofs,
+            "oracle_proofs": oracle_proofs,
+        },
+    }
+
+    if output_path is not None:
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v12.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience, 24-Hour Digital-Twin, Compliance Certificate & Frontier Hardware Roadmap Engine"
+        description="NorthStar-Suite v13.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience, 24-Hour Digital-Twin, Compliance Certificate, Frontier Hardware Roadmap & Extreme Stress/Reliability Envelope Engine"
     )
     parser.add_argument(
         "--workspace-root",
@@ -4371,44 +4958,50 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "codesign_campus_v12.json",
+        default=suite_root / "results" / "codesign_campus_v13.json",
         help="Output JSON path for the 7-stage co-design receipt",
     )
     parser.add_argument(
         "--pareto-output",
         type=Path,
-        default=suite_root / "results" / "codesign_pareto_v12.json",
+        default=suite_root / "results" / "codesign_pareto_v13.json",
         help="Output JSON path for the multi-scenario Pareto frontier receipt",
     )
     parser.add_argument(
         "--autotune-output",
         type=Path,
-        default=suite_root / "results" / "codesign_autotune_v12.json",
+        default=suite_root / "results" / "codesign_autotune_v13.json",
         help="Output JSON path for the closed-loop SLA auto-tuner receipt",
     )
     parser.add_argument(
         "--resilience-output",
         type=Path,
-        default=suite_root / "results" / "codesign_resilience_v12.json",
+        default=suite_root / "results" / "codesign_resilience_v13.json",
         help="Output JSON path for the 6-shock campus resilience stress-test receipt",
     )
     parser.add_argument(
         "--twin-output",
         type=Path,
-        default=suite_root / "results" / "codesign_twin_v12.json",
+        default=suite_root / "results" / "codesign_twin_v13.json",
         help="Output JSON path for the 24-hour digital-twin telemetry receipt",
     )
     parser.add_argument(
         "--certificate-output",
         type=Path,
-        default=suite_root / "results" / "codesign_certificate_v12.json",
+        default=suite_root / "results" / "codesign_certificate_v13.json",
         help="Output JSON path for the auditable engineering compliance certificate receipt",
     )
     parser.add_argument(
         "--roadmap-output",
         type=Path,
-        default=suite_root / "results" / "codesign_roadmap_v12.json",
+        default=suite_root / "results" / "codesign_roadmap_v13.json",
         help="Output JSON path for the frontier hardware roadmap receipt",
+    )
+    parser.add_argument(
+        "--envelope-output",
+        type=Path,
+        default=suite_root / "results" / "codesign_envelope_v13.json",
+        help="Output JSON path for the extreme stress & reliability envelope receipt",
     )
     args = parser.parse_args(argv)
 
@@ -4419,7 +5012,8 @@ def main(argv: list[str] | None = None) -> int:
     twin = run_campus_digital_twin(base_dir=args.workspace_root, output_path=args.twin_output)
     cert = run_campus_compliance_certificate(base_dir=args.workspace_root, output_path=args.certificate_output)
     roadmap = run_frontier_hardware_roadmap(base_dir=args.workspace_root, output_path=args.roadmap_output)
-    print(f"[NorthStar-Suite Campus Co-Design v12.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
+    envelope = run_campus_stress_envelope(base_dir=args.workspace_root, output_path=args.envelope_output)
+    print(f"[NorthStar-Suite Campus Co-Design v13.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
     for st in res["stages"]:
         print(f"  [{'PASS' if st['passed'] else 'FAIL'}] Stage {st['stage']} {st['stage_id']:<30s} ({st['repo']}) — {st['elapsed_ms']:.2f} ms")
     print(f"  Co-Design Merkle Root   : {res['merkle_receipt']['merkle_root']}")
@@ -4455,6 +5049,11 @@ def main(argv: list[str] | None = None) -> int:
         f"({roadmap['checks_passed']}/{roadmap['checks_total']} pillars PASS in {roadmap['total_roadmap_ms']:.2f} ms)"
     )
     print(f"  Roadmap Merkle Root     : {roadmap['roadmap_merkle_root_sha256']}")
+    print(
+        f"  Stress Envelope         : {envelope['overall_status']} "
+        f"({envelope['checks_passed']}/{envelope['checks_total']} pillars PASS in {envelope['total_envelope_ms']:.2f} ms)"
+    )
+    print(f"  Envelope Merkle Root    : {envelope['envelope_merkle_root_sha256']}")
     return 0 if (
         res["all_stages_passed"]
         and pareto["all_points_verified"]
@@ -4463,6 +5062,7 @@ def main(argv: list[str] | None = None) -> int:
         and twin["all_hours_within_sla"]
         and cert["certificate_passed"]
         and roadmap["roadmap_passed"]
+        and envelope["envelope_passed"]
     ) else 1
 
 

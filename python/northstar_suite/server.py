@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v12.0.0 — Zero-Dependency Live HTTP Control-Plane Server (14 Endpoints).
+NorthStar-Suite v13.0.0 — Zero-Dependency Live HTTP Control-Plane Server (15 Endpoints).
 
 Pure Python 3.12 stdlib (`http.server.ThreadingHTTPServer`). Zero pip deps.
 Zero external CDN links.
@@ -9,7 +9,7 @@ Endpoints:
   GET  /                                -> Zero-CDN interactive portal (site/index.html)
   GET  /health                          -> JSON health, loaded engines, Merkle root & oracle counts
   GET  /api/bundle                      -> Full results/northstar_master_proof_bundle.json
-  GET  /api/runtime                     -> Full results/cross_domain_runtime_v12.json (fallback v11..v2)
+  GET  /api/runtime                     -> Full results/cross_domain_runtime_v13.json (fallback v12..v2)
   GET  /api/engines                     -> Structured JSON summary of all 6 live C-ABI engines
   GET  /api/summary                     -> Compact executive KPI JSON
   GET  /api/proof/<repo>/<oracle_base>  -> Live O(log N) RFC-6962 Merkle inclusion proof JSON
@@ -20,6 +20,7 @@ Endpoints:
   POST /api/codesign/twin               -> Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine + Digital-Twin Merkle Root
   GET|POST /api/codesign/certificate    -> Auditable AI-Campus Engineering Compliance Certificate + 7th Merkle Root
   GET|POST /api/codesign/roadmap        -> Next-Gen AI + Solid-State + Quantum Frontier Hardware Roadmap + 8th Merkle Root
+  GET|POST /api/codesign/envelope       -> Extreme Stress & Reliability Envelope (Grid/CAE/Verify v11) + 9th Merkle Root
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from .codesign_pipeline import (
     run_campus_digital_twin,
     run_campus_pareto_sweep,
     run_campus_resilience_suite,
+    run_campus_stress_envelope,
     run_frontier_hardware_roadmap,
 )
 from .merkle import (
@@ -49,6 +51,7 @@ from .merkle import (
 
 def _find_runtime_path(suite_root: Path) -> Path:
     for name in (
+        "cross_domain_runtime_v13.json",
         "cross_domain_runtime_v12.json",
         "cross_domain_runtime_v11.json",
         "cross_domain_runtime_v10.json",
@@ -64,7 +67,7 @@ def _find_runtime_path(suite_root: Path) -> Path:
         cand = suite_root / "results" / name
         if cand.is_file():
             return cand
-    return suite_root / "results" / "cross_domain_runtime_v12.json"
+    return suite_root / "results" / "cross_domain_runtime_v13.json"
 
 
 def _load_json(path: Path) -> dict[str, Any] | None:
@@ -101,12 +104,12 @@ def build_engines_response(runtime: dict[str, Any]) -> dict[str, Any]:
                 "status": e.get("status"),
             }
         )
-    ver = runtime.get("suite_version", "12.0.0")
+    ver = runtime.get("suite_version", "13.0.0")
     return {
         "version": ver,
         "suite_version": ver,
-        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v12"),
-        "endpoints_total": 14,
+        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v13"),
+        "endpoints_total": 15,
         "overall_status": runtime.get("overall_status"),
         "engines_total": int(runtime.get("engines_total", len(engines_out))),
         "engines_loaded": int(runtime.get("engines_loaded", 0)),
@@ -129,14 +132,15 @@ def build_summary_response(
         if runtime
         else s.get("live_cabi_pipeline_ms", 0.0)
     )
-    ver = bundle.get("suite_version", "12.0.0")
+    ver = bundle.get("suite_version", "13.0.0")
     cert_root = s.get("certificate_merkle_root_sha256") or s.get("campus_certificate_merkle_root")
     roadmap_root = s.get("roadmap_merkle_root_sha256") or s.get("campus_roadmap_merkle_root")
+    envelope_root = s.get("envelope_merkle_root_sha256") or s.get("campus_envelope_merkle_root")
     return {
         "version": ver,
         "suite_version": ver,
-        "schema": bundle.get("schema", "northstar_master_proof_bundle.v12"),
-        "endpoints_total": 14,
+        "schema": bundle.get("schema", "northstar_master_proof_bundle.v13"),
+        "endpoints_total": 15,
         "overall_status": bundle.get("overall_status"),
         "repos_passed": int(s.get("repos_passed", 0)),
         "repos_total": int(s.get("total_repos", 8)),
@@ -190,6 +194,12 @@ def build_summary_response(
         "campus_roadmap_checks_total": int(s.get("campus_roadmap_checks_total", 6)),
         "campus_roadmap_merkle_root": roadmap_root,
         "roadmap_merkle_root_sha256": roadmap_root,
+        "campus_envelope_status": s.get("campus_envelope_status", "NOT_RUN"),
+        "campus_envelope_passed": bool(s.get("campus_envelope_passed", False)),
+        "campus_envelope_checks_passed": int(s.get("campus_envelope_checks_passed", 0)),
+        "campus_envelope_checks_total": int(s.get("campus_envelope_checks_total", 6)),
+        "campus_envelope_merkle_root": envelope_root,
+        "envelope_merkle_root_sha256": envelope_root,
         "measured_on_silicon": bool(bundle.get("measured_on_silicon", True)),
         "gpu_measured": bool(bundle.get("gpu_measured", False)),
     }
@@ -326,16 +336,17 @@ def create_server(
                         for e in runtime["engines"]
                     ]
 
-                ver = bundle.get("suite_version", "12.0.0")
+                ver = bundle.get("suite_version", "13.0.0")
                 cert_root = s.get("certificate_merkle_root_sha256") or s.get("campus_certificate_merkle_root")
                 roadmap_root = s.get("roadmap_merkle_root_sha256") or s.get("campus_roadmap_merkle_root")
+                envelope_root = s.get("envelope_merkle_root_sha256") or s.get("campus_envelope_merkle_root")
                 self._send_json(
                     HTTPStatus.OK,
                     {
                         "status": "ok" if bundle.get("overall_status") == "PASS" else "degraded",
                         "version": ver,
                         "suite_version": ver,
-                        "endpoints_total": 14,
+                        "endpoints_total": 15,
                         "overall_status": bundle.get("overall_status"),
                         "merkle_algorithm": s.get("merkle_algorithm"),
                         "merkle_root": s.get("merkle_root"),
@@ -374,6 +385,12 @@ def create_server(
                         "campus_roadmap_checks_total": int(s.get("campus_roadmap_checks_total", 6)),
                         "campus_roadmap_merkle_root": roadmap_root,
                         "roadmap_merkle_root_sha256": roadmap_root,
+                        "campus_envelope_status": s.get("campus_envelope_status", "NOT_RUN"),
+                        "campus_envelope_passed": bool(s.get("campus_envelope_passed", False)),
+                        "campus_envelope_checks_passed": int(s.get("campus_envelope_checks_passed", 0)),
+                        "campus_envelope_checks_total": int(s.get("campus_envelope_checks_total", 6)),
+                        "campus_envelope_merkle_root": envelope_root,
+                        "envelope_merkle_root_sha256": envelope_root,
                         "loaded_engines": loaded_engines,
                     },
                 )
@@ -474,7 +491,9 @@ def create_server(
 
             # 13a. GET /api/codesign/certificate -> Return latest verified cached certificate or run on demand
             if path == "/api/codesign/certificate":
-                cert_path = root / "results" / "codesign_certificate_v12.json"
+                cert_path = root / "results" / "codesign_certificate_v13.json"
+                if not cert_path.is_file():
+                    cert_path = root / "results" / "codesign_certificate_v12.json"
                 if not cert_path.is_file():
                     cert_path = root / "results" / "codesign_certificate_v11.json"
                 cached = _load_json(cert_path)
@@ -488,13 +507,27 @@ def create_server(
 
             # 14a. GET /api/codesign/roadmap -> Return latest verified cached frontier roadmap or run on demand
             if path == "/api/codesign/roadmap":
-                road_path = root / "results" / "codesign_roadmap_v12.json"
+                road_path = root / "results" / "codesign_roadmap_v13.json"
+                if not road_path.is_file():
+                    road_path = root / "results" / "codesign_roadmap_v12.json"
                 cached = _load_json(road_path)
                 if cached is not None:
                     self._send_json(HTTPStatus.OK, cached)
                     return
                 result = run_frontier_hardware_roadmap(base_dir=root.parent)
                 status = HTTPStatus.OK if result.get("roadmap_passed") else HTTPStatus.INTERNAL_SERVER_ERROR
+                self._send_json(status, result)
+                return
+
+            # 15a. GET /api/codesign/envelope -> Return latest verified cached stress envelope or run on demand
+            if path == "/api/codesign/envelope":
+                env_path = root / "results" / "codesign_envelope_v13.json"
+                cached = _load_json(env_path)
+                if cached is not None:
+                    self._send_json(HTTPStatus.OK, cached)
+                    return
+                result = run_campus_stress_envelope(base_dir=root.parent)
+                status = HTTPStatus.OK if result.get("envelope_passed") else HTTPStatus.INTERNAL_SERVER_ERROR
                 self._send_json(status, result)
                 return
 
@@ -908,6 +941,66 @@ def create_server(
                 self._send_json(status, result)
                 return
 
+            # 15. POST /api/codesign/envelope -> Live Extreme Stress & Reliability Envelope (Grid/CAE/Verify v11)
+            if path == "/api/codesign/envelope":
+                raw_len = self.headers.get("Content-Length", "0")
+                try:
+                    content_len = max(0, int(raw_len))
+                except ValueError:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "Invalid Content-Length header"},
+                    )
+                    return
+                if content_len > 65536:
+                    self._send_json(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                        {"error": "Envelope payload exceeds 64 KiB limit"},
+                    )
+                    return
+
+                envelope_profile: dict[str, Any] | None = None
+                if content_len > 0:
+                    raw_body = self.rfile.read(content_len)
+                    try:
+                        parsed_body = json.loads(raw_body.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": f"Invalid JSON body: {exc}"},
+                        )
+                        return
+                    if parsed_body is not None and not isinstance(parsed_body, dict):
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": "JSON body must be an object of optional envelope profile parameters"},
+                        )
+                        return
+                    if isinstance(parsed_body, dict):
+                        nested = parsed_body.get("profile")
+                        if nested is not None:
+                            if not isinstance(nested, dict):
+                                self._send_json(
+                                    HTTPStatus.BAD_REQUEST,
+                                    {"error": "'profile' must be a JSON object"},
+                                )
+                                return
+                            envelope_profile = nested
+                        else:
+                            envelope_profile = parsed_body
+
+                try:
+                    result = run_campus_stress_envelope(profile=envelope_profile, base_dir=root.parent)
+                except (TypeError, ValueError) as exc:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": f"Invalid stress envelope profile value: {exc}"},
+                    )
+                    return
+                status = HTTPStatus.OK if result.get("envelope_passed") else HTTPStatus.INTERNAL_SERVER_ERROR
+                self._send_json(status, result)
+                return
+
             self._send_json(
                 HTTPStatus.NOT_FOUND,
                 {"error": "Not found", "path": path},
@@ -919,7 +1012,7 @@ def create_server(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v12.0.0 Zero-Dep Live HTTP Control-Plane Server (14 Endpoints)"
+        description="NorthStar-Suite v13.0.0 Zero-Dep Live HTTP Control-Plane Server (15 Endpoints)"
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
@@ -933,8 +1026,8 @@ def main(argv: list[str] | None = None) -> int:
 
     server = create_server(args.suite_root, host=args.host, port=args.port)
     bind_host, bind_port = server.server_address
-    print(f"[NorthStar-Suite Control Plane v12.0.0] Serving http://{bind_host}:{bind_port}")
-    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>  POST /api/codesign  POST /api/codesign/pareto  POST /api/codesign/autotune  POST /api/codesign/resilience  POST /api/codesign/twin  GET|POST /api/codesign/certificate  GET|POST /api/codesign/roadmap")
+    print(f"[NorthStar-Suite Control Plane v13.0.0] Serving http://{bind_host}:{bind_port}")
+    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>  POST /api/codesign  POST /api/codesign/pareto  POST /api/codesign/autotune  POST /api/codesign/resilience  POST /api/codesign/twin  GET|POST /api/codesign/certificate  GET|POST /api/codesign/roadmap  GET|POST /api/codesign/envelope")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

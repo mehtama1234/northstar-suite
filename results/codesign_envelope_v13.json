@@ -1,0 +1,537 @@
+{
+  "schema": "northstar_campus_envelope.v13",
+  "suite_version": "13.0.0",
+  "engine_name": "Extreme Stress & Reliability Envelope Pipeline (v13.0.0)",
+  "generated_at_utc": "2027-01-02T16:43:32.739735+00:00",
+  "single_process_pid": 988510,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "profile": {
+    "j2_nr": 24,
+    "j2_ntheta": 24,
+    "j2_r_inner_mm": 100.0,
+    "j2_r_outer_mm": 200.0,
+    "j2_pressure_MPa": 165.0,
+    "j2_sigma_y0_MPa": 250.0,
+    "j2_H_MPa": 0.0,
+    "joule_nx": 64,
+    "joule_ny": 32,
+    "joule_has_constriction": 1,
+    "joule_target_current_A": 1000.0,
+    "joule_alpha_T": 0.00393,
+    "milp_opt_bench_id": 1,
+    "milp_inf_bench_id": 4,
+    "ctmc_safe_bench_id": 0,
+    "ctmc_spof_bench_id": 2
+  },
+  "overall_status": "PASS",
+  "envelope_passed": true,
+  "checks_total": 6,
+  "checks_passed": 6,
+  "total_envelope_ms": 395.696,
+  "envelope_merkle_root_sha256": "e8b5b4c9b32cfb1bbc74f6b974f22a09efcba41efb0326f1e597929a006b3a76",
+  "symbols_invoked": [
+    "ns_grid_voltage_collapse_cpf_ieee30",
+    "ns_grid_multiarea_agc_bench",
+    "ns_cae_j2_plasticity_2d",
+    "ns_cae_joule_electrothermal_2d",
+    "ns_verify_milp_cert_bench",
+    "ns_verify_ctmc_csl_bench"
+  ],
+  "oracle_digests": [
+    {
+      "repo": "northstar-grid",
+      "manifest": "oracle/ORACLE_V11.sha256",
+      "present": true,
+      "sha256": "5f587f270445ecb348a9ad6ce3b6e198ef452727cc6b878d8b25d90b930a3624"
+    },
+    {
+      "repo": "northstar-cae",
+      "manifest": "ORACLE_V11.sha256",
+      "present": true,
+      "sha256": "2084aea4347eda15f759f2329b8b296aff526f597793bb1b332458efc8008293"
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE_V11.sha256",
+      "present": true,
+      "sha256": "8d411339432f4c0093efb4ed4892ca74442f5e95616078f22ad1eb7b43380b28"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "E1_voltage_collapse_stability_margin",
+      "pillar": "E1 Voltage-Collapse Stability Margin",
+      "repo": "northstar-grid",
+      "symbol": "ns_grid_voltage_collapse_cpf_ieee30",
+      "standard": "IEEE-30 Continuation Power Flow + Optimal Shunt VAR Uplift (v21)",
+      "passed": true,
+      "elapsed_ms": 223.468,
+      "metrics": {
+        "rc": 0,
+        "oracle_ok": true,
+        "buses": 30,
+        "weakest_bus": 29,
+        "var_buses_used": 3,
+        "base_lambda_max": 2.123256,
+        "comp_lambda_max": 2.355672,
+        "base_margin_mw": 273.4004,
+        "comp_margin_mw": 329.9705,
+        "margin_uplift_pct": 20.6913,
+        "total_var_mvar": 60.0,
+        "weakest_v_base_pu": 0.46753,
+        "sigma_min_base": 0.22422127120842555,
+        "sigma_min_nose": 0.0014726838066347007,
+        "max_kirchhoff_mismatch_pu": 3.540223669773468e-14,
+        "solver_ms": 219.6411
+      },
+      "check_sha256": "701d7edc000c1f2814b07b1a6df81ff924a21668355ac64e6020ee6d10eca994"
+    },
+    {
+      "check_id": "E2_multiarea_tie_line_agc",
+      "pillar": "E2 Multi-Area Tie-Line AGC Frequency Restoration",
+      "repo": "northstar-grid",
+      "symbol": "ns_grid_multiarea_agc_bench",
+      "standard": "NERC BAL-001 3-Area Interconnected Tie-Line AGC (100 MW Step, v22)",
+      "passed": true,
+      "elapsed_ms": 43.772,
+      "metrics": {
+        "rc": 0,
+        "oracle_ok": true,
+        "num_areas": 3,
+        "nerc_bal001_ok": true,
+        "load_step_mw": 100.0,
+        "droop_nadir_hz": 59.78735,
+        "droop_ss_freq_err_hz": 0.09523809523952338,
+        "agc_nadir_hz": 59.78933,
+        "agc_ss_freq_err_hz": 6.19826730483857e-09,
+        "agc_ss_ace_pu": 7.366011413932091e-09,
+        "agc_ss_tie_mw": 6.027619394721739e-06,
+        "max_traj_err": 1.7408297026122455e-11,
+        "solver_ms": 7.245
+      },
+      "check_sha256": "86ea07a3642246ddb68619be836a9dfc20e3da0f2c7f46229e357103cf7f33a7"
+    },
+    {
+      "check_id": "E3_structural_j2_plasticity_yield",
+      "pillar": "E3 Structural Elasto-Plastic Yield Margin",
+      "repo": "northstar-cae",
+      "symbol": "ns_cae_j2_plasticity_2d",
+      "standard": "2D Plane-Strain von Mises J2 Lam\u00e9-Hill Elasto-Plasticity FEM (v25)",
+      "passed": true,
+      "elapsed_ms": 39.856,
+      "metrics": {
+        "rc": 0,
+        "oracle_pass": true,
+        "mesh": "24x24",
+        "pressure_MPa": 165.0,
+        "sigma_y0_MPa": 250.0,
+        "max_von_mises_MPa": 250.0,
+        "max_eq_plastic_strain": 0.0011007463538638454,
+        "plastic_radius_fem_mm": 135.3922,
+        "plastic_radius_exact_mm": 134.8229,
+        "plastic_radius_rel_err_pct": 0.4223,
+        "equilibrium_res": 3.5697667044587433e-11,
+        "max_yield_violation": 8.526512829121202e-14,
+        "solver_ms": 39.4627
+      },
+      "check_sha256": "e355859c76bdc80ed035d7a85f93e9e084c342977217a8d22030c2bf4e6d5085"
+    },
+    {
+      "check_id": "E4_busbar_electrothermal_joule_limit",
+      "pillar": "E4 High-Current Busbar Electro-Thermal Limit",
+      "repo": "northstar-cae",
+      "symbol": "ns_cae_joule_electrothermal_2d",
+      "standard": "2D Coupled Electro-Thermal 1,000 A Copper Busbar Joule PDE (v26)",
+      "passed": true,
+      "elapsed_ms": 84.526,
+      "metrics": {
+        "rc": 0,
+        "oracle_pass": true,
+        "grid": "64x32",
+        "has_constriction": true,
+        "target_current_A": 1000.0,
+        "current_A": 999.9933,
+        "P_joule_W": 71.497,
+        "T_max_C": 106.8179,
+        "current_res": 1.0841838352881992e-15,
+        "heat_res": 1.238547627041293e-15,
+        "energy_err": 7.455551014967083e-13,
+        "solver_ms": 8.866
+      },
+      "check_sha256": "d7bde44de4c4d8a45d14b4567ccb5ccf3761e58fc1fd04c5323c70d771a24397"
+    },
+    {
+      "check_id": "E5_certified_milp_dispatch_optimality",
+      "pillar": "E5 Certified Integer Dispatch Optimality",
+      "repo": "northstar-verify",
+      "symbol": "ns_verify_milp_cert_bench",
+      "standard": "Certified MILP Branch-and-Cut (Chv\u00e1tal-Gomory + LP-Dual / Farkas Trees, v25)",
+      "passed": true,
+      "elapsed_ms": 2.141,
+      "metrics": {
+        "rc_opt": 1,
+        "rc_inf": 0,
+        "opt_status": "OPTIMAL",
+        "inf_status": "INFEASIBLE",
+        "opt_certified": true,
+        "inf_certified": true,
+        "optimal_obj": -65.0,
+        "opt_nodes_verified": 89,
+        "opt_cg_cuts_verified": 16,
+        "opt_farkas_leaves": 15,
+        "opt_dual_bound_leaves": 30,
+        "inf_nodes_verified": 1,
+        "inf_farkas_leaves": 1
+      },
+      "check_sha256": "dcf549e9f0c41377b7461b9d83085a6872d1fd96ac9fb68c3bd763c73fbca492"
+    },
+    {
+      "check_id": "E6_certified_ctmc_mission_reliability",
+      "pillar": "E6 Certified CTMC Mission-Time Reliability",
+      "repo": "northstar-verify",
+      "symbol": "ns_verify_ctmc_csl_bench",
+      "standard": "100 MW AI-Campus N+2 CTMC Fox-Glynn Uniformization CSL (v26)",
+      "passed": true,
+      "elapsed_ms": 0.149,
+      "metrics": {
+        "rc_safe": 0,
+        "rc_spof": 1,
+        "safe_status": "SATISFIED",
+        "spof_status": "VIOLATED",
+        "safe_certified": true,
+        "spof_certified": true,
+        "safe_prob_lo": 1.690135794204648e-09,
+        "safe_prob_hi": 1.6921357942046482e-09,
+        "safe_fg_tail_bound": 5.9902847584482056e-15,
+        "safe_steady_residual": 2.0383690850836786e-19,
+        "safe_fg_left": 6,
+        "safe_fg_right": 111,
+        "spof_prob_lo": 0.0020079598409459775,
+        "spof_prob_hi": 0.0020079598429459775,
+        "spof_fg_tail_bound": 3.2069808754323886e-15,
+        "spof_steady_residual": 2.168404344971009e-19
+      },
+      "check_sha256": "276f29959357de821926da8bc063f025ded8cf20086a68c5661cdc47c632329e"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 9,
+    "tree_height": 4,
+    "merkle_root": "e8b5b4c9b32cfb1bbc74f6b974f22a09efcba41efb0326f1e597929a006b3a76",
+    "all_check_proofs_verified": true,
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "frozen_oracle_manifest",
+        "repo": "northstar-grid",
+        "path": "oracle_digest/northstar-grid/oracle/ORACLE_V11.sha256",
+        "sha256": "5f587f270445ecb348a9ad6ce3b6e198ef452727cc6b878d8b25d90b930a3624",
+        "leaf_hash": "d9c47d78332cefa728303d3d6920036b2dc8c5c023ba89f0d3974060c70185b9"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "frozen_oracle_manifest",
+        "repo": "northstar-cae",
+        "path": "oracle_digest/northstar-cae/ORACLE_V11.sha256",
+        "sha256": "2084aea4347eda15f759f2329b8b296aff526f597793bb1b332458efc8008293",
+        "leaf_hash": "8c2dd360d4afbadb1b7238873e8be96ff32f046cbab8a434a0881977ea212726"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "frozen_oracle_manifest",
+        "repo": "northstar-verify",
+        "path": "oracle_digest/northstar-verify/oracle/ORACLE_V11.sha256",
+        "sha256": "8d411339432f4c0093efb4ed4892ca74442f5e95616078f22ad1eb7b43380b28",
+        "leaf_hash": "447ad1441fc2e06ca0a7c39cda60309be396f060e3b49a7b06b4b237ec01e5c3"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "envelope_check",
+        "repo": "northstar-grid",
+        "path": "envelope/E1_voltage_collapse_stability_margin",
+        "sha256": "701d7edc000c1f2814b07b1a6df81ff924a21668355ac64e6020ee6d10eca994",
+        "leaf_hash": "9f81a702197e8aa68d6e9e2f7c5d4f61f6aa74362fc0a5517c6a67f40507e6b7"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "envelope_check",
+        "repo": "northstar-grid",
+        "path": "envelope/E2_multiarea_tie_line_agc",
+        "sha256": "86ea07a3642246ddb68619be836a9dfc20e3da0f2c7f46229e357103cf7f33a7",
+        "leaf_hash": "06d4e153008b37f35ee9c5b41f96141a51e3505f3e44a504316750540df02cfd"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "envelope_check",
+        "repo": "northstar-cae",
+        "path": "envelope/E3_structural_j2_plasticity_yield",
+        "sha256": "e355859c76bdc80ed035d7a85f93e9e084c342977217a8d22030c2bf4e6d5085",
+        "leaf_hash": "2cac637bfc20e04d53771f937f51c4c1074d61a16cf4f8e9b182c1af8f1c8f7e"
+      },
+      {
+        "leaf_index": 6,
+        "kind": "envelope_check",
+        "repo": "northstar-cae",
+        "path": "envelope/E4_busbar_electrothermal_joule_limit",
+        "sha256": "d7bde44de4c4d8a45d14b4567ccb5ccf3761e58fc1fd04c5323c70d771a24397",
+        "leaf_hash": "8ceafb76cb8c4aacdfc503ba0c5d451259cd83ca299d07d958048d740a32244f"
+      },
+      {
+        "leaf_index": 7,
+        "kind": "envelope_check",
+        "repo": "northstar-verify",
+        "path": "envelope/E5_certified_milp_dispatch_optimality",
+        "sha256": "dcf549e9f0c41377b7461b9d83085a6872d1fd96ac9fb68c3bd763c73fbca492",
+        "leaf_hash": "911d5b8c3f173ac651b9f66b3a3b0937b771c54437a3e14f2b0754e0936fbd6e"
+      },
+      {
+        "leaf_index": 8,
+        "kind": "envelope_check",
+        "repo": "northstar-verify",
+        "path": "envelope/E6_certified_ctmc_mission_reliability",
+        "sha256": "276f29959357de821926da8bc063f025ded8cf20086a68c5661cdc47c632329e",
+        "leaf_hash": "8ff5fa2887f8237e444e76fe3a4928b2e1901c32de944f38575baf262edae574"
+      }
+    ],
+    "check_proofs": [
+      {
+        "check_id": "E1_voltage_collapse_stability_margin",
+        "leaf_index": 3,
+        "leaf_hash": "9f81a702197e8aa68d6e9e2f7c5d4f61f6aa74362fc0a5517c6a67f40507e6b7",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "447ad1441fc2e06ca0a7c39cda60309be396f060e3b49a7b06b4b237ec01e5c3"
+          },
+          {
+            "position": "left",
+            "hash": "f49972ae803292a1c0c6b90fb4dfc9a062a02098bc74e3cfcd63681d4aadc2fd"
+          },
+          {
+            "position": "right",
+            "hash": "998c4da4392938f87f2c4924c4b5c67f8c19c817c65265fe3a3ba0a357e17950"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "E2_multiarea_tie_line_agc",
+        "leaf_index": 4,
+        "leaf_hash": "06d4e153008b37f35ee9c5b41f96141a51e3505f3e44a504316750540df02cfd",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "2cac637bfc20e04d53771f937f51c4c1074d61a16cf4f8e9b182c1af8f1c8f7e"
+          },
+          {
+            "position": "right",
+            "hash": "541ff9d45677d742304f385ae460b6e08fbeb572fa120dd2695b91feecbaf822"
+          },
+          {
+            "position": "left",
+            "hash": "c0dc7a090aaebaaadef5cf97ef7295c814d323611604249eaab9deae83825977"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "E3_structural_j2_plasticity_yield",
+        "leaf_index": 5,
+        "leaf_hash": "2cac637bfc20e04d53771f937f51c4c1074d61a16cf4f8e9b182c1af8f1c8f7e",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "06d4e153008b37f35ee9c5b41f96141a51e3505f3e44a504316750540df02cfd"
+          },
+          {
+            "position": "right",
+            "hash": "541ff9d45677d742304f385ae460b6e08fbeb572fa120dd2695b91feecbaf822"
+          },
+          {
+            "position": "left",
+            "hash": "c0dc7a090aaebaaadef5cf97ef7295c814d323611604249eaab9deae83825977"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "E4_busbar_electrothermal_joule_limit",
+        "leaf_index": 6,
+        "leaf_hash": "8ceafb76cb8c4aacdfc503ba0c5d451259cd83ca299d07d958048d740a32244f",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "911d5b8c3f173ac651b9f66b3a3b0937b771c54437a3e14f2b0754e0936fbd6e"
+          },
+          {
+            "position": "left",
+            "hash": "55ca905e766ceb16c8ef22bac5ff0acea26ac820386235e11439cf6dcc83eeb6"
+          },
+          {
+            "position": "left",
+            "hash": "c0dc7a090aaebaaadef5cf97ef7295c814d323611604249eaab9deae83825977"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "E5_certified_milp_dispatch_optimality",
+        "leaf_index": 7,
+        "leaf_hash": "911d5b8c3f173ac651b9f66b3a3b0937b771c54437a3e14f2b0754e0936fbd6e",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "8ceafb76cb8c4aacdfc503ba0c5d451259cd83ca299d07d958048d740a32244f"
+          },
+          {
+            "position": "left",
+            "hash": "55ca905e766ceb16c8ef22bac5ff0acea26ac820386235e11439cf6dcc83eeb6"
+          },
+          {
+            "position": "left",
+            "hash": "c0dc7a090aaebaaadef5cf97ef7295c814d323611604249eaab9deae83825977"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "E6_certified_ctmc_mission_reliability",
+        "leaf_index": 8,
+        "leaf_hash": "8ff5fa2887f8237e444e76fe3a4928b2e1901c32de944f38575baf262edae574",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "8ff5fa2887f8237e444e76fe3a4928b2e1901c32de944f38575baf262edae574"
+          },
+          {
+            "position": "right",
+            "hash": "1edb264610701e5deadac0f025788f1b05b6a01fb2466ffa483b3aa60cc68cad"
+          },
+          {
+            "position": "right",
+            "hash": "bdb4a296e809135c2c95cafa61058deace95584448762070297fe4d3381f8e50"
+          },
+          {
+            "position": "left",
+            "hash": "3b08247bb9f9ee7d70624c82d080a0d891263c9e7422decf421a90606e65a8cf"
+          }
+        ],
+        "verified": true
+      }
+    ],
+    "oracle_proofs": [
+      {
+        "repo": "northstar-grid",
+        "manifest": "oracle/ORACLE_V11.sha256",
+        "leaf_index": 0,
+        "leaf_hash": "d9c47d78332cefa728303d3d6920036b2dc8c5c023ba89f0d3974060c70185b9",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "8c2dd360d4afbadb1b7238873e8be96ff32f046cbab8a434a0881977ea212726"
+          },
+          {
+            "position": "right",
+            "hash": "cb51c5fd9a919edb561abfb18c1995575358480a4697886a64f63f17d9999411"
+          },
+          {
+            "position": "right",
+            "hash": "998c4da4392938f87f2c4924c4b5c67f8c19c817c65265fe3a3ba0a357e17950"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "repo": "northstar-cae",
+        "manifest": "ORACLE_V11.sha256",
+        "leaf_index": 1,
+        "leaf_hash": "8c2dd360d4afbadb1b7238873e8be96ff32f046cbab8a434a0881977ea212726",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "d9c47d78332cefa728303d3d6920036b2dc8c5c023ba89f0d3974060c70185b9"
+          },
+          {
+            "position": "right",
+            "hash": "cb51c5fd9a919edb561abfb18c1995575358480a4697886a64f63f17d9999411"
+          },
+          {
+            "position": "right",
+            "hash": "998c4da4392938f87f2c4924c4b5c67f8c19c817c65265fe3a3ba0a357e17950"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "repo": "northstar-verify",
+        "manifest": "oracle/ORACLE_V11.sha256",
+        "leaf_index": 2,
+        "leaf_hash": "447ad1441fc2e06ca0a7c39cda60309be396f060e3b49a7b06b4b237ec01e5c3",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "9f81a702197e8aa68d6e9e2f7c5d4f61f6aa74362fc0a5517c6a67f40507e6b7"
+          },
+          {
+            "position": "left",
+            "hash": "f49972ae803292a1c0c6b90fb4dfc9a062a02098bc74e3cfcd63681d4aadc2fd"
+          },
+          {
+            "position": "right",
+            "hash": "998c4da4392938f87f2c4924c4b5c67f8c19c817c65265fe3a3ba0a357e17950"
+          },
+          {
+            "position": "right",
+            "hash": "3912db7f384c497beab649e146e79390fdb5923007e9985a172abb1a900fb25d"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}

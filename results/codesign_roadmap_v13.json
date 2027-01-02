@@ -1,0 +1,517 @@
+{
+  "schema": "northstar_frontier_roadmap.v13",
+  "suite_version": "13.0.0",
+  "engine_name": "Next-Gen AI + Solid-State + Quantum Frontier Hardware Roadmap Pipeline (v12.0.0)",
+  "generated_at_utc": "2027-01-02T16:43:30.168047+00:00",
+  "single_process_pid": 988510,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "profile": {
+    "mla_H": 4,
+    "mla_S": 32,
+    "mla_d_h": 32,
+    "mla_d_c": 16,
+    "mla_causal": 1,
+    "fp8_M": 8,
+    "fp8_N": 64,
+    "fp8_K": 128,
+    "lgd_material_id": 0,
+    "lgd_temp_K": 300.0,
+    "lgd_stress_MPa": 0.0,
+    "scl_electrolyte_id": 0,
+    "scl_phi0_V": 0.08,
+    "scl_steric_nu": 0.0,
+    "scl_temp_K": 300.0,
+    "hhl_n_sys": 2,
+    "hhl_n_clock": 9,
+    "hhl_diag_shift": 2.0,
+    "hhl_rhs_mode": 0,
+    "color_p_phys": 0.01,
+    "color_shots": 10000
+  },
+  "overall_status": "PASS",
+  "roadmap_passed": true,
+  "checks_total": 6,
+  "checks_passed": 6,
+  "total_roadmap_ms": 310.78,
+  "roadmap_merkle_root_sha256": "71320a58181ffaa21cb90dca054e8e517a20eb81a309799ab6d9cc874d98593e",
+  "symbols_invoked": [
+    "ns_kernel_mla_compressed_kv",
+    "ns_kernel_fp8_e4m3_gemm",
+    "ns_mat_lgd_ferroelectric",
+    "ns_mat_nernst_planck_scl",
+    "ns_quantum_hhl_solve",
+    "ns_quantum_color_code_bench"
+  ],
+  "oracle_digests": [
+    {
+      "repo": "northstar-kernel",
+      "manifest": "oracle/ORACLE_V25.sha256",
+      "present": true,
+      "sha256": "0b020d47d1b517a2b4e6e8ce02a778eca97d465e2520a4d33e08167d7238c7f6"
+    },
+    {
+      "repo": "northstar-mat",
+      "manifest": "ORACLE_V10.sha256",
+      "present": true,
+      "sha256": "d85a565105227b7ced46eacdab1803ef7838adc60e28d492055e428033cb47fd"
+    },
+    {
+      "repo": "northstar-quantum",
+      "manifest": "ORACLE_V8.sha256",
+      "present": true,
+      "sha256": "427760033b9c7692cda5a1d1e9aa476c75f7d088399915c4d898fdbae3bf9d27"
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "R1_kernel_mla_memory_wall",
+      "pillar": "R1 Long-Context AI Memory Wall (Kernel v25 MLA Compressed KV)",
+      "domain": "AI Accelerator Kernels",
+      "repo": "northstar-kernel",
+      "symbol": "ns_kernel_mla_compressed_kv",
+      "oracle_manifest": "oracle/ORACLE_V25.sha256",
+      "sla_requirement": "MLA KV compression >= 4x, max_abs_err < 1e-4 vs FP64",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 0.146,
+      "metrics": {
+        "config": "H=4,S=32,d_h=32,d_c=16,causal=1",
+        "kv_compression_x": 16.0,
+        "max_abs_err_vs_fp64": 3.847e-08
+      },
+      "check_sha256": "74d47b7d721bae760b338d3f2b1382ec3d0f308849c0b157cee8c9c7d6c0e163"
+    },
+    {
+      "check_id": "R2_kernel_fp8_compute_wall",
+      "pillar": "R2 Low-Precision AI Compute Wall (Kernel v25 OCP FP8 E4M3 SwiGLU)",
+      "domain": "AI Accelerator Kernels",
+      "repo": "northstar-kernel",
+      "symbol": "ns_kernel_fp8_e4m3_gemm",
+      "oracle_manifest": "oracle/ORACLE_V25.sha256",
+      "sla_requirement": "OCP FP8 E4M3 Block-128 SwiGLU 2x weight cut vs FP16, rel_L2 < 2e-2",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 2.207,
+      "metrics": {
+        "config": "M=8,N=64,K=128,block=128",
+        "weight_compression_vs_fp16_x": 2.0,
+        "weight_compression_vs_fp32_x": 4.0,
+        "max_abs_err_vs_fp64": 1.577e-07,
+        "rel_l2_vs_fp64": 1.322e-07
+      },
+      "check_sha256": "8335c4b9a70e1f783d51a0e1a729f185f0ad429f7614caaf596bf0f4d72f55b9"
+    },
+    {
+      "check_id": "R3_mat_ferroelectric_memory",
+      "pillar": "R3 Non-Volatile FeRAM / Piezo Memory (Mat v10 Ferroelectric LGD)",
+      "domain": "Solid-State Energy & Non-Volatile Memory",
+      "repo": "northstar-mat",
+      "symbol": "ns_mat_lgd_ferroelectric",
+      "oracle_manifest": "ORACLE_V10.sha256",
+      "sla_requirement": "Ferroelectric LGD Pr/Ec err < 1%, |dF/dP| < 1e-11, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 0.211,
+      "metrics": {
+        "material": "PZT-5H",
+        "temp_K": 300.0,
+        "Pr_C_m2": 0.503488,
+        "Ec_MV_m": 15.759753,
+        "Ec_rel_err_pct": 0.25,
+        "loop_area_MJ_m3": 30.913884,
+        "max_residual": 3.553e-14,
+        "oracle_passed": true
+      },
+      "check_sha256": "d0bf817980d6adb6268783c9b2a62891dc6ea0b1ab05df7234f469b0d9523836"
+    },
+    {
+      "check_id": "R4_mat_solid_state_battery_scl",
+      "pillar": "R4 Solid-State Battery Interface (Mat v10 Nernst-Planck-Poisson SCL)",
+      "domain": "Solid-State Energy & Non-Volatile Memory",
+      "repo": "northstar-mat",
+      "symbol": "ns_mat_nernst_planck_scl",
+      "oracle_manifest": "ORACLE_V10.sha256",
+      "sla_requirement": "LLZO Gouy-Chapman lambda_D, Poisson res < 1e-11, charge bal < 1e-11, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 0.713,
+      "metrics": {
+        "electrolyte": "LLZO",
+        "phi0_V": 0.08,
+        "steric_nu": 0.0,
+        "lambda_D_nm": 2.070269,
+        "surface_charge_C_m2": 0.028122,
+        "poisson_res": 3.348e-13,
+        "charge_bal_err": 2.22e-15,
+        "oracle_passed": true
+      },
+      "check_sha256": "5b33917e2b9023a32a357e2948b7c09ee520e4ea19f7ab1e762998cfb1d99631"
+    },
+    {
+      "check_id": "R5_quantum_hhl_coprocessor",
+      "pillar": "R5 Quantum PDE/Linear-Algebra Co-Processor (Quantum v8 Exact HHL)",
+      "domain": "Fault-Tolerant Quantum Co-Processor",
+      "repo": "northstar-quantum",
+      "symbol": "ns_quantum_hhl_solve",
+      "oracle_manifest": "ORACLE_V8.sha256",
+      "sla_requirement": "Exact HHL fidelity > 0.999, residual < 1e-2, unitarity < 1e-12, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 7.648,
+      "metrics": {
+        "matrix_dim": 4,
+        "n_clock": 9,
+        "condition_number": 2.35857,
+        "fidelity": 0.999999919075,
+        "residual": 0.0005582,
+        "unitarity_err": 6.217e-15,
+        "p_ancilla_1": 0.16430318,
+        "oracle_passed": true
+      },
+      "check_sha256": "c595554ed475289a41c73809d9382ba58f70c0a8ff2c06169f5e551fe5b1778f"
+    },
+    {
+      "check_id": "R6_quantum_color_code_qec",
+      "pillar": "R6 Fault-Tolerant Quantum Memory (Quantum v8 [[7,1,3]] & [[19,1,5]] Color-Code)",
+      "domain": "Fault-Tolerant Quantum Co-Processor",
+      "repo": "northstar-quantum",
+      "symbol": "ns_quantum_color_code_bench",
+      "oracle_manifest": "ORACLE_V8.sha256",
+      "sla_requirement": "CSS ortho, transversal Clifford < 1e-14, strict p_L(d=5) < p_L(d=3) < p_phys, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 6.96,
+      "metrics": {
+        "p_phys": 0.01,
+        "shots": 10000,
+        "p_logical_d3": 0.0018,
+        "p_logical_d5": 0.0,
+        "transversal_fid_err_d3": 8.882e-16,
+        "transversal_fid_err_d5": 0.0,
+        "strict_suppression": true,
+        "oracle_passed": true
+      },
+      "check_sha256": "980d404c59e6fe3f71890d085b882b11f55b1d52f339058ffc2215d3b23fcfa5"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 9,
+    "tree_height": 4,
+    "merkle_root": "71320a58181ffaa21cb90dca054e8e517a20eb81a309799ab6d9cc874d98593e",
+    "all_check_proofs_verified": true,
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "frozen_oracle_manifest",
+        "repo": "northstar-kernel",
+        "path": "oracle_digest/northstar-kernel/oracle/ORACLE_V25.sha256",
+        "sha256": "0b020d47d1b517a2b4e6e8ce02a778eca97d465e2520a4d33e08167d7238c7f6",
+        "leaf_hash": "736d10ff627b5b3dfa47ecefe19ab7e60f0b834141214f457b266878e0a6b9a1"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "frozen_oracle_manifest",
+        "repo": "northstar-mat",
+        "path": "oracle_digest/northstar-mat/ORACLE_V10.sha256",
+        "sha256": "d85a565105227b7ced46eacdab1803ef7838adc60e28d492055e428033cb47fd",
+        "leaf_hash": "932bc02a2a35575c50b4d9da20e83e6e99b340bdb3e76fdf74c0efa3b96bd655"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "frozen_oracle_manifest",
+        "repo": "northstar-quantum",
+        "path": "oracle_digest/northstar-quantum/ORACLE_V8.sha256",
+        "sha256": "427760033b9c7692cda5a1d1e9aa476c75f7d088399915c4d898fdbae3bf9d27",
+        "leaf_hash": "d9ed6f1360082d1bdf81edc99233890cfbbf4a1e9e2a1c59bb70ceabee796e62"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "roadmap_check",
+        "repo": "northstar-kernel",
+        "path": "roadmap/R1_kernel_mla_memory_wall",
+        "sha256": "74d47b7d721bae760b338d3f2b1382ec3d0f308849c0b157cee8c9c7d6c0e163",
+        "leaf_hash": "1963bd7a02ec57b65c95e4700e4f5ff8714b5e9452a6108664f41662bf41f26d"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "roadmap_check",
+        "repo": "northstar-kernel",
+        "path": "roadmap/R2_kernel_fp8_compute_wall",
+        "sha256": "8335c4b9a70e1f783d51a0e1a729f185f0ad429f7614caaf596bf0f4d72f55b9",
+        "leaf_hash": "402d2e47d1aa30d21090b3a12549d00cbf60a543432663fcc95017bb1e900c30"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "roadmap_check",
+        "repo": "northstar-mat",
+        "path": "roadmap/R3_mat_ferroelectric_memory",
+        "sha256": "d0bf817980d6adb6268783c9b2a62891dc6ea0b1ab05df7234f469b0d9523836",
+        "leaf_hash": "145e69fa0b53e8cb3d18e8474e5a71463c97e8b4248dcbcb62c5f97178342901"
+      },
+      {
+        "leaf_index": 6,
+        "kind": "roadmap_check",
+        "repo": "northstar-mat",
+        "path": "roadmap/R4_mat_solid_state_battery_scl",
+        "sha256": "5b33917e2b9023a32a357e2948b7c09ee520e4ea19f7ab1e762998cfb1d99631",
+        "leaf_hash": "1790534cac89f703d5e8b480eee1b38816ca0884365aa8bd0506ccbac300f6bc"
+      },
+      {
+        "leaf_index": 7,
+        "kind": "roadmap_check",
+        "repo": "northstar-quantum",
+        "path": "roadmap/R5_quantum_hhl_coprocessor",
+        "sha256": "c595554ed475289a41c73809d9382ba58f70c0a8ff2c06169f5e551fe5b1778f",
+        "leaf_hash": "3b78b0b8098c7696f17edadba1128f42e774610820aa43f05c13ea029a2b208e"
+      },
+      {
+        "leaf_index": 8,
+        "kind": "roadmap_check",
+        "repo": "northstar-quantum",
+        "path": "roadmap/R6_quantum_color_code_qec",
+        "sha256": "980d404c59e6fe3f71890d085b882b11f55b1d52f339058ffc2215d3b23fcfa5",
+        "leaf_hash": "655bbbd171ac27338e4c6bf8ce4067a409c3800c804742ce9225012d1d8c3fbe"
+      }
+    ],
+    "check_proofs": [
+      {
+        "check_id": "R1_kernel_mla_memory_wall",
+        "leaf_index": 3,
+        "leaf_hash": "1963bd7a02ec57b65c95e4700e4f5ff8714b5e9452a6108664f41662bf41f26d",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "d9ed6f1360082d1bdf81edc99233890cfbbf4a1e9e2a1c59bb70ceabee796e62"
+          },
+          {
+            "position": "left",
+            "hash": "c8b16ffc48e05c003d777a757bdc885ffb76ca04103f472ba9ff2326311f4f7d"
+          },
+          {
+            "position": "right",
+            "hash": "56c6d830c7952e505428988dee54a78ba15d8168ecd6bbc54fc57fe22a9c1ffd"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "R2_kernel_fp8_compute_wall",
+        "leaf_index": 4,
+        "leaf_hash": "402d2e47d1aa30d21090b3a12549d00cbf60a543432663fcc95017bb1e900c30",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "145e69fa0b53e8cb3d18e8474e5a71463c97e8b4248dcbcb62c5f97178342901"
+          },
+          {
+            "position": "right",
+            "hash": "3850dd2c5016272d515eb99a752bb179db76eb1bed014bcef42b41526a92045c"
+          },
+          {
+            "position": "left",
+            "hash": "f6872227999985d73a6b9fa9c6cc0a2e748688bab55257004ee02180f918157b"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "R3_mat_ferroelectric_memory",
+        "leaf_index": 5,
+        "leaf_hash": "145e69fa0b53e8cb3d18e8474e5a71463c97e8b4248dcbcb62c5f97178342901",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "402d2e47d1aa30d21090b3a12549d00cbf60a543432663fcc95017bb1e900c30"
+          },
+          {
+            "position": "right",
+            "hash": "3850dd2c5016272d515eb99a752bb179db76eb1bed014bcef42b41526a92045c"
+          },
+          {
+            "position": "left",
+            "hash": "f6872227999985d73a6b9fa9c6cc0a2e748688bab55257004ee02180f918157b"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "R4_mat_solid_state_battery_scl",
+        "leaf_index": 6,
+        "leaf_hash": "1790534cac89f703d5e8b480eee1b38816ca0884365aa8bd0506ccbac300f6bc",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "3b78b0b8098c7696f17edadba1128f42e774610820aa43f05c13ea029a2b208e"
+          },
+          {
+            "position": "left",
+            "hash": "5e757355f6102bdf2c1e82c15fd624be70bc8dfe7919fff579686e982085036b"
+          },
+          {
+            "position": "left",
+            "hash": "f6872227999985d73a6b9fa9c6cc0a2e748688bab55257004ee02180f918157b"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "R5_quantum_hhl_coprocessor",
+        "leaf_index": 7,
+        "leaf_hash": "3b78b0b8098c7696f17edadba1128f42e774610820aa43f05c13ea029a2b208e",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "1790534cac89f703d5e8b480eee1b38816ca0884365aa8bd0506ccbac300f6bc"
+          },
+          {
+            "position": "left",
+            "hash": "5e757355f6102bdf2c1e82c15fd624be70bc8dfe7919fff579686e982085036b"
+          },
+          {
+            "position": "left",
+            "hash": "f6872227999985d73a6b9fa9c6cc0a2e748688bab55257004ee02180f918157b"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "R6_quantum_color_code_qec",
+        "leaf_index": 8,
+        "leaf_hash": "655bbbd171ac27338e4c6bf8ce4067a409c3800c804742ce9225012d1d8c3fbe",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "655bbbd171ac27338e4c6bf8ce4067a409c3800c804742ce9225012d1d8c3fbe"
+          },
+          {
+            "position": "right",
+            "hash": "9743f0b98419646d2f79aa5d37fc964810c884ae9b27bd645c1b7f0772afb1bd"
+          },
+          {
+            "position": "right",
+            "hash": "cf2d462226b6ceeeda95ee4e4a93eef01e2fb6c077024de2f56e3edd05a53cec"
+          },
+          {
+            "position": "left",
+            "hash": "4b144c41d3ed9d76f0ba26cf44047da6937e7442cb1a185aaedd97486d036e87"
+          }
+        ],
+        "verified": true
+      }
+    ],
+    "oracle_proofs": [
+      {
+        "repo": "northstar-kernel",
+        "manifest": "oracle/ORACLE_V25.sha256",
+        "leaf_index": 0,
+        "leaf_hash": "736d10ff627b5b3dfa47ecefe19ab7e60f0b834141214f457b266878e0a6b9a1",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "932bc02a2a35575c50b4d9da20e83e6e99b340bdb3e76fdf74c0efa3b96bd655"
+          },
+          {
+            "position": "right",
+            "hash": "f262a432353151f1d7a62ecbe6e3c328aefb5973ea59e84bf95b11eb4404c87f"
+          },
+          {
+            "position": "right",
+            "hash": "56c6d830c7952e505428988dee54a78ba15d8168ecd6bbc54fc57fe22a9c1ffd"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "repo": "northstar-mat",
+        "manifest": "ORACLE_V10.sha256",
+        "leaf_index": 1,
+        "leaf_hash": "932bc02a2a35575c50b4d9da20e83e6e99b340bdb3e76fdf74c0efa3b96bd655",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "736d10ff627b5b3dfa47ecefe19ab7e60f0b834141214f457b266878e0a6b9a1"
+          },
+          {
+            "position": "right",
+            "hash": "f262a432353151f1d7a62ecbe6e3c328aefb5973ea59e84bf95b11eb4404c87f"
+          },
+          {
+            "position": "right",
+            "hash": "56c6d830c7952e505428988dee54a78ba15d8168ecd6bbc54fc57fe22a9c1ffd"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "repo": "northstar-quantum",
+        "manifest": "ORACLE_V8.sha256",
+        "leaf_index": 2,
+        "leaf_hash": "d9ed6f1360082d1bdf81edc99233890cfbbf4a1e9e2a1c59bb70ceabee796e62",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "1963bd7a02ec57b65c95e4700e4f5ff8714b5e9452a6108664f41662bf41f26d"
+          },
+          {
+            "position": "left",
+            "hash": "c8b16ffc48e05c003d777a757bdc885ffb76ca04103f472ba9ff2326311f4f7d"
+          },
+          {
+            "position": "right",
+            "hash": "56c6d830c7952e505428988dee54a78ba15d8168ecd6bbc54fc57fe22a9c1ffd"
+          },
+          {
+            "position": "right",
+            "hash": "040b10099af8f900dfe335dc3b31e8d470eb0a89839fa9c6c5a066f463b74df1"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}

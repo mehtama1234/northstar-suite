@@ -32,14 +32,14 @@ class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
         if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
             self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v12.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v13.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -154,8 +154,22 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertEqual(sc["breaker_violations"], 0)
             self.assertLess(sc["max_breaker_duty_pct"], 100.0)
             self.assertLess(sc["max_zbus_inv_err"], 1e-12)
+        if grid["abi_version"] >= 11:
+            vc = grid["checks"]["voltage_collapse_cpf_ieee30"]
+            self.assertTrue(vc["passed"])
+            self.assertTrue(vc["oracle_ok"])
+            self.assertGreaterEqual(vc["margin_uplift_pct"], 15.0)
+            self.assertLess(vc["max_kirchhoff_mismatch_pu"], 1e-11)
+            agc = grid["checks"]["multiarea_agc_bench"]
+            self.assertTrue(agc["passed"])
+            self.assertTrue(agc["oracle_ok"])
+            self.assertTrue(agc["nerc_bal001_ok"])
+            self.assertGreater(agc["agc_nadir_hz"], 59.5)
+            self.assertLess(abs(agc["agc_ss_freq_err_hz"]), 1e-3)
+            self.assertLess(abs(agc["agc_ss_ace_pu"]), 1e-3)
+            self.assertLess(agc["max_traj_err"], 1e-9)
 
-        # 2. CAE v10 assertions
+        # 2. CAE v11 assertions
         cae = by_id["northstar-cae"]
         self.assertTrue(cae["loaded"])
         th = cae["checks"]["gpu_coldplate_thermal_mg_2d"]
@@ -220,8 +234,21 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertLess(el["energy_drift"], 1e-10)
             self.assertLess(el["c_P_rel_err_pct"], 3.0)
             self.assertLess(el["c_S_rel_err_pct"], 3.0)
+        if cae["abi_version"] >= 11:
+            j2 = cae["checks"]["j2_plasticity_2d"]
+            self.assertTrue(j2["passed"])
+            self.assertTrue(j2["oracle_pass"])
+            self.assertLess(j2["plastic_radius_rel_err_pct"], 3.0)
+            self.assertLessEqual(j2["max_yield_violation"], 1e-11)
+            self.assertLess(j2["equilibrium_res"], 1e-10)
+            jt = cae["checks"]["joule_electrothermal_2d"]
+            self.assertTrue(jt["passed"])
+            self.assertTrue(jt["oracle_pass"])
+            self.assertLess(jt["energy_err"], 1e-10)
+            self.assertLess(jt["current_res"], 1e-11)
+            self.assertLess(jt["heat_res"], 1e-11)
 
-        # 3. Mat v8 assertions
+        # 3. Mat v10 assertions
         mat = by_id["northstar-mat"]
         mat_so = BASE_DIR / "northstar-mat" / "lib" / "libnorthstar_mat.so"
         if mat_so.is_file():
@@ -366,8 +393,26 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(hy["safe_certified"])
             self.assertTrue(hy["bug_certified"])
             self.assertEqual(hy["rk4_unsound"], 0)
+        if ver["abi_version"] >= 11:
+            milp = ver["checks"]["milp_cert_bench"]
+            self.assertTrue(milp["passed"])
+            self.assertEqual(milp["opt_status"], "OPTIMAL")
+            self.assertEqual(milp["inf_status"], "INFEASIBLE")
+            self.assertTrue(milp["opt_certified"])
+            self.assertTrue(milp["inf_certified"])
+            self.assertGreater(milp["opt_cg_cuts_verified"], 0)
+            self.assertGreater(milp["opt_dual_bound_leaves"], 0)
+            self.assertGreater(milp["inf_farkas_leaves"], 0)
+            ctmc = ver["checks"]["ctmc_csl_bench"]
+            self.assertTrue(ctmc["passed"])
+            self.assertEqual(ctmc["safe_status"], "SATISFIED")
+            self.assertEqual(ctmc["spof_status"], "VIOLATED")
+            self.assertTrue(ctmc["safe_certified"])
+            self.assertTrue(ctmc["spof_certified"])
+            self.assertLess(ctmc["safe_fg_tail_bound"], 1e-12)
+            self.assertLess(ctmc["safe_steady_residual"], 1e-13)
 
-        # 6. Quantum v6 assertions
+        # 6. Quantum v8 assertions
         quantum = by_id["northstar-quantum"]
         quantum_so = BASE_DIR / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"
         if quantum_so.is_file():

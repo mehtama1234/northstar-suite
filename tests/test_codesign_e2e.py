@@ -34,6 +34,7 @@ from northstar_suite.codesign_pipeline import (  # noqa: E402
     run_campus_digital_twin,
     run_campus_pareto_sweep,
     run_campus_resilience_suite,
+    run_campus_stress_envelope,
     run_frontier_hardware_roadmap,
 )
 from northstar_suite.merkle import verify_inclusion_proof  # noqa: E402
@@ -41,13 +42,13 @@ from northstar_suite.merkle import verify_inclusion_proof  # noqa: E402
 
 class TestCampusCodesignE2E(unittest.TestCase):
     def test_seven_stage_pipeline_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_campus_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_campus_v13.json"
         res = run_campus_codesign(workspace_root=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_stages_passed"])
@@ -142,13 +143,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertEqual(res["merkle_receipt"]["merkle_root"], res2["merkle_receipt"]["merkle_root"])
 
     def test_multi_scenario_pareto_sweep_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_pareto_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_pareto_v13.json"
         pareto = run_campus_pareto_sweep(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_points_verified"])
@@ -209,13 +210,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertTrue(synth[1]["pareto_optimal"])
 
     def test_closed_loop_sla_autotuner_feasible_infeasible_and_merkle_tamper(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_autotune_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_autotune_v13.json"
         at = run_campus_autotuner(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_autotune.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_autotune.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["sla_satisfied"])
@@ -279,13 +280,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertTrue(infeasible["merkle_receipt"]["all_candidate_proofs_verified"])
 
     def test_resilience_six_shocks_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_resilience_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_resilience_v13.json"
         res = run_campus_resilience_suite(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_resilience.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_resilience.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_shocks_passed"])
@@ -332,13 +333,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
             self.assertFalse(verify_inclusion_proof(bad_leaf, sp["proof_path"], rroot))
 
     def test_digital_twin_24h_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_twin_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_twin_v13.json"
         tw = run_campus_digital_twin(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_twin.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_twin.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_hours_within_sla"])
@@ -383,13 +384,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertTrue(stressed["merkle_receipt"]["all_hour_proofs_verified"])
 
     def test_compliance_certificate_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_certificate_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_certificate_v13.json"
         cert = run_campus_compliance_certificate(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_certificate.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_certificate.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["certificate_passed"])
@@ -425,13 +426,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
             self.assertFalse(verify_inclusion_proof(bad_leaf, cp["proof_path"], croot))
 
     def test_frontier_hardware_roadmap_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_roadmap_v12.json"
+        out_path = SUITE_ROOT / "results" / "codesign_roadmap_v13.json"
         road = run_frontier_hardware_roadmap(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_frontier_roadmap.v12")
-        self.assertEqual(persisted["suite_version"], "12.0.0")
+        self.assertEqual(persisted["schema"], "northstar_frontier_roadmap.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["roadmap_passed"])
@@ -471,6 +472,65 @@ class TestCampusCodesignE2E(unittest.TestCase):
             self.assertTrue(verify_inclusion_proof(rp["leaf_hash"], rp["proof_path"], rroot))
             bad_leaf = ("0" if rp["leaf_hash"][0] != "0" else "1") + rp["leaf_hash"][1:]
             self.assertFalse(verify_inclusion_proof(bad_leaf, rp["proof_path"], rroot))
+
+    def test_stress_envelope_and_merkle_tamper_detection(self) -> None:
+        out_path = SUITE_ROOT / "results" / "codesign_envelope_v13.json"
+        env = run_campus_stress_envelope(base_dir=BASE_DIR, output_path=out_path)
+
+        self.assertTrue(out_path.is_file())
+        persisted = json.loads(out_path.read_text(encoding="utf-8"))
+        self.assertEqual(persisted["schema"], "northstar_campus_envelope.v13")
+        self.assertEqual(persisted["suite_version"], "13.0.0")
+        self.assertTrue(persisted["measured_on_silicon"])
+        self.assertFalse(persisted["gpu_measured"])
+        self.assertTrue(persisted["envelope_passed"])
+        self.assertEqual(persisted["overall_status"], "PASS")
+        self.assertEqual(persisted["checks_total"], 6)
+        self.assertEqual(persisted["checks_passed"], 6)
+        self.assertEqual(len(persisted["checks"]), 6)
+        self.assertEqual(len(persisted["oracle_digests"]), 3)
+
+        by_id = {c["check_id"]: c for c in persisted["checks"]}
+        e1m = by_id["E1_voltage_collapse_stability_margin"]["metrics"]
+        self.assertGreaterEqual(e1m["margin_uplift_pct"], 15.0)
+        self.assertLess(e1m["max_kirchhoff_mismatch_pu"], 1e-11)
+        e2m = by_id["E2_multiarea_tie_line_agc"]["metrics"]
+        self.assertTrue(e2m["nerc_bal001_ok"])
+        self.assertGreater(e2m["agc_nadir_hz"], 59.5)
+        self.assertLess(abs(e2m["agc_ss_freq_err_hz"]), 1e-3)
+        self.assertLess(abs(e2m["agc_ss_ace_pu"]), 1e-3)
+        self.assertLess(e2m["max_traj_err"], 1e-9)
+        e3m = by_id["E3_structural_j2_plasticity_yield"]["metrics"]
+        self.assertLess(e3m["plastic_radius_rel_err_pct"], 3.0)
+        self.assertLessEqual(e3m["max_yield_violation"], 1e-11)
+        self.assertLess(e3m["equilibrium_res"], 1e-10)
+        e4m = by_id["E4_busbar_electrothermal_joule_limit"]["metrics"]
+        self.assertLess(e4m["energy_err"], 1e-10)
+        self.assertLess(e4m["current_res"], 1e-11)
+        self.assertLess(e4m["heat_res"], 1e-11)
+        e5m = by_id["E5_certified_milp_dispatch_optimality"]["metrics"]
+        self.assertEqual(e5m["opt_status"], "OPTIMAL")
+        self.assertEqual(e5m["inf_status"], "INFEASIBLE")
+        self.assertGreater(e5m["opt_cg_cuts_verified"], 0)
+        self.assertGreater(e5m["opt_dual_bound_leaves"], 0)
+        self.assertGreater(e5m["inf_farkas_leaves"], 0)
+        e6m = by_id["E6_certified_ctmc_mission_reliability"]["metrics"]
+        self.assertEqual(e6m["safe_status"], "SATISFIED")
+        self.assertEqual(e6m["spof_status"], "VIOLATED")
+        self.assertLess(e6m["safe_fg_tail_bound"], 1e-12)
+        self.assertLess(e6m["safe_steady_residual"], 1e-13)
+
+        # Verify 9th RFC-6962 Stress Envelope Merkle Receipt (9 leaves: 6 checks + 3 oracles)
+        receipt = persisted["merkle_receipt"]
+        eroot = persisted["envelope_merkle_root_sha256"]
+        self.assertEqual(eroot, receipt["merkle_root"])
+        self.assertRegex(eroot, r"^[0-9a-f]{64}$")
+        self.assertEqual(receipt["leaf_count"], 9)
+        self.assertTrue(receipt["all_check_proofs_verified"])
+        for ep in receipt["check_proofs"] + receipt["oracle_proofs"]:
+            self.assertTrue(verify_inclusion_proof(ep["leaf_hash"], ep["proof_path"], eroot))
+            bad_leaf = ("0" if ep["leaf_hash"][0] != "0" else "1") + ep["leaf_hash"][1:]
+            self.assertFalse(verify_inclusion_proof(bad_leaf, ep["proof_path"], eroot))
 
 
 if __name__ == "__main__":

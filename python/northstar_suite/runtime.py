@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v12.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
+NorthStar-Suite v13.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on the sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Loads the compiled .so shared libraries via ctypes in a single Python process
 and executes an End-to-End AI Data-Center & Quantum Co-Design Pipeline:
-  1. Grid v10   (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, VSC-HVDC, 3-Phase IEEE-123, Kundur Modal PSS, IEEE 738 DLR AC-OPF, 100 MW Microgrid+BESS, GFM-VSM, Harmonic THD, Black-Start, AC-OPF LMP+FTR & IEC 60909 Short-Circuit
-  2. CAE v10    (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil, 2D Acoustic Wave, D2Q9 LBM Poiseuille, Buckling, 3D Pin-Fin CHT, Vibro-Acoustics, 3D Magnetostatics, Fracture J-Integral, 2D Natural Convection & 3D Elastodynamics
+  1. Grid v11   (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, VSC-HVDC, 3-Phase IEEE-123, Kundur Modal PSS, IEEE 738 DLR AC-OPF, 100 MW Microgrid+BESS, GFM-VSM, Harmonic THD, Black-Start, AC-OPF LMP+FTR, IEC 60909 Short-Circuit, v21 Voltage-Collapse CPF+VAR & v22 Multi-Area Tie-Line AGC
+  2. CAE v11    (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil, 2D Acoustic Wave, D2Q9 LBM Poiseuille, Buckling, 3D Pin-Fin CHT, Vibro-Acoustics, 3D Magnetostatics, Fracture J-Integral, 2D Natural Convection, 3D Elastodynamics, v25 J2 Elasto-Plasticity & v26 Electro-Thermal Joule Heating
   3. Mat v10    (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport, v19 DFN Battery, v20 Kubo Optical, v21 BTE Thermoelectric, v22 3D Percolation RRN, v23 Ferroelectric LGD & v24 Nernst-Planck-Poisson SCL
   4. Kernel v25 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Spec-Tree, v55 Split-K Flash-Decode, v56 Fused RoPE+INT8 KV, v57 Mamba-2 SSD, v58 2:4 Sparse INT8, v59 Chunked GLA, v60 Paged INT4 KV-Cache, v61 MLA Compressed KV & v62 OCP FP8 E4M3 Block-128 GEMM+SwiGLU
-  5. Verify v10 (libnorthstar_verify.so)  — Nonlinear Lyapunov, k-Induction, EUF, LIA B&B, QF_AUFLIA Nelson-Oppen, IEEE-754 Affine Range, ReLU NN CROWN B&B, Timed-Automata DBM, SOS Lyapunov, DTMC PCTL, LTL Büchi & Hybrid-Automaton Flowpipe
+  5. Verify v11 (libnorthstar_verify.so)  — Nonlinear Lyapunov, k-Induction, EUF, LIA B&B, QF_AUFLIA Nelson-Oppen, IEEE-754 Affine Range, ReLU NN CROWN B&B, Timed-Automata DBM, SOS Lyapunov, DTMC PCTL, LTL Büchi, Hybrid-Automaton Flowpipe, v25 Certified MILP Branch-and-Cut & v26 Certified CTMC Fox-Glynn CSL
   6. Quantum v8 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad RK4, v13 qLDPC BP+OSD, v14 15-to-1 MSD, v15 QITE/Lanczos, v16 Lattice-Surgery CNOT, v17 QSP/QSVT, v18 Gibbs Thermal, v19 Exact HHL & v20 2D Color-Code QEC
 
 Writes structured live execution telemetry to:
-    results/cross_domain_runtime_v12.json
+    results/cross_domain_runtime_v13.json
 """
 
 from __future__ import annotations
@@ -285,6 +285,46 @@ class _NSShortCircuitResult(ctypes.Structure):
         ("max_abc_i_err_pu", ctypes.c_double),
         ("max_abc_v_err_pu", ctypes.c_double),
         ("max_bolted_boundary_err_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSVoltageCollapseVarResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("buses", ctypes.c_int32),
+        ("weakest_bus", ctypes.c_int32),
+        ("var_buses_used", ctypes.c_int32),
+        ("base_lambda_max", ctypes.c_double),
+        ("comp_lambda_max", ctypes.c_double),
+        ("base_margin_mw", ctypes.c_double),
+        ("comp_margin_mw", ctypes.c_double),
+        ("margin_uplift_pct", ctypes.c_double),
+        ("total_var_mvar", ctypes.c_double),
+        ("weakest_v_base_pu", ctypes.c_double),
+        ("sigma_min_base", ctypes.c_double),
+        ("sigma_min_nose", ctypes.c_double),
+        ("det_ratio_nose_over_base", ctypes.c_double),
+        ("max_kirchhoff_mismatch_pu", ctypes.c_double),
+        ("runtime_ms", ctypes.c_double),
+    ]
+
+
+class _NSMultiAreaAgcResult(ctypes.Structure):
+    _fields_ = [
+        ("oracle_ok", ctypes.c_int32),
+        ("num_areas", ctypes.c_int32),
+        ("nerc_bal001_ok", ctypes.c_int32),
+        ("_pad", ctypes.c_int32),
+        ("load_step_mw", ctypes.c_double),
+        ("droop_nadir_hz", ctypes.c_double),
+        ("droop_ss_freq_err_hz", ctypes.c_double),
+        ("droop_ss_tie_mw", ctypes.c_double),
+        ("agc_nadir_hz", ctypes.c_double),
+        ("agc_ss_freq_err_hz", ctypes.c_double),
+        ("agc_ss_ace_pu", ctypes.c_double),
+        ("agc_ss_tie_mw", ctypes.c_double),
+        ("max_traj_err", ctypes.c_double),
         ("runtime_ms", ctypes.c_double),
     ]
 
@@ -1425,6 +1465,80 @@ class CrossDomainRuntime:
                 "passed": sc_ok,
             }
 
+        # 1n. v11.0.0: Continuation Power Flow & Optimal Shunt VAR Margin Uplift (v21)
+        if abi_version >= 11 and hasattr(lib, "ns_grid_voltage_collapse_cpf_ieee30"):
+            lib.ns_grid_voltage_collapse_cpf_ieee30.argtypes = [ctypes.POINTER(_NSVoltageCollapseVarResult)]
+            lib.ns_grid_voltage_collapse_cpf_ieee30.restype = ctypes.c_int32
+            vc = _NSVoltageCollapseVarResult()
+            t0 = time.perf_counter()
+            rc_vc = int(lib.ns_grid_voltage_collapse_cpf_ieee30(ctypes.byref(vc)))
+            vc_wall_ms = (time.perf_counter() - t0) * 1000.0
+            vc_ok = (
+                rc_vc == 0
+                and bool(vc.oracle_ok)
+                and float(vc.margin_uplift_pct) >= 15.0
+                and float(vc.max_kirchhoff_mismatch_pu) < 1e-11
+            )
+            symbols_invoked.append("ns_grid_voltage_collapse_cpf_ieee30")
+            checks["voltage_collapse_cpf_ieee30"] = {
+                "rc": rc_vc,
+                "oracle_ok": bool(vc.oracle_ok),
+                "buses": int(vc.buses),
+                "weakest_bus": int(vc.weakest_bus),
+                "var_buses_used": int(vc.var_buses_used),
+                "base_lambda_max": round(float(vc.base_lambda_max), 6),
+                "comp_lambda_max": round(float(vc.comp_lambda_max), 6),
+                "base_margin_mw": round(float(vc.base_margin_mw), 4),
+                "comp_margin_mw": round(float(vc.comp_margin_mw), 4),
+                "margin_uplift_pct": round(float(vc.margin_uplift_pct), 4),
+                "total_var_mvar": round(float(vc.total_var_mvar), 4),
+                "weakest_v_base_pu": round(float(vc.weakest_v_base_pu), 5),
+                "sigma_min_base": float(vc.sigma_min_base),
+                "sigma_min_nose": float(vc.sigma_min_nose),
+                "det_ratio_nose_over_base": float(vc.det_ratio_nose_over_base),
+                "max_kirchhoff_mismatch_pu": float(vc.max_kirchhoff_mismatch_pu),
+                "runtime_ms": round(float(vc.runtime_ms), 4),
+                "wall_ms": round(vc_wall_ms, 3),
+                "passed": vc_ok,
+            }
+
+        # 1o. v11.0.0: Multi-Area Interconnected Tie-Line AGC Frequency Restoration (v22)
+        if abi_version >= 11 and hasattr(lib, "ns_grid_multiarea_agc_bench"):
+            lib.ns_grid_multiarea_agc_bench.argtypes = [ctypes.POINTER(_NSMultiAreaAgcResult)]
+            lib.ns_grid_multiarea_agc_bench.restype = ctypes.c_int32
+            agc = _NSMultiAreaAgcResult()
+            t0 = time.perf_counter()
+            rc_agc = int(lib.ns_grid_multiarea_agc_bench(ctypes.byref(agc)))
+            agc_wall_ms = (time.perf_counter() - t0) * 1000.0
+            agc_ok = (
+                rc_agc == 0
+                and bool(agc.oracle_ok)
+                and bool(agc.nerc_bal001_ok)
+                and float(agc.agc_nadir_hz) > 59.5
+                and abs(float(agc.agc_ss_freq_err_hz)) < 1e-3
+                and abs(float(agc.agc_ss_ace_pu)) < 1e-3
+                and float(agc.max_traj_err) < 1e-9
+            )
+            symbols_invoked.append("ns_grid_multiarea_agc_bench")
+            checks["multiarea_agc_bench"] = {
+                "rc": rc_agc,
+                "oracle_ok": bool(agc.oracle_ok),
+                "num_areas": int(agc.num_areas),
+                "nerc_bal001_ok": bool(agc.nerc_bal001_ok),
+                "load_step_mw": round(float(agc.load_step_mw), 3),
+                "droop_nadir_hz": round(float(agc.droop_nadir_hz), 5),
+                "droop_ss_freq_err_hz": float(agc.droop_ss_freq_err_hz),
+                "droop_ss_tie_mw": round(float(agc.droop_ss_tie_mw), 4),
+                "agc_nadir_hz": round(float(agc.agc_nadir_hz), 5),
+                "agc_ss_freq_err_hz": float(agc.agc_ss_freq_err_hz),
+                "agc_ss_ace_pu": float(agc.agc_ss_ace_pu),
+                "agc_ss_tie_mw": float(agc.agc_ss_tie_mw),
+                "max_traj_err": float(agc.max_traj_err),
+                "runtime_ms": round(float(agc.runtime_ms), 4),
+                "wall_ms": round(agc_wall_ms, 3),
+                "passed": agc_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = all(bool(c.get("passed")) for c in checks.values())
 
@@ -1432,7 +1546,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-grid",
             "name": "NorthStar-Grid",
             "stage": 1,
-            "role": "AI Data-Center Power Delivery, VSC-HVDC, Modal PSS, DLR, 100 MW Microgrid+BESS, GFM-VSM, Harmonic THD, Black-Start, AC-OPF LMP+FTR & IEC 60909 Short-Circuit",
+            "role": "AI Data-Center Power Delivery, VSC-HVDC, Modal PSS, DLR, 100 MW Microgrid+BESS, GFM-VSM, Harmonic THD, Black-Start, AC-OPF LMP+FTR, IEC 60909 Short-Circuit, v21 Voltage-Collapse CPF+VAR & v22 Multi-Area Tie-Line AGC",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -2098,6 +2212,121 @@ class CrossDomainRuntime:
                 "passed": el_ok,
             }
 
+        # 2n. v11.0.0: 2D Plane-Strain von Mises J2 Elasto-Plasticity FEM Solver (v25 Lamé-Hill)
+        if abi_version >= 11 and hasattr(lib, "ns_cae_j2_plasticity_2d"):
+            lib.ns_cae_j2_plasticity_2d.argtypes = [
+                ctypes.c_int, ctypes.c_int,
+                ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+            ]
+            lib.ns_cae_j2_plasticity_2d.restype = ctypes.c_int
+            j2_vm = ctypes.c_double(0.0)
+            j2_eps = ctypes.c_double(0.0)
+            j2_rp_fem = ctypes.c_double(0.0)
+            j2_rp_exact = ctypes.c_double(0.0)
+            j2_eq_res = ctypes.c_double(0.0)
+            j2_f_viol = ctypes.c_double(0.0)
+            j2_ms = ctypes.c_double(0.0)
+            j2_ok_flag = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            rc_j2 = int(
+                lib.ns_cae_j2_plasticity_2d(
+                    24, 24, 100.0, 200.0, 165.0, 250.0, 0.0,
+                    ctypes.byref(j2_vm), ctypes.byref(j2_eps),
+                    ctypes.byref(j2_rp_fem), ctypes.byref(j2_rp_exact),
+                    ctypes.byref(j2_eq_res), ctypes.byref(j2_f_viol),
+                    ctypes.byref(j2_ms), ctypes.byref(j2_ok_flag),
+                )
+            )
+            j2_wall_ms = (time.perf_counter() - t0) * 1000.0
+            rp_err_pct = (
+                abs(float(j2_rp_fem.value) - float(j2_rp_exact.value))
+                / max(float(j2_rp_exact.value), 1e-12)
+                * 100.0
+            )
+            j2_ok = (
+                rc_j2 == 0
+                and bool(j2_ok_flag.value)
+                and rp_err_pct < 3.0
+                and float(j2_f_viol.value) <= 1e-11
+                and float(j2_eq_res.value) < 1e-10
+            )
+            symbols_invoked.append("ns_cae_j2_plasticity_2d")
+            checks["j2_plasticity_2d"] = {
+                "rc": rc_j2,
+                "mesh": "24x24",
+                "r_inner_mm": 100.0,
+                "r_outer_mm": 200.0,
+                "pressure_MPa": 165.0,
+                "sigma_y0_MPa": 250.0,
+                "H_MPa": 0.0,
+                "max_von_mises_MPa": round(float(j2_vm.value), 4),
+                "max_eq_plastic_strain": float(j2_eps.value),
+                "plastic_radius_fem_mm": round(float(j2_rp_fem.value), 4),
+                "plastic_radius_exact_mm": round(float(j2_rp_exact.value), 4),
+                "plastic_radius_rel_err_pct": round(rp_err_pct, 4),
+                "equilibrium_res": float(j2_eq_res.value),
+                "max_yield_violation": float(j2_f_viol.value),
+                "oracle_pass": bool(j2_ok_flag.value),
+                "solver_ms": round(float(j2_ms.value), 4),
+                "wall_ms": round(j2_wall_ms, 3),
+                "passed": j2_ok,
+            }
+
+        # 2o. v11.0.0: 2D Coupled Electro-Thermal Joule-Heating PDE Solver (v26 Copper Busbar)
+        if abi_version >= 11 and hasattr(lib, "ns_cae_joule_electrothermal_2d"):
+            lib.ns_cae_joule_electrothermal_2d.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+            ]
+            lib.ns_cae_joule_electrothermal_2d.restype = ctypes.c_int
+            jt_cur = ctypes.c_double(0.0)
+            jt_pj = ctypes.c_double(0.0)
+            jt_tmax = ctypes.c_double(0.0)
+            jt_cres = ctypes.c_double(0.0)
+            jt_hres = ctypes.c_double(0.0)
+            jt_eerr = ctypes.c_double(0.0)
+            jt_ms = ctypes.c_double(0.0)
+            jt_ok_flag = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            rc_jt = int(
+                lib.ns_cae_joule_electrothermal_2d(
+                    64, 32, 1, 1000.0, 0.00393,
+                    None, None,
+                    ctypes.byref(jt_cur), ctypes.byref(jt_pj), ctypes.byref(jt_tmax),
+                    ctypes.byref(jt_cres), ctypes.byref(jt_hres), ctypes.byref(jt_eerr),
+                    ctypes.byref(jt_ms), ctypes.byref(jt_ok_flag),
+                )
+            )
+            jt_wall_ms = (time.perf_counter() - t0) * 1000.0
+            jt_ok = (
+                rc_jt == 0
+                and bool(jt_ok_flag.value)
+                and float(jt_eerr.value) < 1e-10
+                and float(jt_cres.value) < 1e-11
+                and float(jt_hres.value) < 1e-11
+            )
+            symbols_invoked.append("ns_cae_joule_electrothermal_2d")
+            checks["joule_electrothermal_2d"] = {
+                "rc": rc_jt,
+                "grid": "64x32",
+                "has_constriction": True,
+                "target_current_A": 1000.0,
+                "alpha_T": 0.00393,
+                "current_A": round(float(jt_cur.value), 4),
+                "P_joule_W": round(float(jt_pj.value), 4),
+                "T_max_C": round(float(jt_tmax.value), 4),
+                "current_res": float(jt_cres.value),
+                "heat_res": float(jt_hres.value),
+                "energy_err": float(jt_eerr.value),
+                "oracle_pass": bool(jt_ok_flag.value),
+                "solver_ms": round(float(jt_ms.value), 4),
+                "wall_ms": round(jt_wall_ms, 3),
+                "passed": jt_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = all(bool(c.get("passed")) for c in checks.values())
 
@@ -2105,7 +2334,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-cae",
             "name": "NorthStar-CAE",
             "stage": 2,
-            "role": "GPU Cold-Plate 2D/3D CHT, FSI, Airfoil, Acoustic, LBM, Buckling, Vibro-Acoustics, 3D Magnetostatics, Fracture J-Integral, 2D Natural Convection & 3D Elastodynamics",
+            "role": "GPU Cold-Plate 2D/3D CHT, FSI, Airfoil, Acoustic, LBM, Buckling, Vibro-Acoustics, 3D Magnetostatics, Fracture J-Integral, 2D Natural Convection, 3D Elastodynamics, v25 J2 Elasto-Plasticity & v26 Electro-Thermal Joule Heating",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -4046,6 +4275,150 @@ class CrossDomainRuntime:
                 "passed": hy_ok,
             }
 
+        # 5m. v11.0.0: Certified MILP Branch-and-Cut (Chvátal-Gomory Cuts + LP-Dual / Farkas Proof Trees)
+        if abi_version >= 11 and hasattr(lib, "ns_verify_milp_cert_bench"):
+            c_int_p = ctypes.POINTER(ctypes.c_int)
+            c_dbl_p = ctypes.POINTER(ctypes.c_double)
+            c_u64_p = ctypes.POINTER(ctypes.c_uint64)
+            lib.ns_verify_milp_cert_bench.argtypes = [
+                ctypes.c_int, c_int_p, c_dbl_p, c_u64_p, c_u64_p, c_u64_p, c_u64_p,
+            ]
+            lib.ns_verify_milp_cert_bench.restype = ctypes.c_int
+            m_cert_opt = ctypes.c_int(0)
+            m_obj_opt = ctypes.c_double(0.0)
+            m_nodes_opt = ctypes.c_uint64(0)
+            m_cuts_opt = ctypes.c_uint64(0)
+            m_fl_opt = ctypes.c_uint64(0)
+            m_dl_opt = ctypes.c_uint64(0)
+            m_cert_inf = ctypes.c_int(0)
+            m_obj_inf = ctypes.c_double(0.0)
+            m_nodes_inf = ctypes.c_uint64(0)
+            m_cuts_inf = ctypes.c_uint64(0)
+            m_fl_inf = ctypes.c_uint64(0)
+            m_dl_inf = ctypes.c_uint64(0)
+            t0 = time.perf_counter()
+            rc_m_opt = int(
+                lib.ns_verify_milp_cert_bench(
+                    1,  # Generator-Unit-Commitment (OPTIMAL)
+                    ctypes.byref(m_cert_opt), ctypes.byref(m_obj_opt),
+                    ctypes.byref(m_nodes_opt), ctypes.byref(m_cuts_opt),
+                    ctypes.byref(m_fl_opt), ctypes.byref(m_dl_opt),
+                )
+            )
+            rc_m_inf = int(
+                lib.ns_verify_milp_cert_bench(
+                    4,  # Tight-Parity-Infeasible (INFEASIBLE)
+                    ctypes.byref(m_cert_inf), ctypes.byref(m_obj_inf),
+                    ctypes.byref(m_nodes_inf), ctypes.byref(m_cuts_inf),
+                    ctypes.byref(m_fl_inf), ctypes.byref(m_dl_inf),
+                )
+            )
+            m_ms = (time.perf_counter() - t0) * 1000.0
+            milp_ok = (
+                rc_m_opt == 1
+                and bool(m_cert_opt.value)
+                and int(m_cuts_opt.value) > 0
+                and int(m_dl_opt.value) > 0
+                and rc_m_inf == 0
+                and bool(m_cert_inf.value)
+                and int(m_fl_inf.value) > 0
+            )
+            symbols_invoked.append("ns_verify_milp_cert_bench")
+            checks["milp_cert_bench"] = {
+                "rc_opt": rc_m_opt,
+                "rc_inf": rc_m_inf,
+                "opt_benchmark": "Generator-Unit-Commitment",
+                "inf_benchmark": "Tight-Parity-Infeasible",
+                "opt_status": "OPTIMAL" if rc_m_opt == 1 else "UNEXPECTED",
+                "inf_status": "INFEASIBLE" if rc_m_inf == 0 else "UNEXPECTED",
+                "opt_certified": bool(m_cert_opt.value),
+                "inf_certified": bool(m_cert_inf.value),
+                "optimal_obj": round(float(m_obj_opt.value), 6),
+                "opt_nodes_verified": int(m_nodes_opt.value),
+                "opt_cg_cuts_verified": int(m_cuts_opt.value),
+                "opt_farkas_leaves": int(m_fl_opt.value),
+                "opt_dual_bound_leaves": int(m_dl_opt.value),
+                "inf_nodes_verified": int(m_nodes_inf.value),
+                "inf_cg_cuts_verified": int(m_cuts_inf.value),
+                "inf_farkas_leaves": int(m_fl_inf.value),
+                "wall_ms": round(m_ms, 3),
+                "passed": milp_ok,
+            }
+
+        # 5n. v11.0.0: Certified CTMC Transient & Steady-State CSL Reliability (Fox-Glynn)
+        if abi_version >= 11 and hasattr(lib, "ns_verify_ctmc_csl_bench"):
+            c_int_p = ctypes.POINTER(ctypes.c_int)
+            c_dbl_p = ctypes.POINTER(ctypes.c_double)
+            lib.ns_verify_ctmc_csl_bench.argtypes = [
+                ctypes.c_int, c_int_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p, c_int_p,
+            ]
+            lib.ns_verify_ctmc_csl_bench.restype = ctypes.c_int
+            c_cert_ok = ctypes.c_int(0)
+            c_plo_ok = ctypes.c_double(0.0)
+            c_phi_ok = ctypes.c_double(0.0)
+            c_fg_ok = ctypes.c_double(0.0)
+            c_ss_ok = ctypes.c_double(0.0)
+            c_fgl_ok = ctypes.c_int(0)
+            c_fgr_ok = ctypes.c_int(0)
+            c_cert_viol = ctypes.c_int(0)
+            c_plo_viol = ctypes.c_double(0.0)
+            c_phi_viol = ctypes.c_double(0.0)
+            c_fg_viol = ctypes.c_double(0.0)
+            c_ss_viol = ctypes.c_double(0.0)
+            c_fgl_viol = ctypes.c_int(0)
+            c_fgr_viol = ctypes.c_int(0)
+            t0 = time.perf_counter()
+            rc_c_ok = int(
+                lib.ns_verify_ctmc_csl_bench(
+                    0,  # AI-Campus-100MW-N2-PowerCooling (SATISFIED)
+                    ctypes.byref(c_cert_ok), ctypes.byref(c_plo_ok), ctypes.byref(c_phi_ok),
+                    ctypes.byref(c_fg_ok), ctypes.byref(c_ss_ok),
+                    ctypes.byref(c_fgl_ok), ctypes.byref(c_fgr_ok),
+                )
+            )
+            rc_c_viol = int(
+                lib.ns_verify_ctmc_csl_bench(
+                    2,  # SPOF-Availability-Violation (VIOLATED)
+                    ctypes.byref(c_cert_viol), ctypes.byref(c_plo_viol), ctypes.byref(c_phi_viol),
+                    ctypes.byref(c_fg_viol), ctypes.byref(c_ss_viol),
+                    ctypes.byref(c_fgl_viol), ctypes.byref(c_fgr_viol),
+                )
+            )
+            c_ms = (time.perf_counter() - t0) * 1000.0
+            ctmc_ok = (
+                rc_c_ok == 0
+                and bool(c_cert_ok.value)
+                and float(c_fg_ok.value) < 1e-12
+                and float(c_ss_ok.value) < 1e-13
+                and rc_c_viol == 1
+                and bool(c_cert_viol.value)
+                and float(c_fg_viol.value) < 1e-12
+                and float(c_ss_viol.value) < 1e-13
+            )
+            symbols_invoked.append("ns_verify_ctmc_csl_bench")
+            checks["ctmc_csl_bench"] = {
+                "rc_safe": rc_c_ok,
+                "rc_spof": rc_c_viol,
+                "safe_benchmark": "AI-Campus-100MW-N2-PowerCooling",
+                "spof_benchmark": "SPOF-Availability-Violation",
+                "safe_status": "SATISFIED" if rc_c_ok == 0 else "UNEXPECTED",
+                "spof_status": "VIOLATED" if rc_c_viol == 1 else "UNEXPECTED",
+                "safe_certified": bool(c_cert_ok.value),
+                "spof_certified": bool(c_cert_viol.value),
+                "safe_prob_lo": float(c_plo_ok.value),
+                "safe_prob_hi": float(c_phi_ok.value),
+                "safe_fg_tail_bound": float(c_fg_ok.value),
+                "safe_steady_residual": float(c_ss_ok.value),
+                "safe_fg_left": int(c_fgl_ok.value),
+                "safe_fg_right": int(c_fgr_ok.value),
+                "spof_prob_lo": float(c_plo_viol.value),
+                "spof_prob_hi": float(c_phi_viol.value),
+                "spof_fg_tail_bound": float(c_fg_viol.value),
+                "spof_steady_residual": float(c_ss_viol.value),
+                "wall_ms": round(c_ms, 3),
+                "passed": ctmc_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         n_passed = sum(1 for c in checks.values() if bool(c.get("passed")))
         cert_pct = 100.0 * n_passed / max(len(checks), 1)
@@ -4055,7 +4428,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-verify",
             "name": "NorthStar-Verify",
             "stage": 5,
-            "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, EUF, LIA, QF_AUFLIA, IEEE-754, NN CROWN, Timed DBM, SOS, DTMC PCTL, LTL Büchi & Hybrid Flowpipe)",
+            "role": "Formal Control-Plane Certification (Lyapunov, k-Induction, EUF, LIA, QF_AUFLIA, IEEE-754, NN CROWN, Timed DBM, SOS, DTMC PCTL, LTL Büchi, Hybrid Flowpipe, MILP Branch-and-Cut & CTMC Fox-Glynn CSL)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -5021,6 +5394,11 @@ class CrossDomainRuntime:
             "grid_sc_max_fault_ka": grid_c.get("short_circuit_ieee30", {}).get("system_max_fault_ka"),
             "grid_sc_max_breaker_duty_pct": grid_c.get("short_circuit_ieee30", {}).get("max_breaker_duty_pct"),
             "grid_sc_zbus_inv_err": grid_c.get("short_circuit_ieee30", {}).get("max_zbus_inv_err"),
+            "grid_cpf_var_margin_uplift_pct": grid_c.get("voltage_collapse_cpf_ieee30", {}).get("margin_uplift_pct"),
+            "grid_cpf_var_kirchhoff_mis_pu": grid_c.get("voltage_collapse_cpf_ieee30", {}).get("max_kirchhoff_mismatch_pu"),
+            "grid_agc_nadir_hz": grid_c.get("multiarea_agc_bench", {}).get("agc_nadir_hz"),
+            "grid_agc_ss_freq_err_hz": grid_c.get("multiarea_agc_bench", {}).get("agc_ss_freq_err_hz"),
+            "grid_agc_ss_ace_pu": grid_c.get("multiarea_agc_bench", {}).get("agc_ss_ace_pu"),
             "cae_gpu_coldplate_T_max_C": cae_c.get("gpu_coldplate_thermal_mg_2d", {}).get("T_max_C"),
             "cae_thermal_residual_inf": cae_c.get("gpu_coldplate_thermal_mg_2d", {}).get("residual_inf"),
             "cae_fsi_residual_inf": cae_c.get("microchannel_fsi", {}).get("residual_inf"),
@@ -5042,6 +5420,12 @@ class CrossDomainRuntime:
             "cae_natconv_nu_rel_err_pct": cae_c.get("natural_convection_2d", {}).get("nu_rel_err_pct"),
             "cae_elasto3d_energy_drift": cae_c.get("elastodynamics_3d", {}).get("energy_drift"),
             "cae_elasto3d_mcells_per_sec": cae_c.get("elastodynamics_3d", {}).get("mcells_per_sec"),
+            "cae_j2_plastic_radius_rel_err_pct": cae_c.get("j2_plasticity_2d", {}).get("plastic_radius_rel_err_pct"),
+            "cae_j2_max_yield_violation": cae_c.get("j2_plasticity_2d", {}).get("max_yield_violation"),
+            "cae_j2_equilibrium_res": cae_c.get("j2_plasticity_2d", {}).get("equilibrium_res"),
+            "cae_joule_busbar_T_max_C": cae_c.get("joule_electrothermal_2d", {}).get("T_max_C"),
+            "cae_joule_busbar_P_W": cae_c.get("joule_electrothermal_2d", {}).get("P_joule_W"),
+            "cae_joule_energy_err": cae_c.get("joule_electrothermal_2d", {}).get("energy_err"),
             "mat_status": by_id["northstar-mat"].get("status"),
             "mat_ewald_madelung": mat_c.get("nacl_ewald_madelung", {}).get("madelung"),
             "mat_cineb_barrier_eV": mat_c.get("li_cineb_barrier", {}).get("barrier_eV"),
@@ -5095,6 +5479,13 @@ class CrossDomainRuntime:
             "verify_ltl_livelock_lasso_cycle": ver_c.get("ltl_buchi_power_failover", {}).get("bug_lasso_cycle_len"),
             "verify_hybrid_thermostat_status": ver_c.get("hybrid_flowpipe_thermostat", {}).get("safe_status"),
             "verify_hybrid_rk4_unsound": ver_c.get("hybrid_flowpipe_thermostat", {}).get("rk4_unsound"),
+            "verify_milp_opt_status": ver_c.get("milp_cert_bench", {}).get("opt_status"),
+            "verify_milp_inf_status": ver_c.get("milp_cert_bench", {}).get("inf_status"),
+            "verify_milp_cg_cuts_verified": ver_c.get("milp_cert_bench", {}).get("opt_cg_cuts_verified"),
+            "verify_ctmc_safe_status": ver_c.get("ctmc_csl_bench", {}).get("safe_status"),
+            "verify_ctmc_spof_status": ver_c.get("ctmc_csl_bench", {}).get("spof_status"),
+            "verify_ctmc_fg_tail_bound": ver_c.get("ctmc_csl_bench", {}).get("safe_fg_tail_bound"),
+            "verify_ctmc_steady_residual": ver_c.get("ctmc_csl_bench", {}).get("safe_steady_residual"),
             "quantum_status": by_id["northstar-quantum"].get("status"),
             "quantum_checks_passed": sum(1 for c in q_c.values() if isinstance(c, dict) and c.get("passed")),
             "quantum_checks_total": len(q_c),
@@ -5127,9 +5518,9 @@ class CrossDomainRuntime:
         }
 
         return {
-            "schema": "northstar_cross_domain_runtime.v12",
-            "suite_version": "12.0.0",
-            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v12 (Grid v10 -> CAE v10 -> Mat v10 -> Kernel v25 -> Verify v10 -> Quantum v8)",
+            "schema": "northstar_cross_domain_runtime.v13",
+            "suite_version": "13.0.0",
+            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v13 (Grid v11 -> CAE v11 -> Mat v10 -> Kernel v25 -> Verify v11 -> Quantum v8)",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "single_process_pid": os.getpid(),
             "python_version": platform.python_version(),
@@ -5164,7 +5555,7 @@ def run_co_design_pipeline(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v12.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
+        description="NorthStar-Suite v13.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
     )
     parser.add_argument(
         "--base-dir",
@@ -5175,13 +5566,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v12.json",
+        default=suite_root / "results" / "cross_domain_runtime_v13.json",
         help="Output JSON path for live cross-domain execution telemetry",
     )
     args = parser.parse_args(argv)
 
     telemetry = run_co_design_pipeline(base_dir=args.base_dir, output_path=args.output)
-    print(f"[NorthStar-Suite Runtime v12.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
+    print(f"[NorthStar-Suite Runtime v13.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
     print(
         f"  Engines: {telemetry['engines_passed']}/{telemetry['engines_loaded']} loaded PASS "
         f"({telemetry['engines_pending']} pending, {telemetry['engines_failed']} failed) "
