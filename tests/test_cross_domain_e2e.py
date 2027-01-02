@@ -32,14 +32,14 @@ class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
         if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
             self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v9.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v10.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v9")
-        self.assertEqual(persisted["suite_version"], "9.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v10")
+        self.assertEqual(persisted["suite_version"], "10.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -216,11 +216,19 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertTrue(kubo["passed"])
                 self.assertLess(abs(kubo["plateau_sigma_over_sigma0"] - 1.0), 0.05)
                 self.assertLess(kubo["kk_err"], 1e-4)
+            if mat["abi_version"] >= 9:
+                te = mat["checks"]["thermoelectric_bte_v21"]
+                self.assertTrue(te["passed"])
+                self.assertGreater(te["ZT"], 0.5)
+                rrn = mat["checks"]["percolation_rrn_v22"]
+                self.assertTrue(rrn["passed"])
+                self.assertGreater(rrn["sigma_eff_mS_cm"], 0.0)
+                self.assertLess(rrn["kirchhoff_err"], 1e-10)
         else:
             self.assertFalse(mat["loaded"])
             self.assertEqual(mat["status"], "pending")
 
-        # 4. Kernel v23 assertions
+        # 4. Kernel v24 assertions
         kern = by_id["northstar-kernel"]
         self.assertTrue(kern["loaded"])
         self.assertTrue(kern["checks"]["fp16_matmul"]["passed"])
@@ -247,6 +255,13 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertTrue(kern["checks"]["sparse24_int8_gemm"]["passed"])
         self.assertLess(kern["checks"]["sparse24_int8_gemm"]["max_abs_err_vs_fp64"], 1e-5)
         self.assertEqual(kern["checks"]["sparse24_int8_gemm"]["compression_vs_fp32_x"], 6.4)
+        self.assertIn("gla_chunk_attn_fp32", kern["checks"])
+        self.assertTrue(kern["checks"]["gla_chunk_attn_fp32"]["passed"])
+        self.assertLess(kern["checks"]["gla_chunk_attn_fp32"]["max_abs_err_vs_fp64"], 1e-4)
+        self.assertIn("paged_kv4_decode_gqa", kern["checks"])
+        self.assertTrue(kern["checks"]["paged_kv4_decode_gqa"]["passed"])
+        self.assertLess(kern["checks"]["paged_kv4_decode_gqa"]["max_abs_err_vs_fp64"], 1e-5)
+        self.assertEqual(kern["checks"]["paged_kv4_decode_gqa"]["kv_compression_vs_fp32_x"], 6.4)
 
         # 5. Verify v8 assertions
         ver = by_id["northstar-verify"]
@@ -337,6 +352,15 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertEqual(ls["bell_z1z2"], 1)
                 self.assertEqual(ls["bell_x1x2"], 1)
                 self.assertGreaterEqual(ls["stab_invariance_rate"], 0.999999)
+            if quantum["abi_version"] >= 7:
+                qsp = quantum["checks"]["qsp_qsvt"]
+                self.assertTrue(qsp["passed"])
+                self.assertLess(qsp["max_approx_err"], 1e-6)
+                self.assertLess(qsp["max_unitarity_err"], 1e-12)
+                gibbs = quantum["checks"]["gibbs_thermal"]
+                self.assertTrue(gibbs["passed"])
+                self.assertLess(gibbs["frobenius_err"], 1e-11)
+                self.assertLess(gibbs["tfd_err"], 1e-11)
         else:
             self.assertFalse(quantum["loaded"])
             self.assertEqual(quantum["status"], "pending")

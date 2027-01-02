@@ -1379,12 +1379,145 @@ def render_resilience_section(bundle: dict[str, Any]) -> str:
     """
 
 
+def render_digital_twin_section(bundle: dict[str, Any]) -> str:
+    tw = bundle.get("campus_twin")
+    if not isinstance(tw, dict):
+        return ""
+
+    tsum = tw.get("summary", {})
+    receipt = tw.get("merkle_receipt", {})
+    t_root = str(receipt.get("merkle_root", "N/A"))
+    hours = tw.get("hourly_telemetry", [])
+    status_cls = "badge-pass" if tw.get("overall_status") == "PASS" else "badge-fail"
+
+    # Build inline Zero-CDN 24-Hour Digital-Twin Telemetry SVG Timeline (#twin-timeline-svg)
+    w, h_svg = 860, 220
+    pad_l, pad_r, pad_t, pad_b = 54, 54, 24, 34
+    plot_w = w - pad_l - pad_r
+    plot_h = h_svg - pad_t - pad_b
+
+    def _x(hr: int) -> float:
+        return pad_l + (hr / 23.0) * plot_w
+
+    def _y_mw(val: float) -> float:
+        return pad_t + plot_h - (max(0.0, min(120.0, val)) / 120.0) * plot_h
+
+    def _y_tj(val: float) -> float:
+        return pad_t + plot_h - (max(0.0, min(200.0, val)) / 200.0) * plot_h
+
+    load_pts = " ".join(f"{_x(int(r['hour'])):.1f},{_y_mw(float(r['ai_load_mw'])):.1f}" for r in hours)
+    solar_pts = " ".join(f"{_x(int(r['hour'])):.1f},{_y_mw(float(r['solar_mw'])):.1f}" for r in hours)
+    tj_pts = " ".join(f"{_x(int(r['hour'])):.1f},{_y_tj(float(r['t_junction_c'])):.1f}" for r in hours)
+    sla_y = _y_tj(float(tw.get("profile", {}).get("max_t_junction_c", 185.0)))
+
+    hour_ticks = []
+    for hr in (0, 4, 8, 12, 16, 20, 23):
+        xh = _x(hr)
+        hour_ticks.append(
+            f'<line x1="{xh:.1f}" y1="{pad_t}" x2="{xh:.1f}" y2="{pad_t + plot_h}" stroke="#1e293b" stroke-width="1"/>'
+            f'<text x="{xh:.1f}" y="{h_svg - 10}" fill="#94a3b8" font-size="10" text-anchor="middle">{hr:02d}:00</text>'
+        )
+
+    twin_svg = (
+        f'<svg id="twin-timeline-svg" class="bar-svg" viewBox="0 0 {w} {h_svg}" role="img" '
+        f'aria-label="24-Hour Digital-Twin Telemetry and SLA Drift-Monitor Timeline">'
+        f'<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="#0f172a" stroke="#334155" stroke-width="1" rx="4"/>'
+        f'{"".join(hour_ticks)}'
+        f'<line x1="{pad_l}" y1="{sla_y:.1f}" x2="{pad_l + plot_w}" y2="{sla_y:.1f}" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="5,4"/>'
+        f'<text x="{pad_l + plot_w - 4}" y="{sla_y - 4:.1f}" fill="#fb7185" font-size="9.5" text-anchor="end">SLA Max Tj ({float(tw.get("profile", {}).get("max_t_junction_c", 185.0)):.0f} C)</text>'
+        f'<polyline fill="none" stroke="#38bdf8" stroke-width="2.2" points="{load_pts}"/>'
+        f'<polyline fill="none" stroke="#fbbf24" stroke-width="2.0" points="{solar_pts}"/>'
+        f'<polyline fill="none" stroke="#34d399" stroke-width="2.0" points="{tj_pts}"/>'
+        f'<text x="{pad_l}" y="15" fill="#38bdf8" font-size="10.5" font-weight="600">&#9644; AI Load (MW)</text>'
+        f'<text x="{pad_l + 118}" y="15" fill="#fbbf24" font-size="10.5" font-weight="600">&#9644; Solar PV (MW)</text>'
+        f'<text x="{pad_l + 240}" y="15" fill="#34d399" font-size="10.5" font-weight="600">&#9644; Junction Temp (C)</text>'
+        f'<text x="{pad_l + plot_w}" y="15" fill="#cbd5e1" font-size="10" text-anchor="end">'
+        f'Drift: {tsum.get("drift_hours", 0)}/24h | TE Recovered: {float(tsum.get("total_te_recovered_kwh", 0.0)):,.1f} kWh</text>'
+        f'</svg>'
+    )
+
+    hour_rows: list[str] = []
+    for r in hours[::3]:  # Compact 3-hour stride summary in table (all 24 hours in JSON & SVG)
+        s_cls = "badge-pass" if not r.get("sla_drift") else "badge-fail"
+        hour_rows.append(
+            f"""
+            <tr>
+              <td class="mono">{esc(r.get('timestamp_label', ''))}</td>
+              <td class="mono">{float(r.get('ai_load_mw', 0.0)):.2f} MW</td>
+              <td class="mono">{float(r.get('solar_mw', 0.0)):.2f} MW</td>
+              <td class="mono">{float(r.get('bess_soc_mwh', 0.0)):.1f} MWh</td>
+              <td class="mono">{float(r.get('t_junction_c', 0.0)):.2f} &deg;C</td>
+              <td class="mono">{float(r.get('te_zt', 0.0)):.4f} / {float(r.get('te_waste_heat_recovery_kw', 0.0)):,.1f} kW</td>
+              <td class="mono">{float(r.get('thd_pct', 0.0)):.4f}%</td>
+              <td><span class="badge {s_cls}">{'SAFE' if r.get('formal_safe') else 'DRIFT'}</span></td>
+            </tr>
+            """
+        )
+
+    embedded_tw = json.dumps(
+        {
+            "overall_status": tw.get("overall_status"),
+            "all_hours_within_sla": tw.get("all_hours_within_sla"),
+            "total_twin_ms": tw.get("total_twin_ms"),
+            "merkle_root": t_root,
+            "summary": tsum,
+            "leaf_count": receipt.get("leaf_count", 24),
+            "tree_height": receipt.get("tree_height", 5),
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
+    return f"""
+      <div class="panel-box repo-banner" style="border-left: 4px solid #34d399">
+        <div class="banner-row">
+          <div>
+            <h2>24-Hour Digital-Twin Telemetry &amp; Drift-Monitor Engine</h2>
+            <p class="muted">{esc(tw.get('engine_name', 'Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine'))} &bull; Config: {esc(tw.get('profile', {}).get('config_id', 'R8_flat_manifold'))}</p>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{tsum.get('drift_hours', 0)}/24 DRIFT HOURS</span>
+            <span class="pill mono">Peak Tj {float(tsum.get('peak_t_junction_c', 0.0)):.2f} &deg;C</span>
+            <span class="pill mono">TE {float(tsum.get('total_te_recovered_kwh', 0.0)):,.1f} kWh</span>
+            <span class="badge {status_cls}">{esc(tw.get('overall_status', 'DRIFT'))}</span>
+          </div>
+        </div>
+        <div class="merkle-banner mono small" style="margin-top:12px">Digital-Twin RFC-6962 Merkle Root ({receipt.get('leaf_count', 24)} leaves, height {receipt.get('tree_height', 5)}): {esc(t_root)} <button class="copy-mini" type="button" data-copy="{esc(t_root)}">Copy</button></div>
+        <div style="margin:14px 0">{twin_svg}</div>
+        <div class="verifier-controls">
+          <button id="twin-run-btn" class="copy-btn" type="button">Run Live 24-Hour Digital-Twin Simulation (POST /api/codesign/twin)</button>
+        </div>
+        <pre id="twin-live-output" class="merkle-banner mono small">Click "Run Live 24-Hour Digital-Twin Simulation (POST /api/codesign/twin)" to execute all 6 C-ABI engines across 24 diurnal hours with live Mat v9 Bi2Te3 waste-heat ZT recovery.</pre>
+        <script id="twin-receipt-data" type="application/json">{embedded_tw}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hour</th>
+                <th>AI Load</th>
+                <th>Solar PV</th>
+                <th>BESS SOC</th>
+                <th>Junction Tj</th>
+                <th>Mat v9 ZT / TE Recovery</th>
+                <th>IEEE 519 THD</th>
+                <th>SLA Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(hour_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
     campus_html = render_campus_codesign_section(bundle)
     pareto_html = render_pareto_frontier_section(bundle)
     autotune_html = render_autotuner_section(bundle)
     resilience_html = render_resilience_section(bundle)
+    twin_html = render_digital_twin_section(bundle)
     if not rt:
         return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
@@ -1392,9 +1525,10 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           {pareto_html}
           {autotune_html}
           {resilience_html}
+          {twin_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v9.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v10.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -1493,11 +1627,12 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       {pareto_html}
       {autotune_html}
       {resilience_html}
+      {twin_html}
 
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v9 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v10 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -1508,7 +1643,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull; POST /api/codesign/twin &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
@@ -1525,14 +1660,14 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">div B={_fmt_num(cd.get('cae_mag3d_div_B_err'))} | 3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Mat v8 DFN Battery &amp; Kubo Optical</div>
-          <div class="mini-kpi-val" style="color:#fb7185">DFN {_fmt_num(cd.get('mat_dfn_battery_spec_energy_Wh_kg'))} Wh/kg &bull; Kubo {_fmt_num(cd.get('mat_kubo_plateau_sigma'))}</div>
-          <div class="muted tiny mono">Si {_fmt_num(cd.get('mat_silicon_indirect_gap_eV'))} eV | RTD {_fmt_num(cd.get('mat_rtd_ndr_pvr'))}x | mass err={_fmt_num(cd.get('mat_dfn_battery_mass_rel_err'))}</div>
+          <div class="stat-label">Mat v9 Thermoelectric BTE &amp; Percolation</div>
+          <div class="mini-kpi-val" style="color:#fb7185">ZT {_fmt_num(cd.get('mat_thermoelectric_zt'))} &bull; &sigma;={_fmt_num(cd.get('mat_percolation_sigma_mS_cm'))} mS/cm</div>
+          <div class="muted tiny mono">DFN {_fmt_num(cd.get('mat_dfn_battery_spec_energy_Wh_kg'))} Wh/kg | Kubo {_fmt_num(cd.get('mat_kubo_plateau_sigma'))} | K-err={_fmt_num(cd.get('mat_percolation_kirchhoff_err'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Kernel v23 Mamba-2 SSD &amp; 2:4 INT8</div>
-          <div class="mini-kpi-val" style="color:#38bdf8">SSD {_fmt_num(cd.get('kernel_mamba2_ssd_max_err'))} &bull; Sp24 {_fmt_num(cd.get('kernel_sparse24_compression_x'))}x</div>
-          <div class="muted tiny mono">Split-K {_fmt_num(cd.get('kernel_flash_decode_max_err'))} | KV8 {_fmt_num(cd.get('kernel_fused_rope_kv8_compression_x'))}x</div>
+          <div class="stat-label">Kernel v24 Chunked GLA &amp; Paged INT4 KV</div>
+          <div class="mini-kpi-val" style="color:#38bdf8">GLA {_fmt_num(cd.get('kernel_gla_max_err'))} &bull; KV4 {_fmt_num(cd.get('kernel_paged_kv4_compression_x'))}x</div>
+          <div class="muted tiny mono">KV4 err={_fmt_num(cd.get('kernel_paged_kv4_max_err'))} | SSD {_fmt_num(cd.get('kernel_mamba2_ssd_max_err'))} | Sp24 {_fmt_num(cd.get('kernel_sparse24_compression_x'))}x</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Verify v9 SOS Lyapunov &amp; DTMC PCTL</div>
@@ -1540,9 +1675,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">{_fmt_num(cd.get('verify_certification_rate_pct'))}% cert | CROWN {_fmt_num(cd.get('verify_nn_crown_tightening_x'))}x | DBM {cd.get('verify_timed_automaton_zones', 0)} zones</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Quantum v6 QITE &amp; Lattice-Surgery</div>
-          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; LS-CNOT {_fmt_num(cd.get('quantum_lattice_surgery_stab_rate'))}</div>
-          <div class="muted tiny mono">QITE err={_fmt_num(cd.get('quantum_qite_energy_err'))} | MSD {_fmt_num(cd.get('quantum_msd_suppression_r1_x'))}x</div>
+          <div class="stat-label">Quantum v7 QSP/QSVT &amp; Gibbs Thermal</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; QSP {_fmt_num(cd.get('quantum_qsp_approx_err'))}</div>
+          <div class="muted tiny mono">Gibbs frob={_fmt_num(cd.get('quantum_gibbs_frobenius_err'))} | TFD={_fmt_num(cd.get('quantum_gibbs_tfd_err'))} | LS-CNOT {_fmt_num(cd.get('quantum_lattice_surgery_stab_rate'))}</div>
         </div>
       </div>
 
@@ -1561,7 +1696,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v9.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v10.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -2355,6 +2490,46 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             rsOutEl.textContent = 'Resilience suite error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Runner (Zero-CDN)
+      const twRunBtn = document.getElementById('twin-run-btn');
+      const twOutEl = document.getElementById('twin-live-output');
+      const twDataEl = document.getElementById('twin-receipt-data');
+      if (twRunBtn && twOutEl) {{
+        twRunBtn.addEventListener('click', async function () {{
+          twOutEl.textContent = 'Running live 24-hour Digital-Twin across all 6 C-ABI engines via POST /api/codesign/twin...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign/twin', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{}})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              const sm = res.summary || {{}};
+              const lines = [
+                'LIVE 24H DIGITAL-TWIN: ' + res.overall_status + ' (drift_hours=' + sm.drift_hours + '/24, peak_Tj=' + sm.peak_t_junction_c + ' C, TE_rec=' + sm.total_te_recovered_kwh + ' kWh, min_SOC=' + sm.min_soc_mwh + ' MWh, max_THD=' + sm.max_thd_pct + '% in ' + res.total_twin_ms + ' ms)',
+                'Digital-Twin Merkle Root (' + mr.leaf_count + ' leaves, height ' + mr.tree_height + '): ' + mr.merkle_root + ' (verified=' + mr.all_hour_proofs_verified + ')'
+              ];
+              twOutEl.textContent = lines.join('\\n');
+            }} else if (twDataEl) {{
+              const off = JSON.parse(twDataEl.textContent || '{{}}');
+              const sm = off.summary || {{}};
+              const lines = [
+                'OFFLINE 24H DIGITAL-TWIN RECEIPT: ' + off.overall_status + ' (drift_hours=' + sm.drift_hours + '/24, peak_Tj=' + sm.peak_t_junction_c + ' C, TE_rec=' + sm.total_te_recovered_kwh + ' kWh, min_SOC=' + sm.min_soc_mwh + ' MWh, max_THD=' + sm.max_thd_pct + '%)',
+                'Digital-Twin Merkle Root (' + off.leaf_count + ' leaves, height ' + off.tree_height + '): ' + off.merkle_root + ' (start northstar_suite.server for live POST /api/codesign/twin)'
+              ];
+              twOutEl.textContent = lines.join('\\n');
+            }}
+          }} catch (err) {{
+            twOutEl.textContent = 'Digital-Twin error: ' + String(err);
           }}
         }});
       }}

@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v8.0.0 — Dynamic 8-Repo Cryptographic Proof-Bundle Auditor.
+NorthStar-Suite v10.0.0 — Dynamic 8-Repo Cryptographic Proof-Bundle Auditor.
 
 Pure Python 3.12 stdlib. Strictly READ-ONLY on sibling NorthStar repositories.
-Dynamically discovers all ORACLE*.sha256 manifests and verified results/*.json
-files across northstar-{or,kernel,cae,grid,verify,mat,quantum}, audits
-northstar-eda v15.0.0 read-only via docs/PROVENANCE_AUDIT.md SHA-256, audits
-northstar-or Wave 41 read-only via oracle/ORACLE.sha256 + 39-domain leaderboards,
-ingests live C ABI runtime telemetry from results/cross_domain_runtime_v8.json,
-live 7-stage campus co-design receipt from results/codesign_campus_v8.json,
-live multi-scenario Pareto frontier from results/codesign_pareto_v8.json, and
-live closed-loop SLA auto-tuner receipt from results/codesign_autotune_v8.json,
+Dynamically discovers all ORACLE*.sha256 manifests (49/49 frozen oracles) and
+verified results/*.json files across northstar-{or,kernel,cae,grid,verify,mat,quantum},
+audits northstar-eda v15.0.0 read-only via docs/PROVENANCE_AUDIT.md SHA-256,
+ingests live C ABI runtime telemetry from results/cross_domain_runtime_v10.json,
+and all 5 Co-Design receipts (codesign_{campus,pareto,autotune,resilience,twin}_v10.json),
 runs `sha256sum -c` on every frozen oracle manifest, extracts real measured metrics,
 computes an RFC-6962 domain-separated SHA-256 Binary Merkle Tree with verifiable
 leaf_index for every frozen oracle, and emits:
@@ -62,7 +59,7 @@ REPO_SPECS = [
     {
         "id": "northstar-kernel",
         "name": "NorthStar-Kernel",
-        "domain": "LLM Inference, Mamba-2 SSD, 2:4 Sparse INT8 & SIMD Microkernels",
+        "domain": "LLM Inference, Mamba-2 SSD, 2:4 Sparse INT8, Chunked GLA & Paged INT4 KV-Cache",
         "result_patterns": [
             "silicon_receipt_x86_avx2.json",
             "v53_moe_grouped_leaderboard.json",
@@ -71,6 +68,8 @@ REPO_SPECS = [
             "v56_fused_rope_kv8_leaderboard.json",
             "v57_mamba2_ssd_leaderboard.json",
             "v58_sparse24_int8_leaderboard.json",
+            "v59_gla_chunk_leaderboard.json",
+            "v60_paged_kv4_leaderboard.json",
         ],
     },
     {
@@ -94,13 +93,13 @@ REPO_SPECS = [
     {
         "id": "northstar-mat",
         "name": "NorthStar-Mat",
-        "domain": "MD, Ewald, Tight-Binding, NEGF Transport, v19 DFN Battery & v20 Kubo Optical",
+        "domain": "MD, Ewald, Tight-Binding, NEGF, DFN Battery, Kubo Optical, BTE Thermoelectric & 3D Percolation RRN",
         "result_patterns": ["mat_v*_results.json"],
     },
     {
         "id": "northstar-quantum",
         "name": "NorthStar-Quantum",
-        "domain": "Statevector, 1024q Stabilizer, VQE, qLDPC BP+OSD, MSD, QITE/Lanczos & Lattice-Surgery CNOT",
+        "domain": "Statevector, 1024q Stabilizer, VQE, qLDPC, MSD, QITE/Lanczos, Lattice-Surgery, QSP/QSVT & Gibbs Thermal",
         "result_patterns": ["quantum_v*_results.json"],
         "optional_pending": True,
     },
@@ -1597,6 +1596,7 @@ def audit_ecosystem(
     pareto_json_path: Path | None = None,
     autotune_json_path: Path | None = None,
     resilience_json_path: Path | None = None,
+    twin_json_path: Path | None = None,
 ) -> tuple[dict[str, Any], bool]:
     specs = repo_specs if repo_specs is not None else REPO_SPECS
     repos_report: list[dict[str, Any]] = []
@@ -1969,6 +1969,24 @@ def audit_ecosystem(
         if not rs_data.get("all_shocks_passed", False) or rs_data.get("overall_status") != "PASS":
             all_passed = False
 
+    # Ingest live 24-Hour Digital-Twin Telemetry & Drift-Monitor receipt (v10.0.0) if present
+    campus_twin: dict[str, Any] | None = None
+    if twin_json_path is not None and twin_json_path.is_file():
+        tw_hash = sha256_file(twin_json_path)
+        tw_data = json.loads(twin_json_path.read_text(encoding="utf-8"))
+        tw_data["artifact_sha256"] = tw_hash
+        campus_twin = tw_data
+        merkle_inputs.append(
+            {
+                "kind": "codesign_twin",
+                "repo": "northstar-suite",
+                "path": f"results/{twin_json_path.name}",
+                "sha256": tw_hash,
+            }
+        )
+        if not tw_data.get("all_hours_within_sla", False) or tw_data.get("overall_status") != "PASS":
+            all_passed = False
+
     hardware_profile["gpu_measured"] = any_gpu_measured
     merkle = compute_merkle_tree(merkle_inputs)
 
@@ -2005,10 +2023,11 @@ def audit_ecosystem(
     repos_failed = sum(1 for r in repos_report if r["status"] == "FAIL")
 
     at_win = campus_autotune.get("winning_config") if isinstance(campus_autotune, dict) else None
+    tw_sum = campus_twin.get("summary") if isinstance(campus_twin, dict) else None
 
     bundle = {
-        "schema": "northstar_master_proof_bundle.v9",
-        "suite_version": "9.0.0",
+        "schema": "northstar_master_proof_bundle.v10",
+        "suite_version": "10.0.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "overall_status": "PASS" if all_passed else "FAIL",
         "measured_on_silicon": True,
@@ -2068,6 +2087,17 @@ def audit_ecosystem(
                 if campus_resilience
                 else None
             ),
+            "campus_twin_status": campus_twin["overall_status"] if campus_twin else "NOT_RUN",
+            "campus_twin_hours_total": int(tw_sum.get("hours_total", 24)) if isinstance(tw_sum, dict) else 0,
+            "campus_twin_drift_hours": int(tw_sum.get("drift_hours", 0)) if isinstance(tw_sum, dict) else 0,
+            "campus_twin_peak_t_junction_c": float(tw_sum.get("peak_t_junction_c", 0.0)) if isinstance(tw_sum, dict) else None,
+            "campus_twin_total_te_recovered_kwh": float(tw_sum.get("total_te_recovered_kwh", 0.0)) if isinstance(tw_sum, dict) else None,
+            "campus_twin_all_hours_within_sla": bool(campus_twin.get("all_hours_within_sla", False)) if campus_twin else False,
+            "campus_twin_merkle_root": (
+                campus_twin.get("merkle_receipt", {}).get("merkle_root")
+                if campus_twin
+                else None
+            ),
         },
         "merkle": merkle,
         "cross_domain_runtime": cross_domain_runtime,
@@ -2075,6 +2105,7 @@ def audit_ecosystem(
         "campus_pareto": campus_pareto,
         "campus_autotune": campus_autotune,
         "campus_resilience": campus_resilience,
+        "campus_twin": campus_twin,
         "repositories": repos_report,
         "oracle_registry": all_oracles,
     }
@@ -2083,9 +2114,10 @@ def audit_ecosystem(
 
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent
-    default_rt = suite_root / "results" / "cross_domain_runtime_v9.json"
+    default_rt = suite_root / "results" / "cross_domain_runtime_v10.json"
     if not default_rt.is_file():
         for fallback_name in (
+            "cross_domain_runtime_v9.json",
             "cross_domain_runtime_v8.json",
             "cross_domain_runtime_v7.json",
             "cross_domain_runtime_v6.json",
@@ -2098,12 +2130,13 @@ def main(argv: list[str] | None = None) -> int:
             if cand.is_file():
                 default_rt = cand
                 break
-    default_cd = suite_root / "results" / "codesign_campus_v9.json"
-    default_pr = suite_root / "results" / "codesign_pareto_v9.json"
-    default_at = suite_root / "results" / "codesign_autotune_v9.json"
-    default_rs = suite_root / "results" / "codesign_resilience_v9.json"
+    default_cd = suite_root / "results" / "codesign_campus_v10.json"
+    default_pr = suite_root / "results" / "codesign_pareto_v10.json"
+    default_at = suite_root / "results" / "codesign_autotune_v10.json"
+    default_rs = suite_root / "results" / "codesign_resilience_v10.json"
+    default_tw = suite_root / "results" / "codesign_twin_v10.json"
 
-    parser = argparse.ArgumentParser(description="NorthStar-Suite v9.0.0 8-Repo Cryptographic Proof-Bundle Auditor")
+    parser = argparse.ArgumentParser(description="NorthStar-Suite v10.0.0 8-Repo Cryptographic Proof-Bundle Auditor")
     parser.add_argument(
         "--base-dir",
         type=Path,
@@ -2114,31 +2147,37 @@ def main(argv: list[str] | None = None) -> int:
         "--runtime-json",
         type=Path,
         default=default_rt,
-        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v9.json)",
+        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v10.json)",
     )
     parser.add_argument(
         "--codesign-json",
         type=Path,
         default=default_cd,
-        help="Path to live 7-stage Campus Co-Design receipt JSON (results/codesign_campus_v9.json)",
+        help="Path to live 7-stage Campus Co-Design receipt JSON (results/codesign_campus_v10.json)",
     )
     parser.add_argument(
         "--pareto-json",
         type=Path,
         default=default_pr,
-        help="Path to live Multi-Scenario Pareto Frontier receipt JSON (results/codesign_pareto_v9.json)",
+        help="Path to live Multi-Scenario Pareto Frontier receipt JSON (results/codesign_pareto_v10.json)",
     )
     parser.add_argument(
         "--autotune-json",
         type=Path,
         default=default_at,
-        help="Path to live Closed-Loop SLA Auto-Tuner receipt JSON (results/codesign_autotune_v9.json)",
+        help="Path to live Closed-Loop SLA Auto-Tuner receipt JSON (results/codesign_autotune_v10.json)",
     )
     parser.add_argument(
         "--resilience-json",
         type=Path,
         default=default_rs,
-        help="Path to live 6-Shock Campus Resilience stress-test receipt JSON (results/codesign_resilience_v9.json)",
+        help="Path to live 6-Shock Campus Resilience stress-test receipt JSON (results/codesign_resilience_v10.json)",
+    )
+    parser.add_argument(
+        "--twin-json",
+        type=Path,
+        default=default_tw,
+        help="Path to live 24-Hour Digital-Twin telemetry receipt JSON (results/codesign_twin_v10.json)",
     )
     parser.add_argument(
         "--output",
@@ -2155,12 +2194,13 @@ def main(argv: list[str] | None = None) -> int:
         pareto_json_path=args.pareto_json,
         autotune_json_path=args.autotune_json,
         resilience_json_path=args.resilience_json,
+        twin_json_path=args.twin_json,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
 
     s = bundle["summary"]
-    print(f"[NorthStar-Suite Auditor v9.0.0] Status: {bundle['overall_status']}")
+    print(f"[NorthStar-Suite Auditor v10.0.0] Status: {bundle['overall_status']}")
     print(f"  Repositories   : {s['repos_passed']}/{s['total_repos']} PASS ({s['repos_pending']} pending, {s['repos_failed']} failed)")
     print(f"  Frozen Oracles : {s['oracles_passed']}/{s['total_frozen_oracles']} PASS ({s['oracles_failed']} FAIL)")
     print(f"  Live C-ABI     : {s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} loaded PASS ({s['live_cabi_engines_pending']} pending, {s['live_cabi_status']})")
@@ -2168,6 +2208,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  Campus Pareto  : {s['campus_pareto_frontier_count']}/{s['campus_pareto_points_total']} optimal ({s['campus_pareto_status']})")
     print(f"  SLA Auto-Tuner : {s['campus_autotune_status']} (winner={s['campus_autotune_winning_config_id']}, {s['campus_autotune_candidates_evaluated']} candidates)")
     print(f"  Resilience     : {s['campus_resilience_shocks_passed']}/{s['campus_resilience_shocks_total']} shocks PASS ({s['campus_resilience_status']})")
+    print(f"  24h DigitalTwin: {s['campus_twin_status']} (drift_hours={s['campus_twin_drift_hours']}/{s['campus_twin_hours_total']}, TE_rec={s['campus_twin_total_te_recovered_kwh']} kWh)")
     print(f"  Result JSONs   : {s['total_ingested_result_jsons']} ingested")
     print(f"  Verified Checks: {s['total_verified_checks']}")
     print(f"  Merkle Root    : {s['merkle_root']} ({s['merkle_algorithm']}, height={s['merkle_tree_height']})")

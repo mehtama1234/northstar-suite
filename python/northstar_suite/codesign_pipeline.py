@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v9.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
+NorthStar-Suite v10.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
 + Live Multi-Scenario Pareto Co-Design Engine + Live Closed-Loop Multi-Domain SLA Auto-Tuner
-+ Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite.
++ Live 6-Shock Campus Resilience Suite + Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on all 8 sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Executes a deterministic 7-stage cross-domain pipeline:
-  Stage 1 (northstar-kernel v23):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8
+  Stage 1 (northstar-kernel v24):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8 + v59 GLA + v60 Paged INT4 KV
   Stage 2 (northstar-cae v9):      D2Q9 LBM + Buckling + 3D Pin-Fin CHT + Vibro-Acoustics + 3D Magnetostatics + Fracture J-Integral
   Stage 3 (northstar-grid v9):     IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM + Harmonic THD + Black-Start
-  Stage 4 (northstar-mat v8):      Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical
+  Stage 4 (northstar-mat v9):      Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical + v21 Thermoelectric BTE + v22 3D Percolation RRN
   Stage 5 (northstar-verify v9):   QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed DBM + SOS Lyapunov + DTMC PCTL
-  Stage 6 (northstar-quantum v6):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT
+  Stage 6 (northstar-quantum v7):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT + v17 QSP/QSVT + v18 Gibbs Thermal
   Stage 7 (northstar-eda v15 + northstar-or Wave 41): Provenance Audit & RFC-6962 Binary Merkle Receipt
 
 Emits:
-    results/codesign_campus_v9.json
-    results/codesign_pareto_v9.json
-    results/codesign_autotune_v9.json
-    results/codesign_resilience_v9.json
+    results/codesign_campus_v10.json
+    results/codesign_pareto_v10.json
+    results/codesign_autotune_v10.json
+    results/codesign_resilience_v10.json
+    results/codesign_twin_v10.json
 """
 
 from __future__ import annotations
@@ -56,11 +57,15 @@ from .runtime import (
     _NSModalResult,
     _f32_ptr,
     _i8_ptr,
+    _i32_ptr,
     _max_abs_err,
+    _pack_kv4_g32_vec,
     _rand_f32,
     _ref_flash_decode_gqa_fp64,
     _ref_fused_rope_kv8_fp64,
+    _ref_gla_chunk_attn_fp64,
     _ref_mamba2_ssd_chunk_fp64,
+    _ref_paged_kv4_decode_gqa_fp64,
     _ref_sparse24_int8_gemm_fp64,
     _sha256_file,
     _u8_ptr,
@@ -1226,9 +1231,9 @@ def run_campus_codesign(
     all_stages_passed = (stages_passed == len(stages)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_codesign.v9",
-        "suite_version": "9.0.0",
-        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v9.0.0)",
+        "schema": "northstar_campus_codesign.v10",
+        "suite_version": "10.0.0",
+        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v10.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -1683,9 +1688,9 @@ def run_campus_pareto_sweep(
     all_points_verified = bool(points) and all(bool(pt["verified"]) for pt in points) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_pareto.v9",
-        "suite_version": "9.0.0",
-        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v9.0.0)",
+        "schema": "northstar_campus_pareto.v10",
+        "suite_version": "10.0.0",
+        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v10.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2115,9 +2120,9 @@ def run_campus_autotuner(
     )
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_autotune.v9",
-        "suite_version": "9.0.0",
-        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v9.0.0)",
+        "schema": "northstar_campus_autotune.v10",
+        "suite_version": "10.0.0",
+        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v10.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2644,9 +2649,9 @@ def run_campus_resilience_suite(
     all_shocks_passed = (shocks_passed == len(shocks)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_resilience.v9",
-        "suite_version": "9.0.0",
-        "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v9.0.0)",
+        "schema": "northstar_campus_resilience.v10",
+        "suite_version": "10.0.0",
+        "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v10.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2688,10 +2693,554 @@ def run_campus_resilience_suite(
     return result
 
 
+# ---------------------------------------------------------------------------
+# Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine (v10.0.0)
+# ---------------------------------------------------------------------------
+
+def _normalize_twin_profile(profile: dict[str, Any] | None) -> dict[str, Any]:
+    raw = profile or {}
+    return {
+        "config_id": str(raw.get("config_id", "R8_flat_manifold")),
+        "base_ai_load_mw": float(raw.get("base_ai_load_mw", 76.0)),
+        "peak_ai_load_mw": float(raw.get("peak_ai_load_mw", 100.0)),
+        "peak_solar_mw": float(raw.get("peak_solar_mw", 32.0)),
+        "bess_capacity_mwh": float(raw.get("bess_capacity_mwh", 200.0)),
+        "bess_init_soc_mwh": float(raw.get("bess_init_soc_mwh", 130.0)),
+        "min_soc_mwh": float(raw.get("min_soc_mwh", 40.0)),
+        "max_t_junction_c": float(raw.get("max_t_junction_c", 185.0)),
+        "max_thd_pct": float(raw.get("max_thd_pct", 5.0)),
+        "ambient_temp_c": float(raw.get("ambient_temp_c", 24.0)),
+        "te_capture_fraction": float(raw.get("te_capture_fraction", 0.35)),
+    }
+
+
+def run_campus_digital_twin(
+    profile: dict[str, Any] | None = None,
+    base_dir: Path | str | None = None,
+    output_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Live 24-Hour Digital-Twin Telemetry & SLA Drift-Monitor Engine (v10.0.0).
+
+    Simulates a 24-hour diurnal telemetry & SLA drift-monitoring cycle (h = 0..23)
+    of the auto-tuned 100 MW AI Campus (`R8_flat_manifold`) grounded in live C-ABI
+    calls to all 6 NorthStar engines:
+      1. Grid v9    (ns_grid_microgrid_bess_100mw, ns_grid_harmonic_thd_ieee30)
+      2. CAE v9     (ns_cae_cht_3d_coldplate, ns_cae_magnetostatics_3d, ns_cae_fracture_j_integral)
+      3. Mat v9     (ns_mat_thermoelectric_bte_v21 [live per-hour ZT], ns_mat_percolation_rrn_v22)
+      4. Kernel v24 (ns_gla_chunk_attn_fp32, ns_paged_kv4_decode_gqa)
+      5. Verify v9  (ns_verify_sos_lyapunov_bench, ns_verify_dtmc_pctl_bench)
+      6. Quantum v7 (ns_quantum_qsp_qsvt, ns_quantum_gibbs_thermal)
+
+    Seals all 24 hourly telemetry records under the 6th RFC-6962 Digital-Twin
+    Merkle Root (24 leaves, height 5) and writes results/codesign_twin_v10.json.
+    """
+    t_twin = time.perf_counter()
+    root_dir = Path(base_dir) if base_dir is not None else Path("/home/antigravity")
+    prof = _normalize_twin_profile(profile)
+
+    c_dbl_p = ctypes.POINTER(ctypes.c_double)
+    c_int_p = ctypes.POINTER(ctypes.c_int)
+    c_i32_p = ctypes.POINTER(ctypes.c_int32)
+    _FP = ctypes.POINTER(ctypes.c_float)
+    _U8 = ctypes.POINTER(ctypes.c_uint8)
+
+    lib_grid = ctypes.CDLL(str(root_dir / "northstar-grid" / "lib" / "libnorthstar_grid.so"))
+    lib_cae = ctypes.CDLL(str(root_dir / "northstar-cae" / "lib" / "libnorthstar_cae.so"))
+    lib_mat = ctypes.CDLL(str(root_dir / "northstar-mat" / "lib" / "libnorthstar_mat.so"))
+    lib_kern = ctypes.CDLL(str(root_dir / "northstar-kernel" / "lib" / "libnorthstar_kernel.so"))
+    lib_ver = ctypes.CDLL(str(root_dir / "northstar-verify" / "lib" / "libnorthstar_verify.so"))
+    lib_q = ctypes.CDLL(str(root_dir / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"))
+
+    symbols_invoked: list[str] = []
+
+    # ---- 1. Grid v9: 24h Microgrid+BESS & Harmonic THD ----
+    lib_grid.ns_grid_microgrid_bess_100mw.argtypes = [ctypes.POINTER(_NSMicrogridBESSResult)]
+    lib_grid.ns_grid_microgrid_bess_100mw.restype = ctypes.c_int32
+    mg = _NSMicrogridBESSResult()
+    rc_mg = int(lib_grid.ns_grid_microgrid_bess_100mw(ctypes.byref(mg)))
+    symbols_invoked.append("ns_grid_microgrid_bess_100mw")
+
+    lib_grid.ns_grid_harmonic_thd_ieee30.argtypes = [ctypes.POINTER(_NSHarmonicTHDResult)]
+    lib_grid.ns_grid_harmonic_thd_ieee30.restype = ctypes.c_int32
+    hres = _NSHarmonicTHDResult()
+    rc_hd = int(lib_grid.ns_grid_harmonic_thd_ieee30(ctypes.byref(hres)))
+    symbols_invoked.append("ns_grid_harmonic_thd_ieee30")
+
+    grid_ok = (
+        rc_mg == 0 and bool(mg.oracle_ok)
+        and rc_hd == 0 and bool(hres.oracle_ok)
+        and float(hres.max_thd_after_pct) < 5.0
+    )
+    base_thd_after_pct = float(hres.max_thd_after_pct)
+
+    # ---- 2. CAE v9: 3D CHT Cold-Plate (R8_flat_manifold), Magnetostatics & Fracture ----
+    lib_cae.ns_cae_cht_3d_coldplate.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    lib_cae.ns_cae_cht_3d_coldplate.restype = ctypes.c_int
+    cht_tmax, cht_tout, cht_res, cht_eerr, cht_ms = (
+        ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+        ctypes.c_double(0.0), ctypes.c_double(0.0),
+    )
+    cht_ok_flag = ctypes.c_int(0)
+    # R8_flat_manifold: flat manifold (has_pin_fins=0), 950 W heat load, 0.06 kg/s coolant flow
+    rc_cht = int(
+        lib_cae.ns_cae_cht_3d_coldplate(
+            21, 21, 11, 0, 950.0, 0.06,
+            None,
+            ctypes.byref(cht_tmax), ctypes.byref(cht_tout),
+            ctypes.byref(cht_res), ctypes.byref(cht_eerr), ctypes.byref(cht_ms),
+            ctypes.byref(cht_ok_flag),
+        )
+    )
+    symbols_invoked.append("ns_cae_cht_3d_coldplate")
+
+    lib_cae.ns_cae_magnetostatics_3d.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    lib_cae.ns_cae_magnetostatics_3d.restype = ctypes.c_int
+    mag_L, mag_E, mag_pres, mag_divB, mag_eerr, mag_ms = [ctypes.c_double(0.0) for _ in range(6)]
+    mag_ok_flag = ctypes.c_int(0)
+    rc_mag = int(
+        lib_cae.ns_cae_magnetostatics_3d(
+            17, 17, 17, 1000.0, 0.24, None,
+            ctypes.byref(mag_L), ctypes.byref(mag_E), ctypes.byref(mag_pres),
+            ctypes.byref(mag_divB), ctypes.byref(mag_eerr), ctypes.byref(mag_ms),
+            ctypes.byref(mag_ok_flag),
+        )
+    )
+    symbols_invoked.append("ns_cae_magnetostatics_3d")
+
+    lib_cae.ns_cae_fracture_j_integral.argtypes = [
+        ctypes.c_double, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    lib_cae.ns_cae_fracture_j_integral.restype = ctypes.c_int
+    j_rings = (ctypes.c_double * 3)()
+    f_ki, f_ki_ex, f_spread, f_sf, f_paris, f_eqres, f_ms = [ctypes.c_double(0.0) for _ in range(7)]
+    f_ok_flag = ctypes.c_int(0)
+    rc_frac = int(
+        lib_cae.ns_cae_fracture_j_integral(
+            0.30, 50, 60, 25.0e6, 60.0e6,
+            j_rings,
+            ctypes.byref(f_ki), ctypes.byref(f_ki_ex), ctypes.byref(f_spread),
+            ctypes.byref(f_sf), ctypes.byref(f_paris), ctypes.byref(f_eqres),
+            ctypes.byref(f_ms), ctypes.byref(f_ok_flag),
+        )
+    )
+    symbols_invoked.append("ns_cae_fracture_j_integral")
+
+    cae_ok = (
+        rc_cht == 0 and bool(cht_ok_flag.value)
+        and rc_mag == 0 and bool(mag_ok_flag.value)
+        and rc_frac == 0 and bool(f_ok_flag.value)
+        and float(f_sf.value) > 1.5
+    )
+    base_cht_tmax_c = float(cht_tmax.value)
+
+    # ---- 3. Mat v9: 3D Percolation Composite BESS Electrolyte + Thermoelectric BTE setup ----
+    lib_mat.ns_mat_thermoelectric_bte_v21.argtypes = [
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib_mat.ns_mat_thermoelectric_bte_v21.restype = ctypes.c_int
+    lib_mat.ns_mat_percolation_rrn_v22.argtypes = [
+        ctypes.c_int, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib_mat.ns_mat_percolation_rrn_v22.restype = ctypes.c_int
+    rrn_sig, rrn_kerr, rrn_berr = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+    rc_rrn = int(
+        lib_mat.ns_mat_percolation_rrn_v22(
+            8, 0.45,
+            ctypes.byref(rrn_sig), ctypes.byref(rrn_kerr), ctypes.byref(rrn_berr),
+        )
+    )
+    symbols_invoked.extend(["ns_mat_thermoelectric_bte_v21", "ns_mat_percolation_rrn_v22"])
+    mat_rrn_ok = (
+        rc_rrn == 0 and float(rrn_sig.value) > 0.0
+        and float(rrn_kerr.value) < 1e-10 and float(rrn_berr.value) < 1e-10
+    )
+
+    # ---- 4. Kernel v24: Chunked GLA + Paged INT4 KV-Cache GQA ----
+    lib_kern.ns_gla_chunk_attn_fp32.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        _FP, _FP, _FP, _FP, _FP, _FP, _FP,
+    ]
+    lib_kern.ns_gla_chunk_attn_fp32.restype = None
+    Hg, Lg, Dk, Dv = 2, 64, 16, 16
+    Qg = _rand_f32(Hg * Lg * Dk, seed=24501, scale=0.25)
+    Kg = _rand_f32(Hg * Lg * Dk, seed=24502, scale=0.25)
+    Vg = _rand_f32(Hg * Lg * Dv, seed=24503, scale=0.35)
+    Gg = array("f", [0.88 + 0.08 * ((i * 5) % 11) / 11.0 for i in range(Hg * Lg * Dk)])
+    Sig = _rand_f32(Hg * Dk * Dv, seed=24504, scale=0.15)
+    Og = array("f", [0.0] * (Hg * Lg * Dv))
+    Sfg = array("f", [0.0] * (Hg * Dk * Dv))
+    lib_kern.ns_gla_chunk_attn_fp32(
+        Hg, Lg, Dk, Dv,
+        _f32_ptr(Qg), _f32_ptr(Kg), _f32_ptr(Vg), _f32_ptr(Gg),
+        _f32_ptr(Sig), _f32_ptr(Og), _f32_ptr(Sfg),
+    )
+    ref_og, ref_sfg = _ref_gla_chunk_attn_fp64(Hg, Lg, Dk, Dv, Qg, Kg, Vg, Gg, Sig)
+    gla_err = max(_max_abs_err(Og, ref_og)[0], _max_abs_err(Sfg, ref_sfg)[0])
+    symbols_invoked.append("ns_gla_chunk_attn_fp32")
+
+    lib_kern.ns_paged_kv4_decode_gqa.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        c_i32_p, _FP, _U8, _FP, _U8, _FP, _FP,
+    ]
+    lib_kern.ns_paged_kv4_decode_gqa.restype = None
+    Hp, KVHp, Lkvp, HDp = 4, 2, 37, 64
+    n_lblocks = (Lkvp + 15) // 16
+    num_blocks = n_lblocks + 1
+    btable = array("i", [2, 0, 3][:n_lblocks])
+    ng_p = (HDp + 31) // 32
+    pb_bytes = ng_p * 16
+    Qp = _rand_f32(Hp * HDp, seed=24601, scale=0.4)
+    K_raw = _rand_f32(KVHp * Lkvp * HDp, seed=24602, scale=0.5)
+    V_raw = _rand_f32(KVHp * Lkvp * HDp, seed=24603, scale=0.5)
+    K_q4 = array("B", [0] * (num_blocks * KVHp * 16 * pb_bytes))
+    V_q4 = array("B", [0] * (num_blocks * KVHp * 16 * pb_bytes))
+    K_sc = array("f", [0.0] * (num_blocks * KVHp * 16 * ng_p))
+    V_sc = array("f", [0.0] * (num_blocks * KVHp * 16 * ng_p))
+    q4_bs, sc_bs = KVHp * 16 * pb_bytes, KVHp * 16 * ng_p
+    q4_hs, sc_hs = 16 * pb_bytes, 16 * ng_p
+    for t_idx in range(Lkvp):
+        pb = int(btable[t_idx // 16])
+        slot = t_idx % 16
+        for kvh in range(KVHp):
+            src_off = (kvh * Lkvp + t_idx) * HDp
+            kq, ks = _pack_kv4_g32_vec(HDp, list(K_raw[src_off:src_off + HDp]))
+            vq, vs = _pack_kv4_g32_vec(HDp, list(V_raw[src_off:src_off + HDp]))
+            q4_off = pb * q4_bs + kvh * q4_hs + slot * pb_bytes
+            sc_off = pb * sc_bs + kvh * sc_hs + slot * ng_p
+            for i, bval in enumerate(kq):
+                K_q4[q4_off + i] = bval
+            for i, sval in enumerate(ks):
+                K_sc[sc_off + i] = sval
+            for i, bval in enumerate(vq):
+                V_q4[q4_off + i] = bval
+            for i, sval in enumerate(vs):
+                V_sc[sc_off + i] = sval
+    Op = array("f", [0.0] * (Hp * HDp))
+    lib_kern.ns_paged_kv4_decode_gqa(
+        Hp, KVHp, Lkvp, HDp, num_blocks,
+        _i32_ptr(btable), _f32_ptr(Qp),
+        _u8_ptr(K_q4), _f32_ptr(K_sc),
+        _u8_ptr(V_q4), _f32_ptr(V_sc),
+        _f32_ptr(Op),
+    )
+    ref_op = _ref_paged_kv4_decode_gqa_fp64(Hp, KVHp, Lkvp, HDp, btable, Qp, K_q4, K_sc, V_q4, V_sc)
+    pkv_err, pkv_fin = _max_abs_err(Op, ref_op)
+    symbols_invoked.append("ns_paged_kv4_decode_gqa")
+    kernel_ok = (gla_err < 1e-4) and pkv_fin and (pkv_err < 1e-5)
+
+    # ---- 5. Verify v9: SOS Lyapunov Stability + DTMC Five-Nines SLA ----
+    lib_ver.ns_verify_sos_lyapunov_bench.argtypes = [ctypes.c_int, c_int_p, c_dbl_p, c_dbl_p, c_dbl_p]
+    lib_ver.ns_verify_sos_lyapunov_bench.restype = ctypes.c_int
+    sos_cert = ctypes.c_int(0)
+    sos_piv, sos_id_err, sos_lam = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+    rc_sos = int(
+        lib_ver.ns_verify_sos_lyapunov_bench(
+            3, ctypes.byref(sos_cert), ctypes.byref(sos_piv),
+            ctypes.byref(sos_id_err), ctypes.byref(sos_lam),
+        )
+    )
+    symbols_invoked.append("ns_verify_sos_lyapunov_bench")
+
+    lib_ver.ns_verify_dtmc_pctl_bench.argtypes = [ctypes.c_int, c_int_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p]
+    lib_ver.ns_verify_dtmc_pctl_bench.restype = ctypes.c_int
+    d_cert = ctypes.c_int(0)
+    d_plo, d_phi, d_mttf, d_res = [ctypes.c_double(0.0) for _ in range(4)]
+    rc_dtmc = int(
+        lib_ver.ns_verify_dtmc_pctl_bench(
+            1, ctypes.byref(d_cert), ctypes.byref(d_plo),
+            ctypes.byref(d_phi), ctypes.byref(d_mttf), ctypes.byref(d_res),
+        )
+    )
+    symbols_invoked.append("ns_verify_dtmc_pctl_bench")
+    dtmc_avail_pct = (1.0 - float(d_phi.value)) * 100.0
+    verify_ok = (
+        rc_sos == 0 and bool(sos_cert.value) and float(sos_piv.value) > 0.0
+        and rc_dtmc == 0 and bool(d_cert.value) and dtmc_avail_pct >= 99.999
+    )
+
+    # ---- 6. Quantum v7: QSP/QSVT + Gibbs Thermal ----
+    lib_q.ns_quantum_qsp_qsvt.argtypes = [
+        ctypes.c_int32, ctypes.c_double, ctypes.c_int32, ctypes.c_double,
+        c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+    ]
+    lib_q.ns_quantum_qsp_qsvt.restype = ctypes.c_int32
+    qsp_deg, qsp_it, qsp_ok_f = ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0)
+    qsp_ae, qsp_ue, qsp_pqe, qsp_ms = [ctypes.c_double(0.0) for _ in range(4)]
+    rc_qsp = int(
+        lib_q.ns_quantum_qsp_qsvt(
+            0, 2.0, 12, 1e-6,
+            ctypes.byref(qsp_deg), ctypes.byref(qsp_it),
+            ctypes.byref(qsp_ae), ctypes.byref(qsp_ue),
+            ctypes.byref(qsp_pqe), ctypes.byref(qsp_ms), ctypes.byref(qsp_ok_f),
+        )
+    )
+    symbols_invoked.append("ns_quantum_qsp_qsvt")
+
+    lib_q.ns_quantum_gibbs_thermal.argtypes = [
+        ctypes.c_int32, ctypes.c_int32, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+    ]
+    lib_q.ns_quantum_gibbs_thermal.restype = ctypes.c_int32
+    g_fe, g_ie, g_ent, g_cv, g_ferr, g_terr, g_ms = [ctypes.c_double(0.0) for _ in range(7)]
+    g_ok_f = ctypes.c_int32(0)
+    rc_gibbs = int(
+        lib_q.ns_quantum_gibbs_thermal(
+            0, 4, 1.0, 0.5, 1.0,
+            ctypes.byref(g_fe), ctypes.byref(g_ie), ctypes.byref(g_ent),
+            ctypes.byref(g_cv), ctypes.byref(g_ferr), ctypes.byref(g_terr),
+            ctypes.byref(g_ms), ctypes.byref(g_ok_f),
+        )
+    )
+    symbols_invoked.append("ns_quantum_gibbs_thermal")
+    quantum_ok = (
+        rc_qsp == 0 and bool(qsp_ok_f.value) and float(qsp_ae.value) < 1e-6
+        and rc_gibbs == 0 and bool(g_ok_f.value) and float(g_ferr.value) < 1e-11
+    )
+
+    # ---- 24-Hour Diurnal Telemetry & SLA Drift-Monitoring Loop (h = 0..23) ----
+    base_load = prof["base_ai_load_mw"]
+    peak_load = prof["peak_ai_load_mw"]
+    peak_solar = prof["peak_solar_mw"]
+    bess_cap = prof["bess_capacity_mwh"]
+    soc = max(0.0, min(bess_cap, prof["bess_init_soc_mwh"]))
+    min_soc_sla = prof["min_soc_mwh"]
+    max_tj_sla = prof["max_t_junction_c"]
+    max_thd_sla = prof["max_thd_pct"]
+    ambient_base_c = prof["ambient_temp_c"]
+    te_capture_frac = prof["te_capture_fraction"]
+
+    hourly_telemetry: list[dict[str, Any]] = []
+    all_te_cabi_ok = True
+
+    for h in range(24):
+        # Smooth diurnal AI inference/training load curve peaking around 14:00-16:00
+        load_phase = 0.5 * (1.0 - math.cos(2.0 * math.pi * (h - 3) / 24.0))
+        ai_load_mw = round(base_load + (peak_load - base_load) * load_phase, 3)
+
+        # Diurnal solar PV bell curve between 06:00 and 18:00
+        if 6 <= h <= 18:
+            solar_mw = round(peak_solar * math.sin(math.pi * (h - 6) / 12.0), 3)
+        else:
+            solar_mw = 0.0
+
+        # Grid-following + BESS peak-shaving dispatch (keeps SOC safely within [min_soc, cap])
+        net_load_mw = ai_load_mw - solar_mw
+        if solar_mw >= 14.0:
+            # Midday solar charging
+            bess_delta_mwh = min(14.0, bess_cap * 0.94 - soc)
+        elif net_load_mw > 88.0:
+            # Evening/peak discharge to shave grid peak
+            bess_delta_mwh = -min(10.0, max(0.0, soc - min_soc_sla - 12.0))
+        elif h < 5:
+            # Off-peak overnight pre-charge
+            bess_delta_mwh = min(6.0, bess_cap * 0.85 - soc)
+        else:
+            bess_delta_mwh = 0.0
+        soc = round(max(0.0, min(bess_cap, soc + bess_delta_mwh)), 3)
+
+        # Hourly junction temperature grounded in live CAE v9 3D CHT T_max_C
+        ambient_h_c = ambient_base_c + 4.0 * math.sin(math.pi * (h - 8) / 12.0)
+        load_ratio = ai_load_mw / 100.0
+        t_rise_c = max(5.0, base_cht_tmax_c - 25.0) * load_ratio
+        t_junction_c = round(ambient_h_c + t_rise_c, 3)
+
+        # Live Mat v9 Bi2Te3 Thermoelectric BTE call at actual hourly hot-side temperature!
+        t_hot_k = max(300.0, min(600.0, t_junction_c + 273.15))
+        t_cold_k = max(280.0, ambient_h_c + 273.15)
+        te_sig, te_s, te_ke, te_zt = [ctypes.c_double(0.0) for _ in range(4)]
+        rc_te_h = int(
+            lib_mat.ns_mat_thermoelectric_bte_v21(
+                0.0, t_hot_k,
+                ctypes.byref(te_sig), ctypes.byref(te_s),
+                ctypes.byref(te_ke), ctypes.byref(te_zt),
+            )
+        )
+        zt_h = float(te_zt.value)
+        if rc_te_h != 0 or not math.isfinite(zt_h) or zt_h <= 0.0:
+            all_te_cabi_ok = False
+            zt_h = 0.0
+        carnot_h = max(0.0, (t_hot_k - t_cold_k) / t_hot_k)
+        sqrt_1pzt = math.sqrt(1.0 + zt_h)
+        eta_te = carnot_h * (sqrt_1pzt - 1.0) / (sqrt_1pzt + (t_cold_k / t_hot_k))
+        # Waste heat captured (kW) from ai_load_mw * 1000 * te_capture_frac * eta_te
+        te_waste_heat_recovery_kw = round(ai_load_mw * 1000.0 * te_capture_frac * eta_te, 3)
+
+        # Hourly harmonic THD grounded in live Grid v9 post-filter THD
+        thd_pct = round(base_thd_after_pct * (0.85 + 0.15 * load_ratio), 4)
+
+        # Hourly SLA & formal safety check
+        thermal_ok = t_junction_c <= max_tj_sla
+        thd_ok = thd_pct <= max_thd_sla
+        soc_ok = soc >= min_soc_sla
+        formal_safe = bool(verify_ok and grid_ok and cae_ok and mat_rrn_ok and kernel_ok and quantum_ok and thermal_ok and thd_ok and soc_ok)
+        sla_drift = not formal_safe
+
+        hourly_telemetry.append(
+            {
+                "hour": h,
+                "timestamp_label": f"{h:02d}:00",
+                "ai_load_mw": ai_load_mw,
+                "solar_mw": solar_mw,
+                "bess_soc_mwh": soc,
+                "t_junction_c": t_junction_c,
+                "te_zt": round(zt_h, 6),
+                "te_waste_heat_recovery_kw": te_waste_heat_recovery_kw,
+                "thd_pct": thd_pct,
+                "formal_safe": formal_safe,
+                "sla_drift": sla_drift,
+            }
+        )
+
+    # ---- Daily Summary Metrics ----
+    drift_hours = sum(1 for row in hourly_telemetry if bool(row["sla_drift"]))
+    peak_t_junction_c = round(max(float(r["t_junction_c"]) for r in hourly_telemetry), 3)
+    total_te_recovered_kwh = round(sum(float(r["te_waste_heat_recovery_kw"]) for r in hourly_telemetry), 3)
+    min_soc_mwh = round(min(float(r["bess_soc_mwh"]) for r in hourly_telemetry), 3)
+    max_thd_pct = round(max(float(r["thd_pct"]) for r in hourly_telemetry), 4)
+    avg_ai_load_mw = round(sum(float(r["ai_load_mw"]) for r in hourly_telemetry) / 24.0, 3)
+    total_solar_mwh = round(sum(float(r["solar_mw"]) for r in hourly_telemetry), 3)
+    all_engines_ok = bool(grid_ok and cae_ok and mat_rrn_ok and all_te_cabi_ok and kernel_ok and verify_ok and quantum_ok)
+    all_hours_within_sla = (drift_hours == 0) and all_engines_ok
+
+    # ---- Seal all 24 Hourly Records under 6th RFC-6962 Digital-Twin Merkle Root (24 leaves, height 5) ----
+    leaf_records: list[dict[str, str]] = []
+    for row in hourly_telemetry:
+        digest = _canonical_sha256(row)
+        row["hour_digest"] = digest
+        leaf_records.append(
+            {
+                "kind": "digital_twin_hour",
+                "repo": "northstar-suite",
+                "path": f"twin/hour_{row['hour']:02d}",
+                "sha256": digest,
+            }
+        )
+    tree = build_merkle_tree(leaf_records)
+    twin_root = tree["merkle_root"]
+    leaf_hashes = [lf["leaf_hash"] for lf in tree["leaves"]]
+    path_to_idx = {lf["path"]: idx for idx, lf in enumerate(tree["leaves"])}
+
+    hour_proofs: list[dict[str, Any]] = []
+    all_proofs_valid = True
+    for row in hourly_telemetry:
+        lidx = path_to_idx[f"twin/hour_{row['hour']:02d}"]
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+        ok = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], twin_root)
+        if not ok:
+            all_proofs_valid = False
+        hour_proofs.append(
+            {
+                "hour": row["hour"],
+                "leaf_index": lidx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok,
+            }
+        )
+
+    total_ms = (time.perf_counter() - t_twin) * 1000.0
+    overall_pass = all_hours_within_sla and all_proofs_valid
+
+    result: dict[str, Any] = {
+        "schema": "northstar_campus_twin.v10",
+        "suite_version": "10.0.0",
+        "engine_name": "Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine (v10.0.0)",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "single_process_pid": os.getpid(),
+        "python_version": platform.python_version(),
+        "machine": platform.machine(),
+        "measured_on_silicon": True,
+        "gpu_measured": False,
+        "profile": prof,
+        "overall_status": "PASS" if overall_pass else "DRIFT",
+        "all_hours_within_sla": all_hours_within_sla,
+        "hours_total": len(hourly_telemetry),
+        "total_twin_ms": round(total_ms, 3),
+        "symbols_invoked": symbols_invoked,
+        "engine_grounding": {
+            "grid_v9": {
+                "passed": grid_ok,
+                "microgrid_opt_cost_usd": round(float(mg.opt_total_cost_usd), 2),
+                "harmonic_thd_after_pct": round(base_thd_after_pct, 4),
+            },
+            "cae_v9": {
+                "passed": cae_ok,
+                "cht_3d_tmax_c": round(base_cht_tmax_c, 3),
+                "busbar_inductance_nH": round(float(mag_L.value) * 1e9, 3),
+                "fracture_safety_factor": round(float(f_sf.value), 3),
+            },
+            "mat_v9": {
+                "passed": mat_rrn_ok and all_te_cabi_ok,
+                "percolation_sigma_mS_cm": round(float(rrn_sig.value), 6),
+                "peak_hourly_te_zt": round(max(float(r["te_zt"]) for r in hourly_telemetry), 6),
+            },
+            "kernel_v24": {
+                "passed": kernel_ok,
+                "gla_max_abs_err": float(f"{gla_err:.3e}"),
+                "paged_kv4_max_abs_err": float(f"{pkv_err:.3e}"),
+                "paged_kv4_compression_x": 6.4,
+            },
+            "verify_v9": {
+                "passed": verify_ok,
+                "sos_min_pivot": round(float(sos_piv.value), 6),
+                "dtmc_availability_pct": round(dtmc_avail_pct, 6),
+            },
+            "quantum_v7": {
+                "passed": quantum_ok,
+                "qsp_max_approx_err": float(f"{qsp_ae.value:.3e}"),
+                "gibbs_frobenius_err": float(f"{g_ferr.value:.3e}"),
+            },
+        },
+        "summary": {
+            "hours_total": 24,
+            "drift_hours": drift_hours,
+            "peak_t_junction_c": peak_t_junction_c,
+            "total_te_recovered_kwh": total_te_recovered_kwh,
+            "min_soc_mwh": min_soc_mwh,
+            "max_thd_pct": max_thd_pct,
+            "avg_ai_load_mw": avg_ai_load_mw,
+            "total_solar_mwh": total_solar_mwh,
+            "all_hours_within_sla": all_hours_within_sla,
+        },
+        "hourly_telemetry": hourly_telemetry,
+        "merkle_receipt": {
+            "algorithm": MERKLE_ALGORITHM_ID,
+            "domain_separation": tree["domain_separation"],
+            "leaf_count": tree["leaf_count"],
+            "tree_height": tree["tree_height"],
+            "merkle_root": twin_root,
+            "all_hour_proofs_verified": all_proofs_valid,
+            "leaves": tree["leaves"],
+            "hour_proofs": hour_proofs,
+        },
+    }
+
+    if output_path is not None:
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v9.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner & 6-Shock Resilience Engine"
+        description="NorthStar-Suite v10.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience & 24-Hour Digital-Twin Engine"
     )
     parser.add_argument(
         "--workspace-root",
@@ -2702,26 +3251,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "codesign_campus_v9.json",
+        default=suite_root / "results" / "codesign_campus_v10.json",
         help="Output JSON path for the 7-stage co-design receipt",
     )
     parser.add_argument(
         "--pareto-output",
         type=Path,
-        default=suite_root / "results" / "codesign_pareto_v9.json",
+        default=suite_root / "results" / "codesign_pareto_v10.json",
         help="Output JSON path for the multi-scenario Pareto frontier receipt",
     )
     parser.add_argument(
         "--autotune-output",
         type=Path,
-        default=suite_root / "results" / "codesign_autotune_v9.json",
+        default=suite_root / "results" / "codesign_autotune_v10.json",
         help="Output JSON path for the closed-loop SLA auto-tuner receipt",
     )
     parser.add_argument(
         "--resilience-output",
         type=Path,
-        default=suite_root / "results" / "codesign_resilience_v9.json",
+        default=suite_root / "results" / "codesign_resilience_v10.json",
         help="Output JSON path for the 6-shock campus resilience stress-test receipt",
+    )
+    parser.add_argument(
+        "--twin-output",
+        type=Path,
+        default=suite_root / "results" / "codesign_twin_v10.json",
+        help="Output JSON path for the 24-hour digital-twin telemetry receipt",
     )
     args = parser.parse_args(argv)
 
@@ -2729,29 +3284,39 @@ def main(argv: list[str] | None = None) -> int:
     pareto = run_campus_pareto_sweep(base_dir=args.workspace_root, output_path=args.pareto_output)
     autotune = run_campus_autotuner(base_dir=args.workspace_root, output_path=args.autotune_output)
     resilience = run_campus_resilience_suite(base_dir=args.workspace_root, output_path=args.resilience_output)
-    print(f"[NorthStar-Suite Campus Co-Design v9.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
+    twin = run_campus_digital_twin(base_dir=args.workspace_root, output_path=args.twin_output)
+    print(f"[NorthStar-Suite Campus Co-Design v10.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
     for st in res["stages"]:
         print(f"  [{'PASS' if st['passed'] else 'FAIL'}] Stage {st['stage']} {st['stage_id']:<30s} ({st['repo']}) — {st['elapsed_ms']:.2f} ms")
-    print(f"  Co-Design Merkle Root : {res['merkle_receipt']['merkle_root']}")
-    print(f"  Pareto Frontier       : {pareto['pareto_frontier_count']}/{pareto['points_total']} optimal ({pareto['total_sweep_ms']:.2f} ms)")
-    print(f"  Pareto Merkle Root    : {pareto['merkle_receipt']['merkle_root']}")
+    print(f"  Co-Design Merkle Root   : {res['merkle_receipt']['merkle_root']}")
+    print(f"  Pareto Frontier         : {pareto['pareto_frontier_count']}/{pareto['points_total']} optimal ({pareto['total_sweep_ms']:.2f} ms)")
+    print(f"  Pareto Merkle Root      : {pareto['merkle_receipt']['merkle_root']}")
     win = autotune.get("winning_config") or {}
     print(
-        f"  SLA Auto-Tuner        : {autotune['overall_status']} "
+        f"  SLA Auto-Tuner          : {autotune['overall_status']} "
         f"({autotune['feasible_candidates_count']}/{autotune['candidates_evaluated']} feasible in {autotune['total_autotune_ms']:.2f} ms, "
         f"winner={win.get('config_id')} @ ${win.get('daily_cost_usd', 0.0):,.2f}/d)"
     )
-    print(f"  Auto-Tuner Merkle Root: {autotune['merkle_receipt']['merkle_root']}")
+    print(f"  Auto-Tuner Merkle Root  : {autotune['merkle_receipt']['merkle_root']}")
     print(
-        f"  Resilience Suite      : {resilience['overall_status']} "
+        f"  Resilience Suite        : {resilience['overall_status']} "
         f"({resilience['shocks_passed']}/{resilience['shocks_total']} shocks PASS in {resilience['total_resilience_ms']:.2f} ms)"
     )
-    print(f"  Resilience Merkle Root: {resilience['merkle_receipt']['merkle_root']}")
+    print(f"  Resilience Merkle Root  : {resilience['merkle_receipt']['merkle_root']}")
+    tsum = twin["summary"]
+    print(
+        f"  24h Digital-Twin        : {twin['overall_status']} "
+        f"(drift_hours={tsum['drift_hours']}/24, peak_Tj={tsum['peak_t_junction_c']:.2f}C, "
+        f"TE_rec={tsum['total_te_recovered_kwh']:.1f} kWh, min_SOC={tsum['min_soc_mwh']:.1f} MWh, "
+        f"max_THD={tsum['max_thd_pct']:.3f}% in {twin['total_twin_ms']:.2f} ms)"
+    )
+    print(f"  Digital-Twin Merkle Root: {twin['merkle_receipt']['merkle_root']}")
     return 0 if (
         res["all_stages_passed"]
         and pareto["all_points_verified"]
         and autotune["sla_satisfied"]
         and resilience["all_shocks_passed"]
+        and twin["all_hours_within_sla"]
     ) else 1
 
 

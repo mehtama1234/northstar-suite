@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v9.0.0 — Zero-Dependency Live HTTP Control-Plane Server (11 Endpoints).
+NorthStar-Suite v10.0.0 — Zero-Dependency Live HTTP Control-Plane Server (12 Endpoints).
 
 Pure Python 3.12 stdlib (`http.server.ThreadingHTTPServer`). Zero pip deps.
 Zero external CDN links.
@@ -9,7 +9,7 @@ Endpoints:
   GET  /                                -> Zero-CDN interactive portal (site/index.html)
   GET  /health                          -> JSON health, loaded engines, Merkle root & oracle counts
   GET  /api/bundle                      -> Full results/northstar_master_proof_bundle.json
-  GET  /api/runtime                     -> Full results/cross_domain_runtime_v9.json (fallback v8..v2)
+  GET  /api/runtime                     -> Full results/cross_domain_runtime_v10.json (fallback v9..v2)
   GET  /api/engines                     -> Structured JSON summary of all 6 live C-ABI engines
   GET  /api/summary                     -> Compact executive KPI JSON
   GET  /api/proof/<repo>/<oracle_base>  -> Live O(log N) RFC-6962 Merkle inclusion proof JSON
@@ -17,6 +17,7 @@ Endpoints:
   POST /api/codesign/pareto             -> Live Multi-Scenario Pareto Co-Design Engine + Pareto Merkle Root
   POST /api/codesign/autotune           -> Live Closed-Loop Multi-Domain SLA Auto-Tuner + Auto-Tuner Merkle Root
   POST /api/codesign/resilience         -> Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite + Resilience Merkle Root
+  POST /api/codesign/twin               -> Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine + Digital-Twin Merkle Root
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from urllib.parse import unquote, urlparse
 from .codesign_pipeline import (
     run_campus_autotuner,
     run_campus_codesign,
+    run_campus_digital_twin,
     run_campus_pareto_sweep,
     run_campus_resilience_suite,
 )
@@ -43,6 +45,7 @@ from .merkle import (
 
 def _find_runtime_path(suite_root: Path) -> Path:
     for name in (
+        "cross_domain_runtime_v10.json",
         "cross_domain_runtime_v9.json",
         "cross_domain_runtime_v8.json",
         "cross_domain_runtime_v7.json",
@@ -55,7 +58,7 @@ def _find_runtime_path(suite_root: Path) -> Path:
         cand = suite_root / "results" / name
         if cand.is_file():
             return cand
-    return suite_root / "results" / "cross_domain_runtime_v9.json"
+    return suite_root / "results" / "cross_domain_runtime_v10.json"
 
 
 def _load_json(path: Path) -> dict[str, Any] | None:
@@ -93,8 +96,8 @@ def build_engines_response(runtime: dict[str, Any]) -> dict[str, Any]:
             }
         )
     return {
-        "suite_version": runtime.get("suite_version", "9.0.0"),
-        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v9"),
+        "suite_version": runtime.get("suite_version", "10.0.0"),
+        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v10"),
         "overall_status": runtime.get("overall_status"),
         "engines_total": int(runtime.get("engines_total", len(engines_out))),
         "engines_loaded": int(runtime.get("engines_loaded", 0)),
@@ -118,8 +121,8 @@ def build_summary_response(
         else s.get("live_cabi_pipeline_ms", 0.0)
     )
     return {
-        "suite_version": bundle.get("suite_version", "9.0.0"),
-        "schema": bundle.get("schema", "northstar_master_proof_bundle.v9"),
+        "suite_version": bundle.get("suite_version", "10.0.0"),
+        "schema": bundle.get("schema", "northstar_master_proof_bundle.v10"),
         "overall_status": bundle.get("overall_status"),
         "repos_passed": int(s.get("repos_passed", 0)),
         "repos_total": int(s.get("total_repos", 8)),
@@ -156,6 +159,11 @@ def build_summary_response(
         "campus_resilience_shocks_passed": int(s.get("campus_resilience_shocks_passed", 0)),
         "campus_resilience_shocks_total": int(s.get("campus_resilience_shocks_total", 6)),
         "campus_resilience_merkle_root": s.get("campus_resilience_merkle_root"),
+        "campus_twin_status": s.get("campus_twin_status", "NOT_RUN"),
+        "campus_twin_hours_total": int(s.get("campus_twin_hours_total", 24)),
+        "campus_twin_drift_hours": int(s.get("campus_twin_drift_hours", 0)),
+        "campus_twin_total_te_recovered_kwh": s.get("campus_twin_total_te_recovered_kwh"),
+        "campus_twin_merkle_root": s.get("campus_twin_merkle_root"),
         "measured_on_silicon": bool(bundle.get("measured_on_silicon", True)),
         "gpu_measured": bool(bundle.get("gpu_measured", False)),
     }
@@ -296,7 +304,7 @@ def create_server(
                     HTTPStatus.OK,
                     {
                         "status": "ok" if bundle.get("overall_status") == "PASS" else "degraded",
-                        "suite_version": bundle.get("suite_version", "9.0.0"),
+                        "suite_version": bundle.get("suite_version", "10.0.0"),
                         "overall_status": bundle.get("overall_status"),
                         "merkle_algorithm": s.get("merkle_algorithm"),
                         "merkle_root": s.get("merkle_root"),
@@ -319,6 +327,10 @@ def create_server(
                         "campus_resilience_shocks_passed": int(s.get("campus_resilience_shocks_passed", 0)),
                         "campus_resilience_shocks_total": int(s.get("campus_resilience_shocks_total", 6)),
                         "campus_resilience_merkle_root": s.get("campus_resilience_merkle_root"),
+                        "campus_twin_status": s.get("campus_twin_status", "NOT_RUN"),
+                        "campus_twin_hours_total": int(s.get("campus_twin_hours_total", 24)),
+                        "campus_twin_drift_hours": int(s.get("campus_twin_drift_hours", 0)),
+                        "campus_twin_merkle_root": s.get("campus_twin_merkle_root"),
                         "loaded_engines": loaded_engines,
                     },
                 )
@@ -647,6 +659,66 @@ def create_server(
                 self._send_json(status, result)
                 return
 
+            # 12. POST /api/codesign/twin -> Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine
+            if path == "/api/codesign/twin":
+                raw_len = self.headers.get("Content-Length", "0")
+                try:
+                    content_len = max(0, int(raw_len))
+                except ValueError:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "Invalid Content-Length header"},
+                    )
+                    return
+                if content_len > 65536:
+                    self._send_json(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                        {"error": "Digital-Twin payload exceeds 64 KiB limit"},
+                    )
+                    return
+
+                twin_profile: dict[str, Any] | None = None
+                if content_len > 0:
+                    raw_body = self.rfile.read(content_len)
+                    try:
+                        parsed_body = json.loads(raw_body.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": f"Invalid JSON body: {exc}"},
+                        )
+                        return
+                    if parsed_body is not None and not isinstance(parsed_body, dict):
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": "JSON body must be an object of optional diurnal profile parameters"},
+                        )
+                        return
+                    if isinstance(parsed_body, dict):
+                        nested = parsed_body.get("profile")
+                        if nested is not None:
+                            if not isinstance(nested, dict):
+                                self._send_json(
+                                    HTTPStatus.BAD_REQUEST,
+                                    {"error": "'profile' must be a JSON object"},
+                                )
+                                return
+                            twin_profile = nested
+                        else:
+                            twin_profile = parsed_body
+
+                try:
+                    result = run_campus_digital_twin(profile=twin_profile, base_dir=root.parent)
+                except (TypeError, ValueError) as exc:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": f"Invalid diurnal profile value: {exc}"},
+                    )
+                    return
+                status = HTTPStatus.OK if result.get("merkle_receipt", {}).get("all_hour_proofs_verified") else HTTPStatus.INTERNAL_SERVER_ERROR
+                self._send_json(status, result)
+                return
+
             self._send_json(
                 HTTPStatus.NOT_FOUND,
                 {"error": "Not found", "path": path},
@@ -658,7 +730,7 @@ def create_server(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v9.0.0 Zero-Dep Live HTTP Control-Plane Server (11 Endpoints)"
+        description="NorthStar-Suite v10.0.0 Zero-Dep Live HTTP Control-Plane Server (12 Endpoints)"
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
@@ -672,8 +744,8 @@ def main(argv: list[str] | None = None) -> int:
 
     server = create_server(args.suite_root, host=args.host, port=args.port)
     bind_host, bind_port = server.server_address
-    print(f"[NorthStar-Suite Control Plane v9.0.0] Serving http://{bind_host}:{bind_port}")
-    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>  POST /api/codesign  POST /api/codesign/pareto  POST /api/codesign/autotune  POST /api/codesign/resilience")
+    print(f"[NorthStar-Suite Control Plane v10.0.0] Serving http://{bind_host}:{bind_port}")
+    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>  POST /api/codesign  POST /api/codesign/pareto  POST /api/codesign/autotune  POST /api/codesign/resilience  POST /api/codesign/twin")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
