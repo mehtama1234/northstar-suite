@@ -289,8 +289,8 @@ class TestNorthStarAuditor(unittest.TestCase):
             # northstar-quantum does not exist yet -> audit must still PASS with 1 pending repo
             bundle, ok = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
             self.assertTrue(ok)
-            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v5")
-            self.assertEqual(bundle["suite_version"], "5.0.0")
+            self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v6")
+            self.assertEqual(bundle["suite_version"], "6.0.0")
             self.assertEqual(bundle["summary"]["repos_passed"], 1)
             self.assertEqual(bundle["summary"]["repos_pending"], 1)
             self.assertEqual(bundle["summary"]["repos_failed"], 0)
@@ -369,6 +369,75 @@ class TestNorthStarAuditor(unittest.TestCase):
             self.assertEqual(eda_rep["version"], "v15.0.0")
             self.assertEqual(eda_rep["provenance_audit"]["audited_components"], 104)
             self.assertIsInstance(eda_rep["provenance_audit"]["leaf_index"], int)
+            self.assertNotEqual(b1["merkle"]["merkle_root"], b2["merkle"]["merkle_root"])
+
+    def test_optional_and_present_northstar_or_audit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            specs = [
+                {
+                    "id": "northstar-or",
+                    "name": "NorthStar-OR",
+                    "domain": "39-Domain Operations Research",
+                    "result_patterns": ["*_leaderboard.json", "leaderboard.json"],
+                    "optional_pending": True,
+                },
+                {
+                    "id": "northstar-cae",
+                    "name": "NorthStar-CAE",
+                    "domain": "Multiphysics PDE",
+                    "result_patterns": ["cae_v*_results.json"],
+                },
+            ]
+            _init_mock_repo(
+                base,
+                "northstar-cae",
+                "oracle/pde_oracle.hpp",
+                b"// pde oracle\n",
+                "ORACLE.sha256",
+                "cae_v1_results.json",
+                {"version": "1.0.0", "gpu_measured": False, "thermal_solver_benchmarks": []},
+            )
+
+            # 1. Absent northstar-or in synthetic fixture -> optional pending & overall PASS
+            b1, ok1 = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
+            self.assertTrue(ok1)
+            self.assertEqual(b1["summary"]["repos_passed"], 1)
+            self.assertEqual(b1["summary"]["repos_pending"], 1)
+            self.assertEqual(b1["summary"]["repos_failed"], 0)
+
+            # 2. Present northstar-or with oracle/ORACLE.sha256 & leaderboard JSON -> PASS & Merkle-pinned
+            _init_mock_repo(
+                base,
+                "northstar-or",
+                "oracle/verify.py",
+                b"# frozen northstar-or verifier\n",
+                "oracle/ORACLE.sha256",
+                "mlkem_leaderboard.json",
+                {
+                    "domain": "MLKEM_NTT",
+                    "solvers": {
+                        "mlkem_v1_avx2": {
+                            "splits": {
+                                "test_heldout": {
+                                    "feasible": 4,
+                                    "total": 4,
+                                    "speedup_vs_numpy": 42.5,
+                                }
+                            }
+                        }
+                    },
+                },
+            )
+            b2, ok2 = audit_ecosystem.audit_ecosystem(base, repo_specs=specs)
+            self.assertTrue(ok2)
+            self.assertEqual(b2["summary"]["repos_passed"], 2)
+            self.assertEqual(b2["summary"]["repos_pending"], 0)
+            self.assertEqual(b2["summary"]["oracles_passed"], 2)
+            or_rep = next(r for r in b2["repositories"] if r["id"] == "northstar-or")
+            self.assertEqual(or_rep["status"], "PASS")
+            self.assertEqual(or_rep["metrics"]["verified_checks_count"], 4)
+            self.assertTrue(any(s["speedup_x"] == 42.5 for s in or_rep["metrics"]["speedups"]))
             self.assertNotEqual(b1["merkle"]["merkle_root"], b2["merkle"]["merkle_root"])
 
 

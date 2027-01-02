@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v5.0.0 — Dynamic 7-Repo Cryptographic Proof-Bundle Auditor.
+NorthStar-Suite v6.0.0 — Dynamic 8-Repo Cryptographic Proof-Bundle Auditor.
 
 Pure Python 3.12 stdlib. Strictly READ-ONLY on sibling NorthStar repositories.
 Dynamically discovers all ORACLE*.sha256 manifests and verified results/*.json
-files across northstar-{kernel,cae,grid,verify,mat,quantum}, audits
-northstar-eda v15.0.0 read-only via docs/PROVENANCE_AUDIT.md SHA-256, ingests
-live C ABI runtime telemetry from results/cross_domain_runtime_v5.json, runs
-`sha256sum -c` on every frozen oracle manifest, extracts real measured metrics,
+files across northstar-{or,kernel,cae,grid,verify,mat,quantum}, audits
+northstar-eda v15.0.0 read-only via docs/PROVENANCE_AUDIT.md SHA-256, audits
+northstar-or Wave 41 read-only via oracle/ORACLE.sha256 + 39-domain leaderboards,
+ingests live C ABI runtime telemetry from results/cross_domain_runtime_v6.json
+and live 7-stage campus co-design receipt from results/codesign_campus_v6.json,
+runs `sha256sum -c` on every frozen oracle manifest, extracts real measured metrics,
 computes an RFC-6962 domain-separated SHA-256 Binary Merkle Tree with verifiable
 leaf_index for every frozen oracle, and emits:
     results/northstar_master_proof_bundle.json
@@ -49,6 +51,13 @@ REPO_SPECS = [
         "optional_pending": True,
     },
     {
+        "id": "northstar-or",
+        "name": "NorthStar-OR",
+        "domain": "39-Domain Operations Research, Combinatorial Optimization, Systems & PQC Engines",
+        "result_patterns": ["*_leaderboard.json", "leaderboard.json"],
+        "optional_pending": True,
+    },
+    {
         "id": "northstar-kernel",
         "name": "NorthStar-Kernel",
         "domain": "LLM Inference & SIMD Microkernels",
@@ -56,6 +65,8 @@ REPO_SPECS = [
             "silicon_receipt_x86_avx2.json",
             "v53_moe_grouped_leaderboard.json",
             "v54_spec_tree_attn_leaderboard.json",
+            "v55_flash_decode_leaderboard.json",
+            "v56_fused_rope_kv8_leaderboard.json",
         ],
     },
     {
@@ -85,7 +96,7 @@ REPO_SPECS = [
     {
         "id": "northstar-quantum",
         "name": "NorthStar-Quantum",
-        "domain": "Quantum Statevector, 1024q Stabilizer, VQE, QEC, QML, Clifford+T & Lindblad",
+        "domain": "Quantum Statevector, 1024q Stabilizer, VQE, QEC, qLDPC BP+OSD & Magic-State Distillation",
         "result_patterns": ["quantum_v*_results.json"],
         "optional_pending": True,
     },
@@ -1321,7 +1332,120 @@ def extract_quantum_metrics(loaded: list[tuple[str, dict[str, Any]]]) -> dict[st
     }
 
 
+def extract_or_metrics(loaded: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    speedups: list[dict[str, Any]] = []
+    precision_rows: list[dict[str, Any]] = []
+    highlights: list[dict[str, Any]] = []
+    checks = 0
+    hardware: dict[str, Any] = {}
+    gpu_measured = False
+    domains_seen: list[str] = []
+
+    for fname, data in loaded:
+        gpu_measured = gpu_measured or bool(data.get("gpu_measured", False))
+        domain = str(data.get("domain") or fname.replace("_leaderboard.json", "").replace(".json", "").upper())
+        domains_seen.append(domain)
+
+        solvers = data.get("solvers")
+        best_sp = 0.0
+        best_solver = ""
+        domain_feasible = 0
+        domain_total = 0
+
+        if isinstance(solvers, dict):
+            for sname, sdata in solvers.items():
+                if not isinstance(sdata, dict):
+                    continue
+                splits = sdata.get("splits")
+                if isinstance(splits, dict):
+                    for sp_name, sp_data in splits.items():
+                        if not isinstance(sp_data, dict):
+                            continue
+                        feas = sp_data.get("feasible")
+                        tot = sp_data.get("total")
+                        if isinstance(feas, int) and isinstance(tot, int) and tot > 0:
+                            checks += feas
+                            if sp_name == "test_heldout":
+                                domain_feasible = max(domain_feasible, feas)
+                                domain_total = max(domain_total, tot)
+                        for sk in ("speedup_vs_numpy", "speedup_vs_scalar", "speedup_vs_ortools", "speedup_x", "speedup"):
+                            v = sp_data.get(sk)
+                            if isinstance(v, (int, float)) and float(v) > best_sp and float(v) > 1.0:
+                                best_sp = float(v)
+                                best_solver = f"{sname} ({sp_name})"
+        else:
+            checks += max(1, _extract_generic_v4_plus(fname, data, set(), speedups, precision_rows, highlights))
+
+        if best_sp > 1.0:
+            speedups.append(
+                {
+                    "label": f"{domain} ({best_solver})",
+                    "speedup_x": round(best_sp, 2),
+                    "source_file": fname,
+                    "metric_detail": "held-out verified speedup",
+                }
+            )
+        if domain_total > 0 or best_sp > 1.0:
+            val_parts: list[str] = []
+            if domain_total > 0:
+                val_parts.append(f"{domain_feasible}/{domain_total} held-out feasible")
+            if best_sp > 1.0:
+                val_parts.append(f"{best_sp:.2f}x peak speedup")
+            precision_rows.append(
+                {
+                    "benchmark": f"OR Domain: {domain}",
+                    "source_file": fname,
+                    "metric_name": "heldout_feasibility / speedup",
+                    "value": " | ".join(val_parts),
+                    "verified": True,
+                }
+            )
+
+    speedups.sort(key=lambda x: x["speedup_x"], reverse=True)
+    # Keep top 12 speedups so SVG bar chart remains crisp and legible
+    top_speedups = speedups[:12]
+
+    if top_speedups:
+        top = top_speedups[0]
+        highlights.append(
+            {
+                "label": "Peak Verified Speedup",
+                "value": f"{top['speedup_x']}x ({top['label']})",
+                "source_file": top["source_file"],
+            }
+        )
+    highlights.extend(
+        [
+            {
+                "label": "Audited OR Domains",
+                "value": f"{len(loaded)} leaderboard domains (Wave 41 incl. ML-KEM NTT)",
+                "source_file": "results/*_leaderboard.json",
+            },
+            {
+                "label": "Frozen Oracle Lock",
+                "value": "oracle/ORACLE.sha256 -> oracle/verify.py (SHA-256 verified)",
+                "source_file": "oracle/ORACLE.sha256",
+            },
+            {
+                "label": "Verified Feasible Splits",
+                "value": f"{checks:,} solver-split verifications",
+                "source_file": "results/*_leaderboard.json",
+            },
+        ]
+    )
+
+    return {
+        "speedups": top_speedups,
+        "precision_rows": precision_rows[:24],
+        "highlights": highlights,
+        "verified_checks_count": checks,
+        "hardware": hardware,
+        "gpu_measured": gpu_measured,
+    }
+
+
 EXTRACTORS = {
+    "northstar-or": extract_or_metrics,
     "northstar-kernel": extract_kernel_metrics,
     "northstar-cae": extract_cae_metrics,
     "northstar-grid": extract_grid_metrics,
@@ -1465,6 +1589,7 @@ def audit_ecosystem(
     base_dir: Path,
     repo_specs: list[dict[str, Any]] | None = None,
     runtime_json_path: Path | None = None,
+    codesign_json_path: Path | None = None,
 ) -> tuple[dict[str, Any], bool]:
     specs = repo_specs if repo_specs is not None else REPO_SPECS
     repos_report: list[dict[str, Any]] = []
@@ -1747,7 +1872,7 @@ def audit_ecosystem(
             }
         )
 
-    # Ingest live Cross-Domain C ABI runtime telemetry (v5.0.0) if present
+    # Ingest live Cross-Domain C ABI runtime telemetry (v6.0.0) if present
     cross_domain_runtime: dict[str, Any] | None = None
     if runtime_json_path is not None and runtime_json_path.is_file():
         rt_hash = sha256_file(runtime_json_path)
@@ -1763,6 +1888,24 @@ def audit_ecosystem(
             }
         )
         if rt_data.get("overall_status") != "PASS":
+            all_passed = False
+
+    # Ingest live 7-Stage 100 MW Campus Co-Design Pipeline receipt (v6.0.0) if present
+    campus_codesign: dict[str, Any] | None = None
+    if codesign_json_path is not None and codesign_json_path.is_file():
+        cd_hash = sha256_file(codesign_json_path)
+        cd_data = json.loads(codesign_json_path.read_text(encoding="utf-8"))
+        cd_data["artifact_sha256"] = cd_hash
+        campus_codesign = cd_data
+        merkle_inputs.append(
+            {
+                "kind": "codesign_campus",
+                "repo": "northstar-suite",
+                "path": f"results/{codesign_json_path.name}",
+                "sha256": cd_hash,
+            }
+        )
+        if not cd_data.get("all_stages_passed", False):
             all_passed = False
 
     hardware_profile["gpu_measured"] = any_gpu_measured
@@ -1801,8 +1944,8 @@ def audit_ecosystem(
     repos_failed = sum(1 for r in repos_report if r["status"] == "FAIL")
 
     bundle = {
-        "schema": "northstar_master_proof_bundle.v5",
-        "suite_version": "5.0.0",
+        "schema": "northstar_master_proof_bundle.v6",
+        "suite_version": "6.0.0",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "overall_status": "PASS" if all_passed else "FAIL",
         "measured_on_silicon": True,
@@ -1828,9 +1971,18 @@ def audit_ecosystem(
             "live_cabi_engines_pending": int(cross_domain_runtime.get("engines_pending", 0)) if cross_domain_runtime else 0,
             "live_cabi_engines_total": int(cross_domain_runtime.get("engines_total", 6)) if cross_domain_runtime else 6,
             "live_cabi_pipeline_ms": float(cross_domain_runtime.get("total_pipeline_ms", 0.0)) if cross_domain_runtime else 0.0,
+            "campus_codesign_status": campus_codesign["overall_status"] if campus_codesign else "NOT_RUN",
+            "campus_codesign_stages_passed": int(campus_codesign.get("stages_passed", 0)) if campus_codesign else 0,
+            "campus_codesign_stages_total": int(campus_codesign.get("stages_total", 7)) if campus_codesign else 7,
+            "campus_codesign_merkle_root": (
+                campus_codesign.get("merkle_receipt", {}).get("merkle_root")
+                if campus_codesign
+                else None
+            ),
         },
         "merkle": merkle,
         "cross_domain_runtime": cross_domain_runtime,
+        "campus_codesign": campus_codesign,
         "repositories": repos_report,
         "oracle_registry": all_oracles,
     }
@@ -1839,9 +1991,10 @@ def audit_ecosystem(
 
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent
-    default_rt = suite_root / "results" / "cross_domain_runtime_v5.json"
+    default_rt = suite_root / "results" / "cross_domain_runtime_v6.json"
     if not default_rt.is_file():
         for fallback_name in (
+            "cross_domain_runtime_v5.json",
             "cross_domain_runtime_v4.json",
             "cross_domain_runtime_v3.json",
             "cross_domain_runtime_v2.json",
@@ -1850,19 +2003,26 @@ def main(argv: list[str] | None = None) -> int:
             if cand.is_file():
                 default_rt = cand
                 break
+    default_cd = suite_root / "results" / "codesign_campus_v6.json"
 
-    parser = argparse.ArgumentParser(description="NorthStar-Suite v5.0.0 7-Repo Cryptographic Proof-Bundle Auditor")
+    parser = argparse.ArgumentParser(description="NorthStar-Suite v6.0.0 8-Repo Cryptographic Proof-Bundle Auditor")
     parser.add_argument(
         "--base-dir",
         type=Path,
         default=Path("/home/antigravity"),
-        help="Parent directory containing the 7 sibling northstar-* repositories",
+        help="Parent directory containing the 8 sibling northstar-* repositories",
     )
     parser.add_argument(
         "--runtime-json",
         type=Path,
         default=default_rt,
-        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v5.json)",
+        help="Path to live C ABI telemetry JSON (results/cross_domain_runtime_v6.json)",
+    )
+    parser.add_argument(
+        "--codesign-json",
+        type=Path,
+        default=default_cd,
+        help="Path to live 7-stage Campus Co-Design receipt JSON (results/codesign_campus_v6.json)",
     )
     parser.add_argument(
         "--output",
@@ -1872,15 +2032,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    bundle, ok = audit_ecosystem(args.base_dir, runtime_json_path=args.runtime_json)
+    bundle, ok = audit_ecosystem(
+        args.base_dir,
+        runtime_json_path=args.runtime_json,
+        codesign_json_path=args.codesign_json,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(bundle, indent=2) + "\n", encoding="utf-8")
 
     s = bundle["summary"]
-    print(f"[NorthStar-Suite Auditor v5.0.0] Status: {bundle['overall_status']}")
+    print(f"[NorthStar-Suite Auditor v6.0.0] Status: {bundle['overall_status']}")
     print(f"  Repositories   : {s['repos_passed']}/{s['total_repos']} PASS ({s['repos_pending']} pending, {s['repos_failed']} failed)")
     print(f"  Frozen Oracles : {s['oracles_passed']}/{s['total_frozen_oracles']} PASS ({s['oracles_failed']} FAIL)")
     print(f"  Live C-ABI     : {s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} loaded PASS ({s['live_cabi_engines_pending']} pending, {s['live_cabi_status']})")
+    print(f"  Campus CoDesign: {s['campus_codesign_stages_passed']}/{s['campus_codesign_stages_total']} stages PASS ({s['campus_codesign_status']})")
     print(f"  Result JSONs   : {s['total_ingested_result_jsons']} ingested")
     print(f"  Verified Checks: {s['total_verified_checks']}")
     print(f"  Merkle Root    : {s['merkle_root']} ({s['merkle_algorithm']}, height={s['merkle_tree_height']})")

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""
+NorthStar-Suite v6.0.0 — 100 MW AI Campus 7-Stage Co-Design Pipeline E2E Test.
+
+Verifies:
+1. All 7 cross-domain stages execute live on silicon against the 8 flagship NorthStar repos.
+2. `measured_on_silicon == True`, `gpu_measured == False`, `all_stages_passed == True`.
+3. Every stage's physical/formal/quantum invariants hold (4.0x KV compression, LBM mass conservation,
+   DLR zero thermal violations & PSS damping >= 15%, RTD T(E_r)=1.0 & 0 soft modes, 0% unsoundness,
+   100% qLDPC syndrome satisfaction & cubic MSD suppression, EDA v15 + OR Wave 41 SHA-256 locks).
+4. RFC-6962 Binary Merkle Receipt verifies every stage inclusion proof AND detects any tamper.
+5. Deterministic Co-Design Merkle Root across repeated invocations with identical scenario.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+import unittest
+
+SUITE_ROOT = Path(__file__).resolve().parent.parent
+BASE_DIR = Path("/home/antigravity")
+sys.path.insert(0, str(SUITE_ROOT / "python"))
+
+from northstar_suite.codesign_pipeline import run_campus_codesign  # noqa: E402
+from northstar_suite.merkle import verify_inclusion_proof  # noqa: E402
+
+
+class TestCampusCodesignE2E(unittest.TestCase):
+    def test_seven_stage_pipeline_and_merkle_tamper_detection(self) -> None:
+        out_path = SUITE_ROOT / "results" / "codesign_campus_v6.json"
+        res = run_campus_codesign(workspace_root=BASE_DIR, output_path=out_path)
+
+        self.assertTrue(out_path.is_file())
+        persisted = json.loads(out_path.read_text(encoding="utf-8"))
+        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v6")
+        self.assertEqual(persisted["suite_version"], "6.0.0")
+        self.assertTrue(persisted["measured_on_silicon"])
+        self.assertFalse(persisted["gpu_measured"])
+        self.assertTrue(persisted["all_stages_passed"])
+        self.assertEqual(persisted["overall_status"], "PASS")
+        self.assertEqual(persisted["stages_total"], 7)
+        self.assertEqual(persisted["stages_passed"], 7)
+        self.assertEqual(len(persisted["stages"]), 7)
+
+        by_stage = {st["stage"]: st for st in persisted["stages"]}
+        for idx in range(1, 8):
+            self.assertTrue(by_stage[idx]["passed"], f"Stage {idx} failed")
+            self.assertRegex(by_stage[idx]["stage_digest"], r"^[0-9a-f]{64}$")
+
+        # Stage 1: Kernel v22
+        s1 = by_stage[1]["outputs"]
+        self.assertEqual(s1["kv_compression_x"], 4.0)
+        self.assertLess(s1["flash_decode_max_abs_err_fp64"], 1e-5)
+
+        # Stage 2: CAE v7
+        s2 = by_stage[2]["outputs"]
+        self.assertLess(s2["lbm_mass_conservation_residual"], 1e-13)
+        self.assertGreater(s2["column_safety_factor"], 1.0)
+
+        # Stage 3: Grid v7
+        s3 = by_stage[3]["outputs"]
+        self.assertEqual(s3["dlr_temp_violations"], 0)
+        self.assertGreater(s3["dlr_cost_savings_pct"], 0.0)
+        self.assertGreaterEqual(s3["pss_damping_after_pct"], 15.0)
+
+        # Stage 4: Mat v7
+        s4 = by_stage[4]["outputs"]
+        self.assertAlmostEqual(s4["rtd_peak_transmission"], 1.0, places=10)
+        self.assertEqual(s4["phonon_soft_modes"], 0)
+
+        # Stage 5: Verify v7
+        s5 = by_stage[5]["outputs"]
+        self.assertEqual(s5["unsoundness_rate_pct"], 0.0)
+        self.assertTrue(s5["auflia_certified"])
+        self.assertTrue(s5["fp_affine_certified"])
+
+        # Stage 6: Quantum v5
+        s6 = by_stage[6]["outputs"]
+        self.assertAlmostEqual(s6["qldpc_syndrome_satisfaction_pct"], 100.0, places=3)
+        self.assertLess(s6["msd_p_out_r2"], s6["msd_p_out_r1"])
+        self.assertLess(s6["msd_p_out_r1"], s6["msd_p_in"])
+
+        # Stage 7: EDA v15 + OR Wave 41
+        s7 = by_stage[7]["outputs"]
+        self.assertTrue(s7["northstar_eda_verified"])
+        self.assertTrue(s7["northstar_or_oracle_verified"])
+        self.assertGreaterEqual(s7["northstar_or_domains_detected"], 38)
+
+        # RFC-6962 Binary Merkle Receipt verification & tamper detection
+        receipt = persisted["merkle_receipt"]
+        mroot = receipt["merkle_root"]
+        self.assertRegex(mroot, r"^[0-9a-f]{64}$")
+        self.assertEqual(receipt["leaf_count"], 7)
+        self.assertTrue(receipt["all_stage_proofs_verified"])
+        self.assertEqual(len(receipt["stage_proofs"]), 7)
+
+        for sp in receipt["stage_proofs"]:
+            self.assertTrue(verify_inclusion_proof(sp["leaf_hash"], sp["proof_path"], mroot))
+            # Tampered leaf hash MUST fail
+            bad_leaf = ("0" if sp["leaf_hash"][0] != "0" else "1") + sp["leaf_hash"][1:]
+            self.assertFalse(verify_inclusion_proof(bad_leaf, sp["proof_path"], mroot))
+            # Tampered sibling hash MUST fail
+            bad_path = [dict(step) for step in sp["proof_path"]]
+            h0 = bad_path[0]["hash"]
+            bad_path[0]["hash"] = ("0" if h0[0] != "0" else "1") + h0[1:]
+            self.assertFalse(verify_inclusion_proof(sp["leaf_hash"], bad_path, mroot))
+
+        # Determinism check: identical scenario produces identical Merkle Root
+        res2 = run_campus_codesign(workspace_root=BASE_DIR)
+        self.assertEqual(res["merkle_receipt"]["merkle_root"], res2["merkle_receipt"]["merkle_root"])
+
+
+if __name__ == "__main__":
+    unittest.main()

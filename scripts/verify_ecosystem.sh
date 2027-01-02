@@ -5,25 +5,28 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "================================================================"
-echo " NorthStar-Suite v5.0.0 — 7-Repo, 6-Engine Merkle-Proof & Control-Plane Gate"
+echo " NorthStar-Suite v6.0.0 — 8-Repo, 6-Engine, 7-Stage Co-Design Gate"
 echo "================================================================"
 
-echo "[1/6] Running auditor & RFC-6962 Merkle proof unit tests (tests/test_auditor.py)..."
+echo "[1/7] Running auditor & RFC-6962 Merkle proof unit tests (tests/test_auditor.py)..."
 python3 -m unittest tests/test_auditor.py -v
 
-echo "[2/6] Running live 6-engine cross-domain C ABI integration test (tests/test_cross_domain_e2e.py)..."
+echo "[2/7] Running live 6-engine cross-domain C ABI integration test (tests/test_cross_domain_e2e.py)..."
 python3 -m unittest tests/test_cross_domain_e2e.py -v
 
-echo "[3/6] Auditing all 7 sibling NorthStar repos + live C ABI v5 telemetry (read-only)..."
+echo "[3/7] Running live 7-stage 100 MW AI Campus Co-Design E2E test (tests/test_codesign_e2e.py)..."
+python3 -m unittest tests/test_codesign_e2e.py -v
+
+echo "[4/7] Auditing all 8 sibling NorthStar repos + live C ABI v6 & Co-Design telemetry (read-only)..."
 python3 scripts/audit_ecosystem.py
 
-echo "[4/6] Building Zero-CDN Executive Command Portal (site/index.html)..."
+echo "[5/7] Building Zero-CDN Executive Command Portal (site/index.html)..."
 python3 scripts/build_portal.py
 
-echo "[5/6] Running live HTTP Control-Plane server E2E test (tests/test_server_e2e.py)..."
+echo "[6/7] Running live 8-endpoint HTTP Control-Plane server E2E test (tests/test_server_e2e.py)..."
 python3 -m unittest tests/test_server_e2e.py -v
 
-echo "[6/6] Enforcing Zero-CDN, Merkle Proof & JSON Schema Gates..."
+echo "[7/7] Enforcing Zero-CDN, Merkle Proof & JSON Schema Gates..."
 PYTHONPATH=python python3 - <<'EOF'
 import json, re, sys
 from pathlib import Path
@@ -33,10 +36,11 @@ from northstar_suite.merkle import (
 )
 
 bundle_path = Path("results/northstar_master_proof_bundle.json")
-runtime_path = Path("results/cross_domain_runtime_v5.json")
+runtime_path = Path("results/cross_domain_runtime_v6.json")
+codesign_path = Path("results/codesign_campus_v6.json")
 html_path = Path("site/index.html")
 
-for p in (bundle_path, runtime_path, html_path):
+for p in (bundle_path, runtime_path, codesign_path, html_path):
     if not p.is_file():
         sys.exit(f"FAIL: Missing required artifact {p}")
 
@@ -48,9 +52,9 @@ for k in (
 ):
     if k not in runtime:
         sys.exit(f"FAIL: Missing key '{k}' in {runtime_path}")
-if runtime["schema"] != "northstar_cross_domain_runtime.v5":
+if runtime["schema"] != "northstar_cross_domain_runtime.v6":
     sys.exit(f"FAIL: Unexpected runtime schema: {runtime['schema']}")
-if runtime["suite_version"] != "5.0.0":
+if runtime["suite_version"] != "6.0.0":
     sys.exit(f"FAIL: Unexpected runtime suite_version: {runtime['suite_version']}")
 if runtime["engines_total"] != 6:
     sys.exit(f"FAIL: Expected 6 engines_total, got {runtime['engines_total']}")
@@ -58,32 +62,49 @@ if runtime["overall_status"] != "PASS" or runtime["engines_failed"] != 0:
     sys.exit(f"FAIL: Live C ABI runtime did not pass ({runtime['overall_status']}, failed={runtime['engines_failed']})")
 if runtime["engines_loaded"] < 4 or runtime["engines_passed"] != runtime["engines_loaded"]:
     sys.exit(f"FAIL: Expected >=4 loaded engines passing, got {runtime['engines_passed']}/{runtime['engines_loaded']}")
+if not runtime.get("measured_on_silicon") or runtime.get("gpu_measured"):
+    sys.exit("FAIL: Runtime telemetry hardware truth flags violated")
+
+codesign = json.loads(codesign_path.read_text(encoding="utf-8"))
+if codesign.get("schema") != "northstar_campus_codesign.v6" or codesign.get("suite_version") != "6.0.0":
+    sys.exit(f"FAIL: Unexpected codesign schema/version: {codesign.get('schema')} / {codesign.get('suite_version')}")
+if not codesign.get("all_stages_passed") or codesign.get("stages_passed") != 7:
+    sys.exit(f"FAIL: Campus Co-Design did not pass all 7 stages ({codesign.get('stages_passed')}/7)")
+if not codesign.get("measured_on_silicon") or codesign.get("gpu_measured"):
+    sys.exit("FAIL: Co-Design telemetry hardware truth flags violated")
+cd_receipt = codesign["merkle_receipt"]
+cd_root = cd_receipt["merkle_root"]
+if not re.fullmatch(r"[0-9a-f]{64}", cd_root):
+    sys.exit(f"FAIL: Invalid Co-Design Merkle root: {cd_root}")
+for sp in cd_receipt["stage_proofs"]:
+    if not verify_inclusion_proof(sp["leaf_hash"], sp["proof_path"], cd_root):
+        sys.exit(f"FAIL: Co-Design stage Merkle proof failed for {sp['stage_id']}")
 
 bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
 required_top = [
     "schema", "suite_version", "overall_status", "hardware", "summary",
-    "merkle", "cross_domain_runtime", "repositories", "oracle_registry",
+    "merkle", "cross_domain_runtime", "campus_codesign", "repositories", "oracle_registry",
 ]
 for k in required_top:
     if k not in bundle:
         sys.exit(f"FAIL: Missing top-level key '{k}' in proof bundle")
 
-if bundle["schema"] != "northstar_master_proof_bundle.v5":
+if bundle["schema"] != "northstar_master_proof_bundle.v6":
     sys.exit(f"FAIL: Unexpected bundle schema: {bundle['schema']}")
-if bundle["suite_version"] != "5.0.0":
-    sys.exit(f"FAIL: Expected suite_version 5.0.0, got {bundle['suite_version']}")
+if bundle["suite_version"] != "6.0.0":
+    sys.exit(f"FAIL: Expected suite_version 6.0.0, got {bundle['suite_version']}")
 if bundle["overall_status"] != "PASS":
     sys.exit(f"FAIL: Proof bundle overall_status is {bundle['overall_status']}")
-if not isinstance(bundle["cross_domain_runtime"], dict):
-    sys.exit("FAIL: cross_domain_runtime missing from master proof bundle")
+if not isinstance(bundle["cross_domain_runtime"], dict) or not isinstance(bundle["campus_codesign"], dict):
+    sys.exit("FAIL: cross_domain_runtime or campus_codesign missing from master proof bundle")
 
 s = bundle["summary"]
-if s["total_repos"] != 7 or s["repos_failed"] != 0 or s["repos_passed"] < 6:
-    sys.exit(f"FAIL: Expected >=6/7 repos PASS with 0 failed, got {s['repos_passed']}/{s['total_repos']} (failed={s['repos_failed']})")
+if s["total_repos"] != 8 or s["repos_failed"] != 0 or s["repos_passed"] < 8:
+    sys.exit(f"FAIL: Expected 8/8 repos PASS with 0 failed, got {s['repos_passed']}/{s['total_repos']} (failed={s['repos_failed']})")
 if s["oracles_failed"] != 0 or s["oracles_passed"] < 1:
     sys.exit(f"FAIL: Oracle verification failed ({s['oracles_passed']}/{s['total_frozen_oracles']})")
-if s["live_cabi_status"] != "PASS":
-    sys.exit(f"FAIL: Live C ABI summary status is {s['live_cabi_status']}")
+if s["live_cabi_status"] != "PASS" or s["campus_codesign_status"] != "PASS":
+    sys.exit(f"FAIL: Live C ABI or Co-Design status not PASS ({s['live_cabi_status']}, {s['campus_codesign_status']})")
 if not re.fullmatch(r"[0-9a-f]{64}", s["merkle_root"]):
     sys.exit(f"FAIL: Invalid Merkle root: {s['merkle_root']}")
 
@@ -104,8 +125,11 @@ if cdn_hits:
 
 for marker in (
     s["merkle_root"],
-    "NorthStar-Suite v5.0.0",
+    cd_root,
+    "NorthStar-Suite v6.0.0",
     "NorthStar-EDA",
+    "NorthStar-OR",
+    "100 MW AI Campus End-to-End Co-Design Pipeline",
     "Live C-ABI Co-Design",
     "Live C-ABI Engine Latency Breakdown",
     "NorthStar-Quantum",
@@ -119,13 +143,15 @@ print(
     f"PASS: Proof bundle v{bundle['suite_version']} valid "
     f"({s['repos_passed']}/{s['total_repos']} repos PASS [{s['repos_pending']} pending], "
     f"{s['oracles_passed']}/{s['total_frozen_oracles']} oracles PASS + O(log N) Merkle-proven, "
-    f"{s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} live C-ABI engines PASS "
-    f"[{s['live_cabi_engines_pending']} pending], {s['total_verified_checks']} checks)"
+    f"{s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} live C-ABI engines PASS, "
+    f"{s['campus_codesign_stages_passed']}/{s['campus_codesign_stages_total']} Co-Design stages PASS, "
+    f"{s['total_verified_checks']} checks)"
 )
 print(f"PASS: Zero-CDN verified on site/index.html (0 external URLs, {len(html_text):,} bytes)")
-print(f"PASS: Master Merkle Root ({s['merkle_algorithm']}) = {s['merkle_root']}")
+print(f"PASS: Master Merkle Root    ({s['merkle_algorithm']}) = {s['merkle_root']}")
+print(f"PASS: Co-Design Merkle Root ({cd_receipt['algorithm']}) = {cd_root}")
 EOF
 
 echo "================================================================"
-echo " ALL NORTHSTAR-SUITE v5.0.0 VERIFICATION GATES PASSED (EXIT 0)"
+echo " ALL NORTHSTAR-SUITE v6.0.0 VERIFICATION GATES PASSED (EXIT 0)"
 echo "================================================================"

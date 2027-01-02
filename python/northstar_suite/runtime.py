@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v5.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
+NorthStar-Suite v6.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on the sibling NorthStar repositories (/home/antigravity/northstar-*).
@@ -10,12 +10,12 @@ and executes an End-to-End AI Data-Center & Quantum Co-Design Pipeline:
   1. Grid v7    (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, VSC-HVDC, 3-Phase IEEE-123, Kundur Modal PSS, IEEE 738 DLR AC-OPF
   2. CAE v7     (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil, 2D Acoustic Wave, D2Q9 LBM Poiseuille, Column & Plate Buckling
   3. Mat v7     (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport
-  4. Kernel v21 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Speculative Tree-Attn & Verify
+  4. Kernel v22 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Spec-Tree, v55 Split-K Flash-Decode, v56 Fused RoPE+INT8 KV
   5. Verify v7  (libnorthstar_verify.so)  — Nonlinear Lyapunov, k-Induction, EUF, LIA B&B, QF_AUFLIA Nelson-Oppen, IEEE-754 Directed-Rounding Affine Range
-  6. Quantum v4 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA Max-Cut, Shor N=15,21, QML Param-Shift, Clifford+T, Lindblad RK4
+  6. Quantum v5 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad RK4, v13 qLDPC BP+OSD, v14 15-to-1 Magic-State Distillation
 
 Writes structured live execution telemetry to:
-    results/cross_domain_runtime_v5.json
+    results/cross_domain_runtime_v6.json
 """
 
 from __future__ import annotations
@@ -197,6 +197,10 @@ def _u8_ptr(arr: array):
     return ctypes.cast(arr.buffer_info()[0], ctypes.POINTER(ctypes.c_uint8))
 
 
+def _i8_ptr(arr: array):
+    return ctypes.cast(arr.buffer_info()[0], ctypes.POINTER(ctypes.c_int8))
+
+
 def _u16_ptr(arr: array):
     return ctypes.cast(arr.buffer_info()[0], ctypes.POINTER(ctypes.c_uint16))
 
@@ -329,6 +333,89 @@ def _ref_streaming_sink_step_fp64(
         for d in range(D):
             out[h * D + d] = acc[d] * inv_s
     return out
+
+
+def _ref_flash_decode_gqa_fp64(
+    H: int, KVH: int, L_kv: int, HD: int, Q: array, K: array, V: array
+) -> list[float]:
+    group = H // KVH
+    scale = 1.0 / math.sqrt(float(HD))
+    out = [0.0] * (H * HD)
+    for h in range(H):
+        kvh = h // group
+        qb = h * HD
+        scores = [0.0] * L_kv
+        max_s = -math.inf
+        for t in range(L_kv):
+            kb = (kvh * L_kv + t) * HD
+            s = 0.0
+            for d in range(HD):
+                s += float(Q[qb + d]) * float(K[kb + d])
+            s *= scale
+            scores[t] = s
+            if s > max_s:
+                max_s = s
+        sum_e = 0.0
+        acc = [0.0] * HD
+        for t in range(L_kv):
+            e = math.exp(scores[t] - max_s)
+            sum_e += e
+            vb = (kvh * L_kv + t) * HD
+            for d in range(HD):
+                acc[d] += e * float(V[vb + d])
+        inv_s = 1.0 / sum_e
+        for d in range(HD):
+            out[qb + d] = acc[d] * inv_s
+    return out
+
+
+def _ref_fused_rope_kv8_fp64(
+    M: int,
+    H: int,
+    KVH: int,
+    HD: int,
+    X_q: array,
+    X_k: array,
+    W_q: array,
+    W_k: array,
+    cos_t: array,
+    sin_t: array,
+    eps: float,
+) -> tuple[list[float], list[float]]:
+    D = H * HD
+    D_kv = KVH * HD
+    half = HD // 2
+    q_ref = [0.0] * (M * D)
+    k_ref = [0.0] * (M * D_kv)
+    for m in range(M):
+        # Q RMSNorm + Half-Split RoPE
+        q_row = m * D
+        ss_q = sum(float(X_q[q_row + j]) ** 2 for j in range(D))
+        inv_q = 1.0 / math.sqrt(ss_q / float(D) + float(eps))
+        c_row = m * half
+        for h in range(H):
+            base = h * HD
+            for i in range(half):
+                x0 = float(X_q[q_row + base + i]) * inv_q * float(W_q[base + i])
+                x1 = float(X_q[q_row + base + i + half]) * inv_q * float(W_q[base + i + half])
+                c = float(cos_t[c_row + i])
+                s = float(sin_t[c_row + i])
+                q_ref[q_row + base + i] = x0 * c - x1 * s
+                q_ref[q_row + base + i + half] = x0 * s + x1 * c
+        # K RMSNorm + Half-Split RoPE
+        k_row = m * D_kv
+        ss_k = sum(float(X_k[k_row + j]) ** 2 for j in range(D_kv))
+        inv_k = 1.0 / math.sqrt(ss_k / float(D_kv) + float(eps))
+        for kvh in range(KVH):
+            base = kvh * HD
+            for i in range(half):
+                x0 = float(X_k[k_row + base + i]) * inv_k * float(W_k[base + i])
+                x1 = float(X_k[k_row + base + i + half]) * inv_k * float(W_k[base + i + half])
+                c = float(cos_t[c_row + i])
+                s = float(sin_t[c_row + i])
+                k_ref[k_row + base + i] = x0 * c - x1 * s
+                k_ref[k_row + base + i + half] = x0 * s + x1 * c
+    return q_ref, k_ref
 
 
 # ---------------------------------------------------------------------------
@@ -1684,6 +1771,114 @@ class CrossDomainRuntime:
                 "passed": spec_finite and ver_ok,
             }
 
+        # 4f. v22.0.0: v55 Split-K Flash-Decoding Long-Context GQA
+        if hasattr(lib, "ns_flash_decode_splitk_fp32"):
+            lib.ns_flash_decode_splitk_fp32.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _FP, _FP, ctypes.c_int,
+            ]
+            lib.ns_flash_decode_splitk_fp32.restype = None
+            Hf, KVHf, Lf, HDf = 8, 2, 256, 64
+            Qf = _rand_f32(Hf * HDf, seed=22001, scale=0.35)
+            Kf = _rand_f32(KVHf * Lf * HDf, seed=22002, scale=0.35)
+            Vf = _rand_f32(KVHf * Lf * HDf, seed=22003, scale=0.35)
+            Of = array("f", [0.0] * (Hf * HDf))
+            t0 = time.perf_counter()
+            lib.ns_flash_decode_splitk_fp32(
+                Hf, KVHf, Lf, HDf,
+                _f32_ptr(Qf), _f32_ptr(Kf), _f32_ptr(Vf), _f32_ptr(Of), 0,
+            )
+            fd_ms = (time.perf_counter() - t0) * 1000.0
+            ref_fd = _ref_flash_decode_gqa_fp64(Hf, KVHf, Lf, HDf, Qf, Kf, Vf)
+            fd_err, fd_fin = _max_abs_err(Of, ref_fd)
+            fd_ok = fd_fin and fd_err < 1e-5
+            symbols_invoked.append("ns_flash_decode_splitk_fp32")
+            checks["flash_decode_splitk_fp32"] = {
+                "config": f"H={Hf},KVH={KVHf},L_kv={Lf},HD={HDf},splits=auto",
+                "kernel_ms": round(fd_ms, 4),
+                "max_abs_err_vs_fp64": float(f"{fd_err:.3e}"),
+                "tolerance": 1e-5,
+                "passed": fd_ok,
+            }
+
+        # 4g. v22.0.0: v56 Single-Pass Fused RMSNorm + RoPE + Per-Head INT8 KV-Cache Append
+        if hasattr(lib, "ns_fused_rope_kv8_append"):
+            _I8 = ctypes.POINTER(ctypes.c_int8)
+            lib.ns_fused_rope_kv8_append.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _FP, _FP, _FP, _FP, _FP,
+                ctypes.c_float, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _I8, _FP, _I8, _FP,
+            ]
+            lib.ns_fused_rope_kv8_append.restype = None
+            Mr, Hr, KVHr, HDr = 4, 8, 2, 64
+            cache_pos, max_seq, eps_r = 8, 32, 1e-6
+            Xq = _rand_f32(Mr * Hr * HDr, seed=22101, scale=0.6)
+            Xk = _rand_f32(Mr * KVHr * HDr, seed=22102, scale=0.6)
+            Xv = _rand_f32(Mr * KVHr * HDr, seed=22103, scale=0.6)
+            Wq = _rand_f32(Hr * HDr, seed=22104, scale=0.8)
+            Wk = _rand_f32(KVHr * HDr, seed=22105, scale=0.8)
+            half_r = HDr // 2
+            cos_t = array("f", [0.0] * (Mr * half_r))
+            sin_t = array("f", [0.0] * (Mr * half_r))
+            for m in range(Mr):
+                pos_r = float(cache_pos + m)
+                for i in range(half_r):
+                    ang = pos_r / (500000.0 ** ((2.0 * i) / float(HDr)))
+                    cos_t[m * half_r + i] = math.cos(ang)
+                    sin_t[m * half_r + i] = math.sin(ang)
+            Q_out = array("f", [0.0] * (Mr * Hr * HDr))
+            K_out = array("f", [0.0] * (Mr * KVHr * HDr))
+            K_i8 = array("b", [0] * (KVHr * max_seq * HDr))
+            K_sc = array("f", [0.0] * (KVHr * max_seq))
+            V_i8 = array("b", [0] * (KVHr * max_seq * HDr))
+            V_sc = array("f", [0.0] * (KVHr * max_seq))
+            t0 = time.perf_counter()
+            lib.ns_fused_rope_kv8_append(
+                Mr, Hr, KVHr, HDr,
+                _f32_ptr(Xq), _f32_ptr(Xk), _f32_ptr(Xv),
+                _f32_ptr(Wq), _f32_ptr(Wk),
+                _f32_ptr(cos_t), _f32_ptr(sin_t),
+                ctypes.c_float(eps_r), cache_pos, max_seq,
+                _f32_ptr(Q_out), _f32_ptr(K_out),
+                _i8_ptr(K_i8), _f32_ptr(K_sc),
+                _i8_ptr(V_i8), _f32_ptr(V_sc),
+            )
+            kv8_ms = (time.perf_counter() - t0) * 1000.0
+            q_ref, k_ref = _ref_fused_rope_kv8_fp64(
+                Mr, Hr, KVHr, HDr, Xq, Xk, Wq, Wk, cos_t, sin_t, eps_r
+            )
+            q_err, q_fin = _max_abs_err(Q_out, q_ref)
+            k_err, k_fin = _max_abs_err(K_out, k_ref)
+            k_deq_err = 0.0
+            v_deq_err = 0.0
+            deq_bound_ok = True
+            for m in range(Mr):
+                slot = cache_pos + m
+                for kvh in range(KVHr):
+                    kv_idx = kvh * max_seq + slot
+                    sk = float(K_sc[kv_idx])
+                    sv = float(V_sc[kv_idx])
+                    for d in range(HDr):
+                        ek = abs(float(K_i8[kv_idx * HDr + d]) * sk - k_ref[(m * KVHr + kvh) * HDr + d])
+                        ev = abs(float(V_i8[kv_idx * HDr + d]) * sv - float(Xv[(m * KVHr + kvh) * HDr + d]))
+                        k_deq_err = max(k_deq_err, ek)
+                        v_deq_err = max(v_deq_err, ev)
+                        if ek > sk * 0.505 + 1e-5 or ev > sv * 0.505 + 1e-5:
+                            deq_bound_ok = False
+            kv8_ok = q_fin and k_fin and q_err < 1e-5 and k_err < 1e-5 and deq_bound_ok
+            symbols_invoked.append("ns_fused_rope_kv8_append")
+            checks["fused_rope_kv8_append"] = {
+                "config": f"M={Mr},H={Hr},KVH={KVHr},HD={HDr},cache_pos={cache_pos}",
+                "kernel_ms": round(kv8_ms, 4),
+                "q_max_abs_err_vs_fp64": float(f"{q_err:.3e}"),
+                "k_max_abs_err_vs_fp64": float(f"{k_err:.3e}"),
+                "k_dequant_max_err": float(f"{k_deq_err:.3e}"),
+                "v_dequant_max_err": float(f"{v_deq_err:.3e}"),
+                "kv_compression_x": 4.0,
+                "passed": kv8_ok,
+            }
+
         all_ok = all(bool(c.get("passed")) for c in checks.values())
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
 
@@ -1691,7 +1886,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-kernel",
             "name": "NorthStar-Kernel",
             "stage": 4,
-            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE & v54 Spec-Tree)",
+            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE, v54 Spec-Tree, v55 Split-K Flash-Decode & v56 Fused RoPE+INT8 KV)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -2516,6 +2711,101 @@ class CrossDomainRuntime:
                 "passed": lb_ok,
             }
 
+        # 6k. v5.0.0: v13 OpenMP qLDPC BP+OSD Decoder ([[72, 12, 6]] Bivariate Bicycle)
+        if abi_version >= 5 and hasattr(lib, "ns_quantum_qldpc_bposd"):
+            lib.ns_quantum_qldpc_bposd.argtypes = [
+                ctypes.c_int32, ctypes.c_double, ctypes.c_int32, ctypes.c_uint64,
+                c_i32_p, c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_qldpc_bposd.restype = ctypes.c_int32
+            q_n, q_k, q_d = ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0)
+            syn_rate, ler_val, qldpc_ms = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            qldpc_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_qldpc = int(
+                lib.ns_quantum_qldpc_bposd(
+                    0, 0.01, 500, 20265,
+                    ctypes.byref(q_n), ctypes.byref(q_k), ctypes.byref(q_d),
+                    ctypes.byref(syn_rate), ctypes.byref(ler_val),
+                    ctypes.byref(qldpc_ms), ctypes.byref(qldpc_ok_flag),
+                )
+            )
+            qldpc_wall_ms = (time.perf_counter() - t0) * 1000.0
+            qldpc_ok = (
+                rc_qldpc == 0
+                and bool(qldpc_ok_flag.value)
+                and int(q_n.value) == 72
+                and int(q_k.value) == 12
+                and int(q_d.value) == 6
+                and float(syn_rate.value) >= 0.999999
+                and float(ler_val.value) < 0.01
+            )
+            extra_symbols.append("ns_quantum_qldpc_bposd")
+            checks["qldpc_bposd"] = {
+                "rc": rc_qldpc,
+                "code": "BB_72_12_6",
+                "n": int(q_n.value),
+                "k": int(q_k.value),
+                "d": int(q_d.value),
+                "p_phys": 0.01,
+                "shots": 500,
+                "syndrome_satisfaction_rate": round(float(syn_rate.value), 6),
+                "logical_err_rate": round(float(ler_val.value), 6),
+                "oracle_passed": bool(qldpc_ok_flag.value),
+                "solver_ms": round(float(qldpc_ms.value), 4),
+                "wall_ms": round(qldpc_wall_ms, 3),
+                "passed": qldpc_ok,
+            }
+
+        # 6l. v5.0.0: v14 15-to-1 Bravyi-Kitaev Magic-State Distillation (2-round cascade)
+        if abi_version >= 5 and hasattr(lib, "ns_quantum_magic_state_distill"):
+            lib.ns_quantum_magic_state_distill.argtypes = [
+                ctypes.c_double, ctypes.c_int32, ctypes.c_uint64,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_magic_state_distill.restype = ctypes.c_int32
+            p_acc_r1, p_out_r1, p_out_r2 = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            ov_r1, ov_r2, err_or, msd_ms = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            )
+            msd_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_msd = int(
+                lib.ns_quantum_magic_state_distill(
+                    0.01, 20000, 20266,
+                    ctypes.byref(p_acc_r1), ctypes.byref(p_out_r1), ctypes.byref(p_out_r2),
+                    ctypes.byref(ov_r1), ctypes.byref(ov_r2), ctypes.byref(err_or),
+                    ctypes.byref(msd_ms), ctypes.byref(msd_ok_flag),
+                )
+            )
+            msd_wall_ms = (time.perf_counter() - t0) * 1000.0
+            supp_r1 = (0.01 / float(p_out_r1.value)) if float(p_out_r1.value) > 0.0 else 0.0
+            supp_r2 = (0.01 / float(p_out_r2.value)) if float(p_out_r2.value) > 0.0 else 0.0
+            msd_ok = (
+                rc_msd == 0
+                and bool(msd_ok_flag.value)
+                and 0.0 < float(p_out_r2.value) < float(p_out_r1.value) < 0.01
+                and float(err_or.value) < 1e-12
+            )
+            extra_symbols.append("ns_quantum_magic_state_distill")
+            checks["magic_state_distill"] = {
+                "rc": rc_msd,
+                "p_in": 0.01,
+                "mc_shots": 20000,
+                "p_acc_r1": round(float(p_acc_r1.value), 6),
+                "p_out_r1": float(f"{p_out_r1.value:.6e}"),
+                "p_out_r2": float(f"{p_out_r2.value:.6e}"),
+                "overhead_r1": round(float(ov_r1.value), 4),
+                "overhead_r2": round(float(ov_r2.value), 4),
+                "suppression_r1_x": round(supp_r1, 2),
+                "suppression_r2_x": float(f"{supp_r2:.4e}"),
+                "err_vs_oracle": float(f"{err_or.value:.3e}"),
+                "oracle_passed": bool(msd_ok_flag.value),
+                "solver_ms": round(float(msd_ms.value), 4),
+                "wall_ms": round(msd_wall_ms, 3),
+                "passed": msd_ok,
+            }
+
         return checks, extra_symbols
 
     def run_all(self) -> dict[str, Any]:
@@ -2585,6 +2875,9 @@ class CrossDomainRuntime:
             "kernel_streaming_max_err": kern_c.get("streaming_sink_attn_step", {}).get("max_abs_err_vs_fp64"),
             "kernel_moe_passed": kern_c.get("moe_grouped_swiglu_fp32", {}).get("passed"),
             "kernel_spec_tree_exact": kern_c.get("spec_tree_attn_and_verify", {}).get("exact_match"),
+            "kernel_flash_decode_max_err": kern_c.get("flash_decode_splitk_fp32", {}).get("max_abs_err_vs_fp64"),
+            "kernel_fused_rope_kv8_compression_x": kern_c.get("fused_rope_kv8_append", {}).get("kv_compression_x"),
+            "kernel_fused_rope_q_max_err": kern_c.get("fused_rope_kv8_append", {}).get("q_max_abs_err_vs_fp64"),
             "verify_certification_rate_pct": by_id["northstar-verify"].get("certification_rate_pct"),
             "verify_lyapunov_max_sup": ver_c.get("nra_lyapunov_stability", {}).get("max_sup_vdot"),
             "verify_kinduction_drat_steps": (
@@ -2602,12 +2895,17 @@ class CrossDomainRuntime:
             "quantum_qml_test_acc": q_c.get("qml_param_shift", {}).get("test_acc"),
             "quantum_clifford_t_count": q_c.get("clifford_t_synth", {}).get("t_count"),
             "quantum_lindblad_ref_err": q_c.get("lindblad_rk4", {}).get("ref_err"),
+            "quantum_qldpc_syndrome_rate": q_c.get("qldpc_bposd", {}).get("syndrome_satisfaction_rate"),
+            "quantum_qldpc_ler": q_c.get("qldpc_bposd", {}).get("logical_err_rate"),
+            "quantum_msd_p_out_r1": q_c.get("magic_state_distill", {}).get("p_out_r1"),
+            "quantum_msd_p_out_r2": q_c.get("magic_state_distill", {}).get("p_out_r2"),
+            "quantum_msd_suppression_r1_x": q_c.get("magic_state_distill", {}).get("suppression_r1_x"),
         }
 
         return {
-            "schema": "northstar_cross_domain_runtime.v5",
-            "suite_version": "5.0.0",
-            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v5 (Grid v7 -> CAE v7 -> Mat v7 -> Kernel v21 -> Verify v7 -> Quantum v4)",
+            "schema": "northstar_cross_domain_runtime.v6",
+            "suite_version": "6.0.0",
+            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v6 (Grid v7 -> CAE v7 -> Mat v7 -> Kernel v22 -> Verify v7 -> Quantum v5)",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "single_process_pid": os.getpid(),
             "python_version": platform.python_version(),
@@ -2642,7 +2940,7 @@ def run_co_design_pipeline(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v5.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
+        description="NorthStar-Suite v6.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
     )
     parser.add_argument(
         "--base-dir",
@@ -2653,13 +2951,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v5.json",
+        default=suite_root / "results" / "cross_domain_runtime_v6.json",
         help="Output JSON path for live cross-domain execution telemetry",
     )
     args = parser.parse_args(argv)
 
     telemetry = run_co_design_pipeline(base_dir=args.base_dir, output_path=args.output)
-    print(f"[NorthStar-Suite Runtime v5.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
+    print(f"[NorthStar-Suite Runtime v6.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
     print(
         f"  Engines: {telemetry['engines_passed']}/{telemetry['engines_loaded']} loaded PASS "
         f"({telemetry['engines_pending']} pending, {telemetry['engines_failed']} failed) "

@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v5.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+NorthStar-Suite v6.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
 
-Reads `results/northstar_master_proof_bundle.json` (covering all 7 flagship repos:
-EDA v15, Kernel v21, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v4, plus live
-6-engine C ABI telemetry from `results/cross_domain_runtime_v5.json` and RFC-6962
-Merkle inclusion metadata) and generates a self-contained, dark-mode, Zero-CDN
-interactive HTML5/SVG portal at `site/index.html`, featuring the 6-stage
-Live C-ABI Co-Design pipeline, `/api/engines` latency breakdown bar chart,
-39-Brief / 16-Deck SOTA & Keynote Library index, and RFC-6962 Merkle Inclusion Verifier.
+Reads `results/northstar_master_proof_bundle.json` (covering all 8 flagship repos:
+EDA v15, OR Wave 41, Kernel v22, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v5,
+plus live 6-engine C ABI telemetry from `results/cross_domain_runtime_v6.json`,
+the 7-stage 100 MW AI Campus Co-Design Pipeline from `results/codesign_campus_v6.json`,
+and RFC-6962 Merkle inclusion metadata) and generates a self-contained, dark-mode,
+Zero-CDN interactive HTML5/SVG portal at `site/index.html`.
 Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
 """
 
@@ -24,12 +23,14 @@ from typing import Any
 
 ACCENT_BY_REPO = {
     "northstar-eda": "#f97316",
+    "northstar-or": "#14b8a6",
     "northstar-kernel": "#38bdf8",
     "northstar-cae": "#f59e0b",
     "northstar-grid": "#10b981",
     "northstar-verify": "#a78bfa",
     "northstar-mat": "#fb7185",
     "northstar-quantum": "#22d3ee",
+    "northstar-eda+northstar-or": "#14b8a6",
 }
 
 
@@ -679,6 +680,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
             parts.append("v53 Grouped MoE PASS")
         if "spec_tree_attn_and_verify" in checks:
             parts.append("v54 Spec-Tree Exact PASS")
+        fd = checks.get("flash_decode_splitk_fp32")
+        if isinstance(fd, dict):
+            parts.append(f"v55 Split-K Flash-Decode err={_fmt_num(fd.get('max_abs_err_vs_fp64'))}")
+        kv8 = checks.get("fused_rope_kv8_append")
+        if isinstance(kv8, dict):
+            parts.append(f"v56 Fused RoPE+INT8 KV ({_fmt_num(kv8.get('kv_compression_x'))}x)")
         return "; ".join(parts)
     if eid == "northstar-verify":
         lyap = checks.get("nra_lyapunov_stability", {})
@@ -733,6 +740,12 @@ def _summarize_engine_checks(eng: dict[str, Any]) -> str:
         lb = checks.get("lindblad_rk4")
         if isinstance(lb, dict):
             parts.append(f"Lindblad err={_fmt_num(lb.get('ref_err'))}")
+        qldpc = checks.get("qldpc_bposd")
+        if isinstance(qldpc, dict):
+            parts.append(f"v13 qLDPC {qldpc.get('code')} syn={_fmt_num(qldpc.get('syndrome_satisfaction_rate'))}")
+        msd = checks.get("magic_state_distill")
+        if isinstance(msd, dict):
+            parts.append(f"v14 MSD 15-to-1 r1={_fmt_num(msd.get('suppression_r1_x'))}x")
         return "; ".join(parts)
     return "Verified"
 
@@ -794,14 +807,152 @@ def render_engine_latency_svg(engines: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def render_campus_codesign_section(bundle: dict[str, Any]) -> str:
+    """Render the interactive 7-stage 100 MW AI Campus End-to-End Co-Design Pipeline section."""
+    cd_pipe = bundle.get("campus_codesign")
+    if not isinstance(cd_pipe, dict):
+        return """
+        <div class="panel-box">
+          <div class="box-header">
+            <h3>100 MW AI Campus End-to-End Co-Design Pipeline (7 Chained Stages)</h3>
+            <span class="badge badge-dirty">NOT RUN YET</span>
+          </div>
+          <p class="muted">Run <code>PYTHONPATH=python python3 -m northstar_suite.codesign_pipeline</code> or <code>POST /api/codesign</code> to execute all 7 stages.</p>
+        </div>
+        """
+
+    stages = cd_pipe.get("stages", [])
+    receipt = cd_pipe.get("merkle_receipt", {})
+    cd_root = str(receipt.get("merkle_root", "N/A"))
+    st_cls = "badge-pass" if cd_pipe.get("all_stages_passed") else "badge-fail"
+
+    # Build Zero-CDN 7-stage SVG chain diagram
+    n_st = max(len(stages), 1)
+    box_w = 148
+    gap = 16
+    start_x = 10
+    svg_w = start_x * 2 + n_st * box_w + max(0, n_st - 1) * gap
+    svg_lines: list[str] = [
+        f'<svg class="bar-svg" viewBox="0 0 {svg_w} 130" role="img" aria-label="100 MW AI Campus 7-Stage Co-Design Pipeline">'
+    ]
+    for idx, st in enumerate(stages):
+        x = start_x + idx * (box_w + gap)
+        repo = str(st.get("repo", ""))
+        accent = ACCENT_BY_REPO.get(repo, "#38bdf8")
+        ok = bool(st.get("passed"))
+        st_lbl = "PASS" if ok else "FAIL"
+        st_col = "#10b981" if ok else "#ef4444"
+        short_repo = repo.replace("northstar-", "").upper()
+        if len(short_repo) > 14:
+            short_repo = "EDA+OR SEAL"
+        svg_lines.append(
+            f'  <rect x="{x}" y="14" width="{box_w}" height="100" rx="10" fill="#182236" stroke="{esc(accent)}" stroke-width="2"/>'
+        )
+        svg_lines.append(
+            f'  <text x="{x + 10}" y="35" fill="#93a4bf" font-size="10" font-weight="700">STAGE {st.get("stage", idx + 1)}</text>'
+        )
+        svg_lines.append(
+            f'  <text x="{x + box_w - 10}" y="35" text-anchor="end" fill="{st_col}" font-size="10" font-weight="700">{st_lbl}</text>'
+        )
+        svg_lines.append(
+            f'  <text x="{x + 10}" y="58" fill="#e6edf7" font-size="12" font-weight="700">{esc(short_repo)}</text>'
+        )
+        svg_lines.append(
+            f'  <text x="{x + 10}" y="78" fill="#cbd5e1" font-size="10" font-family="monospace">leaf #{st.get("leaf_index", idx)}</text>'
+        )
+        svg_lines.append(
+            f'  <text x="{x + 10}" y="98" fill="{esc(accent)}" font-size="10.5" font-weight="700" font-family="monospace">{float(st.get("elapsed_ms", 0.0)):.2f} ms</text>'
+        )
+        if idx < len(stages) - 1:
+            ax1 = x + box_w + 2
+            ax2 = x + box_w + gap - 3
+            svg_lines.append(f'  <line x1="{ax1}" y1="64" x2="{ax2}" y2="64" stroke="#64748b" stroke-width="2"/>')
+            svg_lines.append(f'  <polygon points="{ax2},64 {ax2 - 5},59 {ax2 - 5},69" fill="#64748b"/>')
+    svg_lines.append("</svg>")
+
+    stage_rows: list[str] = []
+    for st in stages:
+        ok = bool(st.get("passed"))
+        outs = st.get("outputs", {})
+        out_summary = "; ".join(f"{k}={_fmt_num(v)}" for k, v in list(outs.items())[:5])
+        dig = str(st.get("stage_digest", ""))
+        stage_rows.append(
+            f"""
+            <tr>
+              <td class="mono">#{st.get('stage')}</td>
+              <td><strong>{esc(st.get('title', st.get('stage_id')))}</strong><div class="tiny mono muted">{esc(st.get('repo'))} &bull; {', '.join(st.get('symbols_invoked', []))}</div></td>
+              <td><span class="badge {'badge-pass' if ok else 'badge-fail'}">{'PASS' if ok else 'FAIL'}</span></td>
+              <td class="mono small">{float(st.get('elapsed_ms', 0.0)):.2f} ms</td>
+              <td class="mono tiny">{esc(dig[:16])}...</td>
+              <td class="small mono">{esc(out_summary)}</td>
+            </tr>
+            """
+        )
+
+    embedded_receipt = json.dumps(
+        {
+            "overall_status": cd_pipe.get("overall_status"),
+            "stages_passed": cd_pipe.get("stages_passed"),
+            "stages_total": cd_pipe.get("stages_total"),
+            "total_pipeline_ms": cd_pipe.get("total_pipeline_ms"),
+            "scenario": cd_pipe.get("scenario"),
+            "merkle_root": cd_root,
+            "all_stage_proofs_verified": receipt.get("all_stage_proofs_verified"),
+        }
+    )
+
+    return f"""
+      <div class="panel-box" style="border-left: 4px solid #14b8a6">
+        <div class="box-header">
+          <div>
+            <h3>100 MW AI Campus End-to-End Co-Design Pipeline (7 Chained Stages)</h3>
+            <span class="muted small">Kernel v22 &rarr; CAE v7 &rarr; Grid v7 &rarr; Mat v7 &rarr; Verify v7 &rarr; Quantum v5 &rarr; EDA v15 + OR Wave 41 Merkle Seal &bull; Artifact: results/codesign_campus_v6.json</span>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{float(cd_pipe.get('total_pipeline_ms', 0.0)):.2f} ms E2E</span>
+            <span class="badge {st_cls}">{cd_pipe.get('stages_passed', 0)}/{cd_pipe.get('stages_total', 7)} STAGES PASS</span>
+          </div>
+        </div>
+        {"".join(svg_lines)}
+        <div class="merkle-banner mono small" style="margin-top:12px">Co-Design RFC-6962 Merkle Root ({receipt.get('leaf_count', 7)} stage leaves, height {receipt.get('tree_height', 3)}): {esc(cd_root)} <button class="copy-mini" type="button" data-copy="{esc(cd_root)}">Copy</button></div>
+        <div class="verifier-controls">
+          <label class="small muted">Campus Power (MW): <input id="codesign-mw" class="filter-input" style="min-width:110px" type="number" min="10" max="1000" value="{int(cd_pipe.get('scenario', {}).get('campus_power_mw', 100))}"/></label>
+          <label class="small muted">KV Context: <input id="codesign-ctx" class="filter-input" style="min-width:110px" type="number" min="64" max="2048" step="64" value="{int(cd_pipe.get('scenario', {}).get('kv_context_len', 256))}"/></label>
+          <button id="codesign-run-btn" class="copy-btn" type="button">Run Live Co-Design (POST /api/codesign)</button>
+        </div>
+        <pre id="codesign-live-output" class="merkle-banner mono small">Click "Run Live Co-Design (POST /api/codesign)" to execute all 7 stages live on silicon via the HTTP Control Plane (or inspect the verified offline receipt).</pre>
+        <script id="codesign-receipt-data" type="application/json">{embedded_receipt}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Domain &amp; Invoked Symbols</th>
+                <th>Gate</th>
+                <th>Wall Time</th>
+                <th>Stage Digest</th>
+                <th>Verified Outputs</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(stage_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
+    campus_html = render_campus_codesign_section(bundle)
     if not rt:
-        return """
+        return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
+          {campus_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v4.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v6.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -891,16 +1042,17 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         )
 
     q_status = str(cd.get("quantum_status", "pending")).upper()
-    q_total = cd.get("quantum_checks_total", 7)
+    q_total = cd.get("quantum_checks_total", 12)
     q_val = f"{cd.get('quantum_checks_passed', 0)}/{q_total} PASS" if q_status == "PASS" else q_status
-    shor_str = ", ".join(cd.get("quantum_shor_factored", [])) or "N=15,21"
 
     return f"""
     <section id="panel-codesign" class="tab-panel" role="tabpanel">
+      {campus_html}
+
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v5 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v6 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -911,7 +1063,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
@@ -933,9 +1085,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">M={_fmt_num(cd.get('mat_ewald_madelung'))} | Ea={_fmt_num(cd.get('mat_cineb_barrier_eV'))} eV</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Kernel v21 LLM, MoE &amp; Spec-Tree</div>
-          <div class="mini-kpi-val" style="color:#38bdf8">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} &bull; MoE/Spec PASS</div>
-          <div class="muted tiny mono">AWQ {_fmt_num(cd.get('kernel_awq_max_err'))} | Stream {_fmt_num(cd.get('kernel_streaming_max_err'))}</div>
+          <div class="stat-label">Kernel v22 Flash-Decode &amp; RoPE+KV8</div>
+          <div class="mini-kpi-val" style="color:#38bdf8">Split-K {_fmt_num(cd.get('kernel_flash_decode_max_err'))} &bull; KV8 {_fmt_num(cd.get('kernel_fused_rope_kv8_compression_x'))}x</div>
+          <div class="muted tiny mono">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} | AWQ {_fmt_num(cd.get('kernel_awq_max_err'))}</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Verify v7 AUFLIA &amp; IEEE-754</div>
@@ -943,9 +1095,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">AUFLIA {cd.get('verify_auflia_mccarthy_steps', 0)} McCarthy | {cd.get('verify_kinduction_drat_steps', 0)} DRAT</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Quantum v4 QML, Clifford+T &amp; Lindblad</div>
-          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; T={cd.get('quantum_clifford_t_count', 'N/A')}</div>
-          <div class="muted tiny mono">QML {_fmt_num(cd.get('quantum_qml_test_acc'))} | Lindblad {_fmt_num(cd.get('quantum_lindblad_ref_err'))}</div>
+          <div class="stat-label">Quantum v5 qLDPC &amp; 15-to-1 MSD</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; MSD {_fmt_num(cd.get('quantum_msd_suppression_r1_x'))}x</div>
+          <div class="muted tiny mono">qLDPC syn={_fmt_num(cd.get('quantum_qldpc_syndrome_rate'))} | p_out_r2={_fmt_num(cd.get('quantum_msd_p_out_r2'))}</div>
         </div>
       </div>
 
@@ -964,7 +1116,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v5.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v6.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1000,6 +1152,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
         ("overview", "Overview"),
         ("codesign", "Live C-ABI Co-Design"),
         ("northstar-eda", "NorthStar-EDA"),
+        ("northstar-or", "NorthStar-OR"),
         ("northstar-kernel", "NorthStar-Kernel"),
         ("northstar-cae", "NorthStar-CAE"),
         ("northstar-grid", "NorthStar-Grid"),
@@ -1392,7 +1545,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
         <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
-        <div class="kpi-sub">EDA v15, Kernel v21, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v4 ({s.get('repos_pending', 0)} pending)</div>
+        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v22, CAE v7, Grid v7, Verify v7, Mat v7, Quantum v5 ({s.get('repos_pending', 0)} pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>
@@ -1595,6 +1748,45 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             outputEl.textContent = 'Verification error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive 7-Stage 100 MW AI Campus Co-Design Runner (Zero-CDN)
+      const cdRunBtn = document.getElementById('codesign-run-btn');
+      const cdOutEl = document.getElementById('codesign-live-output');
+      const cdDataEl = document.getElementById('codesign-receipt-data');
+      if (cdRunBtn && cdOutEl) {{
+        cdRunBtn.addEventListener('click', async function () {{
+          const mw = parseFloat((document.getElementById('codesign-mw') || {{ value: '100' }}).value) || 100;
+          const ctx = parseInt((document.getElementById('codesign-ctx') || {{ value: '256' }}).value, 10) || 256;
+          cdOutEl.textContent = 'Executing 7-stage Campus Co-Design pipeline (' + mw + ' MW, ctx=' + ctx + ')...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{ campus_power_mw: mw, kv_context_len: ctx }})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              cdOutEl.textContent = [
+                'LIVE CO-DESIGN: ' + res.overall_status + ' (' + res.stages_passed + '/' + res.stages_total + ' stages in ' + res.total_pipeline_ms + ' ms)',
+                'Scenario      : ' + res.scenario.campus_power_mw + ' MW | KV Context=' + res.scenario.kv_context_len,
+                'Merkle Root   : ' + mr.merkle_root + ' (RFC-6962, all proofs verified=' + mr.all_stage_proofs_verified + ')'
+              ].join('\\n');
+            }} else if (cdDataEl) {{
+              const off = JSON.parse(cdDataEl.textContent || '{{}}');
+              cdOutEl.textContent = [
+                'OFFLINE RECEIPT: ' + off.overall_status + ' (' + off.stages_passed + '/' + off.stages_total + ' stages in ' + off.total_pipeline_ms + ' ms)',
+                'Merkle Root    : ' + off.merkle_root + ' (start northstar_suite.server for live POST /api/codesign)'
+              ].join('\\n');
+            }}
+          }} catch (err) {{
+            cdOutEl.textContent = 'Co-Design error: ' + String(err);
           }}
         }});
       }}

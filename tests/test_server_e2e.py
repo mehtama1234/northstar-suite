@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v4.0.0 — Live HTTP Control-Plane End-to-End Test.
+NorthStar-Suite v6.0.0 — Live HTTP Control-Plane End-to-End Test (8 Endpoints).
 
 Spawns `northstar_suite.server.create_server` on an ephemeral port (port=0),
-exercises all 7 HTTP endpoints via `urllib.request`:
-  1. GET /
-  2. GET /health
-  3. GET /api/bundle
-  4. GET /api/runtime
-  5. GET /api/engines
-  6. GET /api/summary
-  7. GET /api/proof/<repo>/<oracle_basename>
-Verifies a live O(log N) RFC-6962 Merkle inclusion proof returned by the server
-passes `verify_inclusion_proof` AND a tampered proof fails, then cleanly shuts
-down the server.
+exercises all 8 HTTP endpoints via `urllib.request`:
+  1. GET  /
+  2. GET  /health
+  3. GET  /api/bundle
+  4. GET  /api/runtime
+  5. GET  /api/engines
+  6. GET  /api/summary
+  7. GET  /api/proof/<repo>/<oracle_basename>
+  8. POST /api/codesign
+Verifies live O(log N) RFC-6962 Merkle inclusion proofs (both Master & Co-Design),
+tamper detection, and error handling, then cleanly shuts down the server.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ import threading
 import unittest
 from urllib.error import HTTPError
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 SUITE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SUITE_ROOT / "python"))
@@ -53,14 +53,26 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with urlopen(f"{self.base_url}{path}", timeout=5.0) as resp:
             return resp.status, resp.headers.get("Content-Type", ""), resp.read()
 
-    def test_all_seven_endpoints_and_live_merkle_proof(self) -> None:
+    def _post_json(self, path: str, body: bytes = b"") -> tuple[int, str, bytes]:
+        req = Request(
+            f"{self.base_url}{path}",
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req, timeout=15.0) as resp:
+            return resp.status, resp.headers.get("Content-Type", ""), resp.read()
+
+    def test_all_eight_endpoints_and_live_merkle_proof(self) -> None:
         # 1. GET / -> Zero-CDN interactive portal
         status, ctype, raw_html = self._get("/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", ctype)
         html_text = raw_html.decode("utf-8")
-        self.assertIn("NorthStar-Suite v5.0.0", html_text)
+        self.assertIn("NorthStar-Suite v6.0.0", html_text)
         self.assertIn("NorthStar-EDA", html_text)
+        self.assertIn("NorthStar-OR", html_text)
+        self.assertIn("100 MW AI Campus End-to-End Co-Design Pipeline", html_text)
         self.assertIn("Merkle Inclusion Verifier", html_text)
         self.assertIn("NorthStar-Quantum", html_text)
         self.assertIn("Live C-ABI Engine Latency Breakdown", html_text)
@@ -72,7 +84,7 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertIn("application/json", ctype)
         health = json.loads(raw_health.decode("utf-8"))
         self.assertEqual(health["status"], "ok")
-        self.assertEqual(health["suite_version"], "5.0.0")
+        self.assertEqual(health["suite_version"], "6.0.0")
         self.assertEqual(health["overall_status"], "PASS")
         self.assertRegex(health["merkle_root"], r"^[0-9a-f]{64}$")
         self.assertGreaterEqual(health["oracles_passed"], 1)
@@ -86,8 +98,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         bundle = json.loads(raw_bundle.decode("utf-8"))
-        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v5")
-        self.assertEqual(bundle["suite_version"], "5.0.0")
+        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v6")
+        self.assertEqual(bundle["suite_version"], "6.0.0")
         self.assertEqual(bundle["summary"]["merkle_root"], health["merkle_root"])
         self.assertTrue(len(bundle["oracle_registry"]) >= 1)
 
@@ -96,8 +108,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         runtime = json.loads(raw_rt.decode("utf-8"))
-        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v5")
-        self.assertEqual(runtime["suite_version"], "5.0.0")
+        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v6")
+        self.assertEqual(runtime["suite_version"], "6.0.0")
         self.assertEqual(runtime["overall_status"], "PASS")
         self.assertEqual(runtime["engines_total"], 6)
 
@@ -106,7 +118,7 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         eng_payload = json.loads(raw_eng.decode("utf-8"))
-        self.assertEqual(eng_payload["suite_version"], "5.0.0")
+        self.assertEqual(eng_payload["suite_version"], "6.0.0")
         self.assertEqual(eng_payload["overall_status"], "PASS")
         self.assertEqual(eng_payload["engines_total"], 6)
         self.assertEqual(len(eng_payload["engines"]), 6)
@@ -123,10 +135,10 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         summary = json.loads(raw_sum.decode("utf-8"))
-        self.assertEqual(summary["suite_version"], "5.0.0")
-        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v5")
+        self.assertEqual(summary["suite_version"], "6.0.0")
+        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v6")
         self.assertEqual(summary["overall_status"], "PASS")
-        self.assertEqual(summary["repos_total"], 7)
+        self.assertEqual(summary["repos_total"], 8)
         self.assertEqual(summary["frozen_oracles_failed"], 0)
         self.assertGreaterEqual(summary["frozen_oracles_passed"], 1)
         self.assertGreater(summary["verified_checks"], 0)
@@ -187,6 +199,34 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with self.assertRaises(HTTPError) as ctx:
             urlopen(f"{self.base_url}/api/proof/northstar-cae/does_not_exist.hpp", timeout=5.0)
         self.assertEqual(ctx.exception.code, 404)
+
+        # 8. POST /api/codesign (live 7-stage 100 MW AI Campus Co-Design Pipeline)
+        scenario_payload = json.dumps({"campus_power_mw": 120.0, "kv_context_len": 128}).encode("utf-8")
+        status, ctype, raw_cd = self._post_json("/api/codesign", scenario_payload)
+        self.assertEqual(status, 200)
+        self.assertIn("application/json", ctype)
+        cd_resp = json.loads(raw_cd.decode("utf-8"))
+        self.assertEqual(cd_resp["schema"], "northstar_campus_codesign.v6")
+        self.assertEqual(cd_resp["suite_version"], "6.0.0")
+        self.assertTrue(cd_resp["all_stages_passed"])
+        self.assertTrue(cd_resp["measured_on_silicon"])
+        self.assertFalse(cd_resp["gpu_measured"])
+        self.assertEqual(cd_resp["stages_total"], 7)
+        self.assertEqual(cd_resp["stages_passed"], 7)
+        self.assertEqual(cd_resp["scenario"]["campus_power_mw"], 120.0)
+        self.assertEqual(cd_resp["scenario"]["kv_context_len"], 128)
+        cd_receipt = cd_resp["merkle_receipt"]
+        self.assertRegex(cd_receipt["merkle_root"], r"^[0-9a-f]{64}$")
+        self.assertTrue(cd_receipt["all_stage_proofs_verified"])
+        for sp in cd_receipt["stage_proofs"]:
+            self.assertTrue(
+                verify_inclusion_proof(sp["leaf_hash"], sp["proof_path"], cd_receipt["merkle_root"])
+            )
+
+        # Malformed JSON on POST /api/codesign MUST return 400
+        with self.assertRaises(HTTPError) as ctx_bad:
+            self._post_json("/api/codesign", b"{bad json")
+        self.assertEqual(ctx_bad.exception.code, 400)
 
 
 if __name__ == "__main__":

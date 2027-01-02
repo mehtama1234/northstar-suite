@@ -30,14 +30,14 @@ from northstar_suite.runtime import run_co_design_pipeline  # noqa: E402
 
 class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v5.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v6.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v5")
-        self.assertEqual(persisted["suite_version"], "5.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v6")
+        self.assertEqual(persisted["suite_version"], "6.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -178,6 +178,12 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(kern["checks"]["moe_grouped_swiglu_fp32"]["passed"])
         if "spec_tree_attn_and_verify" in kern["checks"]:
             self.assertTrue(kern["checks"]["spec_tree_attn_and_verify"]["passed"])
+        self.assertIn("flash_decode_splitk_fp32", kern["checks"])
+        self.assertTrue(kern["checks"]["flash_decode_splitk_fp32"]["passed"])
+        self.assertLess(kern["checks"]["flash_decode_splitk_fp32"]["max_abs_err_vs_fp64"], 1e-5)
+        self.assertIn("fused_rope_kv8_append", kern["checks"])
+        self.assertTrue(kern["checks"]["fused_rope_kv8_append"]["passed"])
+        self.assertEqual(kern["checks"]["fused_rope_kv8_append"]["kv_compression_x"], 4.0)
 
         # 5. Verify v7 assertions
         ver = by_id["northstar-verify"]
@@ -199,7 +205,7 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(ver["checks"]["auflia_nelson_oppen"]["passed"])
             self.assertTrue(ver["checks"]["fp_kernel_affine_range"]["passed"])
 
-        # 6. Quantum v4 assertions
+        # 6. Quantum v5 assertions
         quantum = by_id["northstar-quantum"]
         quantum_so = BASE_DIR / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"
         if quantum_so.is_file():
@@ -225,6 +231,15 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertTrue(quantum["checks"]["qml_param_shift"]["passed"])
                 self.assertTrue(quantum["checks"]["clifford_t_synth"]["passed"])
                 self.assertTrue(quantum["checks"]["lindblad_rk4"]["passed"])
+            if quantum["abi_version"] >= 5:
+                qldpc = quantum["checks"]["qldpc_bposd"]
+                self.assertTrue(qldpc["passed"])
+                self.assertGreaterEqual(qldpc["syndrome_satisfaction_rate"], 0.999999)
+                self.assertLess(qldpc["logical_err_rate"], qldpc["p_phys"])
+                msd = quantum["checks"]["magic_state_distill"]
+                self.assertTrue(msd["passed"])
+                self.assertLess(msd["p_out_r2"], msd["p_out_r1"])
+                self.assertLess(msd["p_out_r1"], msd["p_in"])
         else:
             self.assertFalse(quantum["loaded"])
             self.assertEqual(quantum["status"], "pending")

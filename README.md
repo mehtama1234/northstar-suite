@@ -1,35 +1,36 @@
-# NorthStar-Suite v5.0.0
+# NorthStar-Suite v6.0.0
 
-**Unified 7-Repo Cryptographic Proof-Bundle Auditor, 6-Engine C ABI Runtime Orchestrator, Live HTTP Control-Plane & Zero-CDN Command Portal**
+**Unified 8-Repo Cryptographic Proof-Bundle Auditor, 6-Engine C ABI Runtime Orchestrator, Live 7-Stage 100 MW AI Campus Co-Design Pipeline, 8-Endpoint HTTP Control-Plane & Zero-CDN Command Portal**
 
-Pure Python 3.12 standard library + `ctypes` + `http.server` + Bash. Zero external `pip` dependencies. Zero external CDN links. Strictly **read-only** across all 7 sibling flagship NorthStar repositories.
+Pure Python 3.12 standard library + `ctypes` + `http.server` + Bash. Zero external `pip` dependencies. Zero external CDN links. Strictly **read-only** across all 8 sibling flagship NorthStar repositories.
 
 ## Architecture
 
-NorthStar-Suite v5.0.0 unites all **7 flagship NorthStar repositories** cryptographically under a single **RFC-6962 domain-separated SHA-256 Master Merkle Root** (`34/34` frozen `ORACLE*.sha256` manifests + `northstar-eda/docs/PROVENANCE_AUDIT.md`) and orchestrates all **6 native C++ `.so` engines live** in a single Python process via `ctypes`:
+NorthStar-Suite v6.0.0 unites all **8/8 flagship NorthStar repositories** cryptographically under a single **RFC-6962 domain-separated SHA-256 Master Merkle Root** (`37/37` frozen `ORACLE*.sha256` manifests + `northstar-eda/docs/PROVENANCE_AUDIT.md`), orchestrates all **6 native C++ `.so` engines live** in a single Python process via `ctypes`, and chains all **8 repos** into a live **7-Stage 100 MW AI Data-Center & Factory Campus Co-Design Pipeline (`POST /api/codesign`)**:
 
 1. `northstar-eda` (`v15.0.0`, read-only Tier-A provenance audit) — 28 native solvers, 4 PDKs (`Nangate45`, `ASAP7`, `SkyWater sky130hd`, `IHP sg13g2`), 104 audited components (`52` Tier A, `44` Tier B, `8` Tier C), `docs/PROVENANCE_AUDIT.md` SHA-256 pinned in the Master Merkle Tree
-2. `northstar-grid` (`v7.0.0`, `lib/libnorthstar_grid.so`, ABI v7) — IEEE-30 AC Power Flow, Continuation Power Flow `P-V` Margin, `+25σ` WLS Cyber-Attack Defense, 4-Terminal ±500 kV VSC-HVDC Hybrid AC/DC, 3-Phase IEEE-123 Rebalancing, Kundur 2-Area Modal PSS (`ns_grid_modal_pss_kundur`), & IEEE 738 DLR AC-OPF (`ns_grid_dlr_opf_ieee30`)
-3. `northstar-cae` (`v7.0.0`, `lib/libnorthstar_cae.so`, ABI v7) — 1000 W AI GPU Cold-Plate 2D Thermal Multigrid, Micro-Channel FSI, NACA 0012/2412 Vortex-Panel Airfoil, 2D Symplectic Acoustic Wave, D2Q9 LBM Poiseuille (`ns_cae_lbm_poiseuille_2d`), & Euler-Bernoulli Column / Kirchhoff Plate Buckling (`ns_cae_buckling_column`, `ns_cae_buckling_plate`)
-4. `northstar-mat` (`v7.0.0`, `lib/libnorthstar_mat.so`, ABI v7) — NaCl Ewald Madelung, Li+ `CI-NEB` Battery Barrier, Cahn-Hilliard Phase-Field, D2Q9 LBM Poiseuille, 1D Phonon Dispersion, v17 Tight-Binding (`ns_mat_tight_binding_v17`), & v18 NEGF Quantum Transport (`ns_mat_negf_transport_v18`)
-5. `northstar-kernel` (`v21.0.0`, `lib/libnorthstar_kernel.so`, ABI v4.1) — AVX2+FMA/F16C `ns_fp16_matmul`, `ns_awq_int4_g128_matmul`, `ns_streaming_sink_attn_step`, v53 Top-K Grouped MoE SwiGLU (`ns_moe_grouped_swiglu_fp32`), & v54 Speculative Tree-Attention + Exact Verifier (`ns_spec_tree_attn_flash`, `ns_verify_spec_tree_exact`)
+2. `northstar-or` (`Wave 41`, read-only frozen oracle & 39-domain leaderboard audit) — `oracle/ORACLE.sha256` (`oracle/verify.py`) verified via `sha256sum -c`, 39-domain combinatorial optimization, systems & post-quantum ML-KEM NTT leaderboards ingested into the Master Merkle Tree
+3. `northstar-kernel` (`v22.0.0`, `lib/libnorthstar_kernel.so`, ABI v4.2) — AVX2+FMA/F16C `ns_fp16_matmul`, `ns_awq_int4_g128_matmul`, `ns_streaming_sink_attn_step`, v53 Top-K Grouped MoE SwiGLU (`ns_moe_grouped_swiglu_fp32`), v54 Speculative Tree-Attention (`ns_spec_tree_attn_flash`, `ns_verify_spec_tree_exact`), v55 Split-K Flash-Decoding (`ns_flash_decode_splitk_fp32`), & v56 Fused RoPE+INT8 KV-Cache Append (`ns_fused_rope_kv8_append`)
+4. `northstar-cae` (`v7.0.0`, `lib/libnorthstar_cae.so`, ABI v7) — 1000 W AI GPU Cold-Plate 2D Thermal Multigrid, Micro-Channel FSI, NACA 0012/2412 Vortex-Panel Airfoil, 2D Symplectic Acoustic Wave, D2Q9 LBM Poiseuille (`ns_cae_lbm_poiseuille_2d`), & Euler-Bernoulli Column / Kirchhoff Plate Buckling (`ns_cae_buckling_column`, `ns_cae_buckling_plate`)
+5. `northstar-grid` (`v7.0.0`, `lib/libnorthstar_grid.so`, ABI v7) — IEEE-30 AC Power Flow, Continuation Power Flow `P-V` Margin, `+25σ` WLS Cyber-Attack Defense, 4-Terminal ±500 kV VSC-HVDC Hybrid AC/DC, 3-Phase IEEE-123 Rebalancing, Kundur 2-Area Modal PSS (`ns_grid_modal_pss_kundur`), & IEEE 738 DLR AC-OPF (`ns_grid_dlr_opf_ieee30`)
 6. `northstar-verify` (`v7.0.0`, `lib/libnorthstar_verify.so`, ABI v7) — Nonlinear Lyapunov Stability, Infinite-Horizon `k`-Induction, QF_EUF Congruence Closure, QF_LIA Branch-and-Bound, QF_AUFLIA Nelson-Oppen (`ns_verify_auflia`), & IEEE-754 Directed-Rounding Affine Range (`ns_verify_fp_kernel_range`)
-7. `northstar-quantum` (`v4.0.0`, `lib/libnorthstar_quantum.so`, ABI v4) — GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface-Code QEC, 50-Qubit MPS, QAOA Max-Cut, Shor Factorization `N = 15, 21`, QML Parameter-Shift (`ns_quantum_qml_param_shift`), Ross-Selinger Clifford+T Synthesis (`ns_quantum_clifford_t_synth`), & Open-System Lindblad RK4 (`ns_quantum_lindblad_rk4`)
+7. `northstar-mat` (`v7.0.0`, `lib/libnorthstar_mat.so`, ABI v7) — NaCl Ewald Madelung, Li+ `CI-NEB` Battery Barrier, Cahn-Hilliard Phase-Field, D2Q9 LBM Poiseuille, 1D Phonon Dispersion (`ns_mat_phonon_dispersion`), v17 Tight-Binding (`ns_mat_tight_binding_v17`), & v18 NEGF Quantum Transport (`ns_mat_negf_transport_v18`)
+8. `northstar-quantum` (`v5.0.0`, `lib/libnorthstar_quantum.so`, ABI v5) — GHZ Statevector, 1024-Qubit Stabilizer, VQE H2, Surface-Code QEC, 50-Qubit MPS, QAOA Max-Cut, Shor Factorization `N = 15, 21`, QML Parameter-Shift, Ross-Selinger Clifford+T Synthesis, Lindblad RK4, v13 qLDPC BP+OSD (`ns_quantum_qldpc_bposd`), & v14 15-to-1 Bravyi-Kitaev Magic-State Distillation (`ns_quantum_magic_state_distill`)
 
 ### Key Components
 
 - **RFC-6962 Cryptographic Merkle Inclusion Proof Engine (`python/northstar_suite/merkle.py`):**
   - Domain-separated SHA-256 binary Merkle tree (`0x00 || leaf`, `0x01 || left || right`) with `build_merkle_tree(leaves)`, `generate_inclusion_proof(leaves, index)`, and standalone `verify_inclusion_proof(leaf_hash, proof_path, expected_root) -> bool`.
-  - Every audited frozen oracle in `results/northstar_master_proof_bundle.json` carries a verifiable `leaf_index` and `leaf_hash` supporting compact `O(log N)` inclusion proofs against the Master Merkle Root.
 - **Unified 6-Engine Cross-Domain C ABI Runtime (`python/northstar_suite/runtime.py`):**
-  - Loads all 6 compiled `.so` shared libraries via `ctypes` in a single Python 3.12 process and executes the 6-stage **AI Data-Center & Quantum Co-Design Pipeline v5** (`Grid v7 -> CAE v7 -> Mat v7 -> Kernel v21 -> Verify v7 -> Quantum v4`).
-  - Emits structured live execution telemetry to `results/cross_domain_runtime_v5.json` (`schema: northstar_cross_domain_runtime.v5`, `measured_on_silicon: true`, `gpu_measured: false`).
-- **Dynamic 7-Repo Proof-Bundle Auditor (`scripts/audit_ecosystem.py`):**
-  - Discovers every `ORACLE*.sha256` manifest (`34/34` frozen oracles) and verified `results/*.json` across all 6 native C-ABI repos, pins `northstar-eda/docs/PROVENANCE_AUDIT.md` read-only via SHA-256, ingests live C ABI v5 telemetry, and seals everything under the RFC-6962 Master Merkle Root in `results/northstar_master_proof_bundle.json` (`schema: northstar_master_proof_bundle.v5`).
-- **Zero-Dep Live HTTP Control-Plane Server (`python/northstar_suite/server.py`):**
-  - Pure Python stdlib `ThreadingHTTPServer` serving 7 endpoints (`/`, `/health`, `/api/bundle`, `/api/runtime`, `/api/engines`, `/api/summary`, `/api/proof/<repo>/<oracle_basename>`).
+  - Loads all 6 compiled `.so` shared libraries via `ctypes` in a single Python 3.12 process and emits live execution telemetry to `results/cross_domain_runtime_v6.json` (`schema: northstar_cross_domain_runtime.v6`, `measured_on_silicon: true`, `gpu_measured: false`).
+- **Live 7-Stage 100 MW AI Campus Co-Design Pipeline (`python/northstar_suite/codesign_pipeline.py`):**
+  - Chains Kernel v22 → CAE v7 → Grid v7 → Mat v7 → Verify v7 → Quantum v5 → EDA v15 + OR Wave 41 Provenance & Cryptographic Seal under an RFC-6962 Binary Merkle Receipt in `results/codesign_campus_v6.json` (`schema: northstar_campus_codesign.v6`, `measured_on_silicon: true`, `gpu_measured: false`).
+- **Dynamic 8-Repo Proof-Bundle Auditor (`scripts/audit_ecosystem.py`):**
+  - Discovers every `ORACLE*.sha256` manifest (`37/37` frozen oracles) and verified `results/*.json` across all 7 oracle-locked repos + `northstar-eda/docs/PROVENANCE_AUDIT.md`, ingests `cross_domain_runtime_v6.json` and `codesign_campus_v6.json`, and seals everything under the RFC-6962 Master Merkle Root in `results/northstar_master_proof_bundle.json` (`schema: northstar_master_proof_bundle.v6`).
+- **Zero-Dep 8-Endpoint Live HTTP Control-Plane Server (`python/northstar_suite/server.py`):**
+  - Pure Python stdlib `ThreadingHTTPServer` serving 8 endpoints: `GET /`, `GET /health`, `GET /api/bundle`, `GET /api/runtime`, `GET /api/engines`, `GET /api/summary`, `GET /api/proof/<repo>/<oracle_basename>`, and `POST /api/codesign`.
 - **Zero-CDN Executive Command Portal (`scripts/build_portal.py` -> `site/index.html`):**
-  - Self-contained dark-mode HTML5/SVG dashboard with **0 external `http://`/`https://` links**, featuring all 7 flagship repo tabs, the 6-stage **Live C-ABI Co-Design** SVG pipeline, **Live C-ABI Engine Latency Breakdown** SVG bar chart (`/api/engines`), interactive **Merkle Inclusion Verifier**, and the **39-Brief / 16-Deck SOTA & Keynote Library** ([`docs/sota_deep_dives/README.md`](docs/sota_deep_dives/README.md)).
+  - Self-contained dark-mode HTML5/SVG dashboard with **0 external `http://`/`https://` links**, featuring all 8/8 flagship repo tabs, the interactive **100 MW AI Campus End-to-End Co-Design Pipeline**, the 6-stage **Live C-ABI Co-Design** SVG pipeline, **Live C-ABI Engine Latency Breakdown** SVG bar chart, interactive **Merkle Inclusion Verifier**, and the **SOTA & Keynote Library** ([`docs/sota_deep_dives/README.md`](docs/sota_deep_dives/README.md)).
 
 ## Quickstart & Verification Gate
 
@@ -37,13 +38,14 @@ NorthStar-Suite v5.0.0 unites all **7 flagship NorthStar repositories** cryptogr
 ./scripts/verify_ecosystem.sh
 ```
 
-Runs all 6 verification gates:
-1. Auditor & RFC-6962 Merkle proof unit tests (`tests/test_auditor.py`).
+Runs all 7 verification gates:
+1. Auditor & RFC-6962 Merkle proof unit tests (`tests/test_auditor.py`, including `northstar-or` optional/present coverage).
 2. Live 6-Engine Cross-Domain C ABI Integration Test (`tests/test_cross_domain_e2e.py`).
-3. Cross-repo read-only cryptographic audit across all 7 flagship repos (`scripts/audit_ecosystem.py`).
-4. Zero-CDN portal build (`scripts/build_portal.py`).
-5. Live HTTP Control-Plane server E2E test (`tests/test_server_e2e.py`) testing all 7 HTTP endpoints on an ephemeral port (`port=0`).
-6. Proof-bundle & runtime v5 JSON schema check, full-registry `O(log N)` Merkle inclusion verification, and Zero-CDN assertion on `site/index.html`.
+3. Live 7-Stage 100 MW AI Campus Co-Design E2E Test & Merkle tamper detection (`tests/test_codesign_e2e.py`).
+4. Cross-repo read-only cryptographic audit across all 8 flagship repos (`scripts/audit_ecosystem.py`).
+5. Zero-CDN portal build (`scripts/build_portal.py`).
+6. Live 8-endpoint HTTP Control-Plane server E2E test (`tests/test_server_e2e.py`, including `POST /api/codesign`).
+7. Proof-bundle, runtime v6 & campus co-design v6 JSON schema checks, full-registry `O(log N)` Merkle inclusion verification, and Zero-CDN assertion on `site/index.html`.
 
 ### Running the Live Control-Plane Server
 

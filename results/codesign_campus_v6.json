@@ -1,0 +1,465 @@
+{
+  "schema": "northstar_campus_codesign.v6",
+  "suite_version": "6.0.0",
+  "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline",
+  "generated_at_utc": "2027-01-02T01:39:20.041043+00:00",
+  "single_process_pid": 725665,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "scenario": {
+    "campus_name": "NorthStar 100 MW AI Data-Center & Factory Campus",
+    "campus_power_mw": 100.0,
+    "kv_context_len": 256,
+    "qldpc_p_phys": 0.01,
+    "qldpc_shots": 500,
+    "msd_p_in": 0.01,
+    "clifford_t_eps": 1e-06
+  },
+  "stages_total": 7,
+  "stages_passed": 7,
+  "all_stages_passed": true,
+  "overall_status": "PASS",
+  "total_pipeline_ms": 459.014,
+  "stages": [
+    {
+      "stage": 1,
+      "stage_id": "stage1_kernel_v22",
+      "repo": "northstar-kernel",
+      "title": "AI Inference Compute & Long-Context KV-Cache (Kernel v22)",
+      "engine_version": "4.2.0",
+      "abi_version": 4,
+      "library_sha256": "aca663c5d067d4ab532852ed4bb18eafd3672086f3de84f4a01140a35b6ab6ff",
+      "symbols_invoked": [
+        "ns_flash_decode_splitk_fp32",
+        "ns_fused_rope_kv8_append",
+        "ns_moe_grouped_swiglu_fp32"
+      ],
+      "latency_ms": {
+        "flash_decode_ms": 20.3997,
+        "fused_rope_kv8_ms": 0.0762,
+        "moe_swiglu_ms": 4.6734
+      },
+      "outputs": {
+        "kv_context_len": 256,
+        "flash_decode_max_abs_err_fp64": 5.942e-09,
+        "fused_rope_q_max_abs_err_fp64": 1.423e-07,
+        "fused_rope_k_max_abs_err_fp64": 1.345e-07,
+        "kv_compression_x": 4.0,
+        "moe_output_l2_norm": 0.198803,
+        "all_checks_passed": true
+      },
+      "stage_digest": "4c7b38a341728a618ba63b86170208d1ec54efa725eab0f578eb2730ca7a51fa",
+      "elapsed_ms": 110.304,
+      "passed": true,
+      "leaf_index": 0,
+      "leaf_hash": "d2c2cd9d263c86f0d3ccea59d1654e4ae9d44a45b0dd3fad159f792665de4340"
+    },
+    {
+      "stage": 2,
+      "stage_id": "stage2_cae_v7",
+      "repo": "northstar-cae",
+      "title": "Liquid Cold-Plate CFD & Rack Structural Buckling (CAE v7)",
+      "engine_version": "7.0.0",
+      "abi_version": 7,
+      "library_sha256": "dcc9fe06139ffff200631297d4f3dc75c9843041324ca3a44874b5106e451e71",
+      "symbols_invoked": [
+        "ns_cae_lbm_poiseuille_2d",
+        "ns_cae_buckling_column",
+        "ns_cae_buckling_plate"
+      ],
+      "outputs": {
+        "lbm_mass_conservation_residual": 1.11e-16,
+        "lbm_velocity_l2_err": 9.456e-06,
+        "column_pcr_N": 4145242.39,
+        "column_analytical_err": 2.06e-06,
+        "column_safety_factor": 41.45,
+        "plate_ncr_N_m": 759239.66,
+        "plate_analytical_err": 5.179e-05,
+        "all_checks_passed": true
+      },
+      "stage_digest": "d9d2dc3f05c6269c82abcfe3f9ed3dd363ad15dcc6ce75a04b2167d61c7c6ee8",
+      "elapsed_ms": 100.784,
+      "passed": true,
+      "leaf_index": 1,
+      "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
+    },
+    {
+      "stage": 3,
+      "stage_id": "stage3_grid_v7",
+      "repo": "northstar-grid",
+      "title": "IEEE 738 DLR AC-OPF & Wide-Area Modal PSS Stability (Grid v7)",
+      "engine_version": "7.0.0",
+      "abi_version": 7,
+      "library_sha256": "119bd23b2f98a7e20e3bee5c74553a75068ffea0218817f9c4816b73dbc35bf3",
+      "symbols_invoked": [
+        "ns_grid_dlr_opf_ieee30",
+        "ns_grid_modal_pss_kundur"
+      ],
+      "outputs": {
+        "campus_power_mw": 100.0,
+        "dlr_cost_savings_pct": 13.0362,
+        "dlr_avg_ampacity_gain_pct": 95.9342,
+        "dlr_temp_violations": 0,
+        "dlr_max_conductor_temp_c": 49.74,
+        "dlr_kirchhoff_mis_pu": 1.012e-14,
+        "pss_damping_before_pct": 0.5416,
+        "pss_damping_after_pct": 32.5408,
+        "pss_interarea_freq_hz": 0.5332,
+        "pss_max_eigen_residual": 9.937e-14,
+        "all_checks_passed": true
+      },
+      "stage_digest": "0d899607814d64a8fd7d96caabd71119d7f02cda2f9da3c25b9da19bc84a8c6a",
+      "elapsed_ms": 60.66,
+      "passed": true,
+      "leaf_index": 2,
+      "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
+    },
+    {
+      "stage": 4,
+      "stage_id": "stage4_mat_v7",
+      "repo": "northstar-mat",
+      "title": "Semiconductor Band Structure, NEGF Transport & Phonons (Mat v7)",
+      "engine_version": "7.0.0",
+      "abi_version": 7,
+      "library_sha256": "8fb0198e81bd344d38505ac368ee6e8fd09814bcfbd33f8f18f8a1c9203de619",
+      "symbols_invoked": [
+        "ns_mat_tight_binding_v17",
+        "ns_mat_negf_transport_v18",
+        "ns_mat_phonon_dispersion"
+      ],
+      "outputs": {
+        "graphene_dirac_gap_eV": 2.162e-15,
+        "silicon_indirect_gap_eV": 1.2701,
+        "silicon_direct_gap_eV": 3.43,
+        "rtd_peak_transmission": 1.0,
+        "rtd_dyson_err": 3.109e-15,
+        "rtd_ndr_pvr": 24.042,
+        "phonon_sound_velocity_m_s": 5431.38,
+        "phonon_band_gap_rad_ps": 5.9799,
+        "phonon_soft_modes": 0,
+        "all_checks_passed": true
+      },
+      "stage_digest": "f4e7234c4b5162397481c9792a091d0ff416db1beff8a2f97c8e52279ec82910",
+      "elapsed_ms": 122.477,
+      "passed": true,
+      "leaf_index": 3,
+      "leaf_hash": "e2faca2de6466a99ed293d2e1dbe88a2d8b2a3d1ebb5415ccbdb35c8caa9d576"
+    },
+    {
+      "stage": 5,
+      "stage_id": "stage5_verify_v7",
+      "repo": "northstar-verify",
+      "title": "Formal QF_AUFLIA & IEEE-754 Safety Certification (Verify v7)",
+      "engine_version": "7.0.0",
+      "abi_version": 7,
+      "library_sha256": "53bb6b6ae4bd0ccb5c8df1e66171ab097483f7719b3addd2c180c4002038da5e",
+      "symbols_invoked": [
+        "ns_verify_auflia",
+        "ns_verify_fp_kernel_range"
+      ],
+      "outputs": {
+        "auflia_certified": true,
+        "auflia_proof_nodes": 10,
+        "auflia_mccarthy_steps": 3,
+        "fp_affine_certified": true,
+        "fp_affine_tightening_x": 61.65,
+        "fp_samples_checked": 2057,
+        "unsoundness_rate_pct": 0.0,
+        "all_checks_passed": true
+      },
+      "stage_digest": "35f1e12d04f845aeccac76497dbc672fd46f1d95292025f216243253c7b10cf5",
+      "elapsed_ms": 7.035,
+      "passed": true,
+      "leaf_index": 4,
+      "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
+    },
+    {
+      "stage": 6,
+      "stage_id": "stage6_quantum_v5",
+      "repo": "northstar-quantum",
+      "title": "Fault-Tolerant qLDPC QEC, Magic-State Factory & Clifford+T (Quantum v5)",
+      "engine_version": "5.0.0",
+      "abi_version": 5,
+      "library_sha256": "0da2387731ac7e0c9b9a7887947eb6b19c43467ed8279eeafbb6b68c1cd4cf3b",
+      "symbols_invoked": [
+        "ns_quantum_qldpc_bposd",
+        "ns_quantum_magic_state_distill",
+        "ns_quantum_clifford_t_synth"
+      ],
+      "outputs": {
+        "qldpc_code": "[[72,12,6]]",
+        "qldpc_p_phys": 0.01,
+        "qldpc_shots": 500,
+        "qldpc_syndrome_satisfaction_pct": 100.0,
+        "qldpc_logical_err_rate": 0.002,
+        "msd_p_in": 0.01,
+        "msd_p_out_r1": 3.608768e-05,
+        "msd_p_out_r2": 1.645099e-12,
+        "msd_suppression_r1_x": 277.1,
+        "msd_suppression_r2_x": 6078700000.0,
+        "clifford_t_count": 61,
+        "clifford_t_spectral_err": 9.247e-07,
+        "all_checks_passed": true
+      },
+      "stage_digest": "ee268aa930bf217d7c8310a7a9252196400d826bbe846faaab722e3828600fc8",
+      "elapsed_ms": 16.361,
+      "passed": true,
+      "leaf_index": 5,
+      "leaf_hash": "16045e06460538f59ce6f45ec86e744ef078ee13354a92e2bb6a56ac3e5593fa"
+    },
+    {
+      "stage": 7,
+      "stage_id": "stage7_eda_or_provenance_seal",
+      "repo": "northstar-eda+northstar-or",
+      "title": "Silicon EDA v15 + Operations Research Wave 41 Provenance & Merkle Seal",
+      "engine_version": "eda-v15.0.0+or-wave41",
+      "abi_version": 0,
+      "symbols_invoked": [
+        "sha256sum -c oracle/ORACLE.sha256",
+        "sha256(docs/PROVENANCE_AUDIT.md)"
+      ],
+      "outputs": {
+        "northstar_eda_head": "79e1f7f86b0a43266779541e1827213eb499cd87",
+        "northstar_eda_provenance_sha256": "ec25bd01d576231a6816c1885d4029266493958d07f86152aa3932a6747b982a",
+        "northstar_eda_verified": true,
+        "northstar_or_head": "05520df3c4719b8a88b9bbbcfc6a8a1fafe7aed5",
+        "northstar_or_oracle_sha256": "d2697193c0b942fcc310c596c6455713ab57bccea05230bd52642be94e169392",
+        "northstar_or_oracle_verified": true,
+        "northstar_or_domains_detected": 39,
+        "all_checks_passed": true
+      },
+      "stage_digest": "6aec6cdb2dd92f7dc10726be9d41e5f01838951790a7c3fb131b6fbbf07d7448",
+      "elapsed_ms": 28.042,
+      "passed": true,
+      "leaf_index": 6,
+      "leaf_hash": "906242a0e7db680d401e952bf61249f301a96960602bec30c7cc83130562cbb5"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 7,
+    "tree_height": 3,
+    "merkle_root": "19202df267bbb02b50eefedec6981a2d6b82b6bdca3ddb8462c1ec8eb181ae4e",
+    "all_stage_proofs_verified": true,
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "codesign_stage",
+        "repo": "northstar-kernel",
+        "path": "stage1_kernel_v22",
+        "sha256": "4c7b38a341728a618ba63b86170208d1ec54efa725eab0f578eb2730ca7a51fa",
+        "leaf_hash": "d2c2cd9d263c86f0d3ccea59d1654e4ae9d44a45b0dd3fad159f792665de4340"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "codesign_stage",
+        "repo": "northstar-cae",
+        "path": "stage2_cae_v7",
+        "sha256": "d9d2dc3f05c6269c82abcfe3f9ed3dd363ad15dcc6ce75a04b2167d61c7c6ee8",
+        "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "codesign_stage",
+        "repo": "northstar-grid",
+        "path": "stage3_grid_v7",
+        "sha256": "0d899607814d64a8fd7d96caabd71119d7f02cda2f9da3c25b9da19bc84a8c6a",
+        "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "codesign_stage",
+        "repo": "northstar-mat",
+        "path": "stage4_mat_v7",
+        "sha256": "f4e7234c4b5162397481c9792a091d0ff416db1beff8a2f97c8e52279ec82910",
+        "leaf_hash": "e2faca2de6466a99ed293d2e1dbe88a2d8b2a3d1ebb5415ccbdb35c8caa9d576"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "codesign_stage",
+        "repo": "northstar-verify",
+        "path": "stage5_verify_v7",
+        "sha256": "35f1e12d04f845aeccac76497dbc672fd46f1d95292025f216243253c7b10cf5",
+        "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "codesign_stage",
+        "repo": "northstar-quantum",
+        "path": "stage6_quantum_v5",
+        "sha256": "ee268aa930bf217d7c8310a7a9252196400d826bbe846faaab722e3828600fc8",
+        "leaf_hash": "16045e06460538f59ce6f45ec86e744ef078ee13354a92e2bb6a56ac3e5593fa"
+      },
+      {
+        "leaf_index": 6,
+        "kind": "codesign_stage",
+        "repo": "northstar-eda+northstar-or",
+        "path": "stage7_eda_or_provenance_seal",
+        "sha256": "6aec6cdb2dd92f7dc10726be9d41e5f01838951790a7c3fb131b6fbbf07d7448",
+        "leaf_hash": "906242a0e7db680d401e952bf61249f301a96960602bec30c7cc83130562cbb5"
+      }
+    ],
+    "stage_proofs": [
+      {
+        "stage": 1,
+        "stage_id": "stage1_kernel_v22",
+        "leaf_index": 0,
+        "leaf_hash": "d2c2cd9d263c86f0d3ccea59d1654e4ae9d44a45b0dd3fad159f792665de4340",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b"
+          },
+          {
+            "position": "right",
+            "hash": "04d78056377c268422f4eaf0da8c7de69bce46ec2f777dfea992e2e529a7a9b1"
+          },
+          {
+            "position": "right",
+            "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "stage": 2,
+        "stage_id": "stage2_cae_v7",
+        "leaf_index": 1,
+        "leaf_hash": "05648fd4d4411237a7295b9afe8e4da134a18088b1784ffe8496b91674afff3b",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "d2c2cd9d263c86f0d3ccea59d1654e4ae9d44a45b0dd3fad159f792665de4340"
+          },
+          {
+            "position": "right",
+            "hash": "04d78056377c268422f4eaf0da8c7de69bce46ec2f777dfea992e2e529a7a9b1"
+          },
+          {
+            "position": "right",
+            "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "stage": 3,
+        "stage_id": "stage3_grid_v7",
+        "leaf_index": 2,
+        "leaf_hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "e2faca2de6466a99ed293d2e1dbe88a2d8b2a3d1ebb5415ccbdb35c8caa9d576"
+          },
+          {
+            "position": "left",
+            "hash": "69127f8c8f58e54f6a70e9e254a24f1ec9b2b00b08b80dd05a69d4821824ff5a"
+          },
+          {
+            "position": "right",
+            "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "stage": 4,
+        "stage_id": "stage4_mat_v7",
+        "leaf_index": 3,
+        "leaf_hash": "e2faca2de6466a99ed293d2e1dbe88a2d8b2a3d1ebb5415ccbdb35c8caa9d576",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "5036ed54d9a3db5ce9c4bed5d49dd429f3f07cd31a69ab56a8ce52217029b37e"
+          },
+          {
+            "position": "left",
+            "hash": "69127f8c8f58e54f6a70e9e254a24f1ec9b2b00b08b80dd05a69d4821824ff5a"
+          },
+          {
+            "position": "right",
+            "hash": "680db6b9fa128dd8b4e34bb1ffab9fb863482b3a8d2c293b0c9ba0576ba21efe"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "stage": 5,
+        "stage_id": "stage5_verify_v7",
+        "leaf_index": 4,
+        "leaf_hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "16045e06460538f59ce6f45ec86e744ef078ee13354a92e2bb6a56ac3e5593fa"
+          },
+          {
+            "position": "right",
+            "hash": "75981c33d4ce3ad50f05cc5900b81de778cef4c88e7231deaa58e91e0e65ca55"
+          },
+          {
+            "position": "left",
+            "hash": "0607ac65cd5ee42b82789de0459fd097d0be3c361705250389b5468dadec229e"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "stage": 6,
+        "stage_id": "stage6_quantum_v5",
+        "leaf_index": 5,
+        "leaf_hash": "16045e06460538f59ce6f45ec86e744ef078ee13354a92e2bb6a56ac3e5593fa",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "c039df27cbf1ede129890b353757a9f55efada1fd1a163fdd6673d4ff9a20efd"
+          },
+          {
+            "position": "right",
+            "hash": "75981c33d4ce3ad50f05cc5900b81de778cef4c88e7231deaa58e91e0e65ca55"
+          },
+          {
+            "position": "left",
+            "hash": "0607ac65cd5ee42b82789de0459fd097d0be3c361705250389b5468dadec229e"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "stage": 7,
+        "stage_id": "stage7_eda_or_provenance_seal",
+        "leaf_index": 6,
+        "leaf_hash": "906242a0e7db680d401e952bf61249f301a96960602bec30c7cc83130562cbb5",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "906242a0e7db680d401e952bf61249f301a96960602bec30c7cc83130562cbb5"
+          },
+          {
+            "position": "left",
+            "hash": "0266e8d3a6d4d503e2ef3f67ec9ce93f5cf426de3d6ea1d2be575d471eeb446d"
+          },
+          {
+            "position": "left",
+            "hash": "0607ac65cd5ee42b82789de0459fd097d0be3c361705250389b5468dadec229e"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}
