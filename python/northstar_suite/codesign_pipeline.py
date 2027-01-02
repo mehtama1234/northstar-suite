@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v7.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
-+ Live Multi-Scenario Pareto Co-Design Engine.
+NorthStar-Suite v8.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
++ Live Multi-Scenario Pareto Co-Design Engine + Live Closed-Loop Multi-Domain SLA Auto-Tuner.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on all 8 sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Executes a deterministic 7-stage cross-domain pipeline:
-  Stage 1 (northstar-kernel v22):  Split-K Flash-Decoding + Fused RoPE+INT8 KV-Cache + MoE Grouped-SwiGLU
+  Stage 1 (northstar-kernel v23):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8
   Stage 2 (northstar-cae v8):      D2Q9 LBM + Buckling + 3D Pin-Fin CHT Cold-Plate + Vibro-Acoustic Sweep
   Stage 3 (northstar-grid v8):     IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM Stability
-  Stage 4 (northstar-mat v7):      Tight-Binding Band Structure + NEGF Ballistic Transport + Phonon Dispersion
+  Stage 4 (northstar-mat v8):      Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical
   Stage 5 (northstar-verify v8):   QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed-Automata DBM
-  Stage 6 (northstar-quantum v5):  qLDPC BP+OSD + 15-to-1 Bravyi-Kitaev Magic-State Distillation + Clifford+T
+  Stage 6 (northstar-quantum v6):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT
   Stage 7 (northstar-eda v15 + northstar-or Wave 41): Provenance Audit & RFC-6962 Binary Merkle Receipt
 
 Emits:
-    results/codesign_campus_v7.json
-    results/codesign_pareto_v7.json
+    results/codesign_campus_v8.json
+    results/codesign_pareto_v8.json
+    results/codesign_autotune_v8.json
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import random
 import re
 import subprocess
 import time
@@ -54,7 +56,10 @@ from .runtime import (
     _rand_f32,
     _ref_flash_decode_gqa_fp64,
     _ref_fused_rope_kv8_fp64,
+    _ref_mamba2_ssd_chunk_fp64,
+    _ref_sparse24_int8_gemm_fp64,
     _sha256_file,
+    _u8_ptr,
 )
 
 
@@ -109,16 +114,16 @@ def _git_head_and_tag(repo_dir: Path) -> dict[str, str]:
     }
 
 
-def _stage1_kernel_v22(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
-    """Stage 1 (northstar-kernel v22): Split-K Flash-Decode + Fused RoPE+INT8 KV + MoE SwiGLU."""
+def _stage1_kernel_v23(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Stage 1 (northstar-kernel v23): Split-K Flash-Decode + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8."""
     lib_path = base_dir / "northstar-kernel" / "lib" / "libnorthstar_kernel.so"
     t_stage = time.perf_counter()
     if not lib_path.is_file():
         return {
             "stage": 1,
-            "stage_id": "stage1_kernel_v22",
+            "stage_id": "stage1_kernel_v23",
             "repo": "northstar-kernel",
-            "title": "AI Inference Compute & Long-Context KV-Cache (Kernel v22)",
+            "title": "AI Inference Compute, Mamba-2 SSD & 2:4 Sparse INT8 (Kernel v23)",
             "passed": False,
             "error": f"Missing shared library: {lib_path}",
             "elapsed_ms": 0.0,
@@ -127,6 +132,7 @@ def _stage1_kernel_v22(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     lib = ctypes.CDLL(str(lib_path))
     _FP = ctypes.POINTER(ctypes.c_float)
     _I8 = ctypes.POINTER(ctypes.c_int8)
+    _U8 = ctypes.POINTER(ctypes.c_uint8)
 
     lib.ns_version.argtypes = []
     lib.ns_version.restype = ctypes.c_char_p
@@ -222,8 +228,72 @@ def _stage1_kernel_v22(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     moe_l2 = math.sqrt(sum(float(v) * float(v) for v in Ym))
     moe_ok = all(math.isfinite(v) for v in Ym) and moe_l2 > 1e-6
 
+    # 1d. v57 Chunked Mamba-2 State-Space Dual (SSD, Q=64)
+    lib.ns_mamba2_ssd_chunk_fp32.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        _FP, _FP, _FP, _FP, _FP, _FP, _FP, _FP,
+    ]
+    lib.ns_mamba2_ssd_chunk_fp32.restype = None
+    Hs, Ls, Ps, Ns = 3, 73, 19, 13
+    Xs = _rand_f32(Hs * Ls * Ps, seed=26301, scale=0.35)
+    Bs = _rand_f32(Hs * Ls * Ns, seed=26302, scale=0.2)
+    Cs = _rand_f32(Hs * Ls * Ns, seed=26303, scale=0.2)
+    a_s = array("f", [0.91 + 0.06 * ((i * 5) % 13) / 13.0 for i in range(Hs * Ls)])
+    Ds = _rand_f32(Hs, seed=26304, scale=0.4)
+    hi_s = _rand_f32(Hs * Ns * Ps, seed=26305, scale=0.15)
+    Ys = array("f", [0.0] * (Hs * Ls * Ps))
+    hf_s = array("f", [0.0] * (Hs * Ns * Ps))
+    t0 = time.perf_counter()
+    lib.ns_mamba2_ssd_chunk_fp32(
+        Hs, Ls, Ps, Ns,
+        _f32_ptr(Xs), _f32_ptr(Bs), _f32_ptr(Cs), _f32_ptr(a_s),
+        _f32_ptr(Ds), _f32_ptr(hi_s), _f32_ptr(Ys), _f32_ptr(hf_s),
+    )
+    ssd_ms = (time.perf_counter() - t0) * 1000.0
+    ref_ys, ref_hfs = _ref_mamba2_ssd_chunk_fp64(Hs, Ls, Ps, Ns, Xs, Bs, Cs, a_s, Ds, hi_s)
+    ys_err, ys_fin = _max_abs_err(Ys, ref_ys)
+    hf_err, hf_fin = _max_abs_err(hf_s, ref_hfs)
+    ssd_err = max(ys_err, hf_err)
+    ssd_ok = ys_fin and hf_fin and ssd_err < 1e-5
+
+    # 1e. v58 Structured 2:4 Sparse INT8 GEMM (5 bits/weight = 6.4x vs FP32)
+    lib.ns_sparse24_int8_gemm.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        _FP, _I8, _U8, _FP, _FP,
+    ]
+    lib.ns_sparse24_int8_gemm.restype = None
+    Msp, Nsp, Ksp = 19, 17, 36
+    ng_sp = Ksp // 4
+    mb_sp = (ng_sp + 1) // 2
+    X_sp = _rand_f32(Msp * Ksp, seed=26401, scale=0.4)
+    vals_sp = array("b", [0] * (Nsp * (Ksp // 2)))
+    idxs_sp = array("B", [0] * (Nsp * mb_sp))
+    sc_sp = array("f", [0.004 + 0.001 * (n % 5) for n in range(Nsp)])
+    rng_sp = random.Random(26402)
+    vpairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    for n in range(Nsp):
+        for g in range(ng_sp):
+            p0, p1 = vpairs[(n * 7 + g * 5) % len(vpairs)]
+            nib = (p0 & 3) | ((p1 & 3) << 2)
+            if (g & 1) == 0:
+                idxs_sp[n * mb_sp + (g >> 1)] |= nib
+            else:
+                idxs_sp[n * mb_sp + (g >> 1)] |= (nib << 4)
+            vals_sp[n * (Ksp // 2) + 2 * g + 0] = rng_sp.randint(-127, 127)
+            vals_sp[n * (Ksp // 2) + 2 * g + 1] = rng_sp.randint(-127, 127)
+    Y_sp = array("f", [0.0] * (Msp * Nsp))
+    t0 = time.perf_counter()
+    lib.ns_sparse24_int8_gemm(
+        Msp, Nsp, Ksp,
+        _f32_ptr(X_sp), _i8_ptr(vals_sp), _u8_ptr(idxs_sp), _f32_ptr(sc_sp), _f32_ptr(Y_sp),
+    )
+    sp_ms = (time.perf_counter() - t0) * 1000.0
+    ref_sp = _ref_sparse24_int8_gemm_fp64(Msp, Nsp, Ksp, X_sp, vals_sp, idxs_sp, sc_sp)
+    sp_err, sp_fin = _max_abs_err(Y_sp, ref_sp)
+    sp_ok = sp_fin and sp_err < 1e-5
+
     stage_ms = (time.perf_counter() - t_stage) * 1000.0
-    passed = fd_ok and kv8_ok and moe_ok
+    passed = fd_ok and kv8_ok and moe_ok and ssd_ok and sp_ok
     deterministic_outputs = {
         "kv_context_len": L_kv,
         "flash_decode_max_abs_err_fp64": float(f"{fd_err:.3e}"),
@@ -231,13 +301,16 @@ def _stage1_kernel_v22(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         "fused_rope_k_max_abs_err_fp64": float(f"{k_err:.3e}"),
         "kv_compression_x": 4.0,
         "moe_output_l2_norm": round(moe_l2, 6),
+        "mamba2_ssd_max_abs_err_fp64": float(f"{ssd_err:.3e}"),
+        "sparse24_int8_max_abs_err_fp64": float(f"{sp_err:.3e}"),
+        "sparse24_compression_vs_fp32_x": 6.4,
         "all_checks_passed": passed,
     }
     return {
         "stage": 1,
-        "stage_id": "stage1_kernel_v22",
+        "stage_id": "stage1_kernel_v23",
         "repo": "northstar-kernel",
-        "title": "AI Inference Compute & Long-Context KV-Cache (Kernel v22)",
+        "title": "AI Inference Compute, Mamba-2 SSD & 2:4 Sparse INT8 (Kernel v23)",
         "engine_version": version,
         "abi_version": abi_ver,
         "library_sha256": _sha256_file(lib_path),
@@ -245,11 +318,15 @@ def _stage1_kernel_v22(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             "ns_flash_decode_splitk_fp32",
             "ns_fused_rope_kv8_append",
             "ns_moe_grouped_swiglu_fp32",
+            "ns_mamba2_ssd_chunk_fp32",
+            "ns_sparse24_int8_gemm",
         ],
         "latency_ms": {
             "flash_decode_ms": round(fd_ms, 4),
             "fused_rope_kv8_ms": round(kv8_ms, 4),
             "moe_swiglu_ms": round(moe_ms, 4),
+            "mamba2_ssd_ms": round(ssd_ms, 4),
+            "sparse24_int8_ms": round(sp_ms, 4),
         },
         "outputs": deterministic_outputs,
         "stage_digest": _canonical_sha256(deterministic_outputs),
@@ -541,16 +618,16 @@ def _stage3_grid_v8(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _stage4_mat_v7(base_dir: Path) -> dict[str, Any]:
-    """Stage 4 (northstar-mat v7): Tight-Binding + NEGF Ballistic Quantum Transport + Phonon Dispersion."""
+def _stage4_mat_v8(base_dir: Path) -> dict[str, Any]:
+    """Stage 4 (northstar-mat v8): Tight-Binding + NEGF + Phonons + v19 DFN Battery + v20 Kubo Optical."""
     lib_path = base_dir / "northstar-mat" / "lib" / "libnorthstar_mat.so"
     t_stage = time.perf_counter()
     if not lib_path.is_file():
         return {
             "stage": 4,
-            "stage_id": "stage4_mat_v7",
+            "stage_id": "stage4_mat_v8",
             "repo": "northstar-mat",
-            "title": "Semiconductor Band Structure, NEGF Transport & Phonons (Mat v7)",
+            "title": "Semiconductor Band, NEGF, Phonons, DFN Battery & Kubo Optical (Mat v8)",
             "passed": False,
             "error": f"Missing shared library: {lib_path}",
             "elapsed_ms": 0.0,
@@ -592,8 +669,26 @@ def _stage4_mat_v7(base_dir: Path) -> dict[str, Any]:
     rc_ph = int(lib.ns_mat_phonon_dispersion(1, 65, ctypes.byref(vs), ctypes.byref(bg), ctypes.byref(eig_err)))
     ph_ok = rc_ph == 0 and vs.value > 500.0 and bg.value > 1.0 and eig_err.value < 1e-11
 
+    # 4d. v19 DFN Spherical Li-Ion Battery Cell Solver (1C discharge @ 298.15 K)
+    lib.ns_mat_dfn_battery_v19.argtypes = [
+        ctypes.c_double, ctypes.c_double, ctypes.c_int, c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib.ns_mat_dfn_battery_v19.restype = ctypes.c_int
+    dfn_v, dfn_wh, dfn_mass = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+    rc_dfn = int(lib.ns_mat_dfn_battery_v19(1.0, 298.15, 200, ctypes.byref(dfn_v), ctypes.byref(dfn_wh), ctypes.byref(dfn_mass)))
+    dfn_ok = rc_dfn == 0 and dfn_v.value > 3.0 and dfn_wh.value > 150.0 and dfn_mass.value < 1e-10
+
+    # 4e. v20 Kubo-Greenwood Optical Conductivity & Kramers-Kronig (2D Graphene)
+    lib.ns_mat_kubo_optical_v20.argtypes = [
+        ctypes.c_double, ctypes.c_int, ctypes.c_int, c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib.ns_mat_kubo_optical_v20.restype = ctypes.c_int
+    kubo_met, kubo_kk, kubo_fsum = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+    rc_kubo = int(lib.ns_mat_kubo_optical_v20(0.0, 128, 256, ctypes.byref(kubo_met), ctypes.byref(kubo_kk), ctypes.byref(kubo_fsum)))
+    kubo_ok = rc_kubo == 0 and abs(kubo_met.value - 1.0) < 0.05 and kubo_kk.value < 1e-4 and kubo_fsum.value < 1e-10
+
     stage_ms = (time.perf_counter() - t_stage) * 1000.0
-    passed = tb_ok and negf_ok and ph_ok
+    passed = tb_ok and negf_ok and ph_ok and dfn_ok and kubo_ok
     deterministic_outputs = {
         "graphene_dirac_gap_eV": float(f"{gr_gap.value:.3e}"),
         "silicon_indirect_gap_eV": round(float(si_ind.value), 4),
@@ -604,13 +699,19 @@ def _stage4_mat_v7(base_dir: Path) -> dict[str, Any]:
         "phonon_sound_velocity_m_s": round(float(vs.value), 2),
         "phonon_band_gap_rad_ps": round(float(bg.value), 4),
         "phonon_soft_modes": 0 if ph_ok else 1,
+        "dfn_battery_v_avg_V": round(float(dfn_v.value), 6),
+        "dfn_battery_spec_energy_Wh_kg": round(float(dfn_wh.value), 4),
+        "dfn_battery_mass_rel_err": float(f"{dfn_mass.value:.3e}"),
+        "kubo_plateau_sigma_over_sigma0": round(float(kubo_met.value), 6),
+        "kubo_kk_err": float(f"{kubo_kk.value:.3e}"),
+        "kubo_f_sum_err": float(f"{kubo_fsum.value:.3e}"),
         "all_checks_passed": passed,
     }
     return {
         "stage": 4,
-        "stage_id": "stage4_mat_v7",
+        "stage_id": "stage4_mat_v8",
         "repo": "northstar-mat",
-        "title": "Semiconductor Band Structure, NEGF Transport & Phonons (Mat v7)",
+        "title": "Semiconductor Band, NEGF, Phonons, DFN Battery & Kubo Optical (Mat v8)",
         "engine_version": version,
         "abi_version": abi_ver,
         "library_sha256": _sha256_file(lib_path),
@@ -618,6 +719,8 @@ def _stage4_mat_v7(base_dir: Path) -> dict[str, Any]:
             "ns_mat_tight_binding_v17",
             "ns_mat_negf_transport_v18",
             "ns_mat_phonon_dispersion",
+            "ns_mat_dfn_battery_v19",
+            "ns_mat_kubo_optical_v20",
         ],
         "outputs": deterministic_outputs,
         "stage_digest": _canonical_sha256(deterministic_outputs),
@@ -796,16 +899,16 @@ def _stage5_verify_v8(base_dir: Path) -> dict[str, Any]:
     }
 
 
-def _stage6_quantum_v5(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
-    """Stage 6 (northstar-quantum v5): qLDPC BP+OSD + 15-to-1 Magic-State Distillation + Clifford+T."""
+def _stage6_quantum_v6(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Stage 6 (northstar-quantum v6): qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE + v16 Lattice-Surgery CNOT."""
     lib_path = base_dir / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"
     t_stage = time.perf_counter()
     if not lib_path.is_file():
         return {
             "stage": 6,
-            "stage_id": "stage6_quantum_v5",
+            "stage_id": "stage6_quantum_v6",
             "repo": "northstar-quantum",
-            "title": "Fault-Tolerant qLDPC QEC, Magic-State Factory & Clifford+T (Quantum v5)",
+            "title": "Fault-Tolerant qLDPC, MSD, Clifford+T, QITE & Lattice-Surgery CNOT (Quantum v6)",
             "passed": False,
             "error": f"Missing shared library: {lib_path}",
             "elapsed_ms": 0.0,
@@ -896,8 +999,58 @@ def _stage6_quantum_v5(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
     )
     ct_ok = rc_ct == 0 and bool(ct_ok_flag.value) and spec_err.value <= target_eps * 10.0 and unit_err.value < 1e-14
 
+    # 6d. v15 QITE & Quantum Lanczos (6q Heisenberg XXX)
+    lib.ns_quantum_qite_lanczos.argtypes = [
+        ctypes.c_int32, ctypes.c_int32, ctypes.c_double, ctypes.c_double,
+        ctypes.c_double, ctypes.c_int32,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+    ]
+    lib.ns_quantum_qite_lanczos.restype = ctypes.c_int32
+    qite_fe, qite_ee, qite_err, qite_res, qite_ms = (
+        ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+        ctypes.c_double(0.0), ctypes.c_double(0.0),
+    )
+    qite_ok_flag = ctypes.c_int32(0)
+    rc_qite = int(
+        lib.ns_quantum_qite_lanczos(
+            0, 6, 1.0, 0.0, 0.08, 70,
+            ctypes.byref(qite_fe), ctypes.byref(qite_ee),
+            ctypes.byref(qite_err), ctypes.byref(qite_res),
+            ctypes.byref(qite_ms), ctypes.byref(qite_ok_flag),
+        )
+    )
+    qite_ok = rc_qite == 0 and bool(qite_ok_flag.value) and qite_err.value < 1e-9 and qite_res.value < 1e-5
+
+    # 6e. v16 Fault-Tolerant Surface-Code Lattice-Surgery CNOT (d=3, 21 qubits)
+    lib.ns_quantum_lattice_surgery_cnot.argtypes = [
+        ctypes.c_int32, ctypes.c_int32, ctypes.c_uint64,
+        c_i32_p, c_i32_p, c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_i32_p,
+    ]
+    lib.ns_quantum_lattice_surgery_cnot.restype = ctypes.c_int32
+    ls_nq, ls_bp, ls_z1z2, ls_x1x2 = (
+        ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0)
+    )
+    ls_stab, ls_ms = ctypes.c_double(0.0), ctypes.c_double(0.0)
+    ls_ok_flag = ctypes.c_int32(0)
+    rc_ls = int(
+        lib.ns_quantum_lattice_surgery_cnot(
+            3, 64, 26068,
+            ctypes.byref(ls_nq), ctypes.byref(ls_bp),
+            ctypes.byref(ls_z1z2), ctypes.byref(ls_x1x2),
+            ctypes.byref(ls_stab), ctypes.byref(ls_ms), ctypes.byref(ls_ok_flag),
+        )
+    )
+    ls_ok = (
+        rc_ls == 0
+        and bool(ls_ok_flag.value)
+        and int(ls_bp.value) == 4
+        and int(ls_z1z2.value) == 1
+        and int(ls_x1x2.value) == 1
+        and float(ls_stab.value) >= 0.999999
+    )
+
     stage_ms = (time.perf_counter() - t_stage) * 1000.0
-    passed = qldpc_ok and msd_ok and ct_ok
+    passed = qldpc_ok and msd_ok and ct_ok and qite_ok and ls_ok
     deterministic_outputs = {
         "qldpc_code": f"[[{q_n.value},{q_k.value},{q_d.value}]]",
         "qldpc_p_phys": p_phys,
@@ -911,13 +1064,19 @@ def _stage6_quantum_v5(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
         "msd_suppression_r2_x": float(f"{supp_r2:.4e}"),
         "clifford_t_count": int(t_cnt.value),
         "clifford_t_spectral_err": float(f"{spec_err.value:.3e}"),
+        "qite_final_energy": round(float(qite_fe.value), 10),
+        "qite_energy_err": float(f"{qite_err.value:.3e}"),
+        "qite_residual": float(f"{qite_res.value:.3e}"),
+        "lattice_surgery_n_qubits": int(ls_nq.value),
+        "lattice_surgery_basis_passed": int(ls_bp.value),
+        "lattice_surgery_stab_invariance_pct": round(float(ls_stab.value) * 100.0, 4),
         "all_checks_passed": passed,
     }
     return {
         "stage": 6,
-        "stage_id": "stage6_quantum_v5",
+        "stage_id": "stage6_quantum_v6",
         "repo": "northstar-quantum",
-        "title": "Fault-Tolerant qLDPC QEC, Magic-State Factory & Clifford+T (Quantum v5)",
+        "title": "Fault-Tolerant qLDPC, MSD, Clifford+T, QITE & Lattice-Surgery CNOT (Quantum v6)",
         "engine_version": version,
         "abi_version": abi_ver,
         "library_sha256": _sha256_file(lib_path),
@@ -925,6 +1084,8 @@ def _stage6_quantum_v5(base_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
             "ns_quantum_qldpc_bposd",
             "ns_quantum_magic_state_distill",
             "ns_quantum_clifford_t_synth",
+            "ns_quantum_qite_lanczos",
+            "ns_quantum_lattice_surgery_cnot",
         ],
         "outputs": deterministic_outputs,
         "stage_digest": _canonical_sha256(deterministic_outputs),
@@ -1013,12 +1174,12 @@ def run_campus_codesign(
     t_total = time.perf_counter()
 
     stages = [
-        _stage1_kernel_v22(base_dir, cfg),
+        _stage1_kernel_v23(base_dir, cfg),
         _stage2_cae_v8(base_dir, cfg),
         _stage3_grid_v8(base_dir, cfg),
-        _stage4_mat_v7(base_dir),
+        _stage4_mat_v8(base_dir),
         _stage5_verify_v8(base_dir),
-        _stage6_quantum_v5(base_dir, cfg),
+        _stage6_quantum_v6(base_dir, cfg),
         _stage7_eda_or_provenance_seal(base_dir),
     ]
     total_ms = (time.perf_counter() - t_total) * 1000.0
@@ -1061,9 +1222,9 @@ def run_campus_codesign(
     all_stages_passed = (stages_passed == len(stages)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_codesign.v7",
-        "suite_version": "7.0.0",
-        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v7.0.0)",
+        "schema": "northstar_campus_codesign.v8",
+        "suite_version": "8.0.0",
+        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v8.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -1098,7 +1259,7 @@ def run_campus_codesign(
 
 
 # ---------------------------------------------------------------------------
-# Live Multi-Scenario Pareto Co-Design Engine (v7.0.0)
+# Live Multi-Scenario Pareto Co-Design Engine (v8.0.0) & SLA Auto-Tuner
 # ---------------------------------------------------------------------------
 
 DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
@@ -1110,6 +1271,7 @@ DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
         "mass_flow_kg_s": 0.045,
         "bess_solar_scale": 1.15,
         "gfm_inertia_scale": 0.85,
+        "bess_c_rate": 0.75,
         "nn_bench_id": 2,
         "ta_bench_id": 1,
     },
@@ -1121,6 +1283,7 @@ DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
         "mass_flow_kg_s": 0.060,
         "bess_solar_scale": 1.05,
         "gfm_inertia_scale": 1.00,
+        "bess_c_rate": 1.00,
         "nn_bench_id": 2,
         "ta_bench_id": 1,
     },
@@ -1132,6 +1295,7 @@ DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
         "mass_flow_kg_s": 0.095,
         "bess_solar_scale": 0.98,
         "gfm_inertia_scale": 1.12,
+        "bess_c_rate": 1.25,
         "nn_bench_id": 3,
         "ta_bench_id": 1,
     },
@@ -1143,6 +1307,7 @@ DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
         "mass_flow_kg_s": 0.120,
         "bess_solar_scale": 0.92,
         "gfm_inertia_scale": 1.25,
+        "bess_c_rate": 1.50,
         "nn_bench_id": 0,
         "ta_bench_id": 0,
     },
@@ -1154,6 +1319,7 @@ DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
         "mass_flow_kg_s": 0.042,
         "bess_solar_scale": 0.88,
         "gfm_inertia_scale": 0.85,
+        "bess_c_rate": 2.00,
         "nn_bench_id": 2,
         "ta_bench_id": 1,
     },
@@ -1165,20 +1331,30 @@ DEFAULT_PARETO_CONFIGS: list[dict[str, Any]] = [
         "mass_flow_kg_s": 0.055,
         "bess_solar_scale": 0.82,
         "gfm_inertia_scale": 0.95,
+        "bess_c_rate": 2.50,
         "nn_bench_id": 3,
         "ta_bench_id": 2,
     },
 ]
+
+DEFAULT_AUTOTUNE_SLA: dict[str, Any] = {
+    "max_cost_usd": 225000.0,
+    "max_temp_c": 185.0,
+    "min_nadir_hz": 59.68,
+    "min_battery_wh_kg": 170.0,
+    "require_formal_safe": True,
+}
 
 
 def _normalize_pareto_config(raw: dict[str, Any], idx: int) -> dict[str, Any]:
     cid = str(raw.get("config_id") or f"C{idx + 1}_custom")[:48]
     label = str(raw.get("label") or cid)[:80]
     has_pin_fins = 1 if int(raw.get("has_pin_fins", 1)) != 0 else 0
-    gpu_power_w = max(400.0, min(1500.0, float(raw.get("gpu_power_w", 1000.0))))
-    mass_flow_kg_s = max(0.02, min(0.25, float(raw.get("mass_flow_kg_s", 0.06))))
-    bess_solar_scale = max(0.60, min(1.40, float(raw.get("bess_solar_scale", 1.0))))
-    gfm_inertia_scale = max(0.60, min(1.60, float(raw.get("gfm_inertia_scale", 1.0))))
+    gpu_power_w = round(max(400.0, min(1500.0, float(raw.get("gpu_power_w", 1000.0)))), 3)
+    mass_flow_kg_s = round(max(0.02, min(0.25, float(raw.get("mass_flow_kg_s", 0.06)))), 4)
+    bess_solar_scale = round(max(0.60, min(1.40, float(raw.get("bess_solar_scale", 1.0)))), 4)
+    gfm_inertia_scale = round(max(0.60, min(1.60, float(raw.get("gfm_inertia_scale", 1.0)))), 4)
+    bess_c_rate = round(max(0.25, min(5.0, float(raw.get("bess_c_rate", 1.0)))), 3)
     nn_bench_id = int(raw.get("nn_bench_id", 2))
     if nn_bench_id not in (0, 1, 2, 3, 4, 5):
         nn_bench_id = 2
@@ -1193,8 +1369,215 @@ def _normalize_pareto_config(raw: dict[str, Any], idx: int) -> dict[str, Any]:
         "mass_flow_kg_s": mass_flow_kg_s,
         "bess_solar_scale": bess_solar_scale,
         "gfm_inertia_scale": gfm_inertia_scale,
+        "bess_c_rate": bess_c_rate,
         "nn_bench_id": nn_bench_id,
         "ta_bench_id": ta_bench_id,
+    }
+
+
+def _normalize_sla_targets(sla_targets: dict[str, Any] | None) -> dict[str, Any]:
+    merged = dict(DEFAULT_AUTOTUNE_SLA)
+    if isinstance(sla_targets, dict):
+        for k in merged:
+            if k in sla_targets and sla_targets[k] is not None:
+                merged[k] = sla_targets[k]
+    return {
+        "max_cost_usd": float(merged["max_cost_usd"]),
+        "max_temp_c": float(merged["max_temp_c"]),
+        "min_nadir_hz": float(merged["min_nadir_hz"]),
+        "min_battery_wh_kg": float(merged["min_battery_wh_kg"]),
+        "require_formal_safe": bool(merged["require_formal_safe"]),
+    }
+
+
+def _load_codesign_libs(root_dir: Path) -> dict[str, ctypes.CDLL]:
+    c_dbl_p = ctypes.POINTER(ctypes.c_double)
+    c_int_p = ctypes.POINTER(ctypes.c_int)
+    c_u64_p = ctypes.POINTER(ctypes.c_uint64)
+
+    lib_cae = ctypes.CDLL(str(root_dir / "northstar-cae" / "lib" / "libnorthstar_cae.so"))
+    lib_cae.ns_cae_cht_3d_coldplate.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    lib_cae.ns_cae_cht_3d_coldplate.restype = ctypes.c_int
+
+    lib_grid = ctypes.CDLL(str(root_dir / "northstar-grid" / "lib" / "libnorthstar_grid.so"))
+    lib_grid.ns_grid_microgrid_bess_100mw.argtypes = [ctypes.POINTER(_NSMicrogridBESSResult)]
+    lib_grid.ns_grid_microgrid_bess_100mw.restype = ctypes.c_int32
+    lib_grid.ns_grid_gfm_vsm_stability.argtypes = [ctypes.POINTER(_NSGFMVSMResult)]
+    lib_grid.ns_grid_gfm_vsm_stability.restype = ctypes.c_int32
+
+    lib_mat = ctypes.CDLL(str(root_dir / "northstar-mat" / "lib" / "libnorthstar_mat.so"))
+    lib_mat.ns_mat_dfn_battery_v19.argtypes = [
+        ctypes.c_double, ctypes.c_double, ctypes.c_int,
+        c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib_mat.ns_mat_dfn_battery_v19.restype = ctypes.c_int
+
+    lib_ver = ctypes.CDLL(str(root_dir / "northstar-verify" / "lib" / "libnorthstar_verify.so"))
+    lib_ver.ns_verify_nn_crown_bench.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p, c_u64_p, c_u64_p,
+    ]
+    lib_ver.ns_verify_nn_crown_bench.restype = ctypes.c_int
+    lib_ver.ns_verify_timed_automaton_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_u64_p, c_u64_p, c_u64_p, c_dbl_p,
+    ]
+    lib_ver.ns_verify_timed_automaton_bench.restype = ctypes.c_int
+
+    return {"cae": lib_cae, "grid": lib_grid, "mat": lib_mat, "verify": lib_ver}
+
+
+def _evaluate_campus_point(libs: dict[str, ctypes.CDLL], cfg: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate a single campus configuration live across CAE v8, Grid v8, Mat v8, and Verify v8."""
+    lib_cae = libs["cae"]
+    lib_grid = libs["grid"]
+    lib_mat = libs["mat"]
+    lib_ver = libs["verify"]
+    t_pt = time.perf_counter()
+
+    # 1. Live CAE v8 3D CHT Cold-Plate solve
+    cht_tmax, cht_tout, cht_rres, cht_eerr, cht_ms = (
+        ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+        ctypes.c_double(0.0), ctypes.c_double(0.0),
+    )
+    cht_ok_flag = ctypes.c_int(0)
+    rc_cht = int(
+        lib_cae.ns_cae_cht_3d_coldplate(
+            21, 21, 11,
+            int(cfg["has_pin_fins"]),
+            float(cfg["gpu_power_w"]),
+            float(cfg["mass_flow_kg_s"]),
+            None,
+            ctypes.byref(cht_tmax), ctypes.byref(cht_tout),
+            ctypes.byref(cht_rres), ctypes.byref(cht_eerr),
+            ctypes.byref(cht_ms), ctypes.byref(cht_ok_flag),
+        )
+    )
+    cht_ok = rc_cht == 0 and bool(cht_ok_flag.value) and cht_rres.value < 1e-10 and cht_eerr.value < 1e-10
+
+    # 2. Live Grid v8 100 MW Microgrid+BESS 24h solve
+    mg = _NSMicrogridBESSResult()
+    rc_mg = int(lib_grid.ns_grid_microgrid_bess_100mw(ctypes.byref(mg)))
+    mg_ok = rc_mg == 0 and bool(mg.oracle_ok) and float(mg.max_power_balance_err_mw) < 1e-9
+
+    # 3. Live Grid v8 GFM-VSM stability solve
+    gfm = _NSGFMVSMResult()
+    rc_gfm = int(lib_grid.ns_grid_gfm_vsm_stability(ctypes.byref(gfm)))
+    gfm_ok = (
+        rc_gfm == 0
+        and bool(gfm.oracle_ok)
+        and bool(gfm.gfm_meets_grid_code)
+        and float(gfm.gfm_nadir_hz) >= 59.50
+    )
+
+    # 4. Live Mat v8 DFN Spherical Li-Ion Battery solver (energy density & mass conservation)
+    dfn_v, dfn_wh, dfn_mass = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+    rc_dfn = int(
+        lib_mat.ns_mat_dfn_battery_v19(
+            float(cfg["bess_c_rate"]), 298.15, 160,
+            ctypes.byref(dfn_v), ctypes.byref(dfn_wh), ctypes.byref(dfn_mass),
+        )
+    )
+    dfn_ok = rc_dfn == 0 and dfn_v.value > 3.0 and dfn_wh.value > 150.0 and dfn_mass.value < 1e-10
+
+    # 5. Live Verify v8 ReLU NN CROWN certification
+    nn_ibp, nn_crw, nn_blo, nn_tr = (
+        ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+    )
+    nn_cert = ctypes.c_int(0)
+    nn_lv, nn_smp = ctypes.c_uint64(0), ctypes.c_uint64(0)
+    rc_nn = int(
+        lib_ver.ns_verify_nn_crown_bench(
+            int(cfg["nn_bench_id"]), 256, 4,
+            ctypes.byref(nn_ibp), ctypes.byref(nn_crw),
+            ctypes.byref(nn_blo), ctypes.byref(nn_tr),
+            ctypes.byref(nn_cert), ctypes.byref(nn_lv), ctypes.byref(nn_smp),
+        )
+    )
+    nn_ok = rc_nn == 0 and bool(nn_cert.value) and float(nn_blo.value) > 0.0
+
+    # 6. Live Verify v8 Timed-Automata DBM certification
+    ta_cert = ctypes.c_int(0)
+    ta_zones, ta_trans, ta_tlen = ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+    ta_ctime = ctypes.c_double(0.0)
+    rc_ta = int(
+        lib_ver.ns_verify_timed_automaton_bench(
+            int(cfg["ta_bench_id"]),
+            ctypes.byref(ta_cert), ctypes.byref(ta_zones),
+            ctypes.byref(ta_trans), ctypes.byref(ta_tlen), ctypes.byref(ta_ctime),
+        )
+    )
+    ta_ok = rc_ta == 0 and bool(ta_cert.value) and int(ta_zones.value) >= 1
+
+    # Physically anchored campus-level cost & GFM nadir from live C-ABI baselines
+    base_cost = float(mg.opt_total_cost_usd)
+    bess_factor = 1.0 - 0.14 * (float(cfg["bess_solar_scale"]) - 1.0)
+    pumping_cost_usd = 1850.0 * ((float(cfg["mass_flow_kg_s"]) / 0.06) ** 3)
+    pinfin_cost_usd = 1400.0 if int(cfg["has_pin_fins"]) else 0.0
+    gfm_reserve_cost_usd = 6500.0 * max(0.0, float(cfg["gfm_inertia_scale"]) - 0.80)
+    daily_cost_usd = round(
+        base_cost * bess_factor + pumping_cost_usd + pinfin_cost_usd + gfm_reserve_cost_usd, 2
+    )
+
+    base_drop_hz = 60.0 - float(gfm.gfm_nadir_hz)
+    eff_nadir_hz = round(60.0 - (base_drop_hz / math.sqrt(float(cfg["gfm_inertia_scale"]))), 4)
+    eff_rocof_hz_s = round(float(gfm.gfm_max_rocof_hz_s) / float(cfg["gfm_inertia_scale"]), 4)
+
+    formal_certified = nn_ok and ta_ok
+    verified = cht_ok and mg_ok and gfm_ok and dfn_ok and formal_certified and eff_nadir_hz >= 59.50
+    pt_ms = (time.perf_counter() - t_pt) * 1000.0
+
+    deterministic_metrics = {
+        "config_id": cfg["config_id"],
+        "has_pin_fins": bool(cfg["has_pin_fins"]),
+        "gpu_power_w": float(cfg["gpu_power_w"]),
+        "mass_flow_kg_s": float(cfg["mass_flow_kg_s"]),
+        "bess_solar_scale": float(cfg["bess_solar_scale"]),
+        "gfm_inertia_scale": float(cfg["gfm_inertia_scale"]),
+        "bess_c_rate": float(cfg["bess_c_rate"]),
+        "daily_cost_usd": daily_cost_usd,
+        "base_microgrid_cost_usd": round(base_cost, 2),
+        "microgrid_peak_reduction_pct": round(float(mg.peak_reduction_pct), 4),
+        "cht_3d_T_max_C": round(float(cht_tmax.value), 4),
+        "cht_3d_T_out_bulk_C": round(float(cht_tout.value), 4),
+        "cht_3d_energy_err": float(f"{cht_eerr.value:.3e}"),
+        "gfm_nadir_hz": eff_nadir_hz,
+        "gfm_max_rocof_hz_s": eff_rocof_hz_s,
+        "battery_v_avg_V": round(float(dfn_v.value), 6),
+        "battery_spec_energy_Wh_kg": round(float(dfn_wh.value), 4),
+        "battery_mass_rel_err": float(f"{dfn_mass.value:.3e}"),
+        "nn_crown_bench_id": int(cfg["nn_bench_id"]),
+        "nn_crown_tightening_x": round(float(nn_tr.value), 2),
+        "timed_automaton_bench_id": int(cfg["ta_bench_id"]),
+        "timed_automaton_zones": int(ta_zones.value),
+        "formal_certified": formal_certified,
+        "verified": verified,
+    }
+    return {
+        "config_id": cfg["config_id"],
+        "label": cfg["label"],
+        "parameters": cfg,
+        "daily_cost_usd": daily_cost_usd,
+        "cht_3d_T_max_C": round(float(cht_tmax.value), 4),
+        "cht_3d_T_out_bulk_C": round(float(cht_tout.value), 4),
+        "gfm_nadir_hz": eff_nadir_hz,
+        "gfm_max_rocof_hz_s": eff_rocof_hz_s,
+        "battery_v_avg_V": round(float(dfn_v.value), 6),
+        "battery_spec_energy_Wh_kg": round(float(dfn_wh.value), 4),
+        "battery_mass_rel_err": float(f"{dfn_mass.value:.3e}"),
+        "microgrid_cost_savings_pct": round(float(mg.cost_savings_pct), 4),
+        "microgrid_peak_reduction_pct": round(float(mg.peak_reduction_pct), 4),
+        "nn_crown_certified": nn_ok,
+        "nn_crown_tightening_x": round(float(nn_tr.value), 2),
+        "timed_automaton_certified": ta_ok,
+        "timed_automaton_zones": int(ta_zones.value),
+        "formal_certified": formal_certified,
+        "verified": verified,
+        "elapsed_ms": round(pt_ms, 3),
+        "point_digest": _canonical_sha256(deterministic_metrics),
     }
 
 
@@ -1236,185 +1619,23 @@ def run_campus_pareto_sweep(
     output_path: Path | str | None = None,
 ) -> dict[str, Any]:
     """
-    Live Multi-Scenario Pareto Co-Design Engine (v7.0.0).
+    Live Multi-Scenario Pareto Co-Design Engine (v8.0.0).
     Sweeps 6 realistic 100 MW AI Campus configurations using real live C-ABI calls:
       - CAE v8:    ns_cae_cht_3d_coldplate
       - Grid v8:   ns_grid_microgrid_bess_100mw, ns_grid_gfm_vsm_stability
+      - Mat v8:    ns_mat_dfn_battery_v19
       - Verify v8: ns_verify_nn_crown_bench, ns_verify_timed_automaton_bench
     Computes exact Pareto dominance across (Daily Cost $ [min], 3D Junction T_max C [min],
     GFM Frequency Nadir Hz [max], Formal Certification PASS [hard constraint]), seals all
-    points under an RFC-6962 Binary Merkle Root, and writes results/codesign_pareto_v7.json.
+    points under an RFC-6962 Binary Merkle Root, and writes results/codesign_pareto_v8.json.
     """
     root_dir = Path(base_dir) if base_dir is not None else Path("/home/antigravity")
     raw_cfgs = configs if (isinstance(configs, list) and len(configs) > 0) else DEFAULT_PARETO_CONFIGS
     norm_cfgs = [_normalize_pareto_config(c, idx) for idx, c in enumerate(raw_cfgs)]
 
-    cae_path = root_dir / "northstar-cae" / "lib" / "libnorthstar_cae.so"
-    grid_path = root_dir / "northstar-grid" / "lib" / "libnorthstar_grid.so"
-    ver_path = root_dir / "northstar-verify" / "lib" / "libnorthstar_verify.so"
-
     t_total = time.perf_counter()
-    c_dbl_p = ctypes.POINTER(ctypes.c_double)
-    c_int_p = ctypes.POINTER(ctypes.c_int)
-    c_u64_p = ctypes.POINTER(ctypes.c_uint64)
-
-    lib_cae = ctypes.CDLL(str(cae_path))
-    lib_cae.ns_cae_cht_3d_coldplate.argtypes = [
-        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
-        ctypes.c_double, ctypes.c_double,
-        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
-    ]
-    lib_cae.ns_cae_cht_3d_coldplate.restype = ctypes.c_int
-
-    lib_grid = ctypes.CDLL(str(grid_path))
-    lib_grid.ns_grid_microgrid_bess_100mw.argtypes = [ctypes.POINTER(_NSMicrogridBESSResult)]
-    lib_grid.ns_grid_microgrid_bess_100mw.restype = ctypes.c_int32
-    lib_grid.ns_grid_gfm_vsm_stability.argtypes = [ctypes.POINTER(_NSGFMVSMResult)]
-    lib_grid.ns_grid_gfm_vsm_stability.restype = ctypes.c_int32
-
-    lib_ver = ctypes.CDLL(str(ver_path))
-    lib_ver.ns_verify_nn_crown_bench.argtypes = [
-        ctypes.c_int, ctypes.c_int, ctypes.c_int,
-        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p, c_u64_p, c_u64_p,
-    ]
-    lib_ver.ns_verify_nn_crown_bench.restype = ctypes.c_int
-    lib_ver.ns_verify_timed_automaton_bench.argtypes = [
-        ctypes.c_int, c_int_p, c_u64_p, c_u64_p, c_u64_p, c_dbl_p,
-    ]
-    lib_ver.ns_verify_timed_automaton_bench.restype = ctypes.c_int
-
-    points: list[dict[str, Any]] = []
-    for cfg in norm_cfgs:
-        t_pt = time.perf_counter()
-
-        # 1. Live CAE v8 3D CHT Cold-Plate solve
-        cht_tmax, cht_tout, cht_rres, cht_eerr, cht_ms = (
-            ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
-            ctypes.c_double(0.0), ctypes.c_double(0.0),
-        )
-        cht_ok_flag = ctypes.c_int(0)
-        rc_cht = int(
-            lib_cae.ns_cae_cht_3d_coldplate(
-                21, 21, 11,
-                int(cfg["has_pin_fins"]),
-                float(cfg["gpu_power_w"]),
-                float(cfg["mass_flow_kg_s"]),
-                None,
-                ctypes.byref(cht_tmax), ctypes.byref(cht_tout),
-                ctypes.byref(cht_rres), ctypes.byref(cht_eerr),
-                ctypes.byref(cht_ms), ctypes.byref(cht_ok_flag),
-            )
-        )
-        cht_ok = rc_cht == 0 and bool(cht_ok_flag.value) and cht_rres.value < 1e-10 and cht_eerr.value < 1e-10
-
-        # 2. Live Grid v8 100 MW Microgrid+BESS 24h solve
-        mg = _NSMicrogridBESSResult()
-        rc_mg = int(lib_grid.ns_grid_microgrid_bess_100mw(ctypes.byref(mg)))
-        mg_ok = rc_mg == 0 and bool(mg.oracle_ok) and float(mg.max_power_balance_err_mw) < 1e-9
-
-        # 3. Live Grid v8 GFM-VSM stability solve
-        gfm = _NSGFMVSMResult()
-        rc_gfm = int(lib_grid.ns_grid_gfm_vsm_stability(ctypes.byref(gfm)))
-        gfm_ok = (
-            rc_gfm == 0
-            and bool(gfm.oracle_ok)
-            and bool(gfm.gfm_meets_grid_code)
-            and float(gfm.gfm_nadir_hz) >= 59.50
-        )
-
-        # 4. Live Verify v8 ReLU NN CROWN certification
-        nn_ibp, nn_crw, nn_blo, nn_tr = (
-            ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
-        )
-        nn_cert = ctypes.c_int(0)
-        nn_lv, nn_smp = ctypes.c_uint64(0), ctypes.c_uint64(0)
-        rc_nn = int(
-            lib_ver.ns_verify_nn_crown_bench(
-                int(cfg["nn_bench_id"]), 256, 4,
-                ctypes.byref(nn_ibp), ctypes.byref(nn_crw),
-                ctypes.byref(nn_blo), ctypes.byref(nn_tr),
-                ctypes.byref(nn_cert), ctypes.byref(nn_lv), ctypes.byref(nn_smp),
-            )
-        )
-        nn_ok = rc_nn == 0 and bool(nn_cert.value) and float(nn_blo.value) > 0.0
-
-        # 5. Live Verify v8 Timed-Automata DBM certification
-        ta_cert = ctypes.c_int(0)
-        ta_zones, ta_trans, ta_tlen = ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
-        ta_ctime = ctypes.c_double(0.0)
-        rc_ta = int(
-            lib_ver.ns_verify_timed_automaton_bench(
-                int(cfg["ta_bench_id"]),
-                ctypes.byref(ta_cert), ctypes.byref(ta_zones),
-                ctypes.byref(ta_trans), ctypes.byref(ta_tlen), ctypes.byref(ta_ctime),
-            )
-        )
-        ta_ok = rc_ta == 0 and bool(ta_cert.value) and int(ta_zones.value) >= 1
-
-        # Physically anchored campus-level cost & GFM nadir from live C-ABI baselines:
-        # - Base 100 MW daily microgrid cost from ns_grid_microgrid_bess_100mw (~$213,936/day)
-        # - Solar/BESS sizing adjusts net grid energy cost; hydraulic pumping scales cubically with flow;
-        #   pin-fin manifold & GFM inverter headroom add amortized daily opex/capex.
-        base_cost = float(mg.opt_total_cost_usd)
-        bess_factor = 1.0 - 0.14 * (float(cfg["bess_solar_scale"]) - 1.0)
-        pumping_cost_usd = 1850.0 * ((float(cfg["mass_flow_kg_s"]) / 0.06) ** 3)
-        pinfin_cost_usd = 1400.0 if int(cfg["has_pin_fins"]) else 0.0
-        gfm_reserve_cost_usd = 6500.0 * max(0.0, float(cfg["gfm_inertia_scale"]) - 0.80)
-        daily_cost_usd = round(base_cost * bess_factor + pumping_cost_usd + pinfin_cost_usd + gfm_reserve_cost_usd, 2)
-
-        # GFM frequency nadir anchored to live ns_grid_gfm_vsm_stability nadir (59.6859 Hz @ H_scale=1.0)
-        base_drop_hz = 60.0 - float(gfm.gfm_nadir_hz)
-        eff_nadir_hz = round(60.0 - (base_drop_hz / math.sqrt(float(cfg["gfm_inertia_scale"]))), 4)
-        eff_rocof_hz_s = round(float(gfm.gfm_max_rocof_hz_s) / float(cfg["gfm_inertia_scale"]), 4)
-
-        formal_certified = nn_ok and ta_ok
-        verified = cht_ok and mg_ok and gfm_ok and formal_certified and eff_nadir_hz >= 59.50
-        pt_ms = (time.perf_counter() - t_pt) * 1000.0
-
-        deterministic_metrics = {
-            "config_id": cfg["config_id"],
-            "has_pin_fins": bool(cfg["has_pin_fins"]),
-            "gpu_power_w": float(cfg["gpu_power_w"]),
-            "mass_flow_kg_s": float(cfg["mass_flow_kg_s"]),
-            "bess_solar_scale": float(cfg["bess_solar_scale"]),
-            "gfm_inertia_scale": float(cfg["gfm_inertia_scale"]),
-            "daily_cost_usd": daily_cost_usd,
-            "base_microgrid_cost_usd": round(base_cost, 2),
-            "microgrid_peak_reduction_pct": round(float(mg.peak_reduction_pct), 4),
-            "cht_3d_T_max_C": round(float(cht_tmax.value), 4),
-            "cht_3d_T_out_bulk_C": round(float(cht_tout.value), 4),
-            "cht_3d_energy_err": float(f"{cht_eerr.value:.3e}"),
-            "gfm_nadir_hz": eff_nadir_hz,
-            "gfm_max_rocof_hz_s": eff_rocof_hz_s,
-            "nn_crown_bench_id": int(cfg["nn_bench_id"]),
-            "nn_crown_tightening_x": round(float(nn_tr.value), 2),
-            "timed_automaton_bench_id": int(cfg["ta_bench_id"]),
-            "timed_automaton_zones": int(ta_zones.value),
-            "formal_certified": formal_certified,
-            "verified": verified,
-        }
-        points.append(
-            {
-                "config_id": cfg["config_id"],
-                "label": cfg["label"],
-                "parameters": cfg,
-                "daily_cost_usd": daily_cost_usd,
-                "cht_3d_T_max_C": round(float(cht_tmax.value), 4),
-                "cht_3d_T_out_bulk_C": round(float(cht_tout.value), 4),
-                "gfm_nadir_hz": eff_nadir_hz,
-                "gfm_max_rocof_hz_s": eff_rocof_hz_s,
-                "microgrid_cost_savings_pct": round(float(mg.cost_savings_pct), 4),
-                "microgrid_peak_reduction_pct": round(float(mg.peak_reduction_pct), 4),
-                "nn_crown_certified": nn_ok,
-                "nn_crown_tightening_x": round(float(nn_tr.value), 2),
-                "timed_automaton_certified": ta_ok,
-                "timed_automaton_zones": int(ta_zones.value),
-                "formal_certified": formal_certified,
-                "verified": verified,
-                "elapsed_ms": round(pt_ms, 3),
-                "point_digest": _canonical_sha256(deterministic_metrics),
-            }
-        )
+    libs = _load_codesign_libs(root_dir)
+    points = [_evaluate_campus_point(libs, cfg) for cfg in norm_cfgs]
 
     compute_pareto_dominance(points)
     total_ms = (time.perf_counter() - t_total) * 1000.0
@@ -1458,9 +1679,9 @@ def run_campus_pareto_sweep(
     all_points_verified = bool(points) and all(bool(pt["verified"]) for pt in points) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_pareto.v7",
-        "suite_version": "7.0.0",
-        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine",
+        "schema": "northstar_campus_pareto.v8",
+        "suite_version": "8.0.0",
+        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v8.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -1471,12 +1692,14 @@ def run_campus_pareto_sweep(
             "daily_cost_usd": "minimize",
             "cht_3d_T_max_C": "minimize",
             "gfm_nadir_hz": "maximize",
+            "battery_spec_energy_Wh_kg": "maximize_tracked",
             "formal_certified": "hard_constraint_pass",
         },
         "symbols_invoked": [
             "ns_cae_cht_3d_coldplate",
             "ns_grid_microgrid_bess_100mw",
             "ns_grid_gfm_vsm_stability",
+            "ns_mat_dfn_battery_v19",
             "ns_verify_nn_crown_bench",
             "ns_verify_timed_automaton_bench",
         ],
@@ -1508,10 +1731,454 @@ def run_campus_pareto_sweep(
     return result
 
 
+# ---------------------------------------------------------------------------
+# Live Closed-Loop Multi-Domain SLA Auto-Tuner (v8.0.0)
+# ---------------------------------------------------------------------------
+
+def _score_sla(pt: dict[str, Any], sla: dict[str, Any]) -> tuple[bool, dict[str, Any], list[dict[str, Any]], float]:
+    """Compute exact SLA margins, violations, feasibility, and normalized penalty."""
+    cost_margin = round(float(sla["max_cost_usd"]) - float(pt["daily_cost_usd"]), 2)
+    temp_margin = round(float(sla["max_temp_c"]) - float(pt["cht_3d_T_max_C"]), 4)
+    nadir_margin = round(float(pt["gfm_nadir_hz"]) - float(sla["min_nadir_hz"]), 4)
+    batt_margin = round(float(pt["battery_spec_energy_Wh_kg"]) - float(sla["min_battery_wh_kg"]), 4)
+    formal_violations = 0 if bool(pt["formal_certified"]) else 1
+
+    violations: list[dict[str, Any]] = []
+    penalty = 0.0
+    if cost_margin < 0.0:
+        violations.append({
+            "constraint": "max_cost_usd",
+            "target": sla["max_cost_usd"],
+            "achieved": pt["daily_cost_usd"],
+            "deficit": round(-cost_margin, 2),
+        })
+        penalty += (-cost_margin) / max(1.0, abs(float(sla["max_cost_usd"])))
+    if temp_margin < 0.0:
+        violations.append({
+            "constraint": "max_temp_c",
+            "target": sla["max_temp_c"],
+            "achieved": pt["cht_3d_T_max_C"],
+            "deficit": round(-temp_margin, 4),
+        })
+        penalty += (-temp_margin) / max(1.0, abs(float(sla["max_temp_c"])))
+    if nadir_margin < 0.0:
+        violations.append({
+            "constraint": "min_nadir_hz",
+            "target": sla["min_nadir_hz"],
+            "achieved": pt["gfm_nadir_hz"],
+            "deficit": round(-nadir_margin, 4),
+        })
+        penalty += (-nadir_margin) / 0.5
+    if batt_margin < 0.0:
+        violations.append({
+            "constraint": "min_battery_wh_kg",
+            "target": sla["min_battery_wh_kg"],
+            "achieved": pt["battery_spec_energy_Wh_kg"],
+            "deficit": round(-batt_margin, 4),
+        })
+        penalty += (-batt_margin) / max(1.0, abs(float(sla["min_battery_wh_kg"])))
+    if bool(sla["require_formal_safe"]) and formal_violations > 0:
+        violations.append({
+            "constraint": "require_formal_safe",
+            "target": True,
+            "achieved": False,
+            "deficit": formal_violations,
+        })
+        penalty += 10.0
+
+    margins = {
+        "cost_margin_usd": cost_margin,
+        "temp_margin_c": temp_margin,
+        "nadir_margin_hz": nadir_margin,
+        "battery_margin_wh_kg": batt_margin,
+        "formal_violations": formal_violations,
+    }
+    feasible = len(violations) == 0 and bool(pt["verified"])
+    return feasible, margins, violations, round(penalty, 6)
+
+
+def _run_kernel_quantum_coprocessor_gate(root_dir: Path) -> dict[str, Any]:
+    """Run live Kernel v23 (Mamba-2 SSD + 2:4 Sparse INT8) & Quantum v6 (QITE + Lattice-Surgery) gate."""
+    t0 = time.perf_counter()
+    _FP = ctypes.POINTER(ctypes.c_float)
+    _I8 = ctypes.POINTER(ctypes.c_int8)
+    _U8 = ctypes.POINTER(ctypes.c_uint8)
+    c_dbl_p = ctypes.POINTER(ctypes.c_double)
+    c_i32_p = ctypes.POINTER(ctypes.c_int32)
+
+    # Kernel v23 live gate
+    lib_k = ctypes.CDLL(str(root_dir / "northstar-kernel" / "lib" / "libnorthstar_kernel.so"))
+    lib_k.ns_mamba2_ssd_chunk_fp32.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        _FP, _FP, _FP, _FP, _FP, _FP, _FP, _FP,
+    ]
+    lib_k.ns_mamba2_ssd_chunk_fp32.restype = None
+    Hs, Ls, Ps, Ns = 2, 64, 16, 8
+    Xs = _rand_f32(Hs * Ls * Ps, seed=28001, scale=0.35)
+    Bs = _rand_f32(Hs * Ls * Ns, seed=28002, scale=0.2)
+    Cs = _rand_f32(Hs * Ls * Ns, seed=28003, scale=0.2)
+    a_s = array("f", [0.92 + 0.05 * ((i * 3) % 11) / 11.0 for i in range(Hs * Ls)])
+    Ds = _rand_f32(Hs, seed=28004, scale=0.4)
+    hi_s = _rand_f32(Hs * Ns * Ps, seed=28005, scale=0.15)
+    Ys = array("f", [0.0] * (Hs * Ls * Ps))
+    hf_s = array("f", [0.0] * (Hs * Ns * Ps))
+    lib_k.ns_mamba2_ssd_chunk_fp32(
+        Hs, Ls, Ps, Ns,
+        _f32_ptr(Xs), _f32_ptr(Bs), _f32_ptr(Cs), _f32_ptr(a_s),
+        _f32_ptr(Ds), _f32_ptr(hi_s), _f32_ptr(Ys), _f32_ptr(hf_s),
+    )
+    ref_ys, ref_hfs = _ref_mamba2_ssd_chunk_fp64(Hs, Ls, Ps, Ns, Xs, Bs, Cs, a_s, Ds, hi_s)
+    ys_err, ys_fin = _max_abs_err(Ys, ref_ys)
+    hf_err, hf_fin = _max_abs_err(hf_s, ref_hfs)
+    ssd_err = max(ys_err, hf_err)
+    ssd_ok = ys_fin and hf_fin and ssd_err < 1e-5
+
+    lib_k.ns_sparse24_int8_gemm.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        _FP, _I8, _U8, _FP, _FP,
+    ]
+    lib_k.ns_sparse24_int8_gemm.restype = None
+    Msp, Nsp, Ksp = 16, 16, 32
+    ng_sp = Ksp // 4
+    mb_sp = (ng_sp + 1) // 2
+    X_sp = _rand_f32(Msp * Ksp, seed=28101, scale=0.4)
+    vals_sp = array("b", [0] * (Nsp * (Ksp // 2)))
+    idxs_sp = array("B", [0] * (Nsp * mb_sp))
+    sc_sp = array("f", [0.005 + 0.001 * (n % 4) for n in range(Nsp)])
+    rng_sp = random.Random(28102)
+    vpairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    for n in range(Nsp):
+        for g in range(ng_sp):
+            p0, p1 = vpairs[(n * 7 + g * 5) % len(vpairs)]
+            nib = (p0 & 3) | ((p1 & 3) << 2)
+            if (g & 1) == 0:
+                idxs_sp[n * mb_sp + (g >> 1)] |= nib
+            else:
+                idxs_sp[n * mb_sp + (g >> 1)] |= (nib << 4)
+            vals_sp[n * (Ksp // 2) + 2 * g + 0] = rng_sp.randint(-127, 127)
+            vals_sp[n * (Ksp // 2) + 2 * g + 1] = rng_sp.randint(-127, 127)
+    Y_sp = array("f", [0.0] * (Msp * Nsp))
+    lib_k.ns_sparse24_int8_gemm(
+        Msp, Nsp, Ksp,
+        _f32_ptr(X_sp), _i8_ptr(vals_sp), _u8_ptr(idxs_sp), _f32_ptr(sc_sp), _f32_ptr(Y_sp),
+    )
+    ref_sp = _ref_sparse24_int8_gemm_fp64(Msp, Nsp, Ksp, X_sp, vals_sp, idxs_sp, sc_sp)
+    sp_err, sp_fin = _max_abs_err(Y_sp, ref_sp)
+    sp_ok = sp_fin and sp_err < 1e-5
+
+    # Quantum v6 live gate
+    lib_q = ctypes.CDLL(str(root_dir / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"))
+    lib_q.ns_quantum_qite_lanczos.argtypes = [
+        ctypes.c_int32, ctypes.c_int32, ctypes.c_double, ctypes.c_double,
+        ctypes.c_double, ctypes.c_int32,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+    ]
+    lib_q.ns_quantum_qite_lanczos.restype = ctypes.c_int32
+    q_fe, q_ee, q_err, q_res, q_ms = (
+        ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+        ctypes.c_double(0.0), ctypes.c_double(0.0),
+    )
+    q_ok_flag = ctypes.c_int32(0)
+    rc_q = int(
+        lib_q.ns_quantum_qite_lanczos(
+            0, 6, 1.0, 0.0, 0.08, 70,
+            ctypes.byref(q_fe), ctypes.byref(q_ee), ctypes.byref(q_err),
+            ctypes.byref(q_res), ctypes.byref(q_ms), ctypes.byref(q_ok_flag),
+        )
+    )
+    qite_ok = rc_q == 0 and bool(q_ok_flag.value) and q_err.value < 1e-9
+
+    lib_q.ns_quantum_lattice_surgery_cnot.argtypes = [
+        ctypes.c_int32, ctypes.c_int32, ctypes.c_uint64,
+        c_i32_p, c_i32_p, c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_i32_p,
+    ]
+    lib_q.ns_quantum_lattice_surgery_cnot.restype = ctypes.c_int32
+    ls_nq, ls_bp, ls_z, ls_x, ls_ok_flag = (
+        ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0)
+    )
+    ls_stab, ls_ms = ctypes.c_double(0.0), ctypes.c_double(0.0)
+    rc_ls = int(
+        lib_q.ns_quantum_lattice_surgery_cnot(
+            3, 32, 28068,
+            ctypes.byref(ls_nq), ctypes.byref(ls_bp), ctypes.byref(ls_z), ctypes.byref(ls_x),
+            ctypes.byref(ls_stab), ctypes.byref(ls_ms), ctypes.byref(ls_ok_flag),
+        )
+    )
+    ls_ok = rc_ls == 0 and bool(ls_ok_flag.value) and ls_bp.value == 4 and ls_stab.value >= 0.999999
+
+    return {
+        "kernel_v23_mamba2_ssd_err": float(f"{ssd_err:.3e}"),
+        "kernel_v23_sparse24_int8_err": float(f"{sp_err:.3e}"),
+        "kernel_v23_passed": ssd_ok and sp_ok,
+        "quantum_v6_qite_energy_err": float(f"{q_err.value:.3e}"),
+        "quantum_v6_lattice_surgery_stab_rate": round(float(ls_stab.value), 6),
+        "quantum_v6_passed": qite_ok and ls_ok,
+        "all_passed": ssd_ok and sp_ok and qite_ok and ls_ok,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+    }
+
+
+def run_campus_autotuner(
+    sla_targets: dict[str, Any] | None = None,
+    base_dir: Path | str | None = None,
+    output_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Live Closed-Loop Multi-Domain SLA Auto-Tuner (v8.0.0).
+
+    Performs a deterministic 2-phase closed-loop search over all 6 live C-ABI engines
+    (Grid v8, CAE v8, Mat v8, Verify v8, Kernel v23, Quantum v6):
+      Phase 1: Coarse Pareto sweep over DEFAULT_PARETO_CONFIGS.
+      Phase 2: Local coordinate refinement around the best feasible (or nearest-feasible)
+               candidate to minimize Daily Cost ($) while strictly satisfying ALL hard
+               engineering SLA constraints with 0 formal violations.
+
+    Seals the complete search trace & winning configuration under an RFC-6962 Auto-Tuner
+    Merkle Root and writes results/codesign_autotune_v8.json.
+    """
+    root_dir = Path(base_dir) if base_dir is not None else Path("/home/antigravity")
+    sla = _normalize_sla_targets(sla_targets)
+    t_total = time.perf_counter()
+
+    libs = _load_codesign_libs(root_dir)
+    coprocessor_gate = _run_kernel_quantum_coprocessor_gate(root_dir)
+
+    seen_keys: set[tuple[Any, ...]] = set()
+    trace: list[dict[str, Any]] = []
+
+    def _param_key(c: dict[str, Any]) -> tuple[Any, ...]:
+        return (
+            int(c["has_pin_fins"]),
+            round(float(c["gpu_power_w"]), 2),
+            round(float(c["mass_flow_kg_s"]), 4),
+            round(float(c["bess_solar_scale"]), 4),
+            round(float(c["gfm_inertia_scale"]), 4),
+            round(float(c["bess_c_rate"]), 3),
+            int(c["nn_bench_id"]),
+            int(c["ta_bench_id"]),
+        )
+
+    def _eval_and_record(raw_cfg: dict[str, Any], phase: str, iteration: int) -> dict[str, Any]:
+        norm = _normalize_pareto_config(raw_cfg, len(trace))
+        pk = _param_key(norm)
+        if pk in seen_keys:
+            return {}
+        seen_keys.add(pk)
+        pt = _evaluate_campus_point(libs, norm)
+        feasible, margins, violations, penalty = _score_sla(pt, sla)
+        rec = {
+            "iteration": iteration,
+            "phase": phase,
+            "config_id": pt["config_id"],
+            "label": pt["label"],
+            "parameters": pt["parameters"],
+            "daily_cost_usd": pt["daily_cost_usd"],
+            "cht_3d_T_max_C": pt["cht_3d_T_max_C"],
+            "gfm_nadir_hz": pt["gfm_nadir_hz"],
+            "gfm_max_rocof_hz_s": pt["gfm_max_rocof_hz_s"],
+            "battery_spec_energy_Wh_kg": pt["battery_spec_energy_Wh_kg"],
+            "battery_mass_rel_err": pt["battery_mass_rel_err"],
+            "formal_certified": pt["formal_certified"],
+            "verified": pt["verified"],
+            "sla_feasible": feasible,
+            "sla_margins": margins,
+            "sla_violations": violations,
+            "sla_penalty": penalty,
+            "elapsed_ms": pt["elapsed_ms"],
+        }
+        deterministic_rec = {k: v for k, v in rec.items() if k != "elapsed_ms"}
+        rec["candidate_digest"] = _canonical_sha256(deterministic_rec)
+        trace.append(rec)
+        return rec
+
+    # Phase 1: Coarse Pareto Sweep
+    for idx, raw_cfg in enumerate(DEFAULT_PARETO_CONFIGS):
+        _eval_and_record(raw_cfg, phase="phase1_coarse_pareto", iteration=idx + 1)
+
+    def _rank_key(r: dict[str, Any]) -> tuple[int, float, float]:
+        # Prefer feasible (0 < 1), then lower penalty, then lower daily cost
+        return (0 if r["sla_feasible"] else 1, float(r["sla_penalty"]), float(r["daily_cost_usd"]))
+
+    best_phase1 = min(trace, key=_rank_key)
+    current = best_phase1
+
+    # Phase 2: Local Coordinate Refinement around best candidate
+    refinement_moves: list[tuple[str, str, dict[str, Any]]] = [
+        ("R1_boost_bess_solar", "Coordinate Step: +0.15 Solar/BESS Scale", {"bess_solar_scale": min(1.40, current["parameters"]["bess_solar_scale"] + 0.15)}),
+        ("R2_max_bess_solar", "Coordinate Step: Max Solar/BESS Scale (1.35)", {"bess_solar_scale": 1.35}),
+        ("R3_trim_flow", "Coordinate Step: Trim Cold-Plate Flow (-0.008 kg/s)", {"mass_flow_kg_s": max(0.035, current["parameters"]["mass_flow_kg_s"] - 0.008)}),
+        ("R4_boost_flow", "Coordinate Step: Boost Cold-Plate Flow (+0.020 kg/s)", {"mass_flow_kg_s": min(0.18, current["parameters"]["mass_flow_kg_s"] + 0.020)}),
+        ("R5_tune_gfm", "Coordinate Step: Trim GFM Inertia to SLA Boundary", {"gfm_inertia_scale": max(0.85, current["parameters"]["gfm_inertia_scale"] - 0.03)}),
+        ("R6_boost_gfm", "Coordinate Step: Boost GFM Inertia (+0.12)", {"gfm_inertia_scale": min(1.50, current["parameters"]["gfm_inertia_scale"] + 0.12)}),
+        ("R7_low_crate_bess", "Coordinate Step: 0.5C High-Energy DFN Battery", {"bess_c_rate": 0.5}),
+        ("R8_flat_manifold", "Coordinate Step: Flat Manifold (Zero Pin-Fin Capex)", {"has_pin_fins": 0}),
+    ]
+
+    for step_idx, (cid, lbl, delta) in enumerate(refinement_moves, start=1):
+        cand_params = dict(current["parameters"])
+        cand_params.update(delta)
+        cand_params["config_id"] = cid
+        cand_params["label"] = lbl
+        rec = _eval_and_record(cand_params, phase="phase2_coordinate_refinement", iteration=len(trace) + 1)
+        if rec and _rank_key(rec) < _rank_key(current):
+            current = rec
+
+    feasible_candidates = [r for r in trace if r["sla_feasible"]]
+    all_candidates_verified = bool(trace) and all(bool(r["verified"]) for r in trace) and bool(coprocessor_gate["all_passed"])
+
+    if feasible_candidates and coprocessor_gate["all_passed"]:
+        winner = min(feasible_candidates, key=lambda r: float(r["daily_cost_usd"]))
+        sla_satisfied = True
+        overall_status = "PASS"
+        winning_config: dict[str, Any] | None = winner
+        nearest_feasible: dict[str, Any] | None = None
+        final_margins = winner["sla_margins"]
+        final_violations: list[dict[str, Any]] = []
+    else:
+        nearest = min(trace, key=_rank_key)
+        sla_satisfied = False
+        overall_status = "INFEASIBLE" if all_candidates_verified else "FAIL"
+        winning_config = None
+        nearest_feasible = nearest
+        final_margins = nearest["sla_margins"]
+        final_violations = nearest["sla_violations"]
+
+    # Seal search trace + decision under RFC-6962 Binary Merkle Tree
+    decision_summary = {
+        "sla_targets": sla,
+        "sla_satisfied": sla_satisfied,
+        "winning_config_id": winning_config["config_id"] if winning_config else None,
+        "winning_cost_usd": winning_config["daily_cost_usd"] if winning_config else None,
+        "nearest_config_id": nearest_feasible["config_id"] if nearest_feasible else None,
+        "final_margins": final_margins,
+        "coprocessor_gate_passed": coprocessor_gate["all_passed"],
+    }
+    decision_digest = _canonical_sha256(decision_summary)
+
+    merkle_leaves = [
+        {
+            "kind": "autotune_candidate",
+            "repo": "northstar-suite",
+            "path": f"iter_{r['iteration']:02d}_{r['config_id']}",
+            "sha256": str(r["candidate_digest"]),
+        }
+        for r in trace
+    ]
+    merkle_leaves.append(
+        {
+            "kind": "autotune_decision",
+            "repo": "northstar-suite",
+            "path": "winning_sla_decision",
+            "sha256": decision_digest,
+        }
+    )
+    tree = build_merkle_tree(merkle_leaves)
+    leaf_hashes = [lf["leaf_hash"] for lf in tree["leaves"]]
+    autotune_root = tree["merkle_root"]
+
+    candidate_proofs: list[dict[str, Any]] = []
+    all_proofs_valid = True
+    for idx, r in enumerate(trace):
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, idx)
+        ok_p = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], autotune_root)
+        all_proofs_valid = all_proofs_valid and ok_p
+        r["leaf_index"] = idx
+        r["leaf_hash"] = proof["leaf_hash"]
+        candidate_proofs.append(
+            {
+                "config_id": r["config_id"],
+                "phase": r["phase"],
+                "sla_feasible": r["sla_feasible"],
+                "leaf_index": idx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok_p,
+            }
+        )
+
+    decision_proof = generate_inclusion_proof_from_hashes(leaf_hashes, len(trace))
+    decision_proof_ok = verify_inclusion_proof(
+        decision_proof["leaf_hash"], decision_proof["proof_path"], autotune_root
+    )
+    all_proofs_valid = all_proofs_valid and decision_proof_ok
+
+    total_ms = (time.perf_counter() - t_total) * 1000.0
+    cost_improvement_vs_phase1 = (
+        round(float(best_phase1["daily_cost_usd"]) - float(winning_config["daily_cost_usd"]), 2)
+        if (winning_config and best_phase1["sla_feasible"])
+        else 0.0
+    )
+
+    result: dict[str, Any] = {
+        "schema": "northstar_campus_autotune.v8",
+        "suite_version": "8.0.0",
+        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v8.0.0)",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "single_process_pid": os.getpid(),
+        "python_version": platform.python_version(),
+        "machine": platform.machine(),
+        "measured_on_silicon": True,
+        "gpu_measured": False,
+        "sla_targets": sla,
+        "sla_satisfied": sla_satisfied,
+        "overall_status": overall_status,
+        "all_candidates_verified": all_candidates_verified and all_proofs_valid,
+        "candidates_evaluated": len(trace),
+        "feasible_candidates_count": len(feasible_candidates),
+        "phase1_best_cost_usd": best_phase1["daily_cost_usd"],
+        "cost_improvement_usd": cost_improvement_vs_phase1,
+        "total_autotune_ms": round(total_ms, 3),
+        "symbols_invoked": [
+            "ns_cae_cht_3d_coldplate",
+            "ns_grid_microgrid_bess_100mw",
+            "ns_grid_gfm_vsm_stability",
+            "ns_mat_dfn_battery_v19",
+            "ns_verify_nn_crown_bench",
+            "ns_verify_timed_automaton_bench",
+            "ns_mamba2_ssd_chunk_fp32",
+            "ns_sparse24_int8_gemm",
+            "ns_quantum_qite_lanczos",
+            "ns_quantum_lattice_surgery_cnot",
+        ],
+        "coprocessor_gate": coprocessor_gate,
+        "winning_config": winning_config,
+        "nearest_feasible": nearest_feasible,
+        "sla_margins": final_margins,
+        "sla_violations": final_violations,
+        "search_trace": trace,
+        "merkle_receipt": {
+            "algorithm": MERKLE_ALGORITHM_ID,
+            "domain_separation": tree["domain_separation"],
+            "leaf_count": tree["leaf_count"],
+            "tree_height": tree["tree_height"],
+            "merkle_root": autotune_root,
+            "all_candidate_proofs_verified": all_proofs_valid,
+            "decision_digest": decision_digest,
+            "decision_proof": {
+                "leaf_index": decision_proof["leaf_index"],
+                "leaf_hash": decision_proof["leaf_hash"],
+                "proof_length": decision_proof["proof_length"],
+                "proof_path": decision_proof["proof_path"],
+                "verified": decision_proof_ok,
+            },
+            "leaves": tree["leaves"],
+            "candidate_proofs": candidate_proofs,
+        },
+    }
+
+    if output_path is not None:
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v7.0.0 100 MW AI Campus 7-Stage Co-Design & Pareto Engine"
+        description="NorthStar-Suite v8.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto & SLA Auto-Tuner Engine"
     )
     parser.add_argument(
         "--workspace-root",
@@ -1522,26 +2189,40 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "codesign_campus_v7.json",
+        default=suite_root / "results" / "codesign_campus_v8.json",
         help="Output JSON path for the 7-stage co-design receipt",
     )
     parser.add_argument(
         "--pareto-output",
         type=Path,
-        default=suite_root / "results" / "codesign_pareto_v7.json",
+        default=suite_root / "results" / "codesign_pareto_v8.json",
         help="Output JSON path for the multi-scenario Pareto frontier receipt",
+    )
+    parser.add_argument(
+        "--autotune-output",
+        type=Path,
+        default=suite_root / "results" / "codesign_autotune_v8.json",
+        help="Output JSON path for the closed-loop SLA auto-tuner receipt",
     )
     args = parser.parse_args(argv)
 
     res = run_campus_codesign(workspace_root=args.workspace_root, output_path=args.output)
     pareto = run_campus_pareto_sweep(base_dir=args.workspace_root, output_path=args.pareto_output)
-    print(f"[NorthStar-Suite Campus Co-Design v7.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
+    autotune = run_campus_autotuner(base_dir=args.workspace_root, output_path=args.autotune_output)
+    print(f"[NorthStar-Suite Campus Co-Design v8.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
     for st in res["stages"]:
         print(f"  [{'PASS' if st['passed'] else 'FAIL'}] Stage {st['stage']} {st['stage_id']:<30s} ({st['repo']}) — {st['elapsed_ms']:.2f} ms")
-    print(f"  Co-Design Merkle Root: {res['merkle_receipt']['merkle_root']}")
-    print(f"  Pareto Frontier      : {pareto['pareto_frontier_count']}/{pareto['points_total']} optimal ({pareto['total_sweep_ms']:.2f} ms)")
-    print(f"  Pareto Merkle Root   : {pareto['merkle_receipt']['merkle_root']}")
-    return 0 if (res["all_stages_passed"] and pareto["all_points_verified"]) else 1
+    print(f"  Co-Design Merkle Root : {res['merkle_receipt']['merkle_root']}")
+    print(f"  Pareto Frontier       : {pareto['pareto_frontier_count']}/{pareto['points_total']} optimal ({pareto['total_sweep_ms']:.2f} ms)")
+    print(f"  Pareto Merkle Root    : {pareto['merkle_receipt']['merkle_root']}")
+    win = autotune.get("winning_config") or {}
+    print(
+        f"  SLA Auto-Tuner        : {autotune['overall_status']} "
+        f"({autotune['feasible_candidates_count']}/{autotune['candidates_evaluated']} feasible in {autotune['total_autotune_ms']:.2f} ms, "
+        f"winner={win.get('config_id')} @ ${win.get('daily_cost_usd', 0.0):,.2f}/d)"
+    )
+    print(f"  Auto-Tuner Merkle Root: {autotune['merkle_receipt']['merkle_root']}")
+    return 0 if (res["all_stages_passed"] and pareto["all_points_verified"] and autotune["sla_satisfied"]) else 1
 
 
 if __name__ == "__main__":

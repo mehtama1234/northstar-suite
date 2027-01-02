@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v7.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
+NorthStar-Suite v8.0.0 — Zero-CDN Unified Executive & Engineering Command Portal Builder.
 
 Reads `results/northstar_master_proof_bundle.json` (covering all 8 flagship repos:
-EDA v15, OR Wave 41, Kernel v22, CAE v8, Grid v8, Verify v8, Mat v7, Quantum v5,
-plus live 6-engine C ABI telemetry from `results/cross_domain_runtime_v7.json`,
-the 7-stage 100 MW AI Campus Co-Design Pipeline from `results/codesign_campus_v7.json`,
-the Multi-Scenario Pareto Frontier from `results/codesign_pareto_v7.json`,
+EDA v15, OR Wave 41, Kernel v23, CAE v8, Grid v8, Verify v8, Mat v8, Quantum v6,
+plus live 6-engine C ABI telemetry from `results/cross_domain_runtime_v8.json`,
+the 7-stage 100 MW AI Campus Co-Design Pipeline from `results/codesign_campus_v8.json`,
+the Multi-Scenario Pareto Frontier from `results/codesign_pareto_v8.json`,
+the Closed-Loop SLA Auto-Tuner from `results/codesign_autotune_v8.json`,
 and RFC-6962 Merkle inclusion metadata) and generates a self-contained, dark-mode,
 Zero-CDN interactive HTML5/SVG portal at `site/index.html`.
 Pure Python 3.12 stdlib, zero external links, zero CDN scripts/stylesheets.
@@ -929,7 +930,7 @@ def render_campus_codesign_section(bundle: dict[str, Any]) -> str:
         <div class="box-header">
           <div>
             <h3>100 MW AI Campus End-to-End Co-Design Pipeline (7 Chained Stages)</h3>
-            <span class="muted small">Kernel v22 &rarr; CAE v8 &rarr; Grid v8 &rarr; Mat v7 &rarr; Verify v8 &rarr; Quantum v5 &rarr; EDA v15 + OR Wave 41 Merkle Seal &bull; Artifact: results/codesign_campus_v7.json</span>
+            <span class="muted small">Kernel v23 &rarr; CAE v8 &rarr; Grid v8 &rarr; Mat v8 &rarr; Verify v8 &rarr; Quantum v6 &rarr; EDA v15 + OR Wave 41 Merkle Seal &bull; Artifact: results/codesign_campus_v8.json</span>
           </div>
           <div class="banner-badges">
             <span class="pill mono">{float(cd_pipe.get('total_pipeline_ms', 0.0)):.2f} ms E2E</span>
@@ -1095,7 +1096,7 @@ def render_pareto_frontier_section(bundle: dict[str, Any]) -> str:
         <div class="box-header">
           <div>
             <h3>Live Multi-Scenario Pareto Frontier (Daily Cost vs. 3D Pin-Fin T_max &amp; GFM Nadir)</h3>
-            <span class="muted small">6 live C-ABI configurations (CAE v8 3D CHT + Grid v8 Microgrid/GFM-VSM + Verify v8 NN CROWN &amp; Timed DBM) &bull; Artifact: results/codesign_pareto_v7.json</span>
+            <span class="muted small">6 live C-ABI configurations (CAE v8 3D CHT + Grid v8 Microgrid/GFM-VSM + Mat v8 DFN Battery + Verify v8 NN CROWN &amp; Timed DBM) &bull; Artifact: results/codesign_pareto_v8.json</span>
           </div>
           <div class="banner-badges">
             <span class="pill mono">{float(pareto.get('total_sweep_ms', 0.0)):.2f} ms sweep</span>
@@ -1131,18 +1132,179 @@ def render_pareto_frontier_section(bundle: dict[str, Any]) -> str:
     """
 
 
+def render_autotuner_section(bundle: dict[str, Any]) -> str:
+    """Render the interactive Zero-CDN Closed-Loop Multi-Domain SLA Auto-Tuner card."""
+    at = bundle.get("campus_autotune")
+    if not isinstance(at, dict):
+        return """
+      <div class="panel-box" style="border-left: 4px solid #10b981">
+        <div class="box-header">
+          <div>
+            <h3>Closed-Loop SLA Auto-Tuner (Multi-Domain Cost-Optimal Certified Design)</h3>
+            <span class="muted small">Not yet run in this audit bundle.</span>
+          </div>
+          <span class="badge badge-pending">NOT RUN</span>
+        </div>
+        <p class="muted">Run <code>PYTHONPATH=python python3 -m northstar_suite.codesign_pipeline</code> or <code>POST /api/codesign/autotune</code> to execute the closed-loop SLA auto-tuner.</p>
+      </div>
+        """
+
+    sla = at.get("sla_targets", {})
+    win = at.get("winning_config") or at.get("nearest_feasible") or {}
+    params = win.get("parameters", {})
+    margins = at.get("sla_margins", {})
+    receipt = at.get("merkle_receipt", {})
+    a_root = str(receipt.get("merkle_root", "N/A"))
+    satisfied = bool(at.get("sla_satisfied", False))
+    st_cls = "badge-pass" if satisfied else "badge-fail"
+    st_lbl = "SLA SATISFIED (0 VIOLATIONS)" if satisfied else "SLA INFEASIBLE"
+
+    def _m_badge(ok: bool) -> str:
+        return '<span class="badge badge-pass">PASS</span>' if ok else '<span class="badge badge-fail">VIOLATED</span>'
+
+    cost_m = float(margins.get("cost_margin_usd", 0.0))
+    temp_m = float(margins.get("temp_margin_c", 0.0))
+    nadir_m = float(margins.get("nadir_margin_hz", 0.0))
+    batt_m = float(margins.get("battery_margin_wh_kg", 0.0))
+    f_viol = int(margins.get("formal_violations", 0))
+
+    margin_rows = "".join([
+        f"""
+        <tr>
+          <td><strong>Max Daily Cost</strong></td>
+          <td class="mono">&le; ${float(sla.get('max_cost_usd', 225000.0)):,.2f}/d</td>
+          <td class="mono">${float(win.get('daily_cost_usd', 0.0)):,.2f}/d</td>
+          <td class="mono">{'+' if cost_m >= 0 else ''}${cost_m:,.2f}/d</td>
+          <td>{_m_badge(cost_m >= 0.0)}</td>
+        </tr>
+        """,
+        f"""
+        <tr>
+          <td><strong>Max 3D Pin-Fin T_max</strong></td>
+          <td class="mono">&le; {float(sla.get('max_temp_c', 185.0)):.2f} &deg;C</td>
+          <td class="mono">{float(win.get('cht_3d_T_max_C', 0.0)):.2f} &deg;C</td>
+          <td class="mono">{'+' if temp_m >= 0 else ''}{temp_m:.2f} &deg;C</td>
+          <td>{_m_badge(temp_m >= 0.0)}</td>
+        </tr>
+        """,
+        f"""
+        <tr>
+          <td><strong>Min GFM-VSM Nadir</strong></td>
+          <td class="mono">&ge; {float(sla.get('min_nadir_hz', 59.68)):.4f} Hz</td>
+          <td class="mono">{float(win.get('gfm_nadir_hz', 0.0)):.4f} Hz</td>
+          <td class="mono">{'+' if nadir_m >= 0 else ''}{nadir_m:.4f} Hz</td>
+          <td>{_m_badge(nadir_m >= 0.0)}</td>
+        </tr>
+        """,
+        f"""
+        <tr>
+          <td><strong>Min DFN Battery Energy</strong></td>
+          <td class="mono">&ge; {float(sla.get('min_battery_wh_kg', 170.0)):.2f} Wh/kg</td>
+          <td class="mono">{float(win.get('battery_spec_energy_Wh_kg', 0.0)):.2f} Wh/kg</td>
+          <td class="mono">{'+' if batt_m >= 0 else ''}{batt_m:.2f} Wh/kg</td>
+          <td>{_m_badge(batt_m >= 0.0)}</td>
+        </tr>
+        """,
+        f"""
+        <tr>
+          <td><strong>Formal Safety (NN CROWN + Timed DBM)</strong></td>
+          <td class="mono">0 violations ({'required' if sla.get('require_formal_safe', True) else 'optional'})</td>
+          <td class="mono">{f_viol} violations</td>
+          <td class="mono">{'100% CERTIFIED' if f_viol == 0 else 'FAILED'}</td>
+          <td>{_m_badge(f_viol == 0 or not sla.get('require_formal_safe', True))}</td>
+        </tr>
+        """,
+    ])
+
+    embedded_at = json.dumps(
+        {
+            "overall_status": at.get("overall_status"),
+            "sla_satisfied": satisfied,
+            "candidates_evaluated": at.get("candidates_evaluated"),
+            "feasible_candidates_count": at.get("feasible_candidates_count"),
+            "total_autotune_ms": at.get("total_autotune_ms"),
+            "winning_config_id": win.get("config_id"),
+            "winning_cost_usd": win.get("daily_cost_usd"),
+            "cost_improvement_usd": at.get("cost_improvement_usd", 0.0),
+            "sla_margins": margins,
+            "merkle_root": a_root,
+        }
+    )
+
+    return f"""
+      <div class="panel-box" style="border-left: 4px solid #10b981">
+        <div class="box-header">
+          <div>
+            <h3>Closed-Loop SLA Auto-Tuner (Multi-Domain Cost-Optimal Certified Design)</h3>
+            <span class="muted small">2-Phase Coarse Pareto + Local Coordinate Refinement across Grid v8, CAE v8, Mat v8, Verify v8, Kernel v23 &amp; Quantum v6 &bull; Artifact: results/codesign_autotune_v8.json</span>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{at.get('feasible_candidates_count', 0)}/{at.get('candidates_evaluated', 0)} feasible ({float(at.get('total_autotune_ms', 0.0)):.1f} ms)</span>
+            <span class="badge {st_cls}">{st_lbl}</span>
+          </div>
+        </div>
+        <div class="mini-kpi-grid" style="margin-top:10px">
+          <div class="mini-kpi">
+            <div class="stat-label">Winning Certified Config</div>
+            <div class="mini-kpi-val" style="color:#10b981">{esc(win.get('config_id', 'NONE'))}</div>
+            <div class="muted tiny mono">{esc(win.get('label', ''))}</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="stat-label">Optimal Daily Cost</div>
+            <div class="mini-kpi-val" style="color:#38bdf8">${float(win.get('daily_cost_usd', 0.0)):,.2f}/d</div>
+            <div class="muted tiny mono">Saved ${float(at.get('cost_improvement_usd', 0.0)):,.2f}/d vs Phase-1 coarse sweep</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="stat-label">Tuned Physical Parameters</div>
+            <div class="mini-kpi-val" style="color:#f59e0b">{'Pin-Fin' if params.get('has_pin_fins') else 'Flat'} &bull; {float(params.get('mass_flow_kg_s', 0.0)):.3f} kg/s</div>
+            <div class="muted tiny mono">BESS {float(params.get('bess_solar_scale', 1.0)):.2f}x | GFM {float(params.get('gfm_inertia_scale', 1.0)):.2f}x | {float(params.get('bess_c_rate', 1.0)):.2f}C</div>
+          </div>
+          <div class="mini-kpi">
+            <div class="stat-label">6-Engine C-ABI Gate</div>
+            <div class="mini-kpi-val" style="color:#a78bfa">{len(at.get('symbols_invoked', []))} C-ABI Symbols</div>
+            <div class="muted tiny mono">Kernel v23 SSD/Sp24 &amp; Quantum v6 QITE/LS-CNOT PASS</div>
+          </div>
+        </div>
+        <div class="merkle-banner mono small" style="margin-top:12px">Auto-Tuner RFC-6962 Merkle Root ({receipt.get('leaf_count', 0)} leaves, height {receipt.get('tree_height', 0)}): {esc(a_root)} <button class="copy-mini" type="button" data-copy="{esc(a_root)}">Copy</button></div>
+        <div class="verifier-controls">
+          <button id="autotune-run-btn" class="copy-btn" type="button">Run Live SLA Auto-Tuner (POST /api/codesign/autotune)</button>
+        </div>
+        <pre id="autotune-live-output" class="merkle-banner mono small">Click "Run Live SLA Auto-Tuner (POST /api/codesign/autotune)" to execute the 2-phase closed-loop SLA optimizer live on silicon via the HTTP Control Plane.</pre>
+        <script id="autotune-receipt-data" type="application/json">{embedded_at}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hard Engineering SLA Constraint</th>
+                <th>SLA Target</th>
+                <th>Certified Achieved</th>
+                <th>Exact SLA Margin</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {margin_rows}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
     campus_html = render_campus_codesign_section(bundle)
     pareto_html = render_pareto_frontier_section(bundle)
+    autotune_html = render_autotuner_section(bundle)
     if not rt:
         return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
           {campus_html}
           {pareto_html}
+          {autotune_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v7.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v8.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -1239,11 +1401,12 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
     <section id="panel-codesign" class="tab-panel" role="tabpanel">
       {campus_html}
       {pareto_html}
+      {autotune_html}
 
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v7 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v8 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -1254,7 +1417,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
@@ -1271,14 +1434,14 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">LBM {_fmt_num(cd.get('cae_lbm_mlups'))} MLUPS | Buckling err={_fmt_num(cd.get('cae_buckling_col_err'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Mat v7 BESS, Band &amp; NEGF</div>
-          <div class="mini-kpi-val" style="color:#fb7185">Si {_fmt_num(cd.get('mat_silicon_indirect_gap_eV'))} eV &bull; RTD {_fmt_num(cd.get('mat_rtd_ndr_pvr'))}x</div>
-          <div class="muted tiny mono">M={_fmt_num(cd.get('mat_ewald_madelung'))} | Ea={_fmt_num(cd.get('mat_cineb_barrier_eV'))} eV</div>
+          <div class="stat-label">Mat v8 DFN Battery &amp; Kubo Optical</div>
+          <div class="mini-kpi-val" style="color:#fb7185">DFN {_fmt_num(cd.get('mat_dfn_battery_spec_energy_Wh_kg'))} Wh/kg &bull; Kubo {_fmt_num(cd.get('mat_kubo_plateau_sigma'))}</div>
+          <div class="muted tiny mono">Si {_fmt_num(cd.get('mat_silicon_indirect_gap_eV'))} eV | RTD {_fmt_num(cd.get('mat_rtd_ndr_pvr'))}x | mass err={_fmt_num(cd.get('mat_dfn_battery_mass_rel_err'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Kernel v22 Flash-Decode &amp; RoPE+KV8</div>
-          <div class="mini-kpi-val" style="color:#38bdf8">Split-K {_fmt_num(cd.get('kernel_flash_decode_max_err'))} &bull; KV8 {_fmt_num(cd.get('kernel_fused_rope_kv8_compression_x'))}x</div>
-          <div class="muted tiny mono">FP16 {_fmt_num(cd.get('kernel_fp16_max_err'))} | AWQ {_fmt_num(cd.get('kernel_awq_max_err'))}</div>
+          <div class="stat-label">Kernel v23 Mamba-2 SSD &amp; 2:4 INT8</div>
+          <div class="mini-kpi-val" style="color:#38bdf8">SSD {_fmt_num(cd.get('kernel_mamba2_ssd_max_err'))} &bull; Sp24 {_fmt_num(cd.get('kernel_sparse24_compression_x'))}x</div>
+          <div class="muted tiny mono">Split-K {_fmt_num(cd.get('kernel_flash_decode_max_err'))} | KV8 {_fmt_num(cd.get('kernel_fused_rope_kv8_compression_x'))}x</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Verify v8 NN CROWN &amp; Timed DBM</div>
@@ -1286,9 +1449,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">Timed DBM {cd.get('verify_timed_automaton_zones', 0)} zones | Affine {_fmt_num(cd.get('verify_fp_affine_tightening_x'))}x</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Quantum v5 qLDPC &amp; 15-to-1 MSD</div>
-          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; MSD {_fmt_num(cd.get('quantum_msd_suppression_r1_x'))}x</div>
-          <div class="muted tiny mono">qLDPC syn={_fmt_num(cd.get('quantum_qldpc_syndrome_rate'))} | p_out_r2={_fmt_num(cd.get('quantum_msd_p_out_r2'))}</div>
+          <div class="stat-label">Quantum v6 QITE &amp; Lattice-Surgery</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; LS-CNOT {_fmt_num(cd.get('quantum_lattice_surgery_stab_rate'))}</div>
+          <div class="muted tiny mono">QITE err={_fmt_num(cd.get('quantum_qite_energy_err'))} | MSD {_fmt_num(cd.get('quantum_msd_suppression_r1_x'))}x</div>
         </div>
       </div>
 
@@ -1307,7 +1470,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v7.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v8.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1736,7 +1899,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
         <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
-        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v22, CAE v8, Grid v8, Verify v8, Mat v7, Quantum v5 ({s.get('repos_pending', 0)} pending)</div>
+        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v23, CAE v8, Grid v8, Verify v8, Mat v8, Quantum v6 ({s.get('repos_pending', 0)} pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>
@@ -2016,6 +2179,47 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             parOutEl.textContent = 'Pareto sweep error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive Live Closed-Loop SLA Auto-Tuner Runner (Zero-CDN)
+      const atRunBtn = document.getElementById('autotune-run-btn');
+      const atOutEl = document.getElementById('autotune-live-output');
+      const atDataEl = document.getElementById('autotune-receipt-data');
+      if (atRunBtn && atOutEl) {{
+        atRunBtn.addEventListener('click', async function () {{
+          atOutEl.textContent = 'Running 2-phase closed-loop SLA Auto-Tuner via POST /api/codesign/autotune...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign/autotune', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{}})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              const win = res.winning_config || res.nearest_feasible || {{}};
+              const m = res.sla_margins || {{}};
+              atOutEl.textContent = [
+                'LIVE SLA AUTO-TUNER: ' + res.overall_status + ' (sla_satisfied=' + res.sla_satisfied + ', ' + res.feasible_candidates_count + '/' + res.candidates_evaluated + ' feasible in ' + res.total_autotune_ms + ' ms)',
+                'Winning Config     : ' + win.config_id + ' @ $' + win.daily_cost_usd + '/d (T_max=' + win.cht_3d_T_max_C + ' C, GFM=' + win.gfm_nadir_hz + ' Hz, Batt=' + win.battery_spec_energy_Wh_kg + ' Wh/kg)',
+                'Exact SLA Margins  : cost=+$' + m.cost_margin_usd + '/d | temp=+' + m.temp_margin_c + ' C | nadir=+' + m.nadir_margin_hz + ' Hz | batt=+' + m.battery_margin_wh_kg + ' Wh/kg | formal_violations=' + m.formal_violations,
+                'Auto-Tuner Root    : ' + mr.merkle_root + ' (RFC-6962, all proofs verified=' + mr.all_candidate_proofs_verified + ')'
+              ].join('\\n');
+            }} else if (atDataEl) {{
+              const off = JSON.parse(atDataEl.textContent || '{{}}');
+              atOutEl.textContent = [
+                'OFFLINE SLA AUTO-TUNER RECEIPT: ' + off.overall_status + ' (' + off.feasible_candidates_count + '/' + off.candidates_evaluated + ' feasible in ' + off.total_autotune_ms + ' ms)',
+                'Winning Config                : ' + off.winning_config_id + ' @ $' + off.winning_cost_usd + '/d (saved $' + off.cost_improvement_usd + '/d)',
+                'Auto-Tuner Root               : ' + off.merkle_root + ' (start northstar_suite.server for live POST /api/codesign/autotune)'
+              ].join('\\n');
+            }}
+          }} catch (err) {{
+            atOutEl.textContent = 'SLA Auto-Tuner error: ' + String(err);
           }}
         }});
       }}

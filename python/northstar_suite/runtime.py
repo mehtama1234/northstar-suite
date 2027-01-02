@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v7.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
+NorthStar-Suite v8.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on the sibling NorthStar repositories (/home/antigravity/northstar-*).
@@ -9,13 +9,13 @@ Loads the compiled .so shared libraries via ctypes in a single Python process
 and executes an End-to-End AI Data-Center & Quantum Co-Design Pipeline:
   1. Grid v8    (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, VSC-HVDC, 3-Phase IEEE-123, Kundur Modal PSS, IEEE 738 DLR AC-OPF, 100 MW Microgrid+BESS, GFM-VSM Stability
   2. CAE v8     (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil, 2D Acoustic Wave, D2Q9 LBM Poiseuille, Column & Plate Buckling, 3D Pin-Fin CHT Cold-Plate, Vibro-Acoustic Sweep
-  3. Mat v7     (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport
-  4. Kernel v22 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Spec-Tree, v55 Split-K Flash-Decode, v56 Fused RoPE+INT8 KV
+  3. Mat v8     (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport, v19 DFN Battery, v20 Kubo Optical
+  4. Kernel v23 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Spec-Tree, v55 Split-K Flash-Decode, v56 Fused RoPE+INT8 KV, v57 Mamba-2 SSD, v58 2:4 Sparse INT8
   5. Verify v8  (libnorthstar_verify.so)  — Nonlinear Lyapunov, k-Induction, EUF, LIA B&B, QF_AUFLIA Nelson-Oppen, IEEE-754 Affine Range, ReLU NN CROWN B&B, Timed-Automata DBM
-  6. Quantum v5 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad RK4, v13 qLDPC BP+OSD, v14 15-to-1 Magic-State Distillation
+  6. Quantum v6 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad RK4, v13 qLDPC BP+OSD, v14 15-to-1 MSD, v15 QITE/Lanczos, v16 Lattice-Surgery CNOT
 
 Writes structured live execution telemetry to:
-    results/cross_domain_runtime_v7.json
+    results/cross_domain_runtime_v8.json
 """
 
 from __future__ import annotations
@@ -452,6 +452,72 @@ def _ref_fused_rope_kv8_fp64(
                 k_ref[k_row + base + i] = x0 * c - x1 * s
                 k_ref[k_row + base + i + half] = x0 * s + x1 * c
     return q_ref, k_ref
+
+
+def _ref_mamba2_ssd_chunk_fp64(
+    H: int,
+    L: int,
+    P: int,
+    N: int,
+    X: array,
+    B: array,
+    C: array,
+    a: array,
+    D_skip: array | None,
+    h_init: array | None,
+) -> tuple[list[float], list[float]]:
+    ref_y = [0.0] * (H * L * P)
+    ref_hf = [0.0] * (H * N * P)
+    for h in range(H):
+        st = (
+            [float(h_init[h * N * P + i]) for i in range(N * P)]
+            if h_init is not None
+            else [0.0] * (N * P)
+        )
+        dh = float(D_skip[h]) if D_skip is not None else 0.0
+        for t in range(L):
+            at = float(a[h * L + t])
+            xb = (h * L + t) * P
+            bcb = (h * L + t) * N
+            ya = [dh * float(X[xb + p]) for p in range(P)]
+            for n in range(N):
+                bt = float(B[bcb + n])
+                ct = float(C[bcb + n])
+                for p in range(P):
+                    sn = at * st[n * P + p] + bt * float(X[xb + p])
+                    st[n * P + p] = sn
+                    ya[p] += ct * sn
+            for p in range(P):
+                ref_y[xb + p] = ya[p]
+        for i in range(N * P):
+            ref_hf[h * N * P + i] = st[i]
+    return ref_y, ref_hf
+
+
+def _ref_sparse24_int8_gemm_fp64(
+    M: int,
+    N: int,
+    K: int,
+    X: array,
+    values: array,
+    indices: array,
+    scales: array,
+) -> list[float]:
+    ng = K // 4
+    mb = (ng + 1) // 2
+    ref = [0.0] * (M * N)
+    for m in range(M):
+        for n in range(N):
+            acc = 0.0
+            for g in range(ng):
+                byte = int(indices[n * mb + (g >> 1)])
+                nib = (byte & 0x0F) if (g & 1) == 0 else (byte >> 4)
+                p0, p1 = nib & 3, (nib >> 2) & 3
+                acc += float(X[m * K + 4 * g + p0]) * float(values[n * (K // 2) + 2 * g + 0])
+                acc += float(X[m * K + 4 * g + p1]) * float(values[n * (K // 2) + 2 * g + 1])
+            ref[m * N + n] = acc * float(scales[n])
+    return ref
+
 
 
 # ---------------------------------------------------------------------------
@@ -1481,13 +1547,83 @@ class CrossDomainRuntime:
                 "passed": negf_ok,
             }
 
+        # 3f. v8.0.0: Direct ctypes v19 DFN Li-Ion Battery & v20 Kubo-Greenwood Optical Conductivity
+        if abi_version >= 8 and hasattr(lib, "ns_mat_dfn_battery_v19"):
+            lib.ns_mat_dfn_battery_v19.argtypes = [
+                ctypes.c_double, ctypes.c_double, ctypes.c_int,
+                c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_dfn_battery_v19.restype = ctypes.c_int
+            v_avg, spec_e, mass_err = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            t0 = time.perf_counter()
+            rc_dfn = int(
+                lib.ns_mat_dfn_battery_v19(
+                    1.0, 298.15, 200,
+                    ctypes.byref(v_avg), ctypes.byref(spec_e), ctypes.byref(mass_err),
+                )
+            )
+            dfn_ms = (time.perf_counter() - t0) * 1000.0
+            dfn_ok = (
+                rc_dfn == 0
+                and math.isfinite(v_avg.value) and v_avg.value > 3.0
+                and math.isfinite(spec_e.value) and spec_e.value > 150.0
+                and math.isfinite(mass_err.value) and mass_err.value < 1e-10
+            )
+            symbols_invoked.append("ns_mat_dfn_battery_v19")
+            checks["dfn_battery_v19"] = {
+                "rc": rc_dfn,
+                "c_rate": 1.0,
+                "temp_K": 298.15,
+                "n_steps": 200,
+                "v_avg_V": round(float(v_avg.value), 6),
+                "specific_energy_Wh_kg": round(float(spec_e.value), 4),
+                "mass_rel_err": float(f"{mass_err.value:.3e}"),
+                "wall_ms": round(dfn_ms, 3),
+                "passed": dfn_ok,
+            }
+
+        if abi_version >= 8 and hasattr(lib, "ns_mat_kubo_optical_v20"):
+            lib.ns_mat_kubo_optical_v20.argtypes = [
+                ctypes.c_double, ctypes.c_int, ctypes.c_int,
+                c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_kubo_optical_v20.restype = ctypes.c_int
+            k_metric, kk_err, fsum_err = ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0)
+            t0 = time.perf_counter()
+            rc_kubo = int(
+                lib.ns_mat_kubo_optical_v20(
+                    0.0, 128, 256,
+                    ctypes.byref(k_metric), ctypes.byref(kk_err), ctypes.byref(fsum_err),
+                )
+            )
+            kubo_ms = (time.perf_counter() - t0) * 1000.0
+            kubo_ok = (
+                rc_kubo == 0
+                and math.isfinite(k_metric.value) and abs(k_metric.value - 1.0) < 0.05
+                and math.isfinite(kk_err.value) and kk_err.value < 1e-4
+                and math.isfinite(fsum_err.value) and fsum_err.value < 1e-10
+            )
+            symbols_invoked.append("ns_mat_kubo_optical_v20")
+            checks["kubo_optical_v20"] = {
+                "rc": rc_kubo,
+                "material": "2D_Graphene_Dirac",
+                "gap_eV": 0.0,
+                "nk": 128,
+                "n_omega": 256,
+                "plateau_sigma_over_sigma0": round(float(k_metric.value), 6),
+                "kk_err": float(f"{kk_err.value:.3e}"),
+                "f_sum_err": float(f"{fsum_err.value:.3e}"),
+                "wall_ms": round(kubo_ms, 3),
+                "passed": kubo_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = bool(checks) and all(bool(c.get("passed")) for c in checks.values())
         return {
             "engine_id": "northstar-mat",
             "name": "NorthStar-Mat",
             "stage": 3,
-            "role": "Solid-State BESS Materials, LBM, Phonons, v17 Tight-Binding & v18 NEGF Transport",
+            "role": "Solid-State BESS Materials, LBM, Phonons, v17 Tight-Binding, v18 NEGF, v19 DFN Battery & v20 Kubo Optical",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -2077,6 +2213,96 @@ class CrossDomainRuntime:
                 "passed": kv8_ok,
             }
 
+        # 4h. v23.0.0: v57 Chunked Mamba-2 State-Space Dual (SSD, Q=64)
+        if hasattr(lib, "ns_mamba2_ssd_chunk_fp32"):
+            lib.ns_mamba2_ssd_chunk_fp32.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _FP, _FP, _FP, _FP, _FP, _FP,
+            ]
+            lib.ns_mamba2_ssd_chunk_fp32.restype = None
+            Hs, Ls, Ps, Ns = 3, 73, 19, 13
+            Xs = _rand_f32(Hs * Ls * Ps, seed=23001, scale=0.35)
+            Bs = _rand_f32(Hs * Ls * Ns, seed=23002, scale=0.2)
+            Cs = _rand_f32(Hs * Ls * Ns, seed=23003, scale=0.2)
+            a_s = array("f", [0.91 + 0.06 * ((i * 5) % 13) / 13.0 for i in range(Hs * Ls)])
+            Ds = _rand_f32(Hs, seed=23004, scale=0.4)
+            hi_s = _rand_f32(Hs * Ns * Ps, seed=23005, scale=0.15)
+            Ys = array("f", [0.0] * (Hs * Ls * Ps))
+            hf_s = array("f", [0.0] * (Hs * Ns * Ps))
+            t0 = time.perf_counter()
+            lib.ns_mamba2_ssd_chunk_fp32(
+                Hs, Ls, Ps, Ns,
+                _f32_ptr(Xs), _f32_ptr(Bs), _f32_ptr(Cs), _f32_ptr(a_s),
+                _f32_ptr(Ds), _f32_ptr(hi_s), _f32_ptr(Ys), _f32_ptr(hf_s),
+            )
+            ssd_ms = (time.perf_counter() - t0) * 1000.0
+            ref_ys, ref_hfs = _ref_mamba2_ssd_chunk_fp64(
+                Hs, Ls, Ps, Ns, Xs, Bs, Cs, a_s, Ds, hi_s
+            )
+            ys_err, ys_fin = _max_abs_err(Ys, ref_ys)
+            hf_err, hf_fin = _max_abs_err(hf_s, ref_hfs)
+            ssd_err = max(ys_err, hf_err)
+            ssd_ok = ys_fin and hf_fin and ssd_err < 1e-5
+            symbols_invoked.append("ns_mamba2_ssd_chunk_fp32")
+            checks["mamba2_ssd_chunk_fp32"] = {
+                "config": f"H={Hs},L={Ls},P={Ps},N={Ns},Q=64",
+                "kernel_ms": round(ssd_ms, 4),
+                "y_max_abs_err_vs_fp64": float(f"{ys_err:.3e}"),
+                "h_final_max_abs_err_vs_fp64": float(f"{hf_err:.3e}"),
+                "max_abs_err_vs_fp64": float(f"{ssd_err:.3e}"),
+                "tolerance": 1e-5,
+                "passed": ssd_ok,
+            }
+
+        # 4i. v23.0.0: v58 Structured 2:4 Sparse INT8 GEMM (5 bits/weight = 6.4x vs FP32)
+        if hasattr(lib, "ns_sparse24_int8_gemm"):
+            _I8 = ctypes.POINTER(ctypes.c_int8)
+            _U8 = ctypes.POINTER(ctypes.c_uint8)
+            lib.ns_sparse24_int8_gemm.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _I8, _U8, _FP, _FP,
+            ]
+            lib.ns_sparse24_int8_gemm.restype = None
+            Msp, Nsp, Ksp = 19, 17, 36
+            ng_sp = Ksp // 4
+            mb_sp = (ng_sp + 1) // 2
+            X_sp = _rand_f32(Msp * Ksp, seed=23101, scale=0.4)
+            vals_sp = array("b", [0] * (Nsp * (Ksp // 2)))
+            idxs_sp = array("B", [0] * (Nsp * mb_sp))
+            sc_sp = array("f", [0.004 + 0.001 * (n % 5) for n in range(Nsp)])
+            rng_sp = random.Random(23102)
+            vpairs = [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+            for n in range(Nsp):
+                for g in range(ng_sp):
+                    p0, p1 = vpairs[(n * 7 + g * 5) % len(vpairs)]
+                    nib = (p0 & 3) | ((p1 & 3) << 2)
+                    if (g & 1) == 0:
+                        idxs_sp[n * mb_sp + (g >> 1)] |= nib
+                    else:
+                        idxs_sp[n * mb_sp + (g >> 1)] |= (nib << 4)
+                    vals_sp[n * (Ksp // 2) + 2 * g + 0] = rng_sp.randint(-127, 127)
+                    vals_sp[n * (Ksp // 2) + 2 * g + 1] = rng_sp.randint(-127, 127)
+            Y_sp = array("f", [0.0] * (Msp * Nsp))
+            t0 = time.perf_counter()
+            lib.ns_sparse24_int8_gemm(
+                Msp, Nsp, Ksp,
+                _f32_ptr(X_sp), _i8_ptr(vals_sp), _u8_ptr(idxs_sp), _f32_ptr(sc_sp), _f32_ptr(Y_sp),
+            )
+            sp_ms = (time.perf_counter() - t0) * 1000.0
+            ref_sp = _ref_sparse24_int8_gemm_fp64(Msp, Nsp, Ksp, X_sp, vals_sp, idxs_sp, sc_sp)
+            sp_err, sp_fin = _max_abs_err(Y_sp, ref_sp)
+            sp_ok = sp_fin and sp_err < 1e-5
+            symbols_invoked.append("ns_sparse24_int8_gemm")
+            checks["sparse24_int8_gemm"] = {
+                "config": f"M={Msp},N={Nsp},K={Ksp},5bit_2to4",
+                "kernel_ms": round(sp_ms, 4),
+                "bits_per_weight": 5.0,
+                "compression_vs_fp32_x": 6.4,
+                "max_abs_err_vs_fp64": float(f"{sp_err:.3e}"),
+                "tolerance": 1e-5,
+                "passed": sp_ok,
+            }
+
         all_ok = all(bool(c.get("passed")) for c in checks.values())
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
 
@@ -2084,7 +2310,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-kernel",
             "name": "NorthStar-Kernel",
             "stage": 4,
-            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE, v54 Spec-Tree, v55 Split-K Flash-Decode & v56 Fused RoPE+INT8 KV)",
+            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE, v54 Spec-Tree, v55 Split-K, v56 Fused RoPE+KV8, v57 Mamba-2 SSD & v58 2:4 Sparse INT8)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -3097,6 +3323,98 @@ class CrossDomainRuntime:
                 "passed": msd_ok,
             }
 
+        # 6m. v6.0.0: v15 AVX2+OpenMP Quantum Imaginary Time Evolution (QITE) & Quantum Lanczos
+        if abi_version >= 6 and hasattr(lib, "ns_quantum_qite_lanczos"):
+            lib.ns_quantum_qite_lanczos.argtypes = [
+                ctypes.c_int32, ctypes.c_int32, ctypes.c_double, ctypes.c_double,
+                ctypes.c_double, ctypes.c_int32,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_qite_lanczos.restype = ctypes.c_int32
+            qite_fe, qite_ee, qite_err, qite_res, qite_ms = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+            )
+            qite_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_qite = int(
+                lib.ns_quantum_qite_lanczos(
+                    0, 6, 1.0, 0.0, 0.08, 70,
+                    ctypes.byref(qite_fe), ctypes.byref(qite_ee),
+                    ctypes.byref(qite_err), ctypes.byref(qite_res),
+                    ctypes.byref(qite_ms), ctypes.byref(qite_ok_flag),
+                )
+            )
+            qite_wall_ms = (time.perf_counter() - t0) * 1000.0
+            qite_ok = (
+                rc_qite == 0
+                and bool(qite_ok_flag.value)
+                and float(qite_err.value) < 1e-9
+                and float(qite_res.value) < 1e-5
+            )
+            extra_symbols.append("ns_quantum_qite_lanczos")
+            checks["qite_lanczos"] = {
+                "rc": rc_qite,
+                "model": "Heisenberg_XXX_6q",
+                "n_qubits": 6,
+                "n_steps": 70,
+                "final_energy": round(float(qite_fe.value), 10),
+                "exact_energy": round(float(qite_ee.value), 10),
+                "energy_err": float(f"{qite_err.value:.3e}"),
+                "residual": float(f"{qite_res.value:.3e}"),
+                "oracle_passed": bool(qite_ok_flag.value),
+                "solver_ms": round(float(qite_ms.value), 4),
+                "wall_ms": round(qite_wall_ms, 3),
+                "passed": qite_ok,
+            }
+
+        # 6n. v6.0.0: v16 Fault-Tolerant Surface-Code Lattice-Surgery CNOT (d=3)
+        if abi_version >= 6 and hasattr(lib, "ns_quantum_lattice_surgery_cnot"):
+            lib.ns_quantum_lattice_surgery_cnot.argtypes = [
+                ctypes.c_int32, ctypes.c_int32, ctypes.c_uint64,
+                c_i32_p, c_i32_p, c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_lattice_surgery_cnot.restype = ctypes.c_int32
+            ls_nq, ls_bp, ls_z1z2, ls_x1x2 = (
+                ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0)
+            )
+            ls_stab, ls_ms = ctypes.c_double(0.0), ctypes.c_double(0.0)
+            ls_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_ls = int(
+                lib.ns_quantum_lattice_surgery_cnot(
+                    3, 64, 20268,
+                    ctypes.byref(ls_nq), ctypes.byref(ls_bp),
+                    ctypes.byref(ls_z1z2), ctypes.byref(ls_x1x2),
+                    ctypes.byref(ls_stab), ctypes.byref(ls_ms), ctypes.byref(ls_ok_flag),
+                )
+            )
+            ls_wall_ms = (time.perf_counter() - t0) * 1000.0
+            ls_ok = (
+                rc_ls == 0
+                and bool(ls_ok_flag.value)
+                and int(ls_nq.value) == 21
+                and int(ls_bp.value) == 4
+                and int(ls_z1z2.value) == 1
+                and int(ls_x1x2.value) == 1
+                and float(ls_stab.value) >= 0.999999
+            )
+            extra_symbols.append("ns_quantum_lattice_surgery_cnot")
+            checks["lattice_surgery_cnot"] = {
+                "rc": rc_ls,
+                "distance": 3,
+                "n_qubits": int(ls_nq.value),
+                "shots": 64,
+                "basis_passed": int(ls_bp.value),
+                "bell_z1z2": int(ls_z1z2.value),
+                "bell_x1x2": int(ls_x1x2.value),
+                "stab_invariance_rate": round(float(ls_stab.value), 6),
+                "oracle_passed": bool(ls_ok_flag.value),
+                "solver_ms": round(float(ls_ms.value), 4),
+                "wall_ms": round(ls_wall_ms, 3),
+                "passed": ls_ok,
+            }
+
         return checks, extra_symbols
 
     def run_all(self) -> dict[str, Any]:
@@ -3170,6 +3488,10 @@ class CrossDomainRuntime:
             "mat_cineb_barrier_eV": mat_c.get("li_cineb_barrier", {}).get("barrier_eV"),
             "mat_silicon_indirect_gap_eV": mat_c.get("tight_binding_v17", {}).get("silicon_indirect_gap_eV"),
             "mat_rtd_ndr_pvr": mat_c.get("negf_transport_v18", {}).get("ndr_pvr"),
+            "mat_dfn_battery_spec_energy_Wh_kg": mat_c.get("dfn_battery_v19", {}).get("specific_energy_Wh_kg"),
+            "mat_dfn_battery_mass_rel_err": mat_c.get("dfn_battery_v19", {}).get("mass_rel_err"),
+            "mat_kubo_plateau_sigma": mat_c.get("kubo_optical_v20", {}).get("plateau_sigma_over_sigma0"),
+            "mat_kubo_kk_err": mat_c.get("kubo_optical_v20", {}).get("kk_err"),
             "kernel_fp16_max_err": kern_c.get("fp16_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_awq_max_err": kern_c.get("awq_int4_g128_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_streaming_max_err": kern_c.get("streaming_sink_attn_step", {}).get("max_abs_err_vs_fp64"),
@@ -3178,6 +3500,9 @@ class CrossDomainRuntime:
             "kernel_flash_decode_max_err": kern_c.get("flash_decode_splitk_fp32", {}).get("max_abs_err_vs_fp64"),
             "kernel_fused_rope_kv8_compression_x": kern_c.get("fused_rope_kv8_append", {}).get("kv_compression_x"),
             "kernel_fused_rope_q_max_err": kern_c.get("fused_rope_kv8_append", {}).get("q_max_abs_err_vs_fp64"),
+            "kernel_mamba2_ssd_max_err": kern_c.get("mamba2_ssd_chunk_fp32", {}).get("max_abs_err_vs_fp64"),
+            "kernel_sparse24_int8_max_err": kern_c.get("sparse24_int8_gemm", {}).get("max_abs_err_vs_fp64"),
+            "kernel_sparse24_compression_x": kern_c.get("sparse24_int8_gemm", {}).get("compression_vs_fp32_x"),
             "verify_certification_rate_pct": by_id["northstar-verify"].get("certification_rate_pct"),
             "verify_lyapunov_max_sup": ver_c.get("nra_lyapunov_stability", {}).get("max_sup_vdot"),
             "verify_kinduction_drat_steps": (
@@ -3202,12 +3527,16 @@ class CrossDomainRuntime:
             "quantum_msd_p_out_r1": q_c.get("magic_state_distill", {}).get("p_out_r1"),
             "quantum_msd_p_out_r2": q_c.get("magic_state_distill", {}).get("p_out_r2"),
             "quantum_msd_suppression_r1_x": q_c.get("magic_state_distill", {}).get("suppression_r1_x"),
+            "quantum_qite_energy_err": q_c.get("qite_lanczos", {}).get("energy_err"),
+            "quantum_qite_residual": q_c.get("qite_lanczos", {}).get("residual"),
+            "quantum_lattice_surgery_stab_rate": q_c.get("lattice_surgery_cnot", {}).get("stab_invariance_rate"),
+            "quantum_lattice_surgery_n_qubits": q_c.get("lattice_surgery_cnot", {}).get("n_qubits"),
         }
 
         return {
-            "schema": "northstar_cross_domain_runtime.v7",
-            "suite_version": "7.0.0",
-            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v7 (Grid v8 -> CAE v8 -> Mat v7 -> Kernel v22 -> Verify v8 -> Quantum v5)",
+            "schema": "northstar_cross_domain_runtime.v8",
+            "suite_version": "8.0.0",
+            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v8 (Grid v8 -> CAE v8 -> Mat v8 -> Kernel v23 -> Verify v8 -> Quantum v6)",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "single_process_pid": os.getpid(),
             "python_version": platform.python_version(),
@@ -3242,7 +3571,7 @@ def run_co_design_pipeline(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v7.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
+        description="NorthStar-Suite v8.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
     )
     parser.add_argument(
         "--base-dir",
@@ -3253,13 +3582,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v7.json",
+        default=suite_root / "results" / "cross_domain_runtime_v8.json",
         help="Output JSON path for live cross-domain execution telemetry",
     )
     args = parser.parse_args(argv)
 
     telemetry = run_co_design_pipeline(base_dir=args.base_dir, output_path=args.output)
-    print(f"[NorthStar-Suite Runtime v7.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
+    print(f"[NorthStar-Suite Runtime v8.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
     print(
         f"  Engines: {telemetry['engines_passed']}/{telemetry['engines_loaded']} loaded PASS "
         f"({telemetry['engines_pending']} pending, {telemetry['engines_failed']} failed) "

@@ -4,9 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "================================================================"
-echo " NorthStar-Suite v7.0.0 — 8-Repo, 40-Oracle, 6-Engine & Pareto Gate"
-echo "================================================================"
+echo "========================================================================"
+echo " NorthStar-Suite v8.0.0 — 8-Repo, 43-Oracle, 6-Engine, Pareto & AutoTune"
+echo "========================================================================"
 
 echo "[1/7] Running auditor & RFC-6962 Merkle proof unit tests (tests/test_auditor.py)..."
 python3 -m unittest tests/test_auditor.py -v
@@ -14,16 +14,16 @@ python3 -m unittest tests/test_auditor.py -v
 echo "[2/7] Running live 6-engine cross-domain C ABI integration test (tests/test_cross_domain_e2e.py)..."
 python3 -m unittest tests/test_cross_domain_e2e.py -v
 
-echo "[3/7] Running live 7-stage Co-Design & Multi-Scenario Pareto E2E test (tests/test_codesign_e2e.py)..."
+echo "[3/7] Running live 7-stage Co-Design, Pareto & SLA Auto-Tuner E2E test (tests/test_codesign_e2e.py)..."
 python3 -m unittest tests/test_codesign_e2e.py -v
 
-echo "[4/7] Auditing all 8 sibling NorthStar repos + live C ABI v7, Co-Design & Pareto telemetry (read-only)..."
+echo "[4/7] Auditing all 8 sibling NorthStar repos + live C ABI v8, Co-Design, Pareto & Auto-Tuner telemetry (read-only)..."
 python3 scripts/audit_ecosystem.py
 
 echo "[5/7] Building Zero-CDN Executive Command Portal (site/index.html)..."
 python3 scripts/build_portal.py
 
-echo "[6/7] Running live 9-endpoint HTTP Control-Plane server E2E test (tests/test_server_e2e.py)..."
+echo "[6/7] Running live 10-endpoint HTTP Control-Plane server E2E test (tests/test_server_e2e.py)..."
 python3 -m unittest tests/test_server_e2e.py -v
 
 echo "[7/7] Enforcing Zero-CDN, Merkle Proof & JSON Schema Gates..."
@@ -36,12 +36,13 @@ from northstar_suite.merkle import (
 )
 
 bundle_path = Path("results/northstar_master_proof_bundle.json")
-runtime_path = Path("results/cross_domain_runtime_v7.json")
-codesign_path = Path("results/codesign_campus_v7.json")
-pareto_path = Path("results/codesign_pareto_v7.json")
+runtime_path = Path("results/cross_domain_runtime_v8.json")
+codesign_path = Path("results/codesign_campus_v8.json")
+pareto_path = Path("results/codesign_pareto_v8.json")
+autotune_path = Path("results/codesign_autotune_v8.json")
 html_path = Path("site/index.html")
 
-for p in (bundle_path, runtime_path, codesign_path, pareto_path, html_path):
+for p in (bundle_path, runtime_path, codesign_path, pareto_path, autotune_path, html_path):
     if not p.is_file():
         sys.exit(f"FAIL: Missing required artifact {p}")
 
@@ -53,9 +54,9 @@ for k in (
 ):
     if k not in runtime:
         sys.exit(f"FAIL: Missing key '{k}' in {runtime_path}")
-if runtime["schema"] != "northstar_cross_domain_runtime.v7":
+if runtime["schema"] != "northstar_cross_domain_runtime.v8":
     sys.exit(f"FAIL: Unexpected runtime schema: {runtime['schema']}")
-if runtime["suite_version"] != "7.0.0":
+if runtime["suite_version"] != "8.0.0":
     sys.exit(f"FAIL: Unexpected runtime suite_version: {runtime['suite_version']}")
 if runtime["engines_total"] != 6:
     sys.exit(f"FAIL: Expected 6 engines_total, got {runtime['engines_total']}")
@@ -67,7 +68,7 @@ if not runtime.get("measured_on_silicon") or runtime.get("gpu_measured"):
     sys.exit("FAIL: Runtime telemetry hardware truth flags violated")
 
 codesign = json.loads(codesign_path.read_text(encoding="utf-8"))
-if codesign.get("schema") != "northstar_campus_codesign.v7" or codesign.get("suite_version") != "7.0.0":
+if codesign.get("schema") != "northstar_campus_codesign.v8" or codesign.get("suite_version") != "8.0.0":
     sys.exit(f"FAIL: Unexpected codesign schema/version: {codesign.get('schema')} / {codesign.get('suite_version')}")
 if not codesign.get("all_stages_passed") or codesign.get("stages_passed") != 7:
     sys.exit(f"FAIL: Campus Co-Design did not pass all 7 stages ({codesign.get('stages_passed')}/7)")
@@ -82,7 +83,7 @@ for sp in cd_receipt["stage_proofs"]:
         sys.exit(f"FAIL: Co-Design stage Merkle proof failed for {sp['stage_id']}")
 
 pareto = json.loads(pareto_path.read_text(encoding="utf-8"))
-if pareto.get("schema") != "northstar_campus_pareto.v7" or pareto.get("suite_version") != "7.0.0":
+if pareto.get("schema") != "northstar_campus_pareto.v8" or pareto.get("suite_version") != "8.0.0":
     sys.exit(f"FAIL: Unexpected pareto schema/version: {pareto.get('schema')} / {pareto.get('suite_version')}")
 if not pareto.get("all_points_verified") or pareto.get("points_total") != 6:
     sys.exit(f"FAIL: Pareto sweep did not verify all 6 points ({pareto.get('points_total')})")
@@ -96,32 +97,63 @@ for pp in par_receipt["point_proofs"]:
     if not verify_inclusion_proof(pp["leaf_hash"], pp["proof_path"], par_root):
         sys.exit(f"FAIL: Pareto point Merkle proof failed for {pp['config_id']}")
 
+autotune = json.loads(autotune_path.read_text(encoding="utf-8"))
+if autotune.get("schema") != "northstar_campus_autotune.v8" or autotune.get("suite_version") != "8.0.0":
+    sys.exit(f"FAIL: Unexpected autotune schema/version: {autotune.get('schema')} / {autotune.get('suite_version')}")
+if not autotune.get("sla_satisfied") or autotune.get("overall_status") != "PASS":
+    sys.exit(f"FAIL: SLA Auto-Tuner did not satisfy default SLA ({autotune.get('overall_status')})")
+if not autotune.get("measured_on_silicon") or autotune.get("gpu_measured"):
+    sys.exit("FAIL: Auto-Tuner telemetry hardware truth flags violated")
+at_receipt = autotune["merkle_receipt"]
+at_root = at_receipt["merkle_root"]
+if not re.fullmatch(r"[0-9a-f]{64}", at_root):
+    sys.exit(f"FAIL: Invalid Auto-Tuner Merkle root: {at_root}")
+for cp in at_receipt["candidate_proofs"]:
+    if not verify_inclusion_proof(cp["leaf_hash"], cp["proof_path"], at_root):
+        sys.exit(f"FAIL: Auto-Tuner candidate Merkle proof failed for {cp['config_id']}")
+dp = at_receipt["decision_proof"]
+if not verify_inclusion_proof(dp["leaf_hash"], dp["proof_path"], at_root):
+    sys.exit("FAIL: Auto-Tuner decision Merkle proof failed")
+
 bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
 required_top = [
     "schema", "suite_version", "overall_status", "hardware", "summary",
-    "merkle", "cross_domain_runtime", "campus_codesign", "campus_pareto",
+    "merkle", "cross_domain_runtime", "campus_codesign", "campus_pareto", "campus_autotune",
     "repositories", "oracle_registry",
 ]
 for k in required_top:
     if k not in bundle:
         sys.exit(f"FAIL: Missing top-level key '{k}' in proof bundle")
 
-if bundle["schema"] != "northstar_master_proof_bundle.v7":
+if bundle["schema"] != "northstar_master_proof_bundle.v8":
     sys.exit(f"FAIL: Unexpected bundle schema: {bundle['schema']}")
-if bundle["suite_version"] != "7.0.0":
-    sys.exit(f"FAIL: Expected suite_version 7.0.0, got {bundle['suite_version']}")
+if bundle["suite_version"] != "8.0.0":
+    sys.exit(f"FAIL: Expected suite_version 8.0.0, got {bundle['suite_version']}")
 if bundle["overall_status"] != "PASS":
     sys.exit(f"FAIL: Proof bundle overall_status is {bundle['overall_status']}")
-if not isinstance(bundle["cross_domain_runtime"], dict) or not isinstance(bundle["campus_codesign"], dict) or not isinstance(bundle["campus_pareto"], dict):
-    sys.exit("FAIL: cross_domain_runtime, campus_codesign, or campus_pareto missing from master proof bundle")
+if (
+    not isinstance(bundle["cross_domain_runtime"], dict)
+    or not isinstance(bundle["campus_codesign"], dict)
+    or not isinstance(bundle["campus_pareto"], dict)
+    or not isinstance(bundle["campus_autotune"], dict)
+):
+    sys.exit("FAIL: cross_domain_runtime, campus_codesign, campus_pareto, or campus_autotune missing from master proof bundle")
 
 s = bundle["summary"]
 if s["total_repos"] != 8 or s["repos_failed"] != 0 or s["repos_passed"] != 8:
     sys.exit(f"FAIL: Expected 8/8 repos PASS with 0 failed, got {s['repos_passed']}/{s['total_repos']} (failed={s['repos_failed']})")
-if s["oracles_failed"] != 0 or s["oracles_passed"] != 40 or s["total_frozen_oracles"] != 40:
-    sys.exit(f"FAIL: Expected 40/40 oracles PASS, got {s['oracles_passed']}/{s['total_frozen_oracles']} (failed={s['oracles_failed']})")
-if s["live_cabi_status"] != "PASS" or s["campus_codesign_status"] != "PASS" or s["campus_pareto_status"] != "PASS":
-    sys.exit(f"FAIL: Live C ABI, Co-Design, or Pareto status not PASS ({s['live_cabi_status']}, {s['campus_codesign_status']}, {s['campus_pareto_status']})")
+if s["oracles_failed"] != 0 or s["oracles_passed"] != 43 or s["total_frozen_oracles"] != 43:
+    sys.exit(f"FAIL: Expected 43/43 oracles PASS, got {s['oracles_passed']}/{s['total_frozen_oracles']} (failed={s['oracles_failed']})")
+if (
+    s["live_cabi_status"] != "PASS"
+    or s["campus_codesign_status"] != "PASS"
+    or s["campus_pareto_status"] != "PASS"
+    or s["campus_autotune_status"] != "PASS"
+):
+    sys.exit(
+        f"FAIL: Live C ABI, Co-Design, Pareto, or Auto-Tuner status not PASS "
+        f"({s['live_cabi_status']}, {s['campus_codesign_status']}, {s['campus_pareto_status']}, {s['campus_autotune_status']})"
+    )
 if not re.fullmatch(r"[0-9a-f]{64}", s["merkle_root"]):
     sys.exit(f"FAIL: Invalid Merkle root: {s['merkle_root']}")
 
@@ -144,21 +176,27 @@ for marker in (
     s["merkle_root"],
     cd_root,
     par_root,
-    "NorthStar-Suite v7.0.0",
+    at_root,
+    "NorthStar-Suite v8.0.0",
     "NorthStar-EDA",
     "NorthStar-OR",
     "100 MW AI Campus End-to-End Co-Design Pipeline",
     "Multi-Scenario Pareto Frontier",
     "pareto-frontier-svg",
+    "Closed-Loop SLA Auto-Tuner",
+    "autotune-run-btn",
     "Live C-ABI Co-Design",
     "Live C-ABI Engine Latency Breakdown",
     "NorthStar-Quantum",
     "Merkle Inclusion Verifier",
     "docs/sota_deep_dives/README.md",
+    "all_suite_keynotes_interactive_hub.html",
+    "domain8_verifiable_ai_swarms_deck.html",
 ):
     if marker not in html_text:
         sys.exit(f"FAIL: Required marker '{marker}' missing from site/index.html")
 
+win = autotune.get("winning_config") or {}
 print(
     f"PASS: Proof bundle v{bundle['suite_version']} valid "
     f"({s['repos_passed']}/{s['total_repos']} repos PASS [{s['repos_pending']} pending], "
@@ -166,14 +204,16 @@ print(
     f"{s['live_cabi_engines_passed']}/{s['live_cabi_engines_loaded']} live C-ABI engines PASS, "
     f"{s['campus_codesign_stages_passed']}/{s['campus_codesign_stages_total']} Co-Design stages PASS, "
     f"{s['campus_pareto_frontier_count']}/{s['campus_pareto_points_total']} Pareto-optimal PASS, "
+    f"Auto-Tuner winner={win.get('config_id')} @ ${win.get('daily_cost_usd', 0.0):,.2f}/d, "
     f"{s['total_verified_checks']} checks)"
 )
 print(f"PASS: Zero-CDN verified on site/index.html (0 external URLs, {len(html_text):,} bytes)")
-print(f"PASS: Master Merkle Root    ({s['merkle_algorithm']}) = {s['merkle_root']}")
-print(f"PASS: Co-Design Merkle Root ({cd_receipt['algorithm']}) = {cd_root}")
-print(f"PASS: Pareto Merkle Root    ({par_receipt['algorithm']}) = {par_root}")
+print(f"PASS: Master Merkle Root     ({s['merkle_algorithm']}) = {s['merkle_root']}")
+print(f"PASS: Co-Design Merkle Root  ({cd_receipt['algorithm']}) = {cd_root}")
+print(f"PASS: Pareto Merkle Root     ({par_receipt['algorithm']}) = {par_root}")
+print(f"PASS: Auto-Tuner Merkle Root ({at_receipt['algorithm']}) = {at_root}")
 EOF
 
-echo "================================================================"
-echo " ALL NORTHSTAR-SUITE v7.0.0 VERIFICATION GATES PASSED (EXIT 0)"
-echo "================================================================"
+echo "========================================================================"
+echo " ALL NORTHSTAR-SUITE v8.0.0 VERIFICATION GATES PASSED (EXIT 0)"
+echo "========================================================================"

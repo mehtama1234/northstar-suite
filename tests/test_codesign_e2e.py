@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v6.0.0 — 100 MW AI Campus 7-Stage Co-Design Pipeline E2E Test.
+NorthStar-Suite v8.0.0 — 100 MW AI Campus 7-Stage Co-Design, Pareto & SLA Auto-Tuner E2E Test.
 
 Verifies:
-1. All 7 cross-domain stages execute live on silicon against the 8 flagship NorthStar repos.
-2. `measured_on_silicon == True`, `gpu_measured == False`, `all_stages_passed == True`.
-3. Every stage's physical/formal/quantum invariants hold (4.0x KV compression, LBM mass conservation,
-   DLR zero thermal violations & PSS damping >= 15%, RTD T(E_r)=1.0 & 0 soft modes, 0% unsoundness,
-   100% qLDPC syndrome satisfaction & cubic MSD suppression, EDA v15 + OR Wave 41 SHA-256 locks).
-4. RFC-6962 Binary Merkle Receipt verifies every stage inclusion proof AND detects any tamper.
-5. Deterministic Co-Design Merkle Root across repeated invocations with identical scenario.
+1. All 7 cross-domain stages execute live on silicon against the 8 flagship NorthStar repos
+   (including Kernel v23 Mamba-2 SSD + 2:4 Sparse INT8, Mat v8 DFN Battery + Kubo Optical,
+   and Quantum v6 QITE/Lanczos + Lattice-Surgery CNOT).
+2. Live Multi-Scenario Pareto Sweep v8 (incorporating live Mat v8 DFN battery energy).
+3. Live Closed-Loop Multi-Domain SLA Auto-Tuner (both feasible default SLA and infeasible
+   SLA handling), exact SLA margins, 0 formal violations, RFC-6962 Merkle proofs & tamper detection.
 """
 
 from __future__ import annotations
@@ -25,6 +24,7 @@ sys.path.insert(0, str(SUITE_ROOT / "python"))
 
 from northstar_suite.codesign_pipeline import (  # noqa: E402
     compute_pareto_dominance,
+    run_campus_autotuner,
     run_campus_codesign,
     run_campus_pareto_sweep,
 )
@@ -33,13 +33,13 @@ from northstar_suite.merkle import verify_inclusion_proof  # noqa: E402
 
 class TestCampusCodesignE2E(unittest.TestCase):
     def test_seven_stage_pipeline_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_campus_v7.json"
+        out_path = SUITE_ROOT / "results" / "codesign_campus_v8.json"
         res = run_campus_codesign(workspace_root=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v7")
-        self.assertEqual(persisted["suite_version"], "7.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v8")
+        self.assertEqual(persisted["suite_version"], "8.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_stages_passed"])
@@ -53,10 +53,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
             self.assertTrue(by_stage[idx]["passed"], f"Stage {idx} failed")
             self.assertRegex(by_stage[idx]["stage_digest"], r"^[0-9a-f]{64}$")
 
-        # Stage 1: Kernel v22
+        # Stage 1: Kernel v23
         s1 = by_stage[1]["outputs"]
         self.assertEqual(s1["kv_compression_x"], 4.0)
         self.assertLess(s1["flash_decode_max_abs_err_fp64"], 1e-5)
+        self.assertLess(s1["mamba2_ssd_max_abs_err_fp64"], 1e-5)
+        self.assertLess(s1["sparse24_int8_max_abs_err_fp64"], 1e-5)
+        self.assertEqual(s1["sparse24_compression_vs_fp32_x"], 6.4)
 
         # Stage 2: CAE v8
         s2 = by_stage[2]["outputs"]
@@ -75,10 +78,14 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertGreater(s3["microgrid_peak_reduction_pct"], 0.0)
         self.assertGreaterEqual(s3["gfm_vsm_nadir_hz"], 59.50)
 
-        # Stage 4: Mat v7
+        # Stage 4: Mat v8
         s4 = by_stage[4]["outputs"]
         self.assertAlmostEqual(s4["rtd_peak_transmission"], 1.0, places=10)
         self.assertEqual(s4["phonon_soft_modes"], 0)
+        self.assertGreater(s4["dfn_battery_spec_energy_Wh_kg"], 150.0)
+        self.assertLess(s4["dfn_battery_mass_rel_err"], 1e-10)
+        self.assertLess(abs(s4["kubo_plateau_sigma_over_sigma0"] - 1.0), 0.05)
+        self.assertLess(s4["kubo_kk_err"], 1e-4)
 
         # Stage 5: Verify v8
         s5 = by_stage[5]["outputs"]
@@ -90,11 +97,14 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertTrue(s5["timed_automaton_certified"])
         self.assertGreaterEqual(s5["timed_automaton_zones"], 1)
 
-        # Stage 6: Quantum v5
+        # Stage 6: Quantum v6
         s6 = by_stage[6]["outputs"]
         self.assertAlmostEqual(s6["qldpc_syndrome_satisfaction_pct"], 100.0, places=3)
         self.assertLess(s6["msd_p_out_r2"], s6["msd_p_out_r1"])
         self.assertLess(s6["msd_p_out_r1"], s6["msd_p_in"])
+        self.assertLess(s6["qite_energy_err"], 1e-9)
+        self.assertEqual(s6["lattice_surgery_basis_passed"], 4)
+        self.assertAlmostEqual(s6["lattice_surgery_stab_invariance_pct"], 100.0, places=3)
 
         # Stage 7: EDA v15 + OR Wave 41
         s7 = by_stage[7]["outputs"]
@@ -124,13 +134,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertEqual(res["merkle_receipt"]["merkle_root"], res2["merkle_receipt"]["merkle_root"])
 
     def test_multi_scenario_pareto_sweep_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_pareto_v7.json"
+        out_path = SUITE_ROOT / "results" / "codesign_pareto_v8.json"
         pareto = run_campus_pareto_sweep(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v7")
-        self.assertEqual(persisted["suite_version"], "7.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v8")
+        self.assertEqual(persisted["suite_version"], "8.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_points_verified"])
@@ -149,9 +159,10 @@ class TestCampusCodesignE2E(unittest.TestCase):
             self.assertTrue(p["verified"])
             self.assertTrue(p["formal_certified"])
             self.assertGreaterEqual(p["gfm_nadir_hz"], 59.50)
+            self.assertGreater(p["battery_spec_energy_Wh_kg"], 150.0)
+            self.assertLess(p["battery_mass_rel_err"], 1e-10)
             if p["pareto_optimal"]:
                 self.assertEqual(p["dominated_by"], [])
-                # No other certified point may dominate p
                 for q in pts:
                     if q["config_id"] == p["config_id"]:
                         continue
@@ -188,6 +199,76 @@ class TestCampusCodesignE2E(unittest.TestCase):
         compute_pareto_dominance(synth)
         self.assertFalse(synth[0]["pareto_optimal"])
         self.assertTrue(synth[1]["pareto_optimal"])
+
+    def test_closed_loop_sla_autotuner_feasible_infeasible_and_merkle_tamper(self) -> None:
+        out_path = SUITE_ROOT / "results" / "codesign_autotune_v8.json"
+        at = run_campus_autotuner(base_dir=BASE_DIR, output_path=out_path)
+
+        self.assertTrue(out_path.is_file())
+        persisted = json.loads(out_path.read_text(encoding="utf-8"))
+        self.assertEqual(persisted["schema"], "northstar_campus_autotune.v8")
+        self.assertEqual(persisted["suite_version"], "8.0.0")
+        self.assertTrue(persisted["measured_on_silicon"])
+        self.assertFalse(persisted["gpu_measured"])
+        self.assertTrue(persisted["sla_satisfied"])
+        self.assertEqual(persisted["overall_status"], "PASS")
+        self.assertTrue(persisted["all_candidates_verified"])
+        self.assertGreaterEqual(persisted["candidates_evaluated"], 8)
+        self.assertGreaterEqual(persisted["feasible_candidates_count"], 1)
+        self.assertTrue(persisted["coprocessor_gate"]["all_passed"])
+
+        win = persisted["winning_config"]
+        self.assertIsNotNone(win)
+        sla = persisted["sla_targets"]
+        self.assertLessEqual(win["daily_cost_usd"], sla["max_cost_usd"])
+        self.assertLessEqual(win["cht_3d_T_max_C"], sla["max_temp_c"])
+        self.assertGreaterEqual(win["gfm_nadir_hz"], sla["min_nadir_hz"])
+        self.assertGreaterEqual(win["battery_spec_energy_Wh_kg"], sla["min_battery_wh_kg"])
+        self.assertTrue(win["formal_certified"])
+
+        margins = persisted["sla_margins"]
+        self.assertGreaterEqual(margins["cost_margin_usd"], 0.0)
+        self.assertGreaterEqual(margins["temp_margin_c"], 0.0)
+        self.assertGreaterEqual(margins["nadir_margin_hz"], 0.0)
+        self.assertGreaterEqual(margins["battery_margin_wh_kg"], 0.0)
+        self.assertEqual(margins["formal_violations"], 0)
+        self.assertEqual(persisted["sla_violations"], [])
+
+        # Verify winning config is strictly the lowest-cost feasible candidate in trace
+        feasible_costs = [r["daily_cost_usd"] for r in persisted["search_trace"] if r["sla_feasible"]]
+        self.assertEqual(win["daily_cost_usd"], min(feasible_costs))
+
+        # Verify RFC-6962 Auto-Tuner Merkle Receipt & tamper detection
+        receipt = persisted["merkle_receipt"]
+        aroot = receipt["merkle_root"]
+        self.assertRegex(aroot, r"^[0-9a-f]{64}$")
+        self.assertTrue(receipt["all_candidate_proofs_verified"])
+        self.assertEqual(receipt["leaf_count"], persisted["candidates_evaluated"] + 1)
+        for cp in receipt["candidate_proofs"]:
+            self.assertTrue(verify_inclusion_proof(cp["leaf_hash"], cp["proof_path"], aroot))
+            bad_leaf = ("0" if cp["leaf_hash"][0] != "0" else "1") + cp["leaf_hash"][1:]
+            self.assertFalse(verify_inclusion_proof(bad_leaf, cp["proof_path"], aroot))
+        dp = receipt["decision_proof"]
+        self.assertTrue(verify_inclusion_proof(dp["leaf_hash"], dp["proof_path"], aroot))
+
+        # Infeasible SLA test: must return cleanly without crashing
+        infeasible = run_campus_autotuner(
+            sla_targets={
+                "max_cost_usd": 50000.0,
+                "max_temp_c": 40.0,
+                "min_nadir_hz": 59.999,
+                "min_battery_wh_kg": 400.0,
+                "require_formal_safe": True,
+            },
+            base_dir=BASE_DIR,
+        )
+        self.assertFalse(infeasible["sla_satisfied"])
+        self.assertEqual(infeasible["overall_status"], "INFEASIBLE")
+        self.assertIsNone(infeasible["winning_config"])
+        self.assertIsNotNone(infeasible["nearest_feasible"])
+        self.assertGreaterEqual(len(infeasible["sla_violations"]), 1)
+        self.assertTrue(infeasible["all_candidates_verified"])
+        self.assertTrue(infeasible["merkle_receipt"]["all_candidate_proofs_verified"])
 
 
 if __name__ == "__main__":

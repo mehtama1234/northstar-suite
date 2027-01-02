@@ -32,14 +32,14 @@ class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
         if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
             self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v7.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v8.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v7")
-        self.assertEqual(persisted["suite_version"], "7.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v8")
+        self.assertEqual(persisted["suite_version"], "8.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -171,7 +171,7 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(va["passed"])
             self.assertLess(va["max_rel_res"], 1e-10)
 
-        # 3. Mat v7 assertions
+        # 3. Mat v8 assertions
         mat = by_id["northstar-mat"]
         mat_so = BASE_DIR / "northstar-mat" / "lib" / "libnorthstar_mat.so"
         if mat_so.is_file():
@@ -184,11 +184,20 @@ class TestCrossDomainE2E(unittest.TestCase):
             if mat["abi_version"] >= 7:
                 self.assertTrue(mat["checks"]["tight_binding_v17"]["passed"])
                 self.assertTrue(mat["checks"]["negf_transport_v18"]["passed"])
+            if mat["abi_version"] >= 8:
+                dfn = mat["checks"]["dfn_battery_v19"]
+                self.assertTrue(dfn["passed"])
+                self.assertGreater(dfn["specific_energy_Wh_kg"], 150.0)
+                self.assertLess(dfn["mass_rel_err"], 1e-10)
+                kubo = mat["checks"]["kubo_optical_v20"]
+                self.assertTrue(kubo["passed"])
+                self.assertLess(abs(kubo["plateau_sigma_over_sigma0"] - 1.0), 0.05)
+                self.assertLess(kubo["kk_err"], 1e-4)
         else:
             self.assertFalse(mat["loaded"])
             self.assertEqual(mat["status"], "pending")
 
-        # 4. Kernel v22 assertions
+        # 4. Kernel v23 assertions
         kern = by_id["northstar-kernel"]
         self.assertTrue(kern["loaded"])
         self.assertTrue(kern["checks"]["fp16_matmul"]["passed"])
@@ -208,6 +217,13 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertIn("fused_rope_kv8_append", kern["checks"])
         self.assertTrue(kern["checks"]["fused_rope_kv8_append"]["passed"])
         self.assertEqual(kern["checks"]["fused_rope_kv8_append"]["kv_compression_x"], 4.0)
+        self.assertIn("mamba2_ssd_chunk_fp32", kern["checks"])
+        self.assertTrue(kern["checks"]["mamba2_ssd_chunk_fp32"]["passed"])
+        self.assertLess(kern["checks"]["mamba2_ssd_chunk_fp32"]["max_abs_err_vs_fp64"], 1e-5)
+        self.assertIn("sparse24_int8_gemm", kern["checks"])
+        self.assertTrue(kern["checks"]["sparse24_int8_gemm"]["passed"])
+        self.assertLess(kern["checks"]["sparse24_int8_gemm"]["max_abs_err_vs_fp64"], 1e-5)
+        self.assertEqual(kern["checks"]["sparse24_int8_gemm"]["compression_vs_fp32_x"], 6.4)
 
         # 5. Verify v8 assertions
         ver = by_id["northstar-verify"]
@@ -239,7 +255,7 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(ta["certified"])
             self.assertGreaterEqual(ta["invariant_zones"], 1)
 
-        # 6. Quantum v5 assertions
+        # 6. Quantum v6 assertions
         quantum = by_id["northstar-quantum"]
         quantum_so = BASE_DIR / "northstar-quantum" / "lib" / "libnorthstar_quantum.so"
         if quantum_so.is_file():
@@ -274,6 +290,18 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertTrue(msd["passed"])
                 self.assertLess(msd["p_out_r2"], msd["p_out_r1"])
                 self.assertLess(msd["p_out_r1"], msd["p_in"])
+            if quantum["abi_version"] >= 6:
+                qite = quantum["checks"]["qite_lanczos"]
+                self.assertTrue(qite["passed"])
+                self.assertLess(qite["energy_err"], 1e-9)
+                self.assertLess(qite["residual"], 1e-5)
+                ls = quantum["checks"]["lattice_surgery_cnot"]
+                self.assertTrue(ls["passed"])
+                self.assertEqual(ls["n_qubits"], 21)
+                self.assertEqual(ls["basis_passed"], 4)
+                self.assertEqual(ls["bell_z1z2"], 1)
+                self.assertEqual(ls["bell_x1x2"], 1)
+                self.assertGreaterEqual(ls["stab_invariance_rate"], 0.999999)
         else:
             self.assertFalse(quantum["loaded"])
             self.assertEqual(quantum["status"], "pending")
