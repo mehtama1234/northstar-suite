@@ -1291,20 +1291,110 @@ def render_autotuner_section(bundle: dict[str, Any]) -> str:
     """
 
 
+def render_resilience_section(bundle: dict[str, Any]) -> str:
+    rs = bundle.get("campus_resilience")
+    if not isinstance(rs, dict):
+        return ""
+
+    shocks = rs.get("shocks", [])
+    receipt = rs.get("merkle_receipt", {})
+    r_root = str(receipt.get("merkle_root", "N/A"))
+    status_cls = "badge-pass" if rs.get("all_shocks_passed") else "badge-fail"
+
+    shock_rows = []
+    for sh in shocks:
+        st_badge = '<span class="badge badge-pass">PASS</span>' if sh.get("passed") else '<span class="badge badge-fail">FAIL</span>'
+        shock_rows.append(
+            f"""
+            <tr>
+              <td class="mono">{esc(sh.get('shock_id', ''))}</td>
+              <td><strong>{esc(sh.get('title', ''))}</strong></td>
+              <td class="mono">{esc(sh.get('repo', ''))}</td>
+              <td class="mono small">{esc(sh.get('symbol', ''))}</td>
+              <td class="mono small">{esc(sh.get('verdict', ''))}</td>
+              <td class="mono">{float(sh.get('elapsed_ms', 0.0)):.2f} ms</td>
+              <td>{st_badge}</td>
+            </tr>
+            """
+        )
+
+    embedded_rs = json.dumps(
+        {
+            "overall_status": rs.get("overall_status"),
+            "all_shocks_passed": bool(rs.get("all_shocks_passed", False)),
+            "shocks_passed": int(rs.get("shocks_passed", 0)),
+            "shocks_total": int(rs.get("shocks_total", 6)),
+            "total_resilience_ms": rs.get("total_resilience_ms", 0.0),
+            "merkle_root": r_root,
+            "shocks": [
+                {
+                    "shock_id": sh.get("shock_id"),
+                    "passed": bool(sh.get("passed", False)),
+                    "verdict": sh.get("verdict", ""),
+                }
+                for sh in shocks
+            ],
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
+    return f"""
+      <div class="panel-box" style="border-left: 4px solid #f43f5e">
+        <div class="banner-row">
+          <div>
+            <h2>Campus Resilience &amp; 6-Shock Failure-Mode Stress Matrix</h2>
+            <p class="muted">{esc(rs.get('engine_name', 'Live 6-Shock 100 MW AI Campus Resilience Suite'))}</p>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{rs.get('shocks_passed', 0)}/{rs.get('shocks_total', 6)} SHOCKS PASS</span>
+            <span class="pill mono">{float(rs.get('total_resilience_ms', 0.0)):.2f} ms live</span>
+            <span class="badge {status_cls}">{esc(rs.get('overall_status', 'FAIL'))}</span>
+          </div>
+        </div>
+        <div class="merkle-banner mono small" style="margin-top:12px">Resilience RFC-6962 Merkle Root ({receipt.get('leaf_count', 0)} leaves, height {receipt.get('tree_height', 0)}): {esc(r_root)} <button class="copy-mini" type="button" data-copy="{esc(r_root)}">Copy</button></div>
+        <div class="verifier-controls">
+          <button id="resilience-run-btn" class="copy-btn" type="button">Run Live 6-Shock Stress Test (POST /api/codesign/resilience)</button>
+        </div>
+        <pre id="resilience-live-output" class="merkle-banner mono small">Click "Run Live 6-Shock Stress Test (POST /api/codesign/resilience)" to fire all 6 physical &amp; formal adversarial shocks (Grid v9, CAE v9, Verify v9) live on silicon.</pre>
+        <script id="resilience-receipt-data" type="application/json">{embedded_rs}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shock ID</th>
+                <th>Adversarial Failure-Mode Scenario</th>
+                <th>Engine</th>
+                <th>Live C-ABI Symbol</th>
+                <th>Measured Physical / Formal Verdict</th>
+                <th>Latency</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(shock_rows)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
     campus_html = render_campus_codesign_section(bundle)
     pareto_html = render_pareto_frontier_section(bundle)
     autotune_html = render_autotuner_section(bundle)
+    resilience_html = render_resilience_section(bundle)
     if not rt:
         return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
           {campus_html}
           {pareto_html}
           {autotune_html}
+          {resilience_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v8.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v9.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -1402,11 +1492,12 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       {campus_html}
       {pareto_html}
       {autotune_html}
+      {resilience_html}
 
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v8 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v9 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -1417,21 +1508,21 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
 
       <div class="mini-kpi-grid">
         <div class="mini-kpi">
-          <div class="stat-label">Grid v8 Microgrid+BESS &amp; GFM-VSM</div>
-          <div class="mini-kpi-val" style="color:#10b981">GFM {_fmt_num(cd.get('grid_gfm_nadir_hz'))} Hz &bull; -{_fmt_num(cd.get('grid_microgrid_cost_savings_pct'))}% cost</div>
-          <div class="muted tiny mono">PSS {_fmt_num(cd.get('grid_modal_pss_damping_after_pct'))}% | DLR -{_fmt_num(cd.get('grid_dlr_cost_savings_pct'))}% | Peak -{_fmt_num(cd.get('grid_microgrid_peak_reduction_pct'))}%</div>
+          <div class="stat-label">Grid v9 Harmonic THD &amp; Black-Start</div>
+          <div class="mini-kpi-val" style="color:#10b981">THD {_fmt_num(cd.get('grid_harmonic_thd_after_pct'))}% &bull; {cd.get('grid_blackstart_trips', 0)} trips</div>
+          <div class="muted tiny mono">GFM {_fmt_num(cd.get('grid_gfm_nadir_hz'))} Hz | Microgrid -{_fmt_num(cd.get('grid_microgrid_cost_savings_pct'))}% | Critical {_fmt_num(cd.get('grid_blackstart_critical_pct'))}%</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">CAE v8 3D Pin-Fin CHT &amp; Vibro</div>
-          <div class="mini-kpi-val" style="color:#f59e0b">3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C &bull; {_fmt_num(cd.get('cae_vibro_peak_spl_db'))} dB</div>
-          <div class="muted tiny mono">LBM {_fmt_num(cd.get('cae_lbm_mlups'))} MLUPS | Buckling err={_fmt_num(cd.get('cae_buckling_col_err'))}</div>
+          <div class="stat-label">CAE v9 3D Magnetostatics &amp; Fracture</div>
+          <div class="mini-kpi-val" style="color:#f59e0b">L={_fmt_num(cd.get('cae_mag3d_inductance_nH'))} nH &bull; SF={_fmt_num(cd.get('cae_fracture_safety_factor'))}x</div>
+          <div class="muted tiny mono">div B={_fmt_num(cd.get('cae_mag3d_div_B_err'))} | 3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Mat v8 DFN Battery &amp; Kubo Optical</div>
@@ -1444,9 +1535,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">Split-K {_fmt_num(cd.get('kernel_flash_decode_max_err'))} | KV8 {_fmt_num(cd.get('kernel_fused_rope_kv8_compression_x'))}x</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Verify v8 NN CROWN &amp; Timed DBM</div>
-          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_certification_rate_pct'))}% &bull; CROWN {_fmt_num(cd.get('verify_nn_crown_tightening_x'))}x</div>
-          <div class="muted tiny mono">Timed DBM {cd.get('verify_timed_automaton_zones', 0)} zones | Affine {_fmt_num(cd.get('verify_fp_affine_tightening_x'))}x</div>
+          <div class="stat-label">Verify v9 SOS Lyapunov &amp; DTMC PCTL</div>
+          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_dtmc_availability_pct'))}% &bull; piv={_fmt_num(cd.get('verify_sos_min_pivot'))}</div>
+          <div class="muted tiny mono">{_fmt_num(cd.get('verify_certification_rate_pct'))}% cert | CROWN {_fmt_num(cd.get('verify_nn_crown_tightening_x'))}x | DBM {cd.get('verify_timed_automaton_zones', 0)} zones</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Quantum v6 QITE &amp; Lattice-Surgery</div>
@@ -1470,7 +1561,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v8.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v9.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1899,7 +1990,7 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
       <div class="kpi-card">
         <div class="kpi-label">Audited Repositories</div>
         <div class="kpi-val">{s['repos_passed']} / {s['total_repos']}</div>
-        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v23, CAE v8, Grid v8, Verify v8, Mat v8, Quantum v6 ({s.get('repos_pending', 0)} pending)</div>
+        <div class="kpi-sub">EDA v15, OR Wave 41, Kernel v23, CAE v9, Grid v9, Verify v9, Mat v8, Quantum v6 ({s.get('repos_pending', 0)} pending)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Frozen Oracles Verified</div>
@@ -2220,6 +2311,50 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             atOutEl.textContent = 'SLA Auto-Tuner error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive Live 6-Shock Campus Resilience Runner (Zero-CDN)
+      const rsRunBtn = document.getElementById('resilience-run-btn');
+      const rsOutEl = document.getElementById('resilience-live-output');
+      const rsDataEl = document.getElementById('resilience-receipt-data');
+      if (rsRunBtn && rsOutEl) {{
+        rsRunBtn.addEventListener('click', async function () {{
+          rsOutEl.textContent = 'Firing 6 live physical & formal adversarial shocks via POST /api/codesign/resilience...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign/resilience', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{}})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              const lines = [
+                'LIVE 6-SHOCK RESILIENCE SUITE: ' + res.overall_status + ' (' + res.shocks_passed + '/' + res.shocks_total + ' shocks PASS in ' + res.total_resilience_ms + ' ms)',
+                'Resilience Merkle Root       : ' + mr.merkle_root + ' (RFC-6962, all proofs verified=' + mr.all_shock_proofs_verified + ')'
+              ];
+              (res.shocks || []).forEach(function (sh) {{
+                lines.push('  [' + (sh.passed ? 'PASS' : 'FAIL') + '] ' + sh.shock_id + ': ' + sh.verdict);
+              }});
+              rsOutEl.textContent = lines.join('\\n');
+            }} else if (rsDataEl) {{
+              const off = JSON.parse(rsDataEl.textContent || '{{}}');
+              const lines = [
+                'OFFLINE 6-SHOCK RESILIENCE RECEIPT: ' + off.overall_status + ' (' + off.shocks_passed + '/' + off.shocks_total + ' shocks PASS in ' + off.total_resilience_ms + ' ms)',
+                'Resilience Merkle Root            : ' + off.merkle_root + ' (start northstar_suite.server for live POST /api/codesign/resilience)'
+              ];
+              (off.shocks || []).forEach(function (sh) {{
+                lines.push('  [' + (sh.passed ? 'PASS' : 'FAIL') + '] ' + sh.shock_id + ': ' + sh.verdict);
+              }});
+              rsOutEl.textContent = lines.join('\\n');
+            }}
+          }} catch (err) {{
+            rsOutEl.textContent = 'Resilience suite error: ' + String(err);
           }}
         }});
       }}

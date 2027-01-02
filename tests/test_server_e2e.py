@@ -65,13 +65,13 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with urlopen(req, timeout=30.0) as resp:
             return resp.status, resp.headers.get("Content-Type", ""), resp.read()
 
-    def test_all_ten_endpoints_and_live_merkle_proof(self) -> None:
+    def test_all_eleven_endpoints_and_live_merkle_proof(self) -> None:
         # 1. GET / -> Zero-CDN interactive portal
         status, ctype, raw_html = self._get("/")
         self.assertEqual(status, 200)
         self.assertIn("text/html", ctype)
         html_text = raw_html.decode("utf-8")
-        self.assertIn("NorthStar-Suite v8.0.0", html_text)
+        self.assertIn("NorthStar-Suite v9.0.0", html_text)
         self.assertIn("NorthStar-EDA", html_text)
         self.assertIn("NorthStar-OR", html_text)
         self.assertIn("100 MW AI Campus End-to-End Co-Design Pipeline", html_text)
@@ -79,6 +79,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertIn("pareto-frontier-svg", html_text)
         self.assertIn("Closed-Loop SLA Auto-Tuner", html_text)
         self.assertIn("autotune-run-btn", html_text)
+        self.assertIn("Campus Resilience &amp; 6-Shock Failure-Mode Stress Matrix", html_text)
+        self.assertIn("resilience-run-btn", html_text)
         self.assertIn("Merkle Inclusion Verifier", html_text)
         self.assertIn("NorthStar-Quantum", html_text)
         self.assertIn("Live C-ABI Engine Latency Breakdown", html_text)
@@ -90,10 +92,10 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertIn("application/json", ctype)
         health = json.loads(raw_health.decode("utf-8"))
         self.assertEqual(health["status"], "ok")
-        self.assertEqual(health["suite_version"], "8.0.0")
+        self.assertEqual(health["suite_version"], "9.0.0")
         self.assertEqual(health["overall_status"], "PASS")
         self.assertRegex(health["merkle_root"], r"^[0-9a-f]{64}$")
-        self.assertEqual(health["oracles_passed"], 43)
+        self.assertEqual(health["oracles_passed"], 46)
         self.assertEqual(health["oracles_failed"], 0)
         self.assertGreaterEqual(health["engines_loaded"], 4)
         self.assertEqual(health["engines_passed"], health["engines_loaded"])
@@ -101,24 +103,26 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(health["campus_pareto_status"], "PASS")
         self.assertEqual(health["campus_autotune_status"], "PASS")
         self.assertTrue(health["campus_autotune_sla_satisfied"])
+        self.assertEqual(health["campus_resilience_status"], "PASS")
+        self.assertEqual(health["campus_resilience_shocks_passed"], 6)
 
         # 3. GET /api/bundle
         status, ctype, raw_bundle = self._get("/api/bundle")
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         bundle = json.loads(raw_bundle.decode("utf-8"))
-        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v8")
-        self.assertEqual(bundle["suite_version"], "8.0.0")
+        self.assertEqual(bundle["schema"], "northstar_master_proof_bundle.v9")
+        self.assertEqual(bundle["suite_version"], "9.0.0")
         self.assertEqual(bundle["summary"]["merkle_root"], health["merkle_root"])
-        self.assertEqual(len(bundle["oracle_registry"]), 43)
+        self.assertEqual(len(bundle["oracle_registry"]), 46)
 
         # 4. GET /api/runtime
         status, ctype, raw_rt = self._get("/api/runtime")
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         runtime = json.loads(raw_rt.decode("utf-8"))
-        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v8")
-        self.assertEqual(runtime["suite_version"], "8.0.0")
+        self.assertEqual(runtime["schema"], "northstar_cross_domain_runtime.v9")
+        self.assertEqual(runtime["suite_version"], "9.0.0")
         self.assertEqual(runtime["overall_status"], "PASS")
         self.assertEqual(runtime["engines_total"], 6)
 
@@ -127,7 +131,7 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         eng_payload = json.loads(raw_eng.decode("utf-8"))
-        self.assertEqual(eng_payload["suite_version"], "8.0.0")
+        self.assertEqual(eng_payload["suite_version"], "9.0.0")
         self.assertEqual(eng_payload["overall_status"], "PASS")
         self.assertEqual(eng_payload["engines_total"], 6)
         self.assertEqual(len(eng_payload["engines"]), 6)
@@ -144,12 +148,12 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         summary = json.loads(raw_sum.decode("utf-8"))
-        self.assertEqual(summary["suite_version"], "8.0.0")
-        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v8")
+        self.assertEqual(summary["suite_version"], "9.0.0")
+        self.assertEqual(summary["schema"], "northstar_master_proof_bundle.v9")
         self.assertEqual(summary["overall_status"], "PASS")
         self.assertEqual(summary["repos_total"], 8)
         self.assertEqual(summary["frozen_oracles_failed"], 0)
-        self.assertEqual(summary["frozen_oracles_passed"], 43)
+        self.assertEqual(summary["frozen_oracles_passed"], 46)
         self.assertGreater(summary["verified_checks"], 0)
         self.assertEqual(summary["merkle_root"], health["merkle_root"])
         self.assertGreater(summary["total_live_pipeline_ms"], 0.0)
@@ -157,6 +161,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(summary["campus_pareto_points_total"], 6)
         self.assertEqual(summary["campus_autotune_status"], "PASS")
         self.assertTrue(summary["campus_autotune_sla_satisfied"])
+        self.assertEqual(summary["campus_resilience_status"], "PASS")
+        self.assertEqual(summary["campus_resilience_shocks_passed"], 6)
 
         # 7. GET /api/proof/<repo>/<oracle_basename>
         target = bundle["oracle_registry"][0]
@@ -216,8 +222,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         cd_resp = json.loads(raw_cd.decode("utf-8"))
-        self.assertEqual(cd_resp["schema"], "northstar_campus_codesign.v8")
-        self.assertEqual(cd_resp["suite_version"], "8.0.0")
+        self.assertEqual(cd_resp["schema"], "northstar_campus_codesign.v9")
+        self.assertEqual(cd_resp["suite_version"], "9.0.0")
         self.assertTrue(cd_resp["all_stages_passed"])
         self.assertTrue(cd_resp["measured_on_silicon"])
         self.assertFalse(cd_resp["gpu_measured"])
@@ -243,8 +249,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         par_resp = json.loads(raw_par.decode("utf-8"))
-        self.assertEqual(par_resp["schema"], "northstar_campus_pareto.v8")
-        self.assertEqual(par_resp["suite_version"], "8.0.0")
+        self.assertEqual(par_resp["schema"], "northstar_campus_pareto.v9")
+        self.assertEqual(par_resp["suite_version"], "9.0.0")
         self.assertTrue(par_resp["all_points_verified"])
         self.assertTrue(par_resp["measured_on_silicon"])
         self.assertFalse(par_resp["gpu_measured"])
@@ -268,8 +274,8 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn("application/json", ctype)
         at_resp = json.loads(raw_at.decode("utf-8"))
-        self.assertEqual(at_resp["schema"], "northstar_campus_autotune.v8")
-        self.assertEqual(at_resp["suite_version"], "8.0.0")
+        self.assertEqual(at_resp["schema"], "northstar_campus_autotune.v9")
+        self.assertEqual(at_resp["suite_version"], "9.0.0")
         self.assertTrue(at_resp["sla_satisfied"])
         self.assertEqual(at_resp["overall_status"], "PASS")
         self.assertTrue(at_resp["measured_on_silicon"])
@@ -298,6 +304,41 @@ class TestControlPlaneServerE2E(unittest.TestCase):
         with self.assertRaises(HTTPError) as ctx_bad_at:
             self._post_json("/api/codesign/autotune", b"{bad json")
         self.assertEqual(ctx_bad_at.exception.code, 400)
+
+        # 11. POST /api/codesign/resilience (Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite)
+        status, ctype, raw_rs = self._post_json("/api/codesign/resilience", b"{}")
+        self.assertEqual(status, 200)
+        self.assertIn("application/json", ctype)
+        rs_resp = json.loads(raw_rs.decode("utf-8"))
+        self.assertEqual(rs_resp["schema"], "northstar_campus_resilience.v9")
+        self.assertEqual(rs_resp["suite_version"], "9.0.0")
+        self.assertTrue(rs_resp["all_shocks_passed"])
+        self.assertEqual(rs_resp["overall_status"], "PASS")
+        self.assertEqual(rs_resp["shocks_total"], 6)
+        self.assertEqual(rs_resp["shocks_passed"], 6)
+        self.assertTrue(rs_resp["measured_on_silicon"])
+        self.assertFalse(rs_resp["gpu_measured"])
+        rs_receipt = rs_resp["merkle_receipt"]
+        self.assertRegex(rs_receipt["merkle_root"], r"^[0-9a-f]{64}$")
+        self.assertTrue(rs_receipt["all_shock_proofs_verified"])
+        for sp in rs_receipt["shock_proofs"]:
+            self.assertTrue(
+                verify_inclusion_proof(sp["leaf_hash"], sp["proof_path"], rs_receipt["merkle_root"])
+            )
+
+        # Custom shock profile via POST /api/codesign/resilience
+        custom_rs_payload = json.dumps({"blackstart_buses": 14, "busbar_current_A": 1200.0}).encode("utf-8")
+        status, ctype, raw_rs2 = self._post_json("/api/codesign/resilience", custom_rs_payload)
+        self.assertEqual(status, 200)
+        rs2_resp = json.loads(raw_rs2.decode("utf-8"))
+        self.assertTrue(rs2_resp["all_shocks_passed"])
+        self.assertEqual(rs2_resp["shock_profile"]["blackstart_buses"], 14)
+        self.assertEqual(rs2_resp["shock_profile"]["busbar_current_A"], 1200.0)
+
+        # Malformed JSON on POST /api/codesign/resilience MUST return 400
+        with self.assertRaises(HTTPError) as ctx_bad_rs:
+            self._post_json("/api/codesign/resilience", b"{bad json")
+        self.assertEqual(ctx_bad_rs.exception.code, 400)
 
 
 if __name__ == "__main__":

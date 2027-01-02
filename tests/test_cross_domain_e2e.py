@@ -32,14 +32,14 @@ class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
         if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
             self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v8.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v9.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v8")
-        self.assertEqual(persisted["suite_version"], "8.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v9")
+        self.assertEqual(persisted["suite_version"], "9.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -129,7 +129,19 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(gfm["gfm_meets_grid_code"])
             self.assertGreaterEqual(gfm["gfm_nadir_hz"], 59.50)
 
-        # 2. CAE v8 assertions
+        if grid["abi_version"] >= 9:
+            hthd = grid["checks"]["harmonic_thd_ieee30"]
+            self.assertTrue(hthd["passed"])
+            self.assertGreater(hthd["max_thd_before_pct"], 5.0)
+            self.assertLess(hthd["max_thd_after_pct"], 5.0)
+            self.assertEqual(hthd["buses_violating_after"], 0)
+            bs = grid["checks"]["blackstart_restore_ieee30"]
+            self.assertTrue(bs["passed"])
+            self.assertEqual(bs["total_trips"], 0)
+            self.assertGreaterEqual(bs["final_critical_pct"], 100.0 - 1e-6)
+            self.assertLess(bs["worst_mismatch_pu"], 1e-11)
+
+        # 2. CAE v9 assertions
         cae = by_id["northstar-cae"]
         self.assertTrue(cae["loaded"])
         th = cae["checks"]["gpu_coldplate_thermal_mg_2d"]
@@ -170,6 +182,17 @@ class TestCrossDomainE2E(unittest.TestCase):
             va = cae["checks"]["vibro_acoustic_sweep"]
             self.assertTrue(va["passed"])
             self.assertLess(va["max_rel_res"], 1e-10)
+
+        if cae["abi_version"] >= 9:
+            mag = cae["checks"]["magnetostatics_3d"]
+            self.assertTrue(mag["passed"])
+            self.assertLess(mag["div_B_err"], 1e-12)
+            self.assertLess(mag["energy_err"], 1e-10)
+            fr = cae["checks"]["fracture_j_integral"]
+            self.assertTrue(fr["passed"])
+            self.assertGreater(fr["safety_factor"], 1.0)
+            self.assertLess(fr["J_path_spread"], 0.01)
+            self.assertGreater(fr["paris_cycles"], 0.0)
 
         # 3. Mat v8 assertions
         mat = by_id["northstar-mat"]
@@ -254,6 +277,18 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(ta["passed"])
             self.assertTrue(ta["certified"])
             self.assertGreaterEqual(ta["invariant_zones"], 1)
+
+        if ver["abi_version"] >= 9:
+            sos = ver["checks"]["sos_lyapunov_microgrid"]
+            self.assertTrue(sos["passed"])
+            self.assertTrue(sos["certified"])
+            self.assertGreater(sos["min_cholesky_pivot"], 0.0)
+            self.assertLess(sos["max_identity_err"], 1e-11)
+            dtmc = ver["checks"]["dtmc_pctl_five_nines"]
+            self.assertTrue(dtmc["passed"])
+            self.assertTrue(dtmc["certified"])
+            self.assertGreaterEqual(dtmc["availability_pct"], 99.999)
+            self.assertLess(dtmc["max_linear_residual"], 1e-11)
 
         # 6. Quantum v6 assertions
         quantum = by_id["northstar-quantum"]

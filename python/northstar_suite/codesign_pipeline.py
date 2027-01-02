@@ -1,24 +1,26 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v8.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
-+ Live Multi-Scenario Pareto Co-Design Engine + Live Closed-Loop Multi-Domain SLA Auto-Tuner.
+NorthStar-Suite v9.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
++ Live Multi-Scenario Pareto Co-Design Engine + Live Closed-Loop Multi-Domain SLA Auto-Tuner
++ Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on all 8 sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Executes a deterministic 7-stage cross-domain pipeline:
   Stage 1 (northstar-kernel v23):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8
-  Stage 2 (northstar-cae v8):      D2Q9 LBM + Buckling + 3D Pin-Fin CHT Cold-Plate + Vibro-Acoustic Sweep
-  Stage 3 (northstar-grid v8):     IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM Stability
+  Stage 2 (northstar-cae v9):      D2Q9 LBM + Buckling + 3D Pin-Fin CHT + Vibro-Acoustics + 3D Magnetostatics + Fracture J-Integral
+  Stage 3 (northstar-grid v9):     IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM + Harmonic THD + Black-Start
   Stage 4 (northstar-mat v8):      Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical
-  Stage 5 (northstar-verify v8):   QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed-Automata DBM
+  Stage 5 (northstar-verify v9):   QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed DBM + SOS Lyapunov + DTMC PCTL
   Stage 6 (northstar-quantum v6):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT
   Stage 7 (northstar-eda v15 + northstar-or Wave 41): Provenance Audit & RFC-6962 Binary Merkle Receipt
 
 Emits:
-    results/codesign_campus_v8.json
-    results/codesign_pareto_v8.json
-    results/codesign_autotune_v8.json
+    results/codesign_campus_v9.json
+    results/codesign_pareto_v9.json
+    results/codesign_autotune_v9.json
+    results/codesign_resilience_v9.json
 """
 
 from __future__ import annotations
@@ -46,8 +48,10 @@ from .merkle import (
     verify_inclusion_proof,
 )
 from .runtime import (
+    _NSBlackStartResult,
     _NSDLROPFResult,
     _NSGFMVSMResult,
+    _NSHarmonicTHDResult,
     _NSMicrogridBESSResult,
     _NSModalResult,
     _f32_ptr,
@@ -1222,9 +1226,9 @@ def run_campus_codesign(
     all_stages_passed = (stages_passed == len(stages)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_codesign.v8",
-        "suite_version": "8.0.0",
-        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v8.0.0)",
+        "schema": "northstar_campus_codesign.v9",
+        "suite_version": "9.0.0",
+        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v9.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -1679,9 +1683,9 @@ def run_campus_pareto_sweep(
     all_points_verified = bool(points) and all(bool(pt["verified"]) for pt in points) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_pareto.v8",
-        "suite_version": "8.0.0",
-        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v8.0.0)",
+        "schema": "northstar_campus_pareto.v9",
+        "suite_version": "9.0.0",
+        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v9.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2111,9 +2115,9 @@ def run_campus_autotuner(
     )
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_autotune.v8",
-        "suite_version": "8.0.0",
-        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v8.0.0)",
+        "schema": "northstar_campus_autotune.v9",
+        "suite_version": "9.0.0",
+        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v9.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2175,10 +2179,519 @@ def run_campus_autotuner(
     return result
 
 
+# ============================================================================
+# Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite (v9.0.0)
+# ============================================================================
+
+def _normalize_shock_profile(shock_profile: dict[str, Any] | None) -> dict[str, Any]:
+    raw = shock_profile if isinstance(shock_profile, dict) else {}
+    bs_buses = int(raw.get("blackstart_buses", 30))
+    if bs_buses not in (14, 30):
+        bs_buses = 30
+    grid_n = int(raw.get("busbar_grid_n", 25))
+    grid_n = max(15, min(25, grid_n))
+    if grid_n % 2 == 0:
+        grid_n += 1 if grid_n < 25 else -1
+    return {
+        "ieee519_limit_pct": max(1.0, min(10.0, float(raw.get("ieee519_limit_pct", 5.0)))),
+        "blackstart_buses": bs_buses,
+        "busbar_current_A": max(100.0, min(5000.0, float(raw.get("busbar_current_A", 1000.0)))),
+        "busbar_box_L_m": max(0.12, min(0.60, float(raw.get("busbar_box_L_m", 0.24)))),
+        "busbar_grid_n": grid_n,
+        "fracture_a_over_W": max(0.15, min(0.45, float(raw.get("fracture_a_over_W", 0.30)))),
+        "fracture_sigma_0_MPa": max(5.0, min(60.0, float(raw.get("fracture_sigma_0_MPa", 25.0)))),
+        "fracture_K_IC_MPa_sqrt_m": max(20.0, min(120.0, float(raw.get("fracture_K_IC_MPa_sqrt_m", 60.0)))),
+        "sos_bench_id": max(0, min(5, int(raw.get("sos_bench_id", 3)))),
+        "dtmc_bench_id": max(0, min(4, int(raw.get("dtmc_bench_id", 1)))),
+    }
+
+
+def run_campus_resilience_suite(
+    shock_profile: dict[str, Any] | None = None,
+    base_dir: Path | str | None = None,
+    output_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite (v9.0.0).
+
+    Executes 6 live adversarial physical & formal shock tests against the
+    100 MW AI Campus using the real v9 C-ABI shared libraries:
+      S1_harmonic_psu_shock          (Grid v9:   ns_grid_harmonic_thd_ieee30)
+      S2_blackout_coldload_restore   (Grid v9:   ns_grid_blackstart_restore)
+      S3_busbar_1000a_magnetostatics (CAE v9:    ns_cae_magnetostatics_3d)
+      S4_coldplate_fracture_fatigue  (CAE v9:    ns_cae_fracture_j_integral)
+      S5_nonlinear_sos_stability     (Verify v9: ns_verify_sos_lyapunov_bench)
+      S6_five_nines_dtmc_pctl        (Verify v9: ns_verify_dtmc_pctl_bench)
+
+    Seals all 6 shock results under a 5th RFC-6962 Resilience Merkle Root and
+    writes results/codesign_resilience_v9.json.
+    """
+    root_dir = Path(base_dir) if base_dir is not None else Path("/home/antigravity")
+    prof = _normalize_shock_profile(shock_profile)
+    t_suite = time.perf_counter()
+
+    grid_path = root_dir / "northstar-grid" / "lib" / "libnorthstar_grid.so"
+    cae_path = root_dir / "northstar-cae" / "lib" / "libnorthstar_cae.so"
+    verify_path = root_dir / "northstar-verify" / "lib" / "libnorthstar_verify.so"
+
+    lib_grid = ctypes.CDLL(str(grid_path))
+    lib_cae = ctypes.CDLL(str(cae_path))
+    lib_verify = ctypes.CDLL(str(verify_path))
+
+    c_dbl_p = ctypes.POINTER(ctypes.c_double)
+    c_int_p = ctypes.POINTER(ctypes.c_int)
+
+    shocks: list[dict[str, Any]] = []
+
+    # ---- S1: Harmonic AI-PSU Distortion & IEEE 519 Filter Mitigation (Grid v9) ----
+    lib_grid.ns_grid_harmonic_thd_ieee30.argtypes = [ctypes.POINTER(_NSHarmonicTHDResult)]
+    lib_grid.ns_grid_harmonic_thd_ieee30.restype = ctypes.c_int32
+    hthd = _NSHarmonicTHDResult()
+    t0 = time.perf_counter()
+    rc_s1 = int(lib_grid.ns_grid_harmonic_thd_ieee30(ctypes.byref(hthd)))
+    s1_ms = (time.perf_counter() - t0) * 1000.0
+    s1_limit = prof["ieee519_limit_pct"]
+    s1_passed = (
+        rc_s1 == 0
+        and bool(hthd.oracle_ok)
+        and float(hthd.max_thd_before_pct) > s1_limit
+        and float(hthd.max_thd_after_pct) < s1_limit
+        and int(hthd.buses_violating_after) == 0
+    )
+    shocks.append(
+        {
+            "shock_id": "S1_harmonic_psu_shock",
+            "title": "AI-PSU Harmonic Distortion & IEEE 519 Shunt Filter Mitigation",
+            "repo": "northstar-grid",
+            "symbol": "ns_grid_harmonic_thd_ieee30",
+            "passed": s1_passed,
+            "oracle_ok": bool(hthd.oracle_ok),
+            "elapsed_ms": round(s1_ms, 3),
+            "metrics": {
+                "buses": int(hthd.buses),
+                "num_harmonics": int(hthd.num_harmonics),
+                "num_filters": int(hthd.num_filters),
+                "ieee519_limit_pct": s1_limit,
+                "max_thd_before_pct": round(float(hthd.max_thd_before_pct), 4),
+                "max_thd_after_pct": round(float(hthd.max_thd_after_pct), 4),
+                "thd_reduction_pct": round(float(hthd.thd_reduction_pct), 3),
+                "buses_violating_before": int(hthd.buses_violating_before),
+                "buses_violating_after": int(hthd.buses_violating_after),
+                "total_filter_mvar": round(float(hthd.total_filter_mvar), 2),
+                "max_filtered_res_pu": float(hthd.max_filtered_res_pu),
+                "fundamental_pf_mis_pu": float(hthd.fundamental_pf_mis_pu),
+            },
+            "verdict": (
+                f"Unfiltered {float(hthd.max_thd_before_pct):.2f}% > {s1_limit:.1f}% IEEE 519 -> "
+                f"Filtered {float(hthd.max_thd_after_pct):.2f}% ({int(hthd.buses_violating_after)} violations)"
+            ),
+        }
+    )
+
+    # ---- S2: Sequential Blackout-to-100% Cold-Load Restoration (Grid v9) ----
+    lib_grid.ns_grid_blackstart_restore.argtypes = [ctypes.c_int32, ctypes.POINTER(_NSBlackStartResult)]
+    lib_grid.ns_grid_blackstart_restore.restype = ctypes.c_int32
+    bs = _NSBlackStartResult()
+    t0 = time.perf_counter()
+    rc_s2 = int(lib_grid.ns_grid_blackstart_restore(int(prof["blackstart_buses"]), ctypes.byref(bs)))
+    s2_ms = (time.perf_counter() - t0) * 1000.0
+    s2_passed = (
+        rc_s2 == 0
+        and bool(bs.oracle_ok)
+        and int(bs.total_trips) == 0
+        and int(bs.steps_passed) == int(bs.num_steps)
+        and float(bs.final_critical_pct) >= 100.0 - 1e-9
+        and float(bs.worst_mismatch_pu) < 1e-11
+    )
+    shocks.append(
+        {
+            "shock_id": "S2_blackout_coldload_restore",
+            "title": "Blackout Cold-Load Sequential Restoration (Zero Trips)",
+            "repo": "northstar-grid",
+            "symbol": "ns_grid_blackstart_restore",
+            "passed": s2_passed,
+            "oracle_ok": bool(bs.oracle_ok),
+            "elapsed_ms": round(s2_ms, 3),
+            "metrics": {
+                "buses": int(bs.buses),
+                "num_steps": int(bs.num_steps),
+                "steps_passed": int(bs.steps_passed),
+                "total_trips": int(bs.total_trips),
+                "total_load_mw": round(float(bs.total_load_mw), 3),
+                "total_critical_mw": round(float(bs.total_critical_mw), 3),
+                "final_critical_pct": round(float(bs.final_critical_pct), 2),
+                "final_total_pct": round(float(bs.final_total_pct), 2),
+                "worst_mismatch_pu": float(bs.worst_mismatch_pu),
+                "min_v_pu": round(float(bs.min_v_pu), 5),
+                "max_v_pu": round(float(bs.max_v_pu), 5),
+                "max_line_loading_pct": round(float(bs.max_line_loading_pct), 3),
+            },
+            "verdict": (
+                f"IEEE-{int(bs.buses)} {int(bs.steps_passed)}/{int(bs.num_steps)} steps, "
+                f"{int(bs.total_trips)} trips, {float(bs.final_critical_pct):.1f}% critical restored, "
+                f"mismatch={float(bs.worst_mismatch_pu):.2e} p.u."
+            ),
+        }
+    )
+
+    # ---- S3: 1,000 A DC Rack Busbar 3D Magnetostatics (CAE v9) ----
+    lib_cae.ns_cae_magnetostatics_3d.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    lib_cae.ns_cae_magnetostatics_3d.restype = ctypes.c_int
+    mag_L = ctypes.c_double(0.0)
+    mag_E = ctypes.c_double(0.0)
+    mag_pres = ctypes.c_double(0.0)
+    mag_divB = ctypes.c_double(0.0)
+    mag_eerr = ctypes.c_double(0.0)
+    mag_ms = ctypes.c_double(0.0)
+    mag_ok_flag = ctypes.c_int(0)
+    gn = int(prof["busbar_grid_n"])
+    t0 = time.perf_counter()
+    rc_s3 = int(
+        lib_cae.ns_cae_magnetostatics_3d(
+            gn, gn, gn, float(prof["busbar_current_A"]), float(prof["busbar_box_L_m"]), None,
+            ctypes.byref(mag_L), ctypes.byref(mag_E),
+            ctypes.byref(mag_pres), ctypes.byref(mag_divB),
+            ctypes.byref(mag_eerr), ctypes.byref(mag_ms), ctypes.byref(mag_ok_flag),
+        )
+    )
+    s3_ms = (time.perf_counter() - t0) * 1000.0
+    s3_passed = (
+        rc_s3 == 0
+        and bool(mag_ok_flag.value)
+        and float(mag_divB.value) < 1e-12
+        and float(mag_eerr.value) < 1e-10
+        and float(mag_L.value) > 0.0
+    )
+    shocks.append(
+        {
+            "shock_id": "S3_busbar_1000a_magnetostatics",
+            "title": "1,000 A DC Rack Busbar 3D Magnetostatics (div B = 0)",
+            "repo": "northstar-cae",
+            "symbol": "ns_cae_magnetostatics_3d",
+            "passed": s3_passed,
+            "oracle_ok": bool(mag_ok_flag.value),
+            "elapsed_ms": round(s3_ms, 3),
+            "metrics": {
+                "grid": f"{gn}x{gn}x{gn}",
+                "current_A": float(prof["busbar_current_A"]),
+                "box_L_m": float(prof["busbar_box_L_m"]),
+                "inductance_nH": round(float(mag_L.value) * 1e9, 3),
+                "energy_B_J": round(float(mag_E.value), 6),
+                "poisson_rel_res": float(mag_pres.value),
+                "div_B_err": float(mag_divB.value),
+                "energy_err": float(mag_eerr.value),
+                "solver_ms": round(float(mag_ms.value), 4),
+            },
+            "verdict": (
+                f"I={float(prof['busbar_current_A']):.0f} A, L={float(mag_L.value)*1e9:.2f} nH, "
+                f"div B={float(mag_divB.value):.2e} < 1e-12, E_err={float(mag_eerr.value):.2e}"
+            ),
+        }
+    )
+
+    # ---- S4: Cold-Plate LEFM Crack-Tip Fracture & Paris Fatigue (CAE v9) ----
+    lib_cae.ns_cae_fracture_j_integral.argtypes = [
+        ctypes.c_double, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    lib_cae.ns_cae_fracture_j_integral.restype = ctypes.c_int
+    j_rings = (ctypes.c_double * 3)()
+    fr_ki = ctypes.c_double(0.0)
+    fr_ki_ex = ctypes.c_double(0.0)
+    fr_spread = ctypes.c_double(0.0)
+    fr_sf = ctypes.c_double(0.0)
+    fr_paris = ctypes.c_double(0.0)
+    fr_eqres = ctypes.c_double(0.0)
+    fr_ms = ctypes.c_double(0.0)
+    fr_ok_flag = ctypes.c_int(0)
+    t0 = time.perf_counter()
+    rc_s4 = int(
+        lib_cae.ns_cae_fracture_j_integral(
+            float(prof["fracture_a_over_W"]),
+            50,
+            60,
+            float(prof["fracture_sigma_0_MPa"]) * 1.0e6,
+            float(prof["fracture_K_IC_MPa_sqrt_m"]) * 1.0e6,
+            j_rings,
+            ctypes.byref(fr_ki),
+            ctypes.byref(fr_ki_ex),
+            ctypes.byref(fr_spread),
+            ctypes.byref(fr_sf),
+            ctypes.byref(fr_paris),
+            ctypes.byref(fr_eqres),
+            ctypes.byref(fr_ms),
+            ctypes.byref(fr_ok_flag),
+        )
+    )
+    s4_ms = (time.perf_counter() - t0) * 1000.0
+    s4_passed = (
+        rc_s4 == 0
+        and bool(fr_ok_flag.value)
+        and float(fr_sf.value) > 1.0
+        and float(fr_spread.value) < 0.01
+        and float(fr_paris.value) > 0.0
+        and float(fr_eqres.value) < 1e-10
+    )
+    shocks.append(
+        {
+            "shock_id": "S4_coldplate_fracture_fatigue",
+            "title": "Cold-Plate 3-Ring Domain J-Integral & Paris Fatigue Life",
+            "repo": "northstar-cae",
+            "symbol": "ns_cae_fracture_j_integral",
+            "passed": s4_passed,
+            "oracle_ok": bool(fr_ok_flag.value),
+            "elapsed_ms": round(s4_ms, 3),
+            "metrics": {
+                "mesh": "50x60_Q4",
+                "a_over_W": float(prof["fracture_a_over_W"]),
+                "sigma_0_MPa": float(prof["fracture_sigma_0_MPa"]),
+                "K_IC_MPa_sqrt_m": float(prof["fracture_K_IC_MPa_sqrt_m"]),
+                "J_rings": [round(float(j_rings[i]), 3) for i in range(3)],
+                "KI_MPa_sqrt_m": round(float(fr_ki.value), 4),
+                "KI_exact_MPa_sqrt_m": round(float(fr_ki_ex.value), 4),
+                "J_path_spread": float(fr_spread.value),
+                "safety_factor": round(float(fr_sf.value), 4),
+                "paris_cycles": round(float(fr_paris.value), 2),
+                "eq_res": float(fr_eqres.value),
+                "solver_ms": round(float(fr_ms.value), 4),
+            },
+            "verdict": (
+                f"K_I={float(fr_ki.value):.2f} < K_IC={float(prof['fracture_K_IC_MPa_sqrt_m']):.1f} MPa*sqrt(m) "
+                f"(SF={float(fr_sf.value):.2f}x, J-spread={float(fr_spread.value):.2e}, "
+                f"Paris={float(fr_paris.value):,.0f} cycles)"
+            ),
+        }
+    )
+
+    # ---- S5: Nonlinear Microgrid Droop SOS Lyapunov Stability (Verify v9) ----
+    lib_verify.ns_verify_sos_lyapunov_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib_verify.ns_verify_sos_lyapunov_bench.restype = ctypes.c_int
+    sos_cert = ctypes.c_int(0)
+    sos_piv = ctypes.c_double(0.0)
+    sos_id_err = ctypes.c_double(0.0)
+    sos_lam = ctypes.c_double(0.0)
+    # Also run adversarial unstable system (bench_id=6) to prove rejection capability
+    sos_adv_cert = ctypes.c_int(0)
+    sos_adv_piv = ctypes.c_double(0.0)
+    sos_adv_id_err = ctypes.c_double(0.0)
+    sos_adv_lam = ctypes.c_double(0.0)
+    t0 = time.perf_counter()
+    rc_s5 = int(
+        lib_verify.ns_verify_sos_lyapunov_bench(
+            int(prof["sos_bench_id"]),
+            ctypes.byref(sos_cert), ctypes.byref(sos_piv),
+            ctypes.byref(sos_id_err), ctypes.byref(sos_lam),
+        )
+    )
+    rc_s5_adv = int(
+        lib_verify.ns_verify_sos_lyapunov_bench(
+            6,
+            ctypes.byref(sos_adv_cert), ctypes.byref(sos_adv_piv),
+            ctypes.byref(sos_adv_id_err), ctypes.byref(sos_adv_lam),
+        )
+    )
+    s5_ms = (time.perf_counter() - t0) * 1000.0
+    s5_passed = (
+        rc_s5 == 0
+        and bool(sos_cert.value)
+        and float(sos_piv.value) > 0.0
+        and float(sos_id_err.value) < 1e-11
+        and rc_s5_adv == 1
+        and bool(sos_adv_cert.value)
+        and float(sos_adv_lam.value) > 0.0
+    )
+    shocks.append(
+        {
+            "shock_id": "S5_nonlinear_sos_stability",
+            "title": "Nonlinear Microgrid Droop SOS Lyapunov PSD Certificate",
+            "repo": "northstar-verify",
+            "symbol": "ns_verify_sos_lyapunov_bench",
+            "passed": s5_passed,
+            "oracle_ok": bool(sos_cert.value) and bool(sos_adv_cert.value),
+            "elapsed_ms": round(s5_ms, 3),
+            "metrics": {
+                "bench_id": int(prof["sos_bench_id"]),
+                "status": "STABLE" if rc_s5 == 0 else "UNEXPECTED",
+                "min_cholesky_pivot": round(float(sos_piv.value), 6),
+                "max_identity_err": float(sos_id_err.value),
+                "adversarial_unstable_rejected": rc_s5_adv == 1 and bool(sos_adv_cert.value),
+                "adversarial_unstable_lambda": round(float(sos_adv_lam.value), 6),
+            },
+            "verdict": (
+                f"SOS PSD certified (min_piv={float(sos_piv.value):.4f} > 0, "
+                f"id_err={float(sos_id_err.value):.2e} < 1e-11; unstable witness lambda={float(sos_adv_lam.value):.2f} rejected)"
+            ),
+        }
+    )
+
+    # ---- S6: Exact DTMC PCTL Five-Nines Redundancy vs SPOF Failure (Verify v9) ----
+    lib_verify.ns_verify_dtmc_pctl_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+    ]
+    lib_verify.ns_verify_dtmc_pctl_bench.restype = ctypes.c_int
+    d_cert = ctypes.c_int(0)
+    d_plo = ctypes.c_double(0.0)
+    d_phi = ctypes.c_double(0.0)
+    d_mttf = ctypes.c_double(0.0)
+    d_res = ctypes.c_double(0.0)
+    spof_cert = ctypes.c_int(0)
+    spof_plo = ctypes.c_double(0.0)
+    spof_phi = ctypes.c_double(0.0)
+    spof_mttf = ctypes.c_double(0.0)
+    spof_res = ctypes.c_double(0.0)
+    t0 = time.perf_counter()
+    rc_s6 = int(
+        lib_verify.ns_verify_dtmc_pctl_bench(
+            int(prof["dtmc_bench_id"]),
+            ctypes.byref(d_cert), ctypes.byref(d_plo),
+            ctypes.byref(d_phi), ctypes.byref(d_mttf), ctypes.byref(d_res),
+        )
+    )
+    rc_s6_spof = int(
+        lib_verify.ns_verify_dtmc_pctl_bench(
+            5,
+            ctypes.byref(spof_cert), ctypes.byref(spof_plo),
+            ctypes.byref(spof_phi), ctypes.byref(spof_mttf), ctypes.byref(spof_res),
+        )
+    )
+    s6_ms = (time.perf_counter() - t0) * 1000.0
+    n11_avail_pct = (1.0 - float(d_phi.value)) * 100.0
+    spof_avail_pct = (1.0 - float(spof_plo.value)) * 100.0
+    s6_passed = (
+        rc_s6 == 0
+        and bool(d_cert.value)
+        and (n11_avail_pct >= 99.999 if int(prof["dtmc_bench_id"]) == 1 else n11_avail_pct >= 98.0)
+        and float(d_res.value) < 1e-11
+        and rc_s6_spof == 1
+        and bool(spof_cert.value)
+        and spof_avail_pct < 99.0
+    )
+    shocks.append(
+        {
+            "shock_id": "S6_five_nines_dtmc_pctl",
+            "title": "Exact DTMC PCTL Five-Nines Redundancy (N-1-1 vs SPOF)",
+            "repo": "northstar-verify",
+            "symbol": "ns_verify_dtmc_pctl_bench",
+            "passed": s6_passed,
+            "oracle_ok": bool(d_cert.value) and bool(spof_cert.value),
+            "elapsed_ms": round(s6_ms, 3),
+            "metrics": {
+                "bench_id": int(prof["dtmc_bench_id"]),
+                "n11_status": "SATISFIED" if rc_s6 == 0 else "VIOLATED",
+                "n11_p_lo": float(d_plo.value),
+                "n11_p_hi": float(d_phi.value),
+                "n11_availability_pct": round(n11_avail_pct, 6),
+                "n11_mttf_weeks": round(float(d_mttf.value), 4),
+                "n11_linear_residual": float(d_res.value),
+                "spof_status": "VIOLATED" if rc_s6_spof == 1 else "UNEXPECTED",
+                "spof_availability_pct": round(spof_avail_pct, 4),
+                "spof_mttf_weeks": round(float(spof_mttf.value), 4),
+            },
+            "verdict": (
+                f"N-1-1 certified {n11_avail_pct:.4f}% >= 99.999% (MTTF={float(d_mttf.value):.1f} wk) "
+                f"vs SPOF rejected at {spof_avail_pct:.2f}%"
+            ),
+        }
+    )
+
+    # Seal all 6 shock results under the 5th RFC-6962 Resilience Merkle Root
+    leaf_records: list[dict[str, str]] = []
+    for sh in shocks:
+        digest = _canonical_sha256(sh)
+        sh["shock_digest"] = digest
+        leaf_records.append(
+            {
+                "kind": "resilience_shock",
+                "repo": sh["repo"],
+                "path": f"resilience/{sh['shock_id']}",
+                "sha256": digest,
+            }
+        )
+
+    tree = build_merkle_tree(leaf_records)
+    resilience_root = tree["merkle_root"]
+    leaf_hashes = [lf["leaf_hash"] for lf in tree["leaves"]]
+    path_to_idx = {lf["path"]: idx for idx, lf in enumerate(tree["leaves"])}
+
+    shock_proofs: list[dict[str, Any]] = []
+    all_proofs_valid = True
+    for sh in shocks:
+        lidx = path_to_idx[f"resilience/{sh['shock_id']}"]
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+        ok = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], resilience_root)
+        if not ok:
+            all_proofs_valid = False
+        shock_proofs.append(
+            {
+                "shock_id": sh["shock_id"],
+                "leaf_index": lidx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok,
+            }
+        )
+
+    total_ms = (time.perf_counter() - t_suite) * 1000.0
+    shocks_passed = sum(1 for sh in shocks if bool(sh["passed"]))
+    all_shocks_passed = (shocks_passed == len(shocks)) and all_proofs_valid
+
+    result: dict[str, Any] = {
+        "schema": "northstar_campus_resilience.v9",
+        "suite_version": "9.0.0",
+        "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v9.0.0)",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "single_process_pid": os.getpid(),
+        "python_version": platform.python_version(),
+        "machine": platform.machine(),
+        "measured_on_silicon": True,
+        "gpu_measured": False,
+        "shock_profile": prof,
+        "overall_status": "PASS" if all_shocks_passed else "FAIL",
+        "all_shocks_passed": all_shocks_passed,
+        "shocks_total": len(shocks),
+        "shocks_passed": shocks_passed,
+        "total_resilience_ms": round(total_ms, 3),
+        "symbols_invoked": [
+            "ns_grid_harmonic_thd_ieee30",
+            "ns_grid_blackstart_restore",
+            "ns_cae_magnetostatics_3d",
+            "ns_cae_fracture_j_integral",
+            "ns_verify_sos_lyapunov_bench",
+            "ns_verify_dtmc_pctl_bench",
+        ],
+        "shocks": shocks,
+        "merkle_receipt": {
+            "algorithm": MERKLE_ALGORITHM_ID,
+            "domain_separation": tree["domain_separation"],
+            "leaf_count": tree["leaf_count"],
+            "tree_height": tree["tree_height"],
+            "merkle_root": resilience_root,
+            "all_shock_proofs_verified": all_proofs_valid,
+            "leaves": tree["leaves"],
+            "shock_proofs": shock_proofs,
+        },
+    }
+
+    if output_path is not None:
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v8.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto & SLA Auto-Tuner Engine"
+        description="NorthStar-Suite v9.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner & 6-Shock Resilience Engine"
     )
     parser.add_argument(
         "--workspace-root",
@@ -2189,27 +2702,34 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "codesign_campus_v8.json",
+        default=suite_root / "results" / "codesign_campus_v9.json",
         help="Output JSON path for the 7-stage co-design receipt",
     )
     parser.add_argument(
         "--pareto-output",
         type=Path,
-        default=suite_root / "results" / "codesign_pareto_v8.json",
+        default=suite_root / "results" / "codesign_pareto_v9.json",
         help="Output JSON path for the multi-scenario Pareto frontier receipt",
     )
     parser.add_argument(
         "--autotune-output",
         type=Path,
-        default=suite_root / "results" / "codesign_autotune_v8.json",
+        default=suite_root / "results" / "codesign_autotune_v9.json",
         help="Output JSON path for the closed-loop SLA auto-tuner receipt",
+    )
+    parser.add_argument(
+        "--resilience-output",
+        type=Path,
+        default=suite_root / "results" / "codesign_resilience_v9.json",
+        help="Output JSON path for the 6-shock campus resilience stress-test receipt",
     )
     args = parser.parse_args(argv)
 
     res = run_campus_codesign(workspace_root=args.workspace_root, output_path=args.output)
     pareto = run_campus_pareto_sweep(base_dir=args.workspace_root, output_path=args.pareto_output)
     autotune = run_campus_autotuner(base_dir=args.workspace_root, output_path=args.autotune_output)
-    print(f"[NorthStar-Suite Campus Co-Design v8.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
+    resilience = run_campus_resilience_suite(base_dir=args.workspace_root, output_path=args.resilience_output)
+    print(f"[NorthStar-Suite Campus Co-Design v9.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
     for st in res["stages"]:
         print(f"  [{'PASS' if st['passed'] else 'FAIL'}] Stage {st['stage']} {st['stage_id']:<30s} ({st['repo']}) — {st['elapsed_ms']:.2f} ms")
     print(f"  Co-Design Merkle Root : {res['merkle_receipt']['merkle_root']}")
@@ -2222,7 +2742,17 @@ def main(argv: list[str] | None = None) -> int:
         f"winner={win.get('config_id')} @ ${win.get('daily_cost_usd', 0.0):,.2f}/d)"
     )
     print(f"  Auto-Tuner Merkle Root: {autotune['merkle_receipt']['merkle_root']}")
-    return 0 if (res["all_stages_passed"] and pareto["all_points_verified"] and autotune["sla_satisfied"]) else 1
+    print(
+        f"  Resilience Suite      : {resilience['overall_status']} "
+        f"({resilience['shocks_passed']}/{resilience['shocks_total']} shocks PASS in {resilience['total_resilience_ms']:.2f} ms)"
+    )
+    print(f"  Resilience Merkle Root: {resilience['merkle_receipt']['merkle_root']}")
+    return 0 if (
+        res["all_stages_passed"]
+        and pareto["all_points_verified"]
+        and autotune["sla_satisfied"]
+        and resilience["all_shocks_passed"]
+    ) else 1
 
 
 if __name__ == "__main__":
