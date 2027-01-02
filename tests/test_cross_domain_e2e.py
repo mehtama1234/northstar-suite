@@ -32,14 +32,14 @@ class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
         if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
             self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v10.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v11.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v10")
-        self.assertEqual(persisted["suite_version"], "10.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -141,7 +141,21 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertGreaterEqual(bs["final_critical_pct"], 100.0 - 1e-6)
             self.assertLess(bs["worst_mismatch_pu"], 1e-11)
 
-        # 2. CAE v9 assertions
+        if grid["abi_version"] >= 10:
+            lmp = grid["checks"]["lmp_opf_ieee30"]
+            self.assertTrue(lmp["passed"])
+            self.assertTrue(lmp["oracle_ok"])
+            self.assertGreaterEqual(lmp["merchandising_surplus_hr"], 0.0)
+            self.assertLess(lmp["max_kkt_err"], 1e-6)
+            self.assertLess(lmp["ac_max_mismatch_pu"], 1e-11)
+            sc = grid["checks"]["short_circuit_ieee30"]
+            self.assertTrue(sc["passed"])
+            self.assertTrue(sc["oracle_ok"])
+            self.assertEqual(sc["breaker_violations"], 0)
+            self.assertLess(sc["max_breaker_duty_pct"], 100.0)
+            self.assertLess(sc["max_zbus_inv_err"], 1e-12)
+
+        # 2. CAE v10 assertions
         cae = by_id["northstar-cae"]
         self.assertTrue(cae["loaded"])
         th = cae["checks"]["gpu_coldplate_thermal_mg_2d"]
@@ -193,6 +207,19 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertGreater(fr["safety_factor"], 1.0)
             self.assertLess(fr["J_path_spread"], 0.01)
             self.assertGreater(fr["paris_cycles"], 0.0)
+
+        if cae["abi_version"] >= 10:
+            nc = cae["checks"]["natural_convection_2d"]
+            self.assertTrue(nc["passed"])
+            self.assertTrue(nc["oracle_pass"])
+            self.assertLessEqual(nc["nu_rel_err_pct"], 3.0)
+            self.assertLess(nc["energy_res"], 1e-9)
+            el = cae["checks"]["elastodynamics_3d"]
+            self.assertTrue(el["passed"])
+            self.assertTrue(el["oracle_pass"])
+            self.assertLess(el["energy_drift"], 1e-10)
+            self.assertLess(el["c_P_rel_err_pct"], 3.0)
+            self.assertLess(el["c_S_rel_err_pct"], 3.0)
 
         # 3. Mat v8 assertions
         mat = by_id["northstar-mat"]
@@ -304,6 +331,22 @@ class TestCrossDomainE2E(unittest.TestCase):
             self.assertTrue(dtmc["certified"])
             self.assertGreaterEqual(dtmc["availability_pct"], 99.999)
             self.assertLess(dtmc["max_linear_residual"], 1e-11)
+
+        if ver["abi_version"] >= 10:
+            ltl = ver["checks"]["ltl_buchi_power_failover"]
+            self.assertTrue(ltl["passed"])
+            self.assertEqual(ltl["safe_status"], "SATISFIED")
+            self.assertEqual(ltl["bug_status"], "VIOLATED")
+            self.assertTrue(ltl["safe_certified"])
+            self.assertTrue(ltl["bug_certified"])
+            self.assertGreater(ltl["bug_lasso_cycle_len"], 0)
+            hy = ver["checks"]["hybrid_flowpipe_thermostat"]
+            self.assertTrue(hy["passed"])
+            self.assertEqual(hy["safe_status"], "SAFE")
+            self.assertEqual(hy["bug_status"], "UNSAFE")
+            self.assertTrue(hy["safe_certified"])
+            self.assertTrue(hy["bug_certified"])
+            self.assertEqual(hy["rk4_unsound"], 0)
 
         # 6. Quantum v6 assertions
         quantum = by_id["northstar-quantum"]

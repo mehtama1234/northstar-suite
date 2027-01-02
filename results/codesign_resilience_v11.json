@@ -1,0 +1,370 @@
+{
+  "schema": "northstar_campus_resilience.v11",
+  "suite_version": "11.0.0",
+  "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v11.0.0)",
+  "generated_at_utc": "2027-01-02T08:30:50.329834+00:00",
+  "single_process_pid": 904537,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "shock_profile": {
+    "ieee519_limit_pct": 5.0,
+    "blackstart_buses": 30,
+    "busbar_current_A": 1000.0,
+    "busbar_box_L_m": 0.24,
+    "busbar_grid_n": 25,
+    "fracture_a_over_W": 0.3,
+    "fracture_sigma_0_MPa": 25.0,
+    "fracture_K_IC_MPa_sqrt_m": 60.0,
+    "sos_bench_id": 3,
+    "dtmc_bench_id": 1
+  },
+  "overall_status": "PASS",
+  "all_shocks_passed": true,
+  "shocks_total": 6,
+  "shocks_passed": 6,
+  "total_resilience_ms": 53.462,
+  "symbols_invoked": [
+    "ns_grid_harmonic_thd_ieee30",
+    "ns_grid_blackstart_restore",
+    "ns_cae_magnetostatics_3d",
+    "ns_cae_fracture_j_integral",
+    "ns_verify_sos_lyapunov_bench",
+    "ns_verify_dtmc_pctl_bench"
+  ],
+  "shocks": [
+    {
+      "shock_id": "S1_harmonic_psu_shock",
+      "title": "AI-PSU Harmonic Distortion & IEEE 519 Shunt Filter Mitigation",
+      "repo": "northstar-grid",
+      "symbol": "ns_grid_harmonic_thd_ieee30",
+      "passed": true,
+      "oracle_ok": true,
+      "elapsed_ms": 2.066,
+      "metrics": {
+        "buses": 30,
+        "num_harmonics": 4,
+        "num_filters": 12,
+        "ieee519_limit_pct": 5.0,
+        "max_thd_before_pct": 8.4515,
+        "max_thd_after_pct": 0.7251,
+        "thd_reduction_pct": 91.42,
+        "buses_violating_before": 21,
+        "buses_violating_after": 0,
+        "total_filter_mvar": 76.0,
+        "max_filtered_res_pu": 1.5515838457795457e-17,
+        "fundamental_pf_mis_pu": 7.813194535799539e-15
+      },
+      "verdict": "Unfiltered 8.45% > 5.0% IEEE 519 -> Filtered 0.73% (0 violations)",
+      "shock_digest": "35d3bea5896e9debedfb2f44231bf54089d20b19fd2d96838c4d06fa501e1779"
+    },
+    {
+      "shock_id": "S2_blackout_coldload_restore",
+      "title": "Blackout Cold-Load Sequential Restoration (Zero Trips)",
+      "repo": "northstar-grid",
+      "symbol": "ns_grid_blackstart_restore",
+      "passed": true,
+      "oracle_ok": true,
+      "elapsed_ms": 0.949,
+      "metrics": {
+        "buses": 30,
+        "num_steps": 8,
+        "steps_passed": 8,
+        "total_trips": 0,
+        "total_load_mw": 243.4,
+        "total_critical_mw": 168.0,
+        "final_critical_pct": 100.0,
+        "final_total_pct": 100.0,
+        "worst_mismatch_pu": 2.1733259221840346e-14,
+        "min_v_pu": 0.97504,
+        "max_v_pu": 1.08188,
+        "max_line_loading_pct": 45.951
+      },
+      "verdict": "IEEE-30 8/8 steps, 0 trips, 100.0% critical restored, mismatch=2.17e-14 p.u.",
+      "shock_digest": "9b1068400c0617ea995570358dd2492816d0b27534efcd0296055dcbfd42c818"
+    },
+    {
+      "shock_id": "S3_busbar_1000a_magnetostatics",
+      "title": "1,000 A DC Rack Busbar 3D Magnetostatics (div B = 0)",
+      "repo": "northstar-cae",
+      "symbol": "ns_cae_magnetostatics_3d",
+      "passed": true,
+      "oracle_ok": true,
+      "elapsed_ms": 26.066,
+      "metrics": {
+        "grid": "25x25x25",
+        "current_A": 1000.0,
+        "box_L_m": 0.24,
+        "inductance_nH": 305.569,
+        "energy_B_J": 0.152785,
+        "poisson_rel_res": 2.0606435365597934e-13,
+        "div_B_err": 1.798404747318294e-16,
+        "energy_err": 8.102247833117243e-14,
+        "solver_ms": 24.8331
+      },
+      "verdict": "I=1000 A, L=305.57 nH, div B=1.80e-16 < 1e-12, E_err=8.10e-14",
+      "shock_digest": "982f7a1245bf67c48640de84c436d941c2f7cd74b9e43415a1b470a2604ef52b"
+    },
+    {
+      "shock_id": "S4_coldplate_fracture_fatigue",
+      "title": "Cold-Plate 3-Ring Domain J-Integral & Paris Fatigue Life",
+      "repo": "northstar-cae",
+      "symbol": "ns_cae_fracture_j_integral",
+      "passed": true,
+      "oracle_ok": true,
+      "elapsed_ms": 22.675,
+      "metrics": {
+        "mesh": "50x60_Q4",
+        "a_over_W": 0.3,
+        "sigma_0_MPa": 25.0,
+        "K_IC_MPa_sqrt_m": 60.0,
+        "J_rings": [
+          6777.743,
+          6779.838,
+          6780.246
+        ],
+        "KI_MPa_sqrt_m": 39.5531,
+        "KI_exact_MPa_sqrt_m": 40.1701,
+        "J_path_spread": 0.000369152043433409,
+        "safety_factor": 1.5169,
+        "paris_cycles": 62300.48,
+        "eq_res": 1.7066715827240826e-12,
+        "solver_ms": 20.788
+      },
+      "verdict": "K_I=39.55 < K_IC=60.0 MPa*sqrt(m) (SF=1.52x, J-spread=3.69e-04, Paris=62,300 cycles)",
+      "shock_digest": "594000976390686a551fbd4ea5d34f9c22861c4d43253c9e127998844d0dcdb1"
+    },
+    {
+      "shock_id": "S5_nonlinear_sos_stability",
+      "title": "Nonlinear Microgrid Droop SOS Lyapunov PSD Certificate",
+      "repo": "northstar-verify",
+      "symbol": "ns_verify_sos_lyapunov_bench",
+      "passed": true,
+      "oracle_ok": true,
+      "elapsed_ms": 0.229,
+      "metrics": {
+        "bench_id": 3,
+        "status": "STABLE",
+        "min_cholesky_pivot": 0.707107,
+        "max_identity_err": 0.0,
+        "adversarial_unstable_rejected": true,
+        "adversarial_unstable_lambda": 1.0
+      },
+      "verdict": "SOS PSD certified (min_piv=0.7071 > 0, id_err=0.00e+00 < 1e-11; unstable witness lambda=1.00 rejected)",
+      "shock_digest": "8b2c294b329f071a9c94010d71afdef3ded2b8959f2340ef2ca1c0b7f0f3cd32"
+    },
+    {
+      "shock_id": "S6_five_nines_dtmc_pctl",
+      "title": "Exact DTMC PCTL Five-Nines Redundancy (N-1-1 vs SPOF)",
+      "repo": "northstar-verify",
+      "symbol": "ns_verify_dtmc_pctl_bench",
+      "passed": true,
+      "oracle_ok": true,
+      "elapsed_ms": 0.047,
+      "metrics": {
+        "bench_id": 1,
+        "n11_status": "SATISFIED",
+        "n11_p_lo": 3.872773284981583e-06,
+        "n11_p_hi": 3.872773285028883e-06,
+        "n11_availability_pct": 99.999613,
+        "n11_mttf_weeks": 52.3681,
+        "n11_linear_residual": 6.217248937900877e-15,
+        "spof_status": "VIOLATED",
+        "spof_availability_pct": 86.5052,
+        "spof_mttf_weeks": 44.9827
+      },
+      "verdict": "N-1-1 certified 99.9996% >= 99.999% (MTTF=52.4 wk) vs SPOF rejected at 86.51%",
+      "shock_digest": "383d67025830e4c85d7fe5283bbfc8721a5a14bd681c4fc96b615f5c42c9ce20"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 6,
+    "tree_height": 3,
+    "merkle_root": "8356e3d822df599a4bc390f92e800d5bde1ac0bfe1b581ac3150a72d5d968f9c",
+    "all_shock_proofs_verified": true,
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "resilience_shock",
+        "repo": "northstar-grid",
+        "path": "resilience/S1_harmonic_psu_shock",
+        "sha256": "35d3bea5896e9debedfb2f44231bf54089d20b19fd2d96838c4d06fa501e1779",
+        "leaf_hash": "b740842281001ddc3efd971661c0a336f3feb3e903b4a462fd3d1c8ccef8c5ed"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "resilience_shock",
+        "repo": "northstar-grid",
+        "path": "resilience/S2_blackout_coldload_restore",
+        "sha256": "9b1068400c0617ea995570358dd2492816d0b27534efcd0296055dcbfd42c818",
+        "leaf_hash": "6765cbf09a8953b30904277dafcc5ea803849a23b8e894661ce3992f37e89b66"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "resilience_shock",
+        "repo": "northstar-cae",
+        "path": "resilience/S3_busbar_1000a_magnetostatics",
+        "sha256": "982f7a1245bf67c48640de84c436d941c2f7cd74b9e43415a1b470a2604ef52b",
+        "leaf_hash": "27df4628ff7810d77a9c369fce27a80b0ad000cbfb65c6e0dd18e1d2c439a713"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "resilience_shock",
+        "repo": "northstar-cae",
+        "path": "resilience/S4_coldplate_fracture_fatigue",
+        "sha256": "594000976390686a551fbd4ea5d34f9c22861c4d43253c9e127998844d0dcdb1",
+        "leaf_hash": "533d66893b449d1869b617f2ec036ea53d8a1be5fc2ddf254034624f862f7132"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "resilience_shock",
+        "repo": "northstar-verify",
+        "path": "resilience/S5_nonlinear_sos_stability",
+        "sha256": "8b2c294b329f071a9c94010d71afdef3ded2b8959f2340ef2ca1c0b7f0f3cd32",
+        "leaf_hash": "9cac31db8d569ff89192c1e245709e450def070097611d8248ac2497c7f4f40a"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "resilience_shock",
+        "repo": "northstar-verify",
+        "path": "resilience/S6_five_nines_dtmc_pctl",
+        "sha256": "383d67025830e4c85d7fe5283bbfc8721a5a14bd681c4fc96b615f5c42c9ce20",
+        "leaf_hash": "b4046cdf64a47e45919717c38c0df3e136e22912052ad21f193a7baffa3d7ad1"
+      }
+    ],
+    "shock_proofs": [
+      {
+        "shock_id": "S1_harmonic_psu_shock",
+        "leaf_index": 0,
+        "leaf_hash": "b740842281001ddc3efd971661c0a336f3feb3e903b4a462fd3d1c8ccef8c5ed",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "6765cbf09a8953b30904277dafcc5ea803849a23b8e894661ce3992f37e89b66"
+          },
+          {
+            "position": "right",
+            "hash": "0a69b95cb5eec2a1161af8a5c1ec8541b538152331444e9e321e6daa58d1d198"
+          },
+          {
+            "position": "right",
+            "hash": "9fe47ca7aa76575b3bac0d48925cf5f7ad0980d417bd965a42a11eaf76dc4694"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "shock_id": "S2_blackout_coldload_restore",
+        "leaf_index": 1,
+        "leaf_hash": "6765cbf09a8953b30904277dafcc5ea803849a23b8e894661ce3992f37e89b66",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "b740842281001ddc3efd971661c0a336f3feb3e903b4a462fd3d1c8ccef8c5ed"
+          },
+          {
+            "position": "right",
+            "hash": "0a69b95cb5eec2a1161af8a5c1ec8541b538152331444e9e321e6daa58d1d198"
+          },
+          {
+            "position": "right",
+            "hash": "9fe47ca7aa76575b3bac0d48925cf5f7ad0980d417bd965a42a11eaf76dc4694"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "shock_id": "S3_busbar_1000a_magnetostatics",
+        "leaf_index": 2,
+        "leaf_hash": "27df4628ff7810d77a9c369fce27a80b0ad000cbfb65c6e0dd18e1d2c439a713",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "533d66893b449d1869b617f2ec036ea53d8a1be5fc2ddf254034624f862f7132"
+          },
+          {
+            "position": "left",
+            "hash": "e7cf069f123788df1793f1c96a9efee01e5eb77f57adeee3739a2f2b0bf122d3"
+          },
+          {
+            "position": "right",
+            "hash": "9fe47ca7aa76575b3bac0d48925cf5f7ad0980d417bd965a42a11eaf76dc4694"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "shock_id": "S4_coldplate_fracture_fatigue",
+        "leaf_index": 3,
+        "leaf_hash": "533d66893b449d1869b617f2ec036ea53d8a1be5fc2ddf254034624f862f7132",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "27df4628ff7810d77a9c369fce27a80b0ad000cbfb65c6e0dd18e1d2c439a713"
+          },
+          {
+            "position": "left",
+            "hash": "e7cf069f123788df1793f1c96a9efee01e5eb77f57adeee3739a2f2b0bf122d3"
+          },
+          {
+            "position": "right",
+            "hash": "9fe47ca7aa76575b3bac0d48925cf5f7ad0980d417bd965a42a11eaf76dc4694"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "shock_id": "S5_nonlinear_sos_stability",
+        "leaf_index": 4,
+        "leaf_hash": "9cac31db8d569ff89192c1e245709e450def070097611d8248ac2497c7f4f40a",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "b4046cdf64a47e45919717c38c0df3e136e22912052ad21f193a7baffa3d7ad1"
+          },
+          {
+            "position": "right",
+            "hash": "7beddb4c1bc77ab04dbb4ec2b6b5a84b211188093ce88aa26982498ad5670ce3"
+          },
+          {
+            "position": "left",
+            "hash": "ecea4afa868f36987c23e81ba7cc817103b08f5c18fe1284a7123dec8a334131"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "shock_id": "S6_five_nines_dtmc_pctl",
+        "leaf_index": 5,
+        "leaf_hash": "b4046cdf64a47e45919717c38c0df3e136e22912052ad21f193a7baffa3d7ad1",
+        "proof_length": 3,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "9cac31db8d569ff89192c1e245709e450def070097611d8248ac2497c7f4f40a"
+          },
+          {
+            "position": "right",
+            "hash": "7beddb4c1bc77ab04dbb4ec2b6b5a84b211188093ce88aa26982498ad5670ce3"
+          },
+          {
+            "position": "left",
+            "hash": "ecea4afa868f36987c23e81ba7cc817103b08f5c18fe1284a7123dec8a334131"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}

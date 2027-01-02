@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v10.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
+NorthStar-Suite v11.0.0 — Live End-to-End 100 MW AI Data-Center & Factory Campus Co-Design Pipeline
 + Live Multi-Scenario Pareto Co-Design Engine + Live Closed-Loop Multi-Domain SLA Auto-Tuner
-+ Live 6-Shock Campus Resilience Suite + Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine.
++ Live 6-Shock Campus Resilience Suite + Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine
++ Live Auditable AI-Campus Engineering Compliance Certificate Pipeline.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on all 8 sibling NorthStar repositories (/home/antigravity/northstar-*).
 
 Executes a deterministic 7-stage cross-domain pipeline:
   Stage 1 (northstar-kernel v24):  Split-K Flash-Decoding + Fused RoPE+INT8 KV + MoE SwiGLU + Mamba-2 SSD + 2:4 Sparse INT8 + v59 GLA + v60 Paged INT4 KV
-  Stage 2 (northstar-cae v9):      D2Q9 LBM + Buckling + 3D Pin-Fin CHT + Vibro-Acoustics + 3D Magnetostatics + Fracture J-Integral
-  Stage 3 (northstar-grid v9):     IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM + Harmonic THD + Black-Start
+  Stage 2 (northstar-cae v10):     D2Q9 LBM + Buckling + 3D Pin-Fin CHT + Vibro-Acoustics + 3D Magnetostatics + Fracture J-Integral + Natural Convection + 3D Elastodynamics
+  Stage 3 (northstar-grid v10):    IEEE 738 DLR AC-OPF + Kundur PSS + 100 MW Microgrid+BESS + GFM-VSM + Harmonic THD + Black-Start + AC-OPF LMP+FTR + IEC 60909 Short-Circuit
   Stage 4 (northstar-mat v9):      Tight-Binding + NEGF Transport + Phonons + v19 DFN Battery + v20 Kubo Optical + v21 Thermoelectric BTE + v22 3D Percolation RRN
-  Stage 5 (northstar-verify v9):   QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed DBM + SOS Lyapunov + DTMC PCTL
+  Stage 5 (northstar-verify v10):  QF_AUFLIA + IEEE-754 Affine + ReLU NN CROWN B&B + Timed DBM + SOS Lyapunov + DTMC PCTL + LTL Büchi + Hybrid Flowpipe
   Stage 6 (northstar-quantum v7):  qLDPC BP+OSD + 15-to-1 MSD + Clifford+T + v15 QITE/Lanczos + v16 Lattice-Surgery CNOT + v17 QSP/QSVT + v18 Gibbs Thermal
   Stage 7 (northstar-eda v15 + northstar-or Wave 41): Provenance Audit & RFC-6962 Binary Merkle Receipt
 
 Emits:
-    results/codesign_campus_v10.json
-    results/codesign_pareto_v10.json
-    results/codesign_autotune_v10.json
-    results/codesign_resilience_v10.json
-    results/codesign_twin_v10.json
+    results/codesign_campus_v11.json
+    results/codesign_pareto_v11.json
+    results/codesign_autotune_v11.json
+    results/codesign_resilience_v11.json
+    results/codesign_twin_v11.json
+    results/codesign_certificate_v11.json
 """
 
 from __future__ import annotations
@@ -53,8 +55,10 @@ from .runtime import (
     _NSDLROPFResult,
     _NSGFMVSMResult,
     _NSHarmonicTHDResult,
+    _NSLmpOpfResult,
     _NSMicrogridBESSResult,
     _NSModalResult,
+    _NSShortCircuitResult,
     _f32_ptr,
     _i8_ptr,
     _i32_ptr,
@@ -1231,9 +1235,9 @@ def run_campus_codesign(
     all_stages_passed = (stages_passed == len(stages)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_codesign.v10",
-        "suite_version": "10.0.0",
-        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v10.0.0)",
+        "schema": "northstar_campus_codesign.v11",
+        "suite_version": "11.0.0",
+        "pipeline_name": "100 MW AI Data-Center & Factory Campus 7-Stage Co-Design Pipeline (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -1688,9 +1692,9 @@ def run_campus_pareto_sweep(
     all_points_verified = bool(points) and all(bool(pt["verified"]) for pt in points) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_pareto.v10",
-        "suite_version": "10.0.0",
-        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v10.0.0)",
+        "schema": "northstar_campus_pareto.v11",
+        "suite_version": "11.0.0",
+        "engine_name": "Live Multi-Scenario 100 MW AI Campus Pareto Co-Design Engine (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2120,9 +2124,9 @@ def run_campus_autotuner(
     )
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_autotune.v10",
-        "suite_version": "10.0.0",
-        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v10.0.0)",
+        "schema": "northstar_campus_autotune.v11",
+        "suite_version": "11.0.0",
+        "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -2649,9 +2653,9 @@ def run_campus_resilience_suite(
     all_shocks_passed = (shocks_passed == len(shocks)) and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_resilience.v10",
-        "suite_version": "10.0.0",
-        "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v10.0.0)",
+        "schema": "northstar_campus_resilience.v11",
+        "suite_version": "11.0.0",
+        "engine_name": "Live 6-Shock 100 MW AI Campus Resilience & Failure-Mode Stress-Test Suite (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -3156,9 +3160,9 @@ def run_campus_digital_twin(
     overall_pass = all_hours_within_sla and all_proofs_valid
 
     result: dict[str, Any] = {
-        "schema": "northstar_campus_twin.v10",
-        "suite_version": "10.0.0",
-        "engine_name": "Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine (v10.0.0)",
+        "schema": "northstar_campus_twin.v11",
+        "suite_version": "11.0.0",
+        "engine_name": "Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine (v11.0.0)",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "single_process_pid": os.getpid(),
         "python_version": platform.python_version(),
@@ -3237,10 +3241,553 @@ def run_campus_digital_twin(
     return result
 
 
+# ---------------------------------------------------------------------------
+# Live Auditable AI-Campus Engineering Compliance Certificate Pipeline (v11.0.0)
+# ---------------------------------------------------------------------------
+
+def _normalize_certificate_profile(profile: dict[str, Any] | None) -> dict[str, Any]:
+    raw = profile or {}
+    return {
+        "campus_name": str(raw.get("campus_name", "NorthStar 100 MW AI Campus")),
+        "natconv_grid": int(raw.get("natconv_grid", 41)),
+        "natconv_ra": float(raw.get("natconv_ra", 1.0e4)),
+        "natconv_pr": float(raw.get("natconv_pr", 0.71)),
+        "elasto_n": int(raw.get("elasto_n", 32)),
+        "elasto_steps": int(raw.get("elasto_steps", 100)),
+        "elasto_E_pa": float(raw.get("elasto_E_pa", 69.0e9)),
+        "elasto_nu": float(raw.get("elasto_nu", 0.33)),
+        "elasto_rho": float(raw.get("elasto_rho", 2700.0)),
+    }
+
+
+def run_campus_compliance_certificate(
+    profile: dict[str, Any] | None = None,
+    base_dir: Path | str = Path("/home/antigravity"),
+    output_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Live Auditable AI-Campus Engineering Compliance Certificate Pipeline (v11.0.0).
+
+    Calls all 6 live v10 C-ABI engines across NorthStar-Grid v10, NorthStar-CAE v10,
+    and NorthStar-Verify v10 to assemble an auditable 6-pillar compliance certificate:
+      1. C1_grid_lmp_market_adequacy     — v19 AC-OPF LMP & FTR Revenue Adequacy
+      2. C2_grid_short_circuit_duty      — v20 IEC 60909 3-Phase Short-Circuit & Breaker Duty
+      3. C3_cae_thermal_buoyancy         — v23 De Vahl Davis 2D Natural Convection Cavity
+      4. C4_cae_seismic_elastodynamics   — v24 3D Elastodynamic Velocity-Stress Wave Safety
+      5. C5_verify_ltl_control_liveness  — v23 Certified LTL Nested-DFS Büchi Model Checker
+      6. C6_verify_hybrid_safety_envelope — v24 Certified Hybrid-Automaton Flowpipe Verifier
+
+    Seals all 6 live compliance check leaves + the 3 v10 frozen oracle manifest SHA-256
+    digests under a 7th RFC-6962 Binary Merkle Root (`certificate_merkle_root_sha256`).
+    """
+    t_cert = time.perf_counter()
+    root = Path(base_dir).resolve()
+    prof = _normalize_certificate_profile(profile)
+
+    if prof["natconv_grid"] < 17 or prof["natconv_ra"] <= 0.0 or prof["natconv_pr"] <= 0.0:
+        raise ValueError("natconv_grid must be >= 17 and natconv_ra/natconv_pr must be > 0")
+    if prof["elasto_n"] < 16 or prof["elasto_steps"] < 2 or prof["elasto_E_pa"] <= 0.0 or prof["elasto_rho"] <= 0.0:
+        raise ValueError("elasto_n must be >= 16, elasto_steps >= 2, and E/rho > 0")
+
+    grid_lib = ctypes.CDLL(str(root / "northstar-grid" / "lib" / "libnorthstar_grid.so"))
+    cae_lib = ctypes.CDLL(str(root / "northstar-cae" / "lib" / "libnorthstar_cae.so"))
+    ver_lib = ctypes.CDLL(str(root / "northstar-verify" / "lib" / "libnorthstar_verify.so"))
+
+    c_dbl_p = ctypes.POINTER(ctypes.c_double)
+    c_int_p = ctypes.POINTER(ctypes.c_int)
+    c_u64_p = ctypes.POINTER(ctypes.c_uint64)
+
+    checks: list[dict[str, Any]] = []
+
+    # ---- Pillar 1: Grid Market Adequacy (v19 AC-OPF LMP & FTR) ----
+    grid_lib.ns_grid_lmp_opf_ieee30.argtypes = [ctypes.POINTER(_NSLmpOpfResult)]
+    grid_lib.ns_grid_lmp_opf_ieee30.restype = ctypes.c_int32
+    lmp = _NSLmpOpfResult()
+    t0 = time.perf_counter()
+    rc_lmp = int(grid_lib.ns_grid_lmp_opf_ieee30(ctypes.byref(lmp)))
+    c1_ms = (time.perf_counter() - t0) * 1000.0
+    c1_pass = (
+        rc_lmp == 0
+        and bool(lmp.oracle_ok)
+        and float(lmp.merchandising_surplus_hr) >= 0.0
+        and float(lmp.max_kkt_err) < 1e-6
+        and float(lmp.ac_max_mismatch_pu) < 1e-11
+    )
+    checks.append(
+        {
+            "check_id": "C1_grid_lmp_market_adequacy",
+            "pillar": "Grid Market Adequacy (v19 AC-OPF LMP & FTR)",
+            "repo": "northstar-grid",
+            "symbol": "ns_grid_lmp_opf_ieee30",
+            "oracle_manifest": "oracle/ORACLE_V10.sha256",
+            "sla_requirement": "FTR surplus >= 0, KKT err < 1e-6, AC mismatch < 1e-11, oracle PASS",
+            "status": "PASS" if c1_pass else "FAIL",
+            "passed": c1_pass,
+            "elapsed_ms": round(c1_ms, 3),
+            "metrics": {
+                "buses": int(lmp.buses),
+                "binding_thermal_lines": int(lmp.binding_thermal_lines),
+                "total_cost_hr": round(float(lmp.total_cost_hr), 4),
+                "lambda_energy_usd_mwh": round(float(lmp.lambda_energy), 4),
+                "min_lmp_usd_mwh": round(float(lmp.min_lmp), 4),
+                "max_lmp_usd_mwh": round(float(lmp.max_lmp), 4),
+                "lmp_spread_usd_mwh": round(float(lmp.lmp_spread), 4),
+                "merchandising_surplus_hr": round(float(lmp.merchandising_surplus_hr), 4),
+                "congestion_rent_hr": round(float(lmp.congestion_rent_hr), 4),
+                "max_kkt_err": float(lmp.max_kkt_err),
+                "ac_max_mismatch_pu": float(lmp.ac_max_mismatch_pu),
+                "oracle_ok": bool(lmp.oracle_ok),
+            },
+        }
+    )
+
+    # ---- Pillar 2: Grid Switchgear & Breaker Duty (v20 IEC 60909 Short-Circuit) ----
+    grid_lib.ns_grid_short_circuit_ieee30.argtypes = [ctypes.POINTER(_NSShortCircuitResult)]
+    grid_lib.ns_grid_short_circuit_ieee30.restype = ctypes.c_int32
+    sc = _NSShortCircuitResult()
+    t0 = time.perf_counter()
+    rc_sc = int(grid_lib.ns_grid_short_circuit_ieee30(ctypes.byref(sc)))
+    c2_ms = (time.perf_counter() - t0) * 1000.0
+    c2_pass = (
+        rc_sc == 0
+        and bool(sc.oracle_ok)
+        and int(sc.faults_passed) == int(sc.total_faults)
+        and int(sc.breaker_violations) == 0
+        and float(sc.max_breaker_duty_pct) < 100.0
+        and float(sc.max_zbus_inv_err) < 1e-12
+    )
+    fault_type_names = {0: "3PH", 1: "SLG", 2: "LL", 3: "DLG"}
+    checks.append(
+        {
+            "check_id": "C2_grid_short_circuit_duty",
+            "pillar": "Grid Switchgear & Breaker Duty (v20 IEC 60909 Short-Circuit)",
+            "repo": "northstar-grid",
+            "symbol": "ns_grid_short_circuit_ieee30",
+            "oracle_manifest": "oracle/ORACLE_V10.sha256",
+            "sla_requirement": "Max breaker duty < 100%, 0 violations, ||YZ-I|| < 1e-12, oracle PASS",
+            "status": "PASS" if c2_pass else "FAIL",
+            "passed": c2_pass,
+            "elapsed_ms": round(c2_ms, 3),
+            "metrics": {
+                "buses": int(sc.buses),
+                "total_faults": int(sc.total_faults),
+                "faults_passed": int(sc.faults_passed),
+                "breaker_violations": int(sc.breaker_violations),
+                "worst_fault_bus": int(sc.worst_fault_bus),
+                "worst_fault_type": fault_type_names.get(int(sc.worst_fault_type), str(sc.worst_fault_type)),
+                "system_max_fault_ka": round(float(sc.system_max_fault_ka), 4),
+                "max_breaker_duty_pct": round(float(sc.max_breaker_duty_pct), 4),
+                "min_breaker_margin_ka": round(float(sc.min_breaker_margin_ka), 4),
+                "max_zbus_inv_err": float(sc.max_zbus_inv_err),
+                "oracle_ok": bool(sc.oracle_ok),
+            },
+        }
+    )
+
+    # ---- Pillar 3: Thermal Buoyancy Margin (v23 De Vahl Davis Natural Convection) ----
+    cae_lib.ns_cae_natural_convection_2d.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    cae_lib.ns_cae_natural_convection_2d.restype = ctypes.c_int
+    nc_nu_h = ctypes.c_double(0.0)
+    nc_nu_c = ctypes.c_double(0.0)
+    nc_nu_a = ctypes.c_double(0.0)
+    nc_psi = ctypes.c_double(0.0)
+    nc_pois = ctypes.c_double(0.0)
+    nc_vort = ctypes.c_double(0.0)
+    nc_eng = ctypes.c_double(0.0)
+    nc_ms_c = ctypes.c_double(0.0)
+    nc_ok_c = ctypes.c_int(0)
+    t0 = time.perf_counter()
+    rc_nc = int(
+        cae_lib.ns_cae_natural_convection_2d(
+            prof["natconv_grid"], prof["natconv_grid"], prof["natconv_ra"], prof["natconv_pr"],
+            None, None,
+            ctypes.byref(nc_nu_h), ctypes.byref(nc_nu_c), ctypes.byref(nc_nu_a),
+            ctypes.byref(nc_psi), ctypes.byref(nc_pois), ctypes.byref(nc_vort),
+            ctypes.byref(nc_eng), ctypes.byref(nc_ms_c), ctypes.byref(nc_ok_c),
+        )
+    )
+    c3_ms = (time.perf_counter() - t0) * 1000.0
+    nu_ref_map = {1.0e3: 1.118, 1.0e4: 2.243, 1.0e5: 4.519}
+    nu_ref = nu_ref_map.get(prof["natconv_ra"], 2.243)
+    nu_err_pct = abs(float(nc_nu_a.value) - nu_ref) / nu_ref * 100.0
+    c3_pass = (
+        rc_nc == 0
+        and bool(nc_ok_c.value)
+        and nu_err_pct <= 3.0
+        and float(nc_eng.value) < 1e-9
+        and float(nc_vort.value) < 1e-9
+    )
+    checks.append(
+        {
+            "check_id": "C3_cae_thermal_buoyancy",
+            "pillar": "Thermal Buoyancy Margin (v23 De Vahl Davis Natural Convection)",
+            "repo": "northstar-cae",
+            "symbol": "ns_cae_natural_convection_2d",
+            "oracle_manifest": "ORACLE_V10.sha256",
+            "sla_requirement": "Nusselt err <= 3.0% vs benchmark, energy/vorticity res < 1e-9, oracle PASS",
+            "status": "PASS" if c3_pass else "FAIL",
+            "passed": c3_pass,
+            "elapsed_ms": round(c3_ms, 3),
+            "metrics": {
+                "grid": f"{prof['natconv_grid']}x{prof['natconv_grid']}",
+                "Ra": prof["natconv_ra"],
+                "Pr": prof["natconv_pr"],
+                "nu_hot": round(float(nc_nu_h.value), 5),
+                "nu_cold": round(float(nc_nu_c.value), 5),
+                "nu_avg": round(float(nc_nu_a.value), 5),
+                "nu_ref_benchmark": nu_ref,
+                "nu_rel_err_pct": round(nu_err_pct, 4),
+                "psi_max": round(float(nc_psi.value), 5),
+                "energy_res": float(nc_eng.value),
+                "vorticity_res": float(nc_vort.value),
+                "oracle_pass": bool(nc_ok_c.value),
+            },
+        }
+    )
+
+    # ---- Pillar 4: Structural Seismic/Wave Safety (v24 3D Elastodynamics) ----
+    cae_lib.ns_cae_elastodynamics_3d.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_double, ctypes.c_double, ctypes.c_double,
+        c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_int_p,
+    ]
+    cae_lib.ns_cae_elastodynamics_3d.restype = ctypes.c_int
+    el_cp_m = ctypes.c_double(0.0)
+    el_cs_m = ctypes.c_double(0.0)
+    el_cp_e = ctypes.c_double(0.0)
+    el_cs_e = ctypes.c_double(0.0)
+    el_drift = ctypes.c_double(0.0)
+    el_mcells = ctypes.c_double(0.0)
+    el_ms_c = ctypes.c_double(0.0)
+    el_ok_c = ctypes.c_int(0)
+    t0 = time.perf_counter()
+    rc_el = int(
+        cae_lib.ns_cae_elastodynamics_3d(
+            prof["elasto_n"], prof["elasto_n"], prof["elasto_n"], prof["elasto_steps"],
+            prof["elasto_E_pa"], prof["elasto_nu"], prof["elasto_rho"],
+            None,
+            ctypes.byref(el_cp_m), ctypes.byref(el_cs_m),
+            ctypes.byref(el_cp_e), ctypes.byref(el_cs_e),
+            ctypes.byref(el_drift), ctypes.byref(el_mcells),
+            ctypes.byref(el_ms_c), ctypes.byref(el_ok_c),
+        )
+    )
+    c4_ms = (time.perf_counter() - t0) * 1000.0
+    cp_err_pct = abs(float(el_cp_m.value) - float(el_cp_e.value)) / max(float(el_cp_e.value), 1e-12) * 100.0
+    cs_err_pct = abs(float(el_cs_m.value) - float(el_cs_e.value)) / max(float(el_cs_e.value), 1e-12) * 100.0
+    c4_pass = (
+        rc_el == 0
+        and bool(el_ok_c.value)
+        and float(el_drift.value) < 1e-10
+        and cp_err_pct < 3.0
+        and cs_err_pct < 3.0
+    )
+    checks.append(
+        {
+            "check_id": "C4_cae_seismic_elastodynamics",
+            "pillar": "Structural Seismic/Wave Safety (v24 3D Elastodynamics)",
+            "repo": "northstar-cae",
+            "symbol": "ns_cae_elastodynamics_3d",
+            "oracle_manifest": "ORACLE_V10.sha256",
+            "sla_requirement": "Symplectic dE/E0 < 1e-10, c_P & c_S err < 3.0%, oracle PASS",
+            "status": "PASS" if c4_pass else "FAIL",
+            "passed": c4_pass,
+            "elapsed_ms": round(c4_ms, 3),
+            "metrics": {
+                "grid": f"{prof['elasto_n']}x{prof['elasto_n']}x{prof['elasto_n']}",
+                "steps": prof["elasto_steps"],
+                "c_P_meas_m_s": round(float(el_cp_m.value), 3),
+                "c_P_exact_m_s": round(float(el_cp_e.value), 3),
+                "c_P_rel_err_pct": round(cp_err_pct, 4),
+                "c_S_meas_m_s": round(float(el_cs_m.value), 3),
+                "c_S_exact_m_s": round(float(el_cs_e.value), 3),
+                "c_S_rel_err_pct": round(cs_err_pct, 4),
+                "energy_drift": float(el_drift.value),
+                "mcells_per_sec": round(float(el_mcells.value), 3),
+                "oracle_pass": bool(el_ok_c.value),
+            },
+        }
+    )
+
+    # ---- Pillar 5: Reactive Control Liveness (v23 Certified LTL Büchi) ----
+    ver_lib.ns_verify_ltl_buchi_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_u64_p, c_u64_p, c_u64_p, c_u64_p, c_u64_p,
+    ]
+    ver_lib.ns_verify_ltl_buchi_bench.restype = ctypes.c_int
+    ltl_c_ok, ltl_c_bug = ctypes.c_int(0), ctypes.c_int(0)
+    ltl_ps, ltl_tr, ltl_scc = ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+    ltl_lp, ltl_lc = ctypes.c_uint64(0), ctypes.c_uint64(0)
+    ltl_ps_b, ltl_tr_b, ltl_scc_b = ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+    ltl_lp_b, ltl_lc_b = ctypes.c_uint64(0), ctypes.c_uint64(0)
+    t0 = time.perf_counter()
+    rc_ltl_ok = int(
+        ver_lib.ns_verify_ltl_buchi_bench(
+            1, ctypes.byref(ltl_c_ok), ctypes.byref(ltl_ps), ctypes.byref(ltl_tr),
+            ctypes.byref(ltl_scc), ctypes.byref(ltl_lp), ctypes.byref(ltl_lc),
+        )
+    )
+    rc_ltl_bug = int(
+        ver_lib.ns_verify_ltl_buchi_bench(
+            5, ctypes.byref(ltl_c_bug), ctypes.byref(ltl_ps_b), ctypes.byref(ltl_tr_b),
+            ctypes.byref(ltl_scc_b), ctypes.byref(ltl_lp_b), ctypes.byref(ltl_lc_b),
+        )
+    )
+    c5_ms = (time.perf_counter() - t0) * 1000.0
+    c5_pass = (
+        rc_ltl_ok == 0
+        and bool(ltl_c_ok.value)
+        and rc_ltl_bug == 1
+        and bool(ltl_c_bug.value)
+        and int(ltl_lc_b.value) > 0
+    )
+    checks.append(
+        {
+            "check_id": "C5_verify_ltl_control_liveness",
+            "pillar": "Reactive Control Liveness (v23 Certified LTL Büchi)",
+            "repo": "northstar-verify",
+            "symbol": "ns_verify_ltl_buchi_bench",
+            "oracle_manifest": "oracle/ORACLE_V10.sha256",
+            "sla_requirement": "Power Failover Liveness SATISFIED + Livelock Bug VIOLATED (lasso), oracle PASS",
+            "status": "PASS" if c5_pass else "FAIL",
+            "passed": c5_pass,
+            "elapsed_ms": round(c5_ms, 3),
+            "metrics": {
+                "safe_benchmark": "AI-Campus-PowerFailover",
+                "safe_status": "SATISFIED" if rc_ltl_ok == 0 else "UNEXPECTED",
+                "safe_certified": bool(ltl_c_ok.value),
+                "product_states": int(ltl_ps.value),
+                "transitions_checked": int(ltl_tr.value),
+                "scc_count": int(ltl_scc.value),
+                "bug_benchmark": "Failover-Livelock-Bug",
+                "bug_status": "VIOLATED" if rc_ltl_bug == 1 else "UNEXPECTED",
+                "bug_certified": bool(ltl_c_bug.value),
+                "bug_lasso_prefix_len": int(ltl_lp_b.value),
+                "bug_lasso_cycle_len": int(ltl_lc_b.value),
+            },
+        }
+    )
+
+    # ---- Pillar 6: Cyber-Physical Safety Envelope (v24 Certified Hybrid Flowpipe) ----
+    ver_lib.ns_verify_hybrid_flowpipe_bench.argtypes = [
+        ctypes.c_int, c_int_p, c_u64_p, c_u64_p, c_u64_p, c_u64_p, c_dbl_p,
+    ]
+    ver_lib.ns_verify_hybrid_flowpipe_bench.restype = ctypes.c_int
+    hy_c_ok, hy_c_bug = ctypes.c_int(0), ctypes.c_int(0)
+    hy_seg, hy_sw, hy_rk4, hy_uns = ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+    hy_bt = ctypes.c_double(0.0)
+    hy_seg_b, hy_sw_b, hy_rk4_b, hy_uns_b = ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0), ctypes.c_uint64(0)
+    hy_bt_b = ctypes.c_double(0.0)
+    t0 = time.perf_counter()
+    rc_hy_ok = int(
+        ver_lib.ns_verify_hybrid_flowpipe_bench(
+            0, ctypes.byref(hy_c_ok), ctypes.byref(hy_seg), ctypes.byref(hy_sw),
+            ctypes.byref(hy_rk4), ctypes.byref(hy_uns), ctypes.byref(hy_bt),
+        )
+    )
+    rc_hy_bug = int(
+        ver_lib.ns_verify_hybrid_flowpipe_bench(
+            4, ctypes.byref(hy_c_bug), ctypes.byref(hy_seg_b), ctypes.byref(hy_sw_b),
+            ctypes.byref(hy_rk4_b), ctypes.byref(hy_uns_b), ctypes.byref(hy_bt_b),
+        )
+    )
+    c6_ms = (time.perf_counter() - t0) * 1000.0
+    c6_pass = (
+        rc_hy_ok == 0
+        and bool(hy_c_ok.value)
+        and int(hy_uns.value) == 0
+        and rc_hy_bug == 1
+        and bool(hy_c_bug.value)
+        and float(hy_bt_b.value) > 0.0
+    )
+    checks.append(
+        {
+            "check_id": "C6_verify_hybrid_safety_envelope",
+            "pillar": "Cyber-Physical Safety Envelope (v24 Certified Hybrid Flowpipe)",
+            "repo": "northstar-verify",
+            "symbol": "ns_verify_hybrid_flowpipe_bench",
+            "oracle_manifest": "oracle/ORACLE_V10.sha256",
+            "sla_requirement": "AI-Rack Thermostat SAFE (0 RK4 unsound) + Thermostat-Lag UNSAFE, oracle PASS",
+            "status": "PASS" if c6_pass else "FAIL",
+            "passed": c6_pass,
+            "elapsed_ms": round(c6_ms, 3),
+            "metrics": {
+                "safe_benchmark": "AI-Rack-Thermostat-Safe",
+                "safe_status": "SAFE" if rc_hy_ok == 0 else "UNEXPECTED",
+                "safe_certified": bool(hy_c_ok.value),
+                "segments_checked": int(hy_seg.value),
+                "mode_switches": int(hy_sw.value),
+                "rk4_trajectories": int(hy_rk4.value),
+                "rk4_unsound": int(hy_uns.value),
+                "bug_benchmark": "Thermostat-Lag-Overheat-Bug",
+                "bug_status": "UNSAFE" if rc_hy_bug == 1 else "UNEXPECTED",
+                "bug_certified": bool(hy_c_bug.value),
+                "bug_counterexample_time_s": round(float(hy_bt_b.value), 4),
+            },
+        }
+    )
+
+    # Pin SHA-256 digests of the 3 frozen v10 oracle manifests alongside the 6 check leaves
+    oracle_manifest_specs = [
+        ("northstar-grid", "oracle/ORACLE_V10.sha256", root / "northstar-grid" / "oracle" / "ORACLE_V10.sha256"),
+        ("northstar-cae", "ORACLE_V10.sha256", root / "northstar-cae" / "ORACLE_V10.sha256"),
+        ("northstar-verify", "oracle/ORACLE_V10.sha256", root / "northstar-verify" / "oracle" / "ORACLE_V10.sha256"),
+    ]
+    oracle_digests: list[dict[str, Any]] = []
+    all_oracles_present = True
+    leaf_records: list[dict[str, Any]] = []
+
+    for repo_id, rel_path, abs_path in oracle_manifest_specs:
+        exists = abs_path.is_file()
+        digest = _sha256_file(abs_path) if exists else "MISSING"
+        if not exists:
+            all_oracles_present = False
+        oracle_digests.append(
+            {
+                "repo": repo_id,
+                "manifest": rel_path,
+                "sha256": digest,
+                "present": exists,
+            }
+        )
+        leaf_records.append(
+            {
+                "kind": "certificate_oracle_digest",
+                "repo": repo_id,
+                "path": f"oracle_digest/{repo_id}/{rel_path}",
+                "sha256": digest,
+            }
+        )
+
+    for ch in checks:
+        payload_bytes = json.dumps(
+            {
+                "check_id": ch["check_id"],
+                "repo": ch["repo"],
+                "symbol": ch["symbol"],
+                "passed": ch["passed"],
+                "metrics": ch["metrics"],
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        digest = hashlib.sha256(payload_bytes).hexdigest()
+        ch["check_sha256"] = digest
+        leaf_records.append(
+            {
+                "kind": "compliance_check",
+                "repo": ch["repo"],
+                "path": f"certificate/{ch['check_id']}",
+                "sha256": digest,
+            }
+        )
+
+    tree = build_merkle_tree(leaf_records)
+    cert_root = tree["merkle_root"]
+    leaf_hashes = [lf["leaf_hash"] for lf in tree["leaves"]]
+    path_to_idx = {lf["path"]: idx for idx, lf in enumerate(tree["leaves"])}
+
+    check_proofs: list[dict[str, Any]] = []
+    all_proofs_valid = True
+    for ch in checks:
+        lidx = path_to_idx[f"certificate/{ch['check_id']}"]
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+        ok = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], cert_root)
+        if not ok:
+            all_proofs_valid = False
+        check_proofs.append(
+            {
+                "check_id": ch["check_id"],
+                "leaf_index": lidx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok,
+            }
+        )
+
+    oracle_proofs: list[dict[str, Any]] = []
+    for od in oracle_digests:
+        lidx = path_to_idx[f"oracle_digest/{od['repo']}/{od['manifest']}"]
+        proof = generate_inclusion_proof_from_hashes(leaf_hashes, lidx)
+        ok = verify_inclusion_proof(proof["leaf_hash"], proof["proof_path"], cert_root)
+        if not ok:
+            all_proofs_valid = False
+        oracle_proofs.append(
+            {
+                "repo": od["repo"],
+                "manifest": od["manifest"],
+                "leaf_index": lidx,
+                "leaf_hash": proof["leaf_hash"],
+                "proof_length": proof["proof_length"],
+                "proof_path": proof["proof_path"],
+                "verified": ok,
+            }
+        )
+
+    total_cert_ms = (time.perf_counter() - t_cert) * 1000.0
+    checks_passed = sum(1 for ch in checks if bool(ch["passed"]))
+    certificate_passed = (
+        checks_passed == len(checks)
+        and all_oracles_present
+        and all_proofs_valid
+    )
+
+    result: dict[str, Any] = {
+        "schema": "northstar_campus_certificate.v11",
+        "suite_version": "11.0.0",
+        "engine_name": "Auditable AI-Campus Engineering Compliance Certificate Pipeline (v11.0.0)",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "single_process_pid": os.getpid(),
+        "python_version": platform.python_version(),
+        "machine": platform.machine(),
+        "measured_on_silicon": True,
+        "gpu_measured": False,
+        "profile": prof,
+        "overall_status": "PASS" if certificate_passed else "FAIL",
+        "certificate_passed": certificate_passed,
+        "checks_total": len(checks),
+        "checks_passed": checks_passed,
+        "total_certificate_ms": round(total_cert_ms, 3),
+        "certificate_merkle_root_sha256": cert_root,
+        "symbols_invoked": [
+            "ns_grid_lmp_opf_ieee30",
+            "ns_grid_short_circuit_ieee30",
+            "ns_cae_natural_convection_2d",
+            "ns_cae_elastodynamics_3d",
+            "ns_verify_ltl_buchi_bench",
+            "ns_verify_hybrid_flowpipe_bench",
+        ],
+        "oracle_digests": oracle_digests,
+        "checks": checks,
+        "merkle_receipt": {
+            "algorithm": MERKLE_ALGORITHM_ID,
+            "domain_separation": tree["domain_separation"],
+            "leaf_count": tree["leaf_count"],
+            "tree_height": tree["tree_height"],
+            "merkle_root": cert_root,
+            "all_check_proofs_verified": all_proofs_valid,
+            "leaves": tree["leaves"],
+            "check_proofs": check_proofs,
+            "oracle_proofs": oracle_proofs,
+        },
+    }
+
+    if output_path is not None:
+        out = Path(output_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v10.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience & 24-Hour Digital-Twin Engine"
+        description="NorthStar-Suite v11.0.0 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience, 24-Hour Digital-Twin & Compliance Certificate Engine"
     )
     parser.add_argument(
         "--workspace-root",
@@ -3251,32 +3798,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "codesign_campus_v10.json",
+        default=suite_root / "results" / "codesign_campus_v11.json",
         help="Output JSON path for the 7-stage co-design receipt",
     )
     parser.add_argument(
         "--pareto-output",
         type=Path,
-        default=suite_root / "results" / "codesign_pareto_v10.json",
+        default=suite_root / "results" / "codesign_pareto_v11.json",
         help="Output JSON path for the multi-scenario Pareto frontier receipt",
     )
     parser.add_argument(
         "--autotune-output",
         type=Path,
-        default=suite_root / "results" / "codesign_autotune_v10.json",
+        default=suite_root / "results" / "codesign_autotune_v11.json",
         help="Output JSON path for the closed-loop SLA auto-tuner receipt",
     )
     parser.add_argument(
         "--resilience-output",
         type=Path,
-        default=suite_root / "results" / "codesign_resilience_v10.json",
+        default=suite_root / "results" / "codesign_resilience_v11.json",
         help="Output JSON path for the 6-shock campus resilience stress-test receipt",
     )
     parser.add_argument(
         "--twin-output",
         type=Path,
-        default=suite_root / "results" / "codesign_twin_v10.json",
+        default=suite_root / "results" / "codesign_twin_v11.json",
         help="Output JSON path for the 24-hour digital-twin telemetry receipt",
+    )
+    parser.add_argument(
+        "--certificate-output",
+        type=Path,
+        default=suite_root / "results" / "codesign_certificate_v11.json",
+        help="Output JSON path for the auditable engineering compliance certificate receipt",
     )
     args = parser.parse_args(argv)
 
@@ -3285,7 +3838,8 @@ def main(argv: list[str] | None = None) -> int:
     autotune = run_campus_autotuner(base_dir=args.workspace_root, output_path=args.autotune_output)
     resilience = run_campus_resilience_suite(base_dir=args.workspace_root, output_path=args.resilience_output)
     twin = run_campus_digital_twin(base_dir=args.workspace_root, output_path=args.twin_output)
-    print(f"[NorthStar-Suite Campus Co-Design v10.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
+    cert = run_campus_compliance_certificate(base_dir=args.workspace_root, output_path=args.certificate_output)
+    print(f"[NorthStar-Suite Campus Co-Design v11.0.0] Status: {res['overall_status']} ({res['stages_passed']}/{res['stages_total']} stages PASS in {res['total_pipeline_ms']:.2f} ms)")
     for st in res["stages"]:
         print(f"  [{'PASS' if st['passed'] else 'FAIL'}] Stage {st['stage']} {st['stage_id']:<30s} ({st['repo']}) — {st['elapsed_ms']:.2f} ms")
     print(f"  Co-Design Merkle Root   : {res['merkle_receipt']['merkle_root']}")
@@ -3311,12 +3865,18 @@ def main(argv: list[str] | None = None) -> int:
         f"max_THD={tsum['max_thd_pct']:.3f}% in {twin['total_twin_ms']:.2f} ms)"
     )
     print(f"  Digital-Twin Merkle Root: {twin['merkle_receipt']['merkle_root']}")
+    print(
+        f"  Compliance Certificate  : {cert['overall_status']} "
+        f"({cert['checks_passed']}/{cert['checks_total']} pillars PASS in {cert['total_certificate_ms']:.2f} ms)"
+    )
+    print(f"  Certificate Merkle Root : {cert['certificate_merkle_root_sha256']}")
     return 0 if (
         res["all_stages_passed"]
         and pareto["all_points_verified"]
         and autotune["sla_satisfied"]
         and resilience["all_shocks_passed"]
         and twin["all_hours_within_sla"]
+        and cert["certificate_passed"]
     ) else 1
 
 

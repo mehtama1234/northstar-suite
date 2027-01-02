@@ -1,4 +1,4 @@
-"""NorthStar-Suite v10.0.0 — Unified 8-Repo Proof Auditor, 6-Engine C ABI Runtime, 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience & 24-Hour Digital-Twin Package."""
+"""NorthStar-Suite v11.0.0 — Unified 8-Repo Proof Auditor, 6-Engine C ABI Runtime, 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience, 24-Hour Digital-Twin & Auditable Compliance Certificate Package."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from .codesign_pipeline import (
     compute_pareto_dominance,
     run_campus_autotuner,
     run_campus_codesign,
+    run_campus_compliance_certificate,
     run_campus_digital_twin,
     run_campus_pareto_sweep,
     run_campus_resilience_suite,
@@ -22,7 +23,7 @@ from .merkle import (
 )
 from .runtime import CrossDomainRuntime, run_co_design_pipeline
 
-__version__ = "10.0.0"
+__version__ = "11.0.0"
 
 __all__ = [
     "CrossDomainRuntime",
@@ -36,6 +37,7 @@ __all__ = [
     "hash_node",
     "run_campus_autotuner",
     "run_campus_codesign",
+    "run_campus_compliance_certificate",
     "run_campus_digital_twin",
     "run_campus_pareto_sweep",
     "run_campus_resilience_suite",

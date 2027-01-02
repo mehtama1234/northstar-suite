@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v10.0.0 — 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience & 24-Hour Digital-Twin E2E Test.
+NorthStar-Suite v11.0.0 — 100 MW AI Campus 7-Stage Co-Design, Pareto, SLA Auto-Tuner, 6-Shock Resilience, 24-Hour Digital-Twin & Compliance Certificate E2E Test.
 
 Verifies:
 1. All 7 cross-domain stages execute live on silicon against the 8 flagship NorthStar repos.
-2. Live Multi-Scenario Pareto Sweep v10 (incorporating live Mat v9 DFN battery energy).
+2. Live Multi-Scenario Pareto Sweep v11 (incorporating live Mat v9 DFN battery energy).
 3. Live Closed-Loop Multi-Domain SLA Auto-Tuner (both feasible default SLA and infeasible
    SLA handling), exact SLA margins, 0 formal violations, RFC-6962 Merkle proofs & tamper detection.
-4. Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite (Grid v9, CAE v9, Verify v9)
+4. Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite (Grid, CAE, Verify)
    with 5th RFC-6962 Resilience Merkle Root & tamper detection.
 5. Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine (all 6 C-ABI engines, live Mat v9 ZT)
    with 6th RFC-6962 Digital-Twin Merkle Root (24 leaves, height 5) & tamper detection.
+6. Live Auditable AI-Campus Engineering Compliance Certificate (Grid v10, CAE v10, Verify v10)
+   with 7th RFC-6962 Compliance Certificate Merkle Root & tamper detection.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from northstar_suite.codesign_pipeline import (  # noqa: E402
     compute_pareto_dominance,
     run_campus_autotuner,
     run_campus_codesign,
+    run_campus_compliance_certificate,
     run_campus_digital_twin,
     run_campus_pareto_sweep,
     run_campus_resilience_suite,
@@ -37,13 +40,13 @@ from northstar_suite.merkle import verify_inclusion_proof  # noqa: E402
 
 class TestCampusCodesignE2E(unittest.TestCase):
     def test_seven_stage_pipeline_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_campus_v10.json"
+        out_path = SUITE_ROOT / "results" / "codesign_campus_v11.json"
         res = run_campus_codesign(workspace_root=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v10")
-        self.assertEqual(persisted["suite_version"], "10.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_codesign.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_stages_passed"])
@@ -138,13 +141,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertEqual(res["merkle_receipt"]["merkle_root"], res2["merkle_receipt"]["merkle_root"])
 
     def test_multi_scenario_pareto_sweep_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_pareto_v10.json"
+        out_path = SUITE_ROOT / "results" / "codesign_pareto_v11.json"
         pareto = run_campus_pareto_sweep(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v10")
-        self.assertEqual(persisted["suite_version"], "10.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_pareto.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_points_verified"])
@@ -205,13 +208,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertTrue(synth[1]["pareto_optimal"])
 
     def test_closed_loop_sla_autotuner_feasible_infeasible_and_merkle_tamper(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_autotune_v10.json"
+        out_path = SUITE_ROOT / "results" / "codesign_autotune_v11.json"
         at = run_campus_autotuner(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_autotune.v10")
-        self.assertEqual(persisted["suite_version"], "10.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_autotune.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["sla_satisfied"])
@@ -275,13 +278,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertTrue(infeasible["merkle_receipt"]["all_candidate_proofs_verified"])
 
     def test_resilience_six_shocks_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_resilience_v10.json"
+        out_path = SUITE_ROOT / "results" / "codesign_resilience_v11.json"
         res = run_campus_resilience_suite(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_resilience.v10")
-        self.assertEqual(persisted["suite_version"], "10.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_resilience.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_shocks_passed"])
@@ -328,13 +331,13 @@ class TestCampusCodesignE2E(unittest.TestCase):
             self.assertFalse(verify_inclusion_proof(bad_leaf, sp["proof_path"], rroot))
 
     def test_digital_twin_24h_and_merkle_tamper_detection(self) -> None:
-        out_path = SUITE_ROOT / "results" / "codesign_twin_v10.json"
+        out_path = SUITE_ROOT / "results" / "codesign_twin_v11.json"
         tw = run_campus_digital_twin(base_dir=BASE_DIR, output_path=out_path)
 
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_campus_twin.v10")
-        self.assertEqual(persisted["suite_version"], "10.0.0")
+        self.assertEqual(persisted["schema"], "northstar_campus_twin.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
         self.assertTrue(persisted["measured_on_silicon"])
         self.assertFalse(persisted["gpu_measured"])
         self.assertTrue(persisted["all_hours_within_sla"])
@@ -377,6 +380,48 @@ class TestCampusCodesignE2E(unittest.TestCase):
         self.assertFalse(stressed["all_hours_within_sla"])
         self.assertGreater(stressed["summary"]["drift_hours"], 0)
         self.assertTrue(stressed["merkle_receipt"]["all_hour_proofs_verified"])
+
+    def test_compliance_certificate_and_merkle_tamper_detection(self) -> None:
+        out_path = SUITE_ROOT / "results" / "codesign_certificate_v11.json"
+        cert = run_campus_compliance_certificate(base_dir=BASE_DIR, output_path=out_path)
+
+        self.assertTrue(out_path.is_file())
+        persisted = json.loads(out_path.read_text(encoding="utf-8"))
+        self.assertEqual(persisted["schema"], "northstar_campus_certificate.v11")
+        self.assertEqual(persisted["suite_version"], "11.0.0")
+        self.assertTrue(persisted["measured_on_silicon"])
+        self.assertFalse(persisted["gpu_measured"])
+        self.assertTrue(persisted["certificate_passed"])
+        self.assertEqual(persisted["overall_status"], "PASS")
+        self.assertEqual(persisted["checks_total"], 6)
+        self.assertEqual(persisted["checks_passed"], 6)
+        self.assertEqual(len(persisted["checks"]), 6)
+        self.assertEqual(len(persisted["oracle_digests"]), 3)
+
+        by_id = {c["check_id"]: c for c in persisted["checks"]}
+        self.assertGreaterEqual(by_id["C1_grid_lmp_market_adequacy"]["metrics"]["merchandising_surplus_hr"], 0.0)
+        self.assertLess(by_id["C1_grid_lmp_market_adequacy"]["metrics"]["max_kkt_err"], 1e-6)
+        self.assertLess(by_id["C2_grid_short_circuit_duty"]["metrics"]["max_breaker_duty_pct"], 100.0)
+        self.assertLess(by_id["C2_grid_short_circuit_duty"]["metrics"]["max_zbus_inv_err"], 1e-12)
+        self.assertLessEqual(by_id["C3_cae_thermal_buoyancy"]["metrics"]["nu_rel_err_pct"], 3.0)
+        self.assertLess(by_id["C4_cae_seismic_elastodynamics"]["metrics"]["energy_drift"], 1e-10)
+        self.assertEqual(by_id["C5_verify_ltl_control_liveness"]["metrics"]["safe_status"], "SATISFIED")
+        self.assertEqual(by_id["C5_verify_ltl_control_liveness"]["metrics"]["bug_status"], "VIOLATED")
+        self.assertEqual(by_id["C6_verify_hybrid_safety_envelope"]["metrics"]["safe_status"], "SAFE")
+        self.assertEqual(by_id["C6_verify_hybrid_safety_envelope"]["metrics"]["rk4_unsound"], 0)
+        self.assertEqual(by_id["C6_verify_hybrid_safety_envelope"]["metrics"]["bug_status"], "UNSAFE")
+
+        # Verify 7th RFC-6962 Compliance Certificate Merkle Receipt (9 leaves: 6 checks + 3 oracles)
+        receipt = persisted["merkle_receipt"]
+        croot = persisted["certificate_merkle_root_sha256"]
+        self.assertEqual(croot, receipt["merkle_root"])
+        self.assertRegex(croot, r"^[0-9a-f]{64}$")
+        self.assertEqual(receipt["leaf_count"], 9)
+        self.assertTrue(receipt["all_check_proofs_verified"])
+        for cp in receipt["check_proofs"] + receipt["oracle_proofs"]:
+            self.assertTrue(verify_inclusion_proof(cp["leaf_hash"], cp["proof_path"], croot))
+            bad_leaf = ("0" if cp["leaf_hash"][0] != "0" else "1") + cp["leaf_hash"][1:]
+            self.assertFalse(verify_inclusion_proof(bad_leaf, cp["proof_path"], croot))
 
 
 if __name__ == "__main__":

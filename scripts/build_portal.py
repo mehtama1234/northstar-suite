@@ -1511,6 +1511,127 @@ def render_digital_twin_section(bundle: dict[str, Any]) -> str:
     """
 
 
+def render_compliance_certificate_section(bundle: dict[str, Any]) -> str:
+    cert = bundle.get("campus_certificate")
+    if not isinstance(cert, dict):
+        return ""
+    checks = cert.get("checks", [])
+    receipt = cert.get("merkle_receipt", {})
+    c_root = str(cert.get("certificate_merkle_root_sha256") or receipt.get("merkle_root") or "N/A")
+    status_cls = "badge-pass" if cert.get("certificate_passed") else "badge-fail"
+
+    def _fmt_metrics(ch: dict[str, Any]) -> str:
+        cid = ch.get("check_id", "")
+        m = ch.get("metrics", {})
+        if cid == "C1_grid_lmp_market_adequacy":
+            return (
+                f"LMP spread ${m.get('lmp_spread_usd_mwh', 0):.2f}/MWh &bull; "
+                f"FTR surplus ${m.get('merchandising_surplus_hr', 0):.2f}/hr &bull; "
+                f"KKT err {float(m.get('max_kkt_err', 0)):.2e} &bull; "
+                f"AC mis {float(m.get('ac_max_mismatch_pu', 0)):.2e}"
+            )
+        if cid == "C2_grid_short_circuit_duty":
+            return (
+                f"{m.get('faults_passed', 0)}/{m.get('total_faults', 0)} faults &bull; "
+                f"I''k max {m.get('system_max_fault_ka', 0):.3f} kA &bull; "
+                f"Breaker duty {m.get('max_breaker_duty_pct', 0):.2f}% &bull; "
+                f"||YZ-I|| {float(m.get('max_zbus_inv_err', 0)):.2e}"
+            )
+        if cid == "C3_cae_thermal_buoyancy":
+            return (
+                f"Grid {esc(str(m.get('grid', '41x41')))} Ra={float(m.get('Ra', 1e4)):.0e} &bull; "
+                f"Nu_avg={m.get('nu_avg', 0):.4f} (err {m.get('nu_rel_err_pct', 0):.2f}%) &bull; "
+                f"E_res={float(m.get('energy_res', 0)):.2e}"
+            )
+        if cid == "C4_cae_seismic_elastodynamics":
+            return (
+                f"{esc(str(m.get('grid', '32x32x32')))} &bull; "
+                f"dE/E0={float(m.get('energy_drift', 0)):.2e} &bull; "
+                f"c_P err {m.get('c_P_rel_err_pct', 0):.2f}% / c_S err {m.get('c_S_rel_err_pct', 0):.2f}% &bull; "
+                f"{m.get('mcells_per_sec', 0):.1f} Mcells/s"
+            )
+        if cid == "C5_verify_ltl_control_liveness":
+            return (
+                f"Failover {esc(str(m.get('safe_status', 'N/A')))} ({m.get('product_states', 0)} states, {m.get('scc_count', 0)} SCC) &bull; "
+                f"Livelock {esc(str(m.get('bug_status', 'N/A')))} (lasso {m.get('bug_lasso_prefix_len', 0)}+{m.get('bug_lasso_cycle_len', 0)})"
+            )
+        if cid == "C6_verify_hybrid_safety_envelope":
+            return (
+                f"Thermostat {esc(str(m.get('safe_status', 'N/A')))} ({m.get('segments_checked', 0)} segs, {m.get('rk4_unsound', 0)} RK4 unsound) &bull; "
+                f"Lag-Bug {esc(str(m.get('bug_status', 'N/A')))} (t={m.get('bug_counterexample_time_s', 0):.2f}s)"
+            )
+        return esc(json.dumps(m))
+
+    rows_html: list[str] = []
+    for ch in checks:
+        c_cls = "badge-pass" if ch.get("passed") else "badge-fail"
+        rows_html.append(
+            f"""
+            <tr>
+              <td><span class="mono small">{esc(ch.get('check_id', ''))}</span><div class="muted tiny">{esc(ch.get('pillar', ''))}</div></td>
+              <td class="mono small">{esc(ch.get('repo', ''))}<div class="muted tiny">{esc(ch.get('symbol', ''))}</div></td>
+              <td class="mono small">{_fmt_metrics(ch)}</td>
+              <td class="small">{esc(ch.get('sla_requirement', ''))}</td>
+              <td class="mono small">{float(ch.get('elapsed_ms', 0.0)):.2f} ms</td>
+              <td><span class="badge {c_cls}">{esc(ch.get('status', 'FAIL'))}</span></td>
+            </tr>
+            """
+        )
+
+    embedded_cert = json.dumps(
+        {
+            "overall_status": cert.get("overall_status"),
+            "certificate_passed": cert.get("certificate_passed"),
+            "checks_passed": cert.get("checks_passed", 0),
+            "checks_total": cert.get("checks_total", 6),
+            "total_certificate_ms": cert.get("total_certificate_ms", 0.0),
+            "certificate_merkle_root_sha256": c_root,
+            "leaf_count": receipt.get("leaf_count", 9),
+            "tree_height": receipt.get("tree_height", 4),
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
+    return f"""
+      <div class="panel-box repo-banner" style="border-left: 4px solid #a78bfa">
+        <div class="banner-row">
+          <div>
+            <h2>Auditable Engineering Compliance Certificate (v11.0.0)</h2>
+            <p class="muted">{esc(cert.get('engine_name', 'Auditable AI-Campus Engineering Compliance Certificate Pipeline (v11.0.0)'))} &bull; Grid v10 + CAE v10 + Verify v10 Live C-ABI</p>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{cert.get('checks_passed', 0)}/{cert.get('checks_total', 6)} PILLARS PASS</span>
+            <span class="pill mono">{float(cert.get('total_certificate_ms', 0.0)):.1f} ms</span>
+            <span class="badge {status_cls}">{esc(cert.get('overall_status', 'FAIL'))}</span>
+          </div>
+        </div>
+        <div class="merkle-banner mono small" style="margin-top:12px">Compliance Certificate RFC-6962 Merkle Root ({receipt.get('leaf_count', 9)} leaves, height {receipt.get('tree_height', 4)}): {esc(c_root)} <button class="copy-mini" type="button" data-copy="{esc(c_root)}">Copy</button></div>
+        <div class="verifier-controls">
+          <button id="cert-run-btn" class="copy-btn" type="button">Issue Live Compliance Certificate (POST /api/codesign/certificate)</button>
+        </div>
+        <pre id="cert-live-output" class="merkle-banner mono small">Click "Issue Live Compliance Certificate (POST /api/codesign/certificate)" to run all 6 Grid v10, CAE v10 &amp; Verify v10 C-ABI compliance engines and seal the 7th RFC-6962 Merkle Root.</pre>
+        <script id="cert-receipt-data" type="application/json">{embedded_cert}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Compliance Pillar</th>
+                <th>Repo / C-ABI Symbol</th>
+                <th>Measured Live Residuals &amp; Margins</th>
+                <th>SLA Gate</th>
+                <th>Wall Time</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(rows_html)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
     campus_html = render_campus_codesign_section(bundle)
@@ -1518,6 +1639,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
     autotune_html = render_autotuner_section(bundle)
     resilience_html = render_resilience_section(bundle)
     twin_html = render_digital_twin_section(bundle)
+    cert_html = render_compliance_certificate_section(bundle)
     if not rt:
         return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
@@ -1526,9 +1648,10 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           {autotune_html}
           {resilience_html}
           {twin_html}
+          {cert_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v10.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v11.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -1628,11 +1751,12 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       {autotune_html}
       {resilience_html}
       {twin_html}
+      {cert_html}
 
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v10 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v11 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -1643,21 +1767,21 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull; POST /api/codesign/twin &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull; POST /api/codesign/twin &bull; GET|POST /api/codesign/certificate &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
 
       <div class="mini-kpi-grid">
         <div class="mini-kpi">
-          <div class="stat-label">Grid v9 Harmonic THD &amp; Black-Start</div>
-          <div class="mini-kpi-val" style="color:#10b981">THD {_fmt_num(cd.get('grid_harmonic_thd_after_pct'))}% &bull; {cd.get('grid_blackstart_trips', 0)} trips</div>
-          <div class="muted tiny mono">GFM {_fmt_num(cd.get('grid_gfm_nadir_hz'))} Hz | Microgrid -{_fmt_num(cd.get('grid_microgrid_cost_savings_pct'))}% | Critical {_fmt_num(cd.get('grid_blackstart_critical_pct'))}%</div>
+          <div class="stat-label">Grid v10 LMP+FTR &amp; IEC 60909 Short-Circuit</div>
+          <div class="mini-kpi-val" style="color:#10b981">FTR +${_fmt_num(cd.get('grid_ftr_merchandising_surplus_hr'))}/hr &bull; Duty {_fmt_num(cd.get('grid_sc_max_breaker_duty_pct'))}%</div>
+          <div class="muted tiny mono">LMP spread ${_fmt_num(cd.get('grid_lmp_spread_usd_mwh'))}/MWh | THD {_fmt_num(cd.get('grid_harmonic_thd_after_pct'))}% | {cd.get('grid_blackstart_trips', 0)} trips</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">CAE v9 3D Magnetostatics &amp; Fracture</div>
-          <div class="mini-kpi-val" style="color:#f59e0b">L={_fmt_num(cd.get('cae_mag3d_inductance_nH'))} nH &bull; SF={_fmt_num(cd.get('cae_fracture_safety_factor'))}x</div>
-          <div class="muted tiny mono">div B={_fmt_num(cd.get('cae_mag3d_div_B_err'))} | 3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C</div>
+          <div class="stat-label">CAE v10 NatConv &amp; 3D Elastodynamics</div>
+          <div class="mini-kpi-val" style="color:#f59e0b">Nu={_fmt_num(cd.get('cae_natconv_nu_avg'))} &bull; {_fmt_num(cd.get('cae_elasto3d_mcells_per_sec'))} Mcells/s</div>
+          <div class="muted tiny mono">dE/E0={_fmt_num(cd.get('cae_elasto3d_energy_drift'))} | SF={_fmt_num(cd.get('cae_fracture_safety_factor'))}x | 3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Mat v9 Thermoelectric BTE &amp; Percolation</div>
@@ -1670,9 +1794,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">KV4 err={_fmt_num(cd.get('kernel_paged_kv4_max_err'))} | SSD {_fmt_num(cd.get('kernel_mamba2_ssd_max_err'))} | Sp24 {_fmt_num(cd.get('kernel_sparse24_compression_x'))}x</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Verify v9 SOS Lyapunov &amp; DTMC PCTL</div>
-          <div class="mini-kpi-val" style="color:#a78bfa">{_fmt_num(cd.get('verify_dtmc_availability_pct'))}% &bull; piv={_fmt_num(cd.get('verify_sos_min_pivot'))}</div>
-          <div class="muted tiny mono">{_fmt_num(cd.get('verify_certification_rate_pct'))}% cert | CROWN {_fmt_num(cd.get('verify_nn_crown_tightening_x'))}x | DBM {cd.get('verify_timed_automaton_zones', 0)} zones</div>
+          <div class="stat-label">Verify v10 LTL Büchi &amp; Hybrid Flowpipe</div>
+          <div class="mini-kpi-val" style="color:#a78bfa">{esc(str(cd.get('verify_ltl_failover_status', 'N/A')))} &bull; {esc(str(cd.get('verify_hybrid_thermostat_status', 'N/A')))}</div>
+          <div class="muted tiny mono">{_fmt_num(cd.get('verify_certification_rate_pct'))}% cert | RK4 unsound={cd.get('verify_hybrid_rk4_unsound', 0)} | DTMC {_fmt_num(cd.get('verify_dtmc_availability_pct'))}%</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Quantum v7 QSP/QSVT &amp; Gibbs Thermal</div>
@@ -1696,7 +1820,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v10.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v11.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -2530,6 +2654,44 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             twOutEl.textContent = 'Digital-Twin error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive Auditable Engineering Compliance Certificate Runner (Zero-CDN)
+      const certRunBtn = document.getElementById('cert-run-btn');
+      const certOutEl = document.getElementById('cert-live-output');
+      const certDataEl = document.getElementById('cert-receipt-data');
+      if (certRunBtn && certOutEl) {{
+        certRunBtn.addEventListener('click', async function () {{
+          certOutEl.textContent = 'Issuing live Compliance Certificate across Grid v10, CAE v10 & Verify v10 via POST /api/codesign/certificate...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign/certificate', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{}})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              const lines = [
+                'LIVE COMPLIANCE CERTIFICATE: ' + res.overall_status + ' (' + res.checks_passed + '/' + res.checks_total + ' pillars PASS, certificate_passed=' + res.certificate_passed + ' in ' + res.total_certificate_ms + ' ms)',
+                '7th RFC-6962 Merkle Root (' + mr.leaf_count + ' leaves, height ' + mr.tree_height + '): ' + res.certificate_merkle_root_sha256 + ' (verified=' + mr.all_check_proofs_verified + ')'
+              ];
+              certOutEl.textContent = lines.join('\\n');
+            }} else if (certDataEl) {{
+              const off = JSON.parse(certDataEl.textContent || '{{}}');
+              const lines = [
+                'OFFLINE COMPLIANCE CERTIFICATE RECEIPT: ' + off.overall_status + ' (' + off.checks_passed + '/' + off.checks_total + ' pillars PASS, certificate_passed=' + off.certificate_passed + ')',
+                '7th RFC-6962 Merkle Root (' + off.leaf_count + ' leaves, height ' + off.tree_height + '): ' + off.certificate_merkle_root_sha256 + ' (start northstar_suite.server for live POST /api/codesign/certificate)'
+              ];
+              certOutEl.textContent = lines.join('\\n');
+            }}
+          }} catch (err) {{
+            certOutEl.textContent = 'Compliance Certificate error: ' + String(err);
           }}
         }});
       }}

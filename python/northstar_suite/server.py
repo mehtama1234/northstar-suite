@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v10.0.0 — Zero-Dependency Live HTTP Control-Plane Server (12 Endpoints).
+NorthStar-Suite v11.0.0 — Zero-Dependency Live HTTP Control-Plane Server (13 Endpoints).
 
 Pure Python 3.12 stdlib (`http.server.ThreadingHTTPServer`). Zero pip deps.
 Zero external CDN links.
@@ -9,7 +9,7 @@ Endpoints:
   GET  /                                -> Zero-CDN interactive portal (site/index.html)
   GET  /health                          -> JSON health, loaded engines, Merkle root & oracle counts
   GET  /api/bundle                      -> Full results/northstar_master_proof_bundle.json
-  GET  /api/runtime                     -> Full results/cross_domain_runtime_v10.json (fallback v9..v2)
+  GET  /api/runtime                     -> Full results/cross_domain_runtime_v11.json (fallback v10..v2)
   GET  /api/engines                     -> Structured JSON summary of all 6 live C-ABI engines
   GET  /api/summary                     -> Compact executive KPI JSON
   GET  /api/proof/<repo>/<oracle_base>  -> Live O(log N) RFC-6962 Merkle inclusion proof JSON
@@ -18,6 +18,7 @@ Endpoints:
   POST /api/codesign/autotune           -> Live Closed-Loop Multi-Domain SLA Auto-Tuner + Auto-Tuner Merkle Root
   POST /api/codesign/resilience         -> Live 6-Shock Campus Resilience & Failure-Mode Stress-Test Suite + Resilience Merkle Root
   POST /api/codesign/twin               -> Live 24-Hour Digital-Twin Telemetry & Drift-Monitor Engine + Digital-Twin Merkle Root
+  GET|POST /api/codesign/certificate    -> Auditable AI-Campus Engineering Compliance Certificate + 7th Merkle Root
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from urllib.parse import unquote, urlparse
 from .codesign_pipeline import (
     run_campus_autotuner,
     run_campus_codesign,
+    run_campus_compliance_certificate,
     run_campus_digital_twin,
     run_campus_pareto_sweep,
     run_campus_resilience_suite,
@@ -45,6 +47,7 @@ from .merkle import (
 
 def _find_runtime_path(suite_root: Path) -> Path:
     for name in (
+        "cross_domain_runtime_v11.json",
         "cross_domain_runtime_v10.json",
         "cross_domain_runtime_v9.json",
         "cross_domain_runtime_v8.json",
@@ -58,7 +61,7 @@ def _find_runtime_path(suite_root: Path) -> Path:
         cand = suite_root / "results" / name
         if cand.is_file():
             return cand
-    return suite_root / "results" / "cross_domain_runtime_v10.json"
+    return suite_root / "results" / "cross_domain_runtime_v11.json"
 
 
 def _load_json(path: Path) -> dict[str, Any] | None:
@@ -95,9 +98,12 @@ def build_engines_response(runtime: dict[str, Any]) -> dict[str, Any]:
                 "status": e.get("status"),
             }
         )
+    ver = runtime.get("suite_version", "11.0.0")
     return {
-        "suite_version": runtime.get("suite_version", "10.0.0"),
-        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v10"),
+        "version": ver,
+        "suite_version": ver,
+        "schema": runtime.get("schema", "northstar_cross_domain_runtime.v11"),
+        "endpoints_total": 13,
         "overall_status": runtime.get("overall_status"),
         "engines_total": int(runtime.get("engines_total", len(engines_out))),
         "engines_loaded": int(runtime.get("engines_loaded", 0)),
@@ -120,9 +126,13 @@ def build_summary_response(
         if runtime
         else s.get("live_cabi_pipeline_ms", 0.0)
     )
+    ver = bundle.get("suite_version", "11.0.0")
+    cert_root = s.get("certificate_merkle_root_sha256") or s.get("campus_certificate_merkle_root")
     return {
-        "suite_version": bundle.get("suite_version", "10.0.0"),
-        "schema": bundle.get("schema", "northstar_master_proof_bundle.v10"),
+        "version": ver,
+        "suite_version": ver,
+        "schema": bundle.get("schema", "northstar_master_proof_bundle.v11"),
+        "endpoints_total": 13,
         "overall_status": bundle.get("overall_status"),
         "repos_passed": int(s.get("repos_passed", 0)),
         "repos_total": int(s.get("total_repos", 8)),
@@ -164,6 +174,12 @@ def build_summary_response(
         "campus_twin_drift_hours": int(s.get("campus_twin_drift_hours", 0)),
         "campus_twin_total_te_recovered_kwh": s.get("campus_twin_total_te_recovered_kwh"),
         "campus_twin_merkle_root": s.get("campus_twin_merkle_root"),
+        "campus_certificate_status": s.get("campus_certificate_status", "NOT_RUN"),
+        "campus_certificate_passed": bool(s.get("campus_certificate_passed", False)),
+        "campus_certificate_checks_passed": int(s.get("campus_certificate_checks_passed", 0)),
+        "campus_certificate_checks_total": int(s.get("campus_certificate_checks_total", 6)),
+        "campus_certificate_merkle_root": cert_root,
+        "certificate_merkle_root_sha256": cert_root,
         "measured_on_silicon": bool(bundle.get("measured_on_silicon", True)),
         "gpu_measured": bool(bundle.get("gpu_measured", False)),
     }
@@ -300,11 +316,15 @@ def create_server(
                         for e in runtime["engines"]
                     ]
 
+                ver = bundle.get("suite_version", "11.0.0")
+                cert_root = s.get("certificate_merkle_root_sha256") or s.get("campus_certificate_merkle_root")
                 self._send_json(
                     HTTPStatus.OK,
                     {
                         "status": "ok" if bundle.get("overall_status") == "PASS" else "degraded",
-                        "suite_version": bundle.get("suite_version", "10.0.0"),
+                        "version": ver,
+                        "suite_version": ver,
+                        "endpoints_total": 13,
                         "overall_status": bundle.get("overall_status"),
                         "merkle_algorithm": s.get("merkle_algorithm"),
                         "merkle_root": s.get("merkle_root"),
@@ -331,6 +351,12 @@ def create_server(
                         "campus_twin_hours_total": int(s.get("campus_twin_hours_total", 24)),
                         "campus_twin_drift_hours": int(s.get("campus_twin_drift_hours", 0)),
                         "campus_twin_merkle_root": s.get("campus_twin_merkle_root"),
+                        "campus_certificate_status": s.get("campus_certificate_status", "NOT_RUN"),
+                        "campus_certificate_passed": bool(s.get("campus_certificate_passed", False)),
+                        "campus_certificate_checks_passed": int(s.get("campus_certificate_checks_passed", 0)),
+                        "campus_certificate_checks_total": int(s.get("campus_certificate_checks_total", 6)),
+                        "campus_certificate_merkle_root": cert_root,
+                        "certificate_merkle_root_sha256": cert_root,
                         "loaded_engines": loaded_engines,
                     },
                 )
@@ -427,6 +453,18 @@ def create_server(
                     return
 
                 self._send_json(HTTPStatus.OK, proof_resp)
+                return
+
+            # 13a. GET /api/codesign/certificate -> Return latest verified cached certificate or run on demand
+            if path == "/api/codesign/certificate":
+                cert_path = root / "results" / "codesign_certificate_v11.json"
+                cached = _load_json(cert_path)
+                if cached is not None:
+                    self._send_json(HTTPStatus.OK, cached)
+                    return
+                result = run_campus_compliance_certificate(base_dir=root.parent)
+                status = HTTPStatus.OK if result.get("certificate_passed") else HTTPStatus.INTERNAL_SERVER_ERROR
+                self._send_json(status, result)
                 return
 
             self._send_json(
@@ -719,6 +757,66 @@ def create_server(
                 self._send_json(status, result)
                 return
 
+            # 13. POST /api/codesign/certificate -> Live Auditable AI-Campus Engineering Compliance Certificate
+            if path == "/api/codesign/certificate":
+                raw_len = self.headers.get("Content-Length", "0")
+                try:
+                    content_len = max(0, int(raw_len))
+                except ValueError:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "Invalid Content-Length header"},
+                    )
+                    return
+                if content_len > 65536:
+                    self._send_json(
+                        HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                        {"error": "Certificate payload exceeds 64 KiB limit"},
+                    )
+                    return
+
+                cert_profile: dict[str, Any] | None = None
+                if content_len > 0:
+                    raw_body = self.rfile.read(content_len)
+                    try:
+                        parsed_body = json.loads(raw_body.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": f"Invalid JSON body: {exc}"},
+                        )
+                        return
+                    if parsed_body is not None and not isinstance(parsed_body, dict):
+                        self._send_json(
+                            HTTPStatus.BAD_REQUEST,
+                            {"error": "JSON body must be an object of optional compliance profile parameters"},
+                        )
+                        return
+                    if isinstance(parsed_body, dict):
+                        nested = parsed_body.get("profile")
+                        if nested is not None:
+                            if not isinstance(nested, dict):
+                                self._send_json(
+                                    HTTPStatus.BAD_REQUEST,
+                                    {"error": "'profile' must be a JSON object"},
+                                )
+                                return
+                            cert_profile = nested
+                        else:
+                            cert_profile = parsed_body
+
+                try:
+                    result = run_campus_compliance_certificate(profile=cert_profile, base_dir=root.parent)
+                except (TypeError, ValueError) as exc:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": f"Invalid compliance certificate profile value: {exc}"},
+                    )
+                    return
+                status = HTTPStatus.OK if result.get("certificate_passed") else HTTPStatus.INTERNAL_SERVER_ERROR
+                self._send_json(status, result)
+                return
+
             self._send_json(
                 HTTPStatus.NOT_FOUND,
                 {"error": "Not found", "path": path},
@@ -730,7 +828,7 @@ def create_server(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v10.0.0 Zero-Dep Live HTTP Control-Plane Server (12 Endpoints)"
+        description="NorthStar-Suite v11.0.0 Zero-Dep Live HTTP Control-Plane Server (13 Endpoints)"
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
@@ -744,8 +842,8 @@ def main(argv: list[str] | None = None) -> int:
 
     server = create_server(args.suite_root, host=args.host, port=args.port)
     bind_host, bind_port = server.server_address
-    print(f"[NorthStar-Suite Control Plane v10.0.0] Serving http://{bind_host}:{bind_port}")
-    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>  POST /api/codesign  POST /api/codesign/pareto  POST /api/codesign/autotune  POST /api/codesign/resilience  POST /api/codesign/twin")
+    print(f"[NorthStar-Suite Control Plane v11.0.0] Serving http://{bind_host}:{bind_port}")
+    print("  Endpoints: /  /health  /api/bundle  /api/runtime  /api/engines  /api/summary  /api/proof/<repo>/<oracle>  POST /api/codesign  POST /api/codesign/pareto  POST /api/codesign/autotune  POST /api/codesign/resilience  POST /api/codesign/twin  GET|POST /api/codesign/certificate")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

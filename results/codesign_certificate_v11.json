@@ -1,0 +1,527 @@
+{
+  "schema": "northstar_campus_certificate.v11",
+  "suite_version": "11.0.0",
+  "engine_name": "Auditable AI-Campus Engineering Compliance Certificate Pipeline (v11.0.0)",
+  "generated_at_utc": "2027-01-02T08:30:48.267650+00:00",
+  "single_process_pid": 904537,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "profile": {
+    "campus_name": "NorthStar 100 MW AI Campus",
+    "natconv_grid": 41,
+    "natconv_ra": 10000.0,
+    "natconv_pr": 0.71,
+    "elasto_n": 32,
+    "elasto_steps": 100,
+    "elasto_E_pa": 69000000000.0,
+    "elasto_nu": 0.33,
+    "elasto_rho": 2700.0
+  },
+  "overall_status": "PASS",
+  "certificate_passed": true,
+  "checks_total": 6,
+  "checks_passed": 6,
+  "total_certificate_ms": 278.142,
+  "certificate_merkle_root_sha256": "848e3c8ad039cb98fa171197b9c75dcce8a6698dabb9853e46dd4f24df1eedf8",
+  "symbols_invoked": [
+    "ns_grid_lmp_opf_ieee30",
+    "ns_grid_short_circuit_ieee30",
+    "ns_cae_natural_convection_2d",
+    "ns_cae_elastodynamics_3d",
+    "ns_verify_ltl_buchi_bench",
+    "ns_verify_hybrid_flowpipe_bench"
+  ],
+  "oracle_digests": [
+    {
+      "repo": "northstar-grid",
+      "manifest": "oracle/ORACLE_V10.sha256",
+      "sha256": "84b727c617bedd337058d738cfbfb900a4c21873996facc6dda9f8cd0a50dacf",
+      "present": true
+    },
+    {
+      "repo": "northstar-cae",
+      "manifest": "ORACLE_V10.sha256",
+      "sha256": "995f7ee9a015c0ae4b966d9c465acf185a19c7bb0491c660e86d63e1518cd597",
+      "present": true
+    },
+    {
+      "repo": "northstar-verify",
+      "manifest": "oracle/ORACLE_V10.sha256",
+      "sha256": "6abc63cd194846e498f790f57a1724a05457e91aa2a959f5679897867a00f920",
+      "present": true
+    }
+  ],
+  "checks": [
+    {
+      "check_id": "C1_grid_lmp_market_adequacy",
+      "pillar": "Grid Market Adequacy (v19 AC-OPF LMP & FTR)",
+      "repo": "northstar-grid",
+      "symbol": "ns_grid_lmp_opf_ieee30",
+      "oracle_manifest": "oracle/ORACLE_V10.sha256",
+      "sla_requirement": "FTR surplus >= 0, KKT err < 1e-6, AC mismatch < 1e-11, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 6.422,
+      "metrics": {
+        "buses": 30,
+        "binding_thermal_lines": 2,
+        "total_cost_hr": 5428.209,
+        "lambda_energy_usd_mwh": 20.974,
+        "min_lmp_usd_mwh": 20.4362,
+        "max_lmp_usd_mwh": 22.7717,
+        "lmp_spread_usd_mwh": 2.3355,
+        "merchandising_surplus_hr": 109.7614,
+        "congestion_rent_hr": 61.8896,
+        "max_kkt_err": 1.7763568394002505e-13,
+        "ac_max_mismatch_pu": 8.045647481580431e-15,
+        "oracle_ok": true
+      },
+      "check_sha256": "b1e57cb8f0dd3fae076c38357785aef8396c87b532c97c55c92cb8ebeb07f17e"
+    },
+    {
+      "check_id": "C2_grid_short_circuit_duty",
+      "pillar": "Grid Switchgear & Breaker Duty (v20 IEC 60909 Short-Circuit)",
+      "repo": "northstar-grid",
+      "symbol": "ns_grid_short_circuit_ieee30",
+      "oracle_manifest": "oracle/ORACLE_V10.sha256",
+      "sla_requirement": "Max breaker duty < 100%, 0 violations, ||YZ-I|| < 1e-12, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 0.458,
+      "metrics": {
+        "buses": 30,
+        "total_faults": 120,
+        "faults_passed": 120,
+        "breaker_violations": 0,
+        "worst_fault_bus": 1,
+        "worst_fault_type": "3PH",
+        "system_max_fault_ka": 8.7964,
+        "max_breaker_duty_pct": 32.7584,
+        "min_breaker_margin_ka": 16.8104,
+        "max_zbus_inv_err": 4.002966042486721e-15,
+        "oracle_ok": true
+      },
+      "check_sha256": "516df6f2030adb16ec196aa60bf4f4b45464a5a5a4685818e1ed032bd8386b57"
+    },
+    {
+      "check_id": "C3_cae_thermal_buoyancy",
+      "pillar": "Thermal Buoyancy Margin (v23 De Vahl Davis Natural Convection)",
+      "repo": "northstar-cae",
+      "symbol": "ns_cae_natural_convection_2d",
+      "oracle_manifest": "ORACLE_V10.sha256",
+      "sla_requirement": "Nusselt err <= 3.0% vs benchmark, energy/vorticity res < 1e-9, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 83.861,
+      "metrics": {
+        "grid": "41x41",
+        "Ra": 10000.0,
+        "Pr": 0.71,
+        "nu_hot": 2.24027,
+        "nu_cold": 2.24027,
+        "nu_avg": 2.24027,
+        "nu_ref_benchmark": 2.243,
+        "nu_rel_err_pct": 0.1215,
+        "psi_max": 5.07681,
+        "energy_res": 5.76626575487124e-12,
+        "vorticity_res": 1.6627658163926317e-13,
+        "oracle_pass": true
+      },
+      "check_sha256": "07e44509e46b416e3683e295a89d1155e7904eabaa21ddcc08aa64dd1bbfe4f8"
+    },
+    {
+      "check_id": "C4_cae_seismic_elastodynamics",
+      "pillar": "Structural Seismic/Wave Safety (v24 3D Elastodynamics)",
+      "repo": "northstar-cae",
+      "symbol": "ns_cae_elastodynamics_3d",
+      "oracle_manifest": "ORACLE_V10.sha256",
+      "sla_requirement": "Symplectic dE/E0 < 1e-10, c_P & c_S err < 3.0%, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 91.845,
+      "metrics": {
+        "grid": "32x32x32",
+        "steps": 100,
+        "c_P_meas_m_s": 6039.841,
+        "c_P_exact_m_s": 6153.395,
+        "c_P_rel_err_pct": 1.8454,
+        "c_S_meas_m_s": 3038.328,
+        "c_S_exact_m_s": 3099.573,
+        "c_S_rel_err_pct": 1.9759,
+        "energy_drift": 1.929990178980851e-14,
+        "mcells_per_sec": 101.344,
+        "oracle_pass": true
+      },
+      "check_sha256": "128ef6ad963e8e2c457fa0413cf99ab649c878dc0aa6965e38368c38ad6f3313"
+    },
+    {
+      "check_id": "C5_verify_ltl_control_liveness",
+      "pillar": "Reactive Control Liveness (v23 Certified LTL B\u00fcchi)",
+      "repo": "northstar-verify",
+      "symbol": "ns_verify_ltl_buchi_bench",
+      "oracle_manifest": "oracle/ORACLE_V10.sha256",
+      "sla_requirement": "Power Failover Liveness SATISFIED + Livelock Bug VIOLATED (lasso), oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 0.181,
+      "metrics": {
+        "safe_benchmark": "AI-Campus-PowerFailover",
+        "safe_status": "SATISFIED",
+        "safe_certified": true,
+        "product_states": 15,
+        "transitions_checked": 19,
+        "scc_count": 7,
+        "bug_benchmark": "Failover-Livelock-Bug",
+        "bug_status": "VIOLATED",
+        "bug_certified": true,
+        "bug_lasso_prefix_len": 2,
+        "bug_lasso_cycle_len": 3
+      },
+      "check_sha256": "6dfcf92c2b05daf7f3486a18e1d8a3fe1fc40a4580ca9f6283fc883d36854376"
+    },
+    {
+      "check_id": "C6_verify_hybrid_safety_envelope",
+      "pillar": "Cyber-Physical Safety Envelope (v24 Certified Hybrid Flowpipe)",
+      "repo": "northstar-verify",
+      "symbol": "ns_verify_hybrid_flowpipe_bench",
+      "oracle_manifest": "oracle/ORACLE_V10.sha256",
+      "sla_requirement": "AI-Rack Thermostat SAFE (0 RK4 unsound) + Thermostat-Lag UNSAFE, oracle PASS",
+      "status": "PASS",
+      "passed": true,
+      "elapsed_ms": 93.176,
+      "metrics": {
+        "safe_benchmark": "AI-Rack-Thermostat-Safe",
+        "safe_status": "SAFE",
+        "safe_certified": true,
+        "segments_checked": 245,
+        "mode_switches": 45,
+        "rk4_trajectories": 1024,
+        "rk4_unsound": 0,
+        "bug_benchmark": "Thermostat-Lag-Overheat-Bug",
+        "bug_status": "UNSAFE",
+        "bug_certified": true,
+        "bug_counterexample_time_s": 2.18
+      },
+      "check_sha256": "ab903fe805b8900bf534621e9404459ffe4cf1d5486f24347bdb87a3ac94c4e2"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 9,
+    "tree_height": 4,
+    "merkle_root": "848e3c8ad039cb98fa171197b9c75dcce8a6698dabb9853e46dd4f24df1eedf8",
+    "all_check_proofs_verified": true,
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "certificate_oracle_digest",
+        "repo": "northstar-grid",
+        "path": "oracle_digest/northstar-grid/oracle/ORACLE_V10.sha256",
+        "sha256": "84b727c617bedd337058d738cfbfb900a4c21873996facc6dda9f8cd0a50dacf",
+        "leaf_hash": "8de0774d089c1a86f963778dd42ec7b5f43fd0e1e90bc804e3eae1e38a862e66"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "certificate_oracle_digest",
+        "repo": "northstar-cae",
+        "path": "oracle_digest/northstar-cae/ORACLE_V10.sha256",
+        "sha256": "995f7ee9a015c0ae4b966d9c465acf185a19c7bb0491c660e86d63e1518cd597",
+        "leaf_hash": "4b2f823169978efcc46c539bff4ce473d18103178b84eebb942f2d64cc331547"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "certificate_oracle_digest",
+        "repo": "northstar-verify",
+        "path": "oracle_digest/northstar-verify/oracle/ORACLE_V10.sha256",
+        "sha256": "6abc63cd194846e498f790f57a1724a05457e91aa2a959f5679897867a00f920",
+        "leaf_hash": "89efb5c3562ad8443295f76a75179c850ba509480a0912466569b8ae41998d85"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "compliance_check",
+        "repo": "northstar-grid",
+        "path": "certificate/C1_grid_lmp_market_adequacy",
+        "sha256": "b1e57cb8f0dd3fae076c38357785aef8396c87b532c97c55c92cb8ebeb07f17e",
+        "leaf_hash": "08f0a2700b21d02944f72ee6bc84f6e20511466b02413cec65bf3fd13e0707a6"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "compliance_check",
+        "repo": "northstar-grid",
+        "path": "certificate/C2_grid_short_circuit_duty",
+        "sha256": "516df6f2030adb16ec196aa60bf4f4b45464a5a5a4685818e1ed032bd8386b57",
+        "leaf_hash": "c403a229e14a092450241ac440505319bac6b3114d0a0035258d0239da15f033"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "compliance_check",
+        "repo": "northstar-cae",
+        "path": "certificate/C3_cae_thermal_buoyancy",
+        "sha256": "07e44509e46b416e3683e295a89d1155e7904eabaa21ddcc08aa64dd1bbfe4f8",
+        "leaf_hash": "39fce5a77d0dd70a52ac8de3d2d1ea2014d37de0f2361aedfec2a1a68d883184"
+      },
+      {
+        "leaf_index": 6,
+        "kind": "compliance_check",
+        "repo": "northstar-cae",
+        "path": "certificate/C4_cae_seismic_elastodynamics",
+        "sha256": "128ef6ad963e8e2c457fa0413cf99ab649c878dc0aa6965e38368c38ad6f3313",
+        "leaf_hash": "0bf5e500aa7bd73c3926f12064533f96171a4ca37294ed329967b6b59ebd15db"
+      },
+      {
+        "leaf_index": 7,
+        "kind": "compliance_check",
+        "repo": "northstar-verify",
+        "path": "certificate/C5_verify_ltl_control_liveness",
+        "sha256": "6dfcf92c2b05daf7f3486a18e1d8a3fe1fc40a4580ca9f6283fc883d36854376",
+        "leaf_hash": "4b3b81a0b9ae06060fc1ffbb80ef8d9d21ae8e09e67d830ae36eda6c3721688b"
+      },
+      {
+        "leaf_index": 8,
+        "kind": "compliance_check",
+        "repo": "northstar-verify",
+        "path": "certificate/C6_verify_hybrid_safety_envelope",
+        "sha256": "ab903fe805b8900bf534621e9404459ffe4cf1d5486f24347bdb87a3ac94c4e2",
+        "leaf_hash": "b37d7b7d7829a6c041ecbe0e1dda26ffa11d6a58049f7810896ef81839bec256"
+      }
+    ],
+    "check_proofs": [
+      {
+        "check_id": "C1_grid_lmp_market_adequacy",
+        "leaf_index": 3,
+        "leaf_hash": "08f0a2700b21d02944f72ee6bc84f6e20511466b02413cec65bf3fd13e0707a6",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "89efb5c3562ad8443295f76a75179c850ba509480a0912466569b8ae41998d85"
+          },
+          {
+            "position": "left",
+            "hash": "310c9ba33af04a16e17c6f88b7d2dbd20962f8a15560d09ef6451289d5f32992"
+          },
+          {
+            "position": "right",
+            "hash": "adf1dd0fc6e088a8d74c83cdc0e63f0e08c8db5f6590b5a173d8273a2dc5e75c"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "C2_grid_short_circuit_duty",
+        "leaf_index": 4,
+        "leaf_hash": "c403a229e14a092450241ac440505319bac6b3114d0a0035258d0239da15f033",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "39fce5a77d0dd70a52ac8de3d2d1ea2014d37de0f2361aedfec2a1a68d883184"
+          },
+          {
+            "position": "right",
+            "hash": "310a072f46ddf07c84927f6764045985aa1ecc3e9aacf5468fe1dbbfad21729b"
+          },
+          {
+            "position": "left",
+            "hash": "50d3b50c58fa0450457ffa3b734b82239747148498c3b4ca79c75732d5feab75"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "C3_cae_thermal_buoyancy",
+        "leaf_index": 5,
+        "leaf_hash": "39fce5a77d0dd70a52ac8de3d2d1ea2014d37de0f2361aedfec2a1a68d883184",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "c403a229e14a092450241ac440505319bac6b3114d0a0035258d0239da15f033"
+          },
+          {
+            "position": "right",
+            "hash": "310a072f46ddf07c84927f6764045985aa1ecc3e9aacf5468fe1dbbfad21729b"
+          },
+          {
+            "position": "left",
+            "hash": "50d3b50c58fa0450457ffa3b734b82239747148498c3b4ca79c75732d5feab75"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "C4_cae_seismic_elastodynamics",
+        "leaf_index": 6,
+        "leaf_hash": "0bf5e500aa7bd73c3926f12064533f96171a4ca37294ed329967b6b59ebd15db",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "4b3b81a0b9ae06060fc1ffbb80ef8d9d21ae8e09e67d830ae36eda6c3721688b"
+          },
+          {
+            "position": "left",
+            "hash": "d67ad3e9cba47beeabdbbbf68a9e3877af0cecfbd4f6a0a1b11366af625db0ce"
+          },
+          {
+            "position": "left",
+            "hash": "50d3b50c58fa0450457ffa3b734b82239747148498c3b4ca79c75732d5feab75"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "C5_verify_ltl_control_liveness",
+        "leaf_index": 7,
+        "leaf_hash": "4b3b81a0b9ae06060fc1ffbb80ef8d9d21ae8e09e67d830ae36eda6c3721688b",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "0bf5e500aa7bd73c3926f12064533f96171a4ca37294ed329967b6b59ebd15db"
+          },
+          {
+            "position": "left",
+            "hash": "d67ad3e9cba47beeabdbbbf68a9e3877af0cecfbd4f6a0a1b11366af625db0ce"
+          },
+          {
+            "position": "left",
+            "hash": "50d3b50c58fa0450457ffa3b734b82239747148498c3b4ca79c75732d5feab75"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "check_id": "C6_verify_hybrid_safety_envelope",
+        "leaf_index": 8,
+        "leaf_hash": "b37d7b7d7829a6c041ecbe0e1dda26ffa11d6a58049f7810896ef81839bec256",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "b37d7b7d7829a6c041ecbe0e1dda26ffa11d6a58049f7810896ef81839bec256"
+          },
+          {
+            "position": "right",
+            "hash": "e7d735ac7a3e3aa9eedc24a031758ee94953c4abe3c0e5e58941d297466d22f8"
+          },
+          {
+            "position": "right",
+            "hash": "d328cdc1d70b35f780e24a4aac8292ded867aa1fb3148a3221ffd1833ca3bb50"
+          },
+          {
+            "position": "left",
+            "hash": "1c428ae7794f61713de208e1ed81c782758ff5a9b47239728781b37ee92646a9"
+          }
+        ],
+        "verified": true
+      }
+    ],
+    "oracle_proofs": [
+      {
+        "repo": "northstar-grid",
+        "manifest": "oracle/ORACLE_V10.sha256",
+        "leaf_index": 0,
+        "leaf_hash": "8de0774d089c1a86f963778dd42ec7b5f43fd0e1e90bc804e3eae1e38a862e66",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "4b2f823169978efcc46c539bff4ce473d18103178b84eebb942f2d64cc331547"
+          },
+          {
+            "position": "right",
+            "hash": "724c684d88f5918cd07cd35c24f9d80bdf16ef7157ae859529cbf4df66cbd83e"
+          },
+          {
+            "position": "right",
+            "hash": "adf1dd0fc6e088a8d74c83cdc0e63f0e08c8db5f6590b5a173d8273a2dc5e75c"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "repo": "northstar-cae",
+        "manifest": "ORACLE_V10.sha256",
+        "leaf_index": 1,
+        "leaf_hash": "4b2f823169978efcc46c539bff4ce473d18103178b84eebb942f2d64cc331547",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "8de0774d089c1a86f963778dd42ec7b5f43fd0e1e90bc804e3eae1e38a862e66"
+          },
+          {
+            "position": "right",
+            "hash": "724c684d88f5918cd07cd35c24f9d80bdf16ef7157ae859529cbf4df66cbd83e"
+          },
+          {
+            "position": "right",
+            "hash": "adf1dd0fc6e088a8d74c83cdc0e63f0e08c8db5f6590b5a173d8273a2dc5e75c"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "repo": "northstar-verify",
+        "manifest": "oracle/ORACLE_V10.sha256",
+        "leaf_index": 2,
+        "leaf_hash": "89efb5c3562ad8443295f76a75179c850ba509480a0912466569b8ae41998d85",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "08f0a2700b21d02944f72ee6bc84f6e20511466b02413cec65bf3fd13e0707a6"
+          },
+          {
+            "position": "left",
+            "hash": "310c9ba33af04a16e17c6f88b7d2dbd20962f8a15560d09ef6451289d5f32992"
+          },
+          {
+            "position": "right",
+            "hash": "adf1dd0fc6e088a8d74c83cdc0e63f0e08c8db5f6590b5a173d8273a2dc5e75c"
+          },
+          {
+            "position": "right",
+            "hash": "c08da444527d0ed3be8328d96e29622f8072ad69a1e665fad5e3d3b1991f5b13"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}
