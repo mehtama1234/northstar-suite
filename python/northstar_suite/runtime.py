@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NorthStar-Suite v11.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
+NorthStar-Suite v12.0.0 — Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator.
 
 Pure Python 3.12 stdlib + ctypes. Zero pip dependencies. Strictly READ-ONLY
 on the sibling NorthStar repositories (/home/antigravity/northstar-*).
@@ -9,13 +9,13 @@ Loads the compiled .so shared libraries via ctypes in a single Python process
 and executes an End-to-End AI Data-Center & Quantum Co-Design Pipeline:
   1. Grid v10   (libnorthstar_grid.so)    — IEEE-30 AC PF, P-V CPF, +25σ WLS, VSC-HVDC, 3-Phase IEEE-123, Kundur Modal PSS, IEEE 738 DLR AC-OPF, 100 MW Microgrid+BESS, GFM-VSM, Harmonic THD, Black-Start, AC-OPF LMP+FTR & IEC 60909 Short-Circuit
   2. CAE v10    (libnorthstar_cae.so)     — 2D Thermal MG, Micro-Channel FSI, NACA Airfoil, 2D Acoustic Wave, D2Q9 LBM Poiseuille, Buckling, 3D Pin-Fin CHT, Vibro-Acoustics, 3D Magnetostatics, Fracture J-Integral, 2D Natural Convection & 3D Elastodynamics
-  3. Mat v9     (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport, v19 DFN Battery, v20 Kubo Optical, v21 BTE Thermoelectric & v22 3D Percolation RRN
-  4. Kernel v24 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Spec-Tree, v55 Split-K Flash-Decode, v56 Fused RoPE+INT8 KV, v57 Mamba-2 SSD, v58 2:4 Sparse INT8, v59 Chunked GLA & v60 Paged INT4 KV-Cache
+  3. Mat v10    (libnorthstar_mat.so)     — NaCl Ewald, Li+ CI-NEB, Cahn-Hilliard, LBM Poiseuille, Phonon Dispersion, v17 Tight-Binding, v18 NEGF Transport, v19 DFN Battery, v20 Kubo Optical, v21 BTE Thermoelectric, v22 3D Percolation RRN, v23 Ferroelectric LGD & v24 Nernst-Planck-Poisson SCL
+  4. Kernel v25 (libnorthstar_kernel.so)  — FP16 GEMM, AWQ INT4 g128 GEMM, StreamingLLM Sink Attn, v53 Grouped MoE SwiGLU, v54 Spec-Tree, v55 Split-K Flash-Decode, v56 Fused RoPE+INT8 KV, v57 Mamba-2 SSD, v58 2:4 Sparse INT8, v59 Chunked GLA, v60 Paged INT4 KV-Cache, v61 MLA Compressed KV & v62 OCP FP8 E4M3 Block-128 GEMM+SwiGLU
   5. Verify v10 (libnorthstar_verify.so)  — Nonlinear Lyapunov, k-Induction, EUF, LIA B&B, QF_AUFLIA Nelson-Oppen, IEEE-754 Affine Range, ReLU NN CROWN B&B, Timed-Automata DBM, SOS Lyapunov, DTMC PCTL, LTL Büchi & Hybrid-Automaton Flowpipe
-  6. Quantum v7 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad RK4, v13 qLDPC BP+OSD, v14 15-to-1 MSD, v15 QITE/Lanczos, v16 Lattice-Surgery CNOT, v17 QSP/QSVT & v18 Gibbs Thermal
+  6. Quantum v8 (libnorthstar_quantum.so) — GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad RK4, v13 qLDPC BP+OSD, v14 15-to-1 MSD, v15 QITE/Lanczos, v16 Lattice-Surgery CNOT, v17 QSP/QSVT, v18 Gibbs Thermal, v19 Exact HHL & v20 2D Color-Code QEC
 
 Writes structured live execution telemetry to:
-    results/cross_domain_runtime_v11.json
+    results/cross_domain_runtime_v12.json
 """
 
 from __future__ import annotations
@@ -736,6 +736,186 @@ def _ref_paged_kv4_decode_gqa_fp64(
         for d in range(HD):
             ref_o[q_base + d] = o_acc[d]
     return ref_o
+
+
+def _ref_mla_compressed_kv_fp64(
+    H: int,
+    S: int,
+    d_h: int,
+    d_c: int,
+    causal: int,
+    Q: array,
+    C_kv: array,
+    W_uk: array,
+    W_uv: array,
+) -> list[float]:
+    """Exact FP64 unabsorbed reference for v61 Multi-Head Latent Attention (MLA)."""
+    inv_sqrt_dh = 1.0 / math.sqrt(float(d_h))
+    ref_o = [0.0] * (H * S * d_h)
+    for h in range(H):
+        wuk_h = h * d_h * d_c
+        wuv_h = h * d_h * d_c
+        q_h = h * S * d_h
+        o_h = h * S * d_h
+        K_h = [0.0] * (S * d_h)
+        V_h = [0.0] * (S * d_h)
+        for t in range(S):
+            c_off = t * d_c
+            kv_off = t * d_h
+            for d in range(d_h):
+                row_off = d * d_c
+                sk = 0.0
+                sv = 0.0
+                for r in range(d_c):
+                    cr = float(C_kv[c_off + r])
+                    sk += float(W_uk[wuk_h + row_off + r]) * cr
+                    sv += float(W_uv[wuv_h + row_off + r]) * cr
+                K_h[kv_off + d] = sk
+                V_h[kv_off + d] = sv
+        for i in range(S):
+            j_end = (i + 1) if causal else S
+            qi_off = q_h + i * d_h
+            scores = [0.0] * j_end
+            max_s = -1e300
+            for j in range(j_end):
+                kj_off = j * d_h
+                dot = 0.0
+                for d in range(d_h):
+                    dot += float(Q[qi_off + d]) * K_h[kj_off + d]
+                s_val = dot * inv_sqrt_dh
+                scores[j] = s_val
+                if s_val > max_s:
+                    max_s = s_val
+            exps = [math.exp(s_val - max_s) for s_val in scores]
+            inv_sum = 1.0 / sum(exps)
+            acc = [0.0] * d_h
+            for j in range(j_end):
+                p = exps[j] * inv_sum
+                vj_off = j * d_h
+                for d in range(d_h):
+                    acc[d] += p * V_h[vj_off + d]
+            oi_off = o_h + i * d_h
+            for d in range(d_h):
+                ref_o[oi_off + d] = acc[d]
+    return ref_o
+
+
+def _e4m3_to_fp32(code: int) -> float:
+    sign = (code >> 7) & 1
+    exp = (code >> 3) & 0xF
+    man = code & 0x7
+    if exp == 0xF and man == 0x7:
+        return float("nan")
+    if exp == 0:
+        val = math.ldexp(float(man), -9)
+    else:
+        val = math.ldexp(1.0 + float(man) * 0.125, exp - 7)
+    return -val if sign else val
+
+
+_E4M3_POS_VALS = [_e4m3_to_fp32(c) for c in range(127)]
+_E4M3_ALL_VALS = [_e4m3_to_fp32(c) for c in range(256)]
+
+
+def _fp32_to_e4m3(x: float) -> int:
+    if math.isnan(x):
+        return 0x7F
+    sign_bit = 0x80 if math.copysign(1.0, x) < 0.0 else 0x00
+    ax = abs(x)
+    if ax == 0.0:
+        return sign_bit
+    if ax >= 448.0:
+        return sign_bit | 0x7E
+    best_code = 0
+    best_err = ax
+    for c in range(1, 127):
+        err = abs(ax - _E4M3_POS_VALS[c])
+        if err < best_err or (err == best_err and (c & 1) == 0):
+            best_err = err
+            best_code = c
+    return sign_bit | best_code
+
+
+def _quantize_e4m3_block128(N: int, K: int, W_fp32: array) -> tuple[array, array]:
+    nb = (K + 127) // 128
+    W_q8 = array("B", [0] * (N * K))
+    W_scales = array("f", [0.0] * (N * nb))
+    for n in range(N):
+        w_off = n * K
+        s_off = n * nb
+        for b in range(nb):
+            k0 = b * 128
+            k1 = min(k0 + 128, K)
+            amax = 0.0
+            for k in range(k0, k1):
+                a = abs(float(W_fp32[w_off + k]))
+                if a > amax:
+                    amax = a
+            scale = (amax / 448.0) if amax > 0.0 else 0.0
+            inv_scale = (1.0 / scale) if scale > 0.0 else 0.0
+            W_scales[s_off + b] = scale
+            if scale > 0.0:
+                for k in range(k0, k1):
+                    W_q8[w_off + k] = _fp32_to_e4m3(float(W_fp32[w_off + k]) * inv_scale)
+    return W_q8, W_scales
+
+
+def _ref_fp8_e4m3_gemm_swiglu_fp64(
+    M: int,
+    N: int,
+    K: int,
+    X: array,
+    W_gate_q8: array,
+    W_gate_scales: array,
+    W_up_q8: array | None = None,
+    W_up_scales: array | None = None,
+) -> list[float]:
+    nb = (K + 127) // 128
+    do_swiglu = W_up_q8 is not None and W_up_scales is not None
+    ref_y = [0.0] * (M * N)
+    lut = _E4M3_ALL_VALS
+    for m in range(M):
+        x_off = m * K
+        y_off = m * N
+        for n in range(N):
+            w_off = n * K
+            s_off = n * nb
+            g_acc = 0.0
+            u_acc = 0.0
+            for b in range(nb):
+                k0 = b * 128
+                k1 = min(k0 + 128, K)
+                sg = float(W_gate_scales[s_off + b])
+                bg = 0.0
+                if do_swiglu:
+                    su = float(W_up_scales[s_off + b])
+                    bu = 0.0
+                    for k in range(k0, k1):
+                        xv = float(X[x_off + k])
+                        bg += xv * lut[W_gate_q8[w_off + k]]
+                        bu += xv * lut[W_up_q8[w_off + k]]
+                    g_acc += bg * sg
+                    u_acc += bu * su
+                else:
+                    for k in range(k0, k1):
+                        bg += float(X[x_off + k]) * lut[W_gate_q8[w_off + k]]
+                    g_acc += bg * sg
+            if do_swiglu:
+                silu = g_acc / (1.0 + math.exp(-g_acc))
+                ref_y[y_off + n] = silu * u_acc
+            else:
+                ref_y[y_off + n] = g_acc
+    return ref_y
+
+
+def _rel_l2_err(actual: array, ref: list[float]) -> float:
+    num = 0.0
+    den = 0.0
+    for a, r in zip(actual, ref):
+        d = float(a) - float(r)
+        num += d * d
+        den += float(r) * float(r)
+    return math.sqrt(num) / (math.sqrt(den) + 1e-30)
 
 
 
@@ -2284,13 +2464,97 @@ class CrossDomainRuntime:
                 "passed": rrn_ok,
             }
 
+        # 3h. v10.0.0: Direct ctypes v23 Ferroelectric LGD Hysteresis & v24 Nernst-Planck-Poisson SCL
+        if abi_version >= 10 and hasattr(lib, "ns_mat_lgd_ferroelectric"):
+            lib.ns_mat_lgd_ferroelectric.argtypes = [
+                ctypes.c_int, ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_lgd_ferroelectric.restype = ctypes.c_int
+            lgd_pr, lgd_ec, lgd_area, lgd_res = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+            )
+            t0 = time.perf_counter()
+            rc_lgd = int(
+                lib.ns_mat_lgd_ferroelectric(
+                    0, 300.0, 0.0,
+                    ctypes.byref(lgd_pr), ctypes.byref(lgd_ec),
+                    ctypes.byref(lgd_area), ctypes.byref(lgd_res),
+                )
+            )
+            lgd_ms = (time.perf_counter() - t0) * 1000.0
+            lgd_ok = (
+                rc_lgd == 0
+                and math.isfinite(lgd_pr.value) and lgd_pr.value > 0.1
+                and math.isfinite(lgd_ec.value) and lgd_ec.value > 1.0
+                and math.isfinite(lgd_area.value) and lgd_area.value > 0.0
+                and math.isfinite(lgd_res.value) and abs(lgd_res.value) < 1e-11
+            )
+            symbols_invoked.append("ns_mat_lgd_ferroelectric")
+            checks["lgd_ferroelectric_v23"] = {
+                "rc": rc_lgd,
+                "material": "PZT-5H",
+                "material_id": 0,
+                "temp_K": 300.0,
+                "stress_MPa": 0.0,
+                "Pr_C_m2": round(float(lgd_pr.value), 6),
+                "Ec_MV_m": round(float(lgd_ec.value), 6),
+                "loop_area_MJ_m3": round(float(lgd_area.value), 6),
+                "max_residual": float(f"{lgd_res.value:.3e}"),
+                "wall_ms": round(lgd_ms, 3),
+                "passed": lgd_ok,
+            }
+
+        if abi_version >= 10 and hasattr(lib, "ns_mat_nernst_planck_scl"):
+            lib.ns_mat_nernst_planck_scl.argtypes = [
+                ctypes.c_int, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p,
+            ]
+            lib.ns_mat_nernst_planck_scl.restype = ctypes.c_int
+            scl_ld, scl_q, scl_pres, scl_cbal = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0), ctypes.c_double(0.0),
+            )
+            t0 = time.perf_counter()
+            rc_scl = int(
+                lib.ns_mat_nernst_planck_scl(
+                    0, 0.08, 0.0, 300.0,
+                    ctypes.byref(scl_ld), ctypes.byref(scl_q),
+                    ctypes.byref(scl_pres), ctypes.byref(scl_cbal),
+                )
+            )
+            scl_ms = (time.perf_counter() - t0) * 1000.0
+            scl_ok = (
+                rc_scl == 0
+                and math.isfinite(scl_ld.value) and scl_ld.value > 0.1
+                and math.isfinite(scl_q.value) and abs(scl_q.value) > 0.0
+                and math.isfinite(scl_pres.value) and abs(scl_pres.value) < 1e-11
+                and math.isfinite(scl_cbal.value) and abs(scl_cbal.value) < 1e-11
+            )
+            symbols_invoked.append("ns_mat_nernst_planck_scl")
+            checks["nernst_planck_scl_v24"] = {
+                "rc": rc_scl,
+                "electrolyte": "LLZO_Gouy_Chapman",
+                "electrolyte_id": 0,
+                "phi0_V": 0.08,
+                "steric_nu": 0.0,
+                "temp_K": 300.0,
+                "lambda_D_nm": round(float(scl_ld.value), 6),
+                "surface_charge_C_m2": round(float(scl_q.value), 6),
+                "poisson_res": float(f"{scl_pres.value:.3e}"),
+                "charge_bal_err": float(f"{scl_cbal.value:.3e}"),
+                "wall_ms": round(scl_ms, 3),
+                "passed": scl_ok,
+            }
+
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
         all_ok = bool(checks) and all(bool(c.get("passed")) for c in checks.values())
         return {
             "engine_id": "northstar-mat",
             "name": "NorthStar-Mat",
             "stage": 3,
-            "role": "Solid-State BESS Materials, LBM, Phonons, v17 Tight-Binding, v18 NEGF, v19 DFN Battery, v20 Kubo Optical, v21 Thermoelectric BTE & v22 3D Percolation RRN",
+            "role": "Solid-State BESS Materials, LBM, Phonons, v17 Tight-Binding, v18 NEGF, v19 DFN Battery, v20 Kubo Optical, v21 Thermoelectric BTE, v22 3D Percolation RRN, v23 Ferroelectric LGD & v24 Nernst-Planck-Poisson SCL",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -3077,6 +3341,86 @@ class CrossDomainRuntime:
                 "passed": pkv_ok,
             }
 
+        # 4l. v25.0.0: v61 Multi-Head Latent Attention (MLA — Compressed KV Latent Cache)
+        if hasattr(lib, "ns_kernel_mla_compressed_kv"):
+            lib.ns_kernel_mla_compressed_kv.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _FP, _FP, _FP, _FP,
+            ]
+            lib.ns_kernel_mla_compressed_kv.restype = None
+            H_mla, S_mla, dh_mla, dc_mla, causal_mla = 4, 32, 32, 16, 1
+            Q_mla = _rand_f32(H_mla * S_mla * dh_mla, seed=25101, scale=0.35)
+            C_mla = _rand_f32(S_mla * dc_mla, seed=25102, scale=0.35)
+            Wuk_mla = _rand_f32(H_mla * dh_mla * dc_mla, seed=25103, scale=0.25)
+            Wuv_mla = _rand_f32(H_mla * dh_mla * dc_mla, seed=25104, scale=0.25)
+            O_mla = array("f", [0.0] * (H_mla * S_mla * dh_mla))
+            t0 = time.perf_counter()
+            lib.ns_kernel_mla_compressed_kv(
+                H_mla, S_mla, dh_mla, dc_mla, causal_mla,
+                _f32_ptr(Q_mla), _f32_ptr(C_mla),
+                _f32_ptr(Wuk_mla), _f32_ptr(Wuv_mla),
+                _f32_ptr(O_mla),
+            )
+            mla_ms = (time.perf_counter() - t0) * 1000.0
+            ref_mla = _ref_mla_compressed_kv_fp64(
+                H_mla, S_mla, dh_mla, dc_mla, causal_mla,
+                Q_mla, C_mla, Wuk_mla, Wuv_mla,
+            )
+            mla_err, mla_fin = _max_abs_err(O_mla, ref_mla)
+            kv_comp_x = (2.0 * H_mla * dh_mla) / float(dc_mla)
+            mla_ok = mla_fin and mla_err < 1e-4 and kv_comp_x >= 4.0
+            symbols_invoked.append("ns_kernel_mla_compressed_kv")
+            checks["mla_compressed_kv"] = {
+                "config": f"H={H_mla},S={S_mla},d_h={dh_mla},d_c={dc_mla},causal={causal_mla}",
+                "kernel_ms": round(mla_ms, 4),
+                "kv_compression_x": round(kv_comp_x, 2),
+                "max_abs_err_vs_fp64": float(f"{mla_err:.3e}"),
+                "tolerance": 1e-4,
+                "passed": mla_ok,
+            }
+
+        # 4m. v25.0.0: v62 OCP FP8 (E4M3fn) Block-128 Scaled GEMM + Fused SwiGLU MLP
+        if hasattr(lib, "ns_kernel_fp8_e4m3_gemm"):
+            _U8 = ctypes.POINTER(ctypes.c_uint8)
+            lib.ns_kernel_fp8_e4m3_gemm.argtypes = [
+                ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                _FP, _U8, _FP, _U8, _FP, _FP,
+            ]
+            lib.ns_kernel_fp8_e4m3_gemm.restype = None
+            M_fp8, N_fp8, K_fp8 = 8, 64, 128
+            X_fp8 = _rand_f32(M_fp8 * K_fp8, seed=25201, scale=0.4)
+            Wg_fp32 = _rand_f32(N_fp8 * K_fp8, seed=25202, scale=0.35)
+            Wu_fp32 = _rand_f32(N_fp8 * K_fp8, seed=25203, scale=0.35)
+            Wg_q8, Wg_sc = _quantize_e4m3_block128(N_fp8, K_fp8, Wg_fp32)
+            Wu_q8, Wu_sc = _quantize_e4m3_block128(N_fp8, K_fp8, Wu_fp32)
+            Y_fp8 = array("f", [0.0] * (M_fp8 * N_fp8))
+            t0 = time.perf_counter()
+            lib.ns_kernel_fp8_e4m3_gemm(
+                M_fp8, N_fp8, K_fp8,
+                _f32_ptr(X_fp8),
+                _u8_ptr(Wg_q8), _f32_ptr(Wg_sc),
+                _u8_ptr(Wu_q8), _f32_ptr(Wu_sc),
+                _f32_ptr(Y_fp8),
+            )
+            fp8_ms = (time.perf_counter() - t0) * 1000.0
+            ref_fp8 = _ref_fp8_e4m3_gemm_swiglu_fp64(
+                M_fp8, N_fp8, K_fp8, X_fp8, Wg_q8, Wg_sc, Wu_q8, Wu_sc
+            )
+            fp8_err, fp8_fin = _max_abs_err(Y_fp8, ref_fp8)
+            fp8_rel_l2 = _rel_l2_err(Y_fp8, ref_fp8)
+            fp8_ok = fp8_fin and fp8_rel_l2 < 2e-2 and fp8_err < 1e-4
+            symbols_invoked.append("ns_kernel_fp8_e4m3_gemm")
+            checks["fp8_e4m3_gemm_swiglu"] = {
+                "config": f"M={M_fp8},N={N_fp8},K={K_fp8},block=128,fused_swiglu=true",
+                "kernel_ms": round(fp8_ms, 4),
+                "weight_compression_vs_fp16_x": 2.0,
+                "weight_compression_vs_fp32_x": 4.0,
+                "max_abs_err_vs_fp64": float(f"{fp8_err:.3e}"),
+                "rel_l2_vs_fp64": float(f"{fp8_rel_l2:.3e}"),
+                "tolerance_rel_l2": 2e-2,
+                "passed": fp8_ok,
+            }
+
         all_ok = all(bool(c.get("passed")) for c in checks.values())
         stage_ms = (time.perf_counter() - t_stage) * 1000.0
 
@@ -3084,7 +3428,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-kernel",
             "name": "NorthStar-Kernel",
             "stage": 4,
-            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE, v54 Spec-Tree, v55 Split-K, v56 Fused RoPE+KV8, v57 Mamba-2 SSD, v58 2:4 Sparse INT8, v59 Chunked GLA & v60 Paged INT4 KV-Cache)",
+            "role": "AI Inference Microkernels (FP16, AWQ INT4, StreamingLLM, v53 MoE, v54 Spec-Tree, v55 Split-K, v56 Fused RoPE+KV8, v57 Mamba-2 SSD, v58 2:4 Sparse INT8, v59 Chunked GLA, v60 Paged INT4 KV-Cache, v61 MLA Compressed KV & v62 OCP FP8 E4M3 SwiGLU)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -3791,7 +4135,7 @@ class CrossDomainRuntime:
             "engine_id": "northstar-quantum",
             "name": "NorthStar-Quantum",
             "stage": 6,
-            "role": "Quantum Simulation & QEC (GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad, qLDPC, MSD, QITE, Lattice-Surgery, v17 QSP/QSVT & v18 Gibbs Thermal)",
+            "role": "Quantum Simulation & QEC (GHZ, 1024q Stabilizer, VQE H2, QEC, 50q MPS, QAOA, Shor, QML, Clifford+T, Lindblad, qLDPC, MSD, QITE, Lattice-Surgery, v17 QSP/QSVT, v18 Gibbs Thermal, v19 Exact HHL & v20 2D Color-Code QEC)",
             "library_path": str(lib_path),
             "library_sha256": _sha256_file(lib_path),
             "version": version,
@@ -4498,6 +4842,120 @@ class CrossDomainRuntime:
                 "passed": gibbs_ok,
             }
 
+        # 6q. v8.0.0: v19 Exact HHL Quantum Linear Solver (4x4 Poisson SPD, n_sys=2, n_clock=9)
+        if abi_version >= 8 and hasattr(lib, "ns_quantum_hhl_solve"):
+            lib.ns_quantum_hhl_solve.argtypes = [
+                ctypes.c_int32, ctypes.c_int32, ctypes.c_double, ctypes.c_int32,
+                c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_hhl_solve.restype = ctypes.c_int32
+            hhl_cond, hhl_fid, hhl_res, hhl_uerr, hhl_pa1, hhl_paerr, hhl_ms = (
+                ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+                ctypes.c_double(0.0),
+            )
+            hhl_ok_flag = ctypes.c_int32(0)
+            t0 = time.perf_counter()
+            rc_hhl = int(
+                lib.ns_quantum_hhl_solve(
+                    2, 9, 2.0, 0,
+                    ctypes.byref(hhl_cond), ctypes.byref(hhl_fid),
+                    ctypes.byref(hhl_res), ctypes.byref(hhl_uerr),
+                    ctypes.byref(hhl_pa1), ctypes.byref(hhl_paerr),
+                    ctypes.byref(hhl_ms), ctypes.byref(hhl_ok_flag),
+                )
+            )
+            hhl_wall_ms = (time.perf_counter() - t0) * 1000.0
+            hhl_ok = (
+                rc_hhl == 0
+                and bool(hhl_ok_flag.value)
+                and float(hhl_fid.value) > 0.999
+                and float(hhl_res.value) < 1e-2
+                and float(hhl_uerr.value) < 1e-12
+                and float(hhl_paerr.value) < 1e-12
+            )
+            extra_symbols.append("ns_quantum_hhl_solve")
+            checks["hhl_solve"] = {
+                "rc": rc_hhl,
+                "system": "Poisson1D_4x4",
+                "n_sys": 2,
+                "n_clock": 9,
+                "diag_shift": 2.0,
+                "rhs_mode": 0,
+                "condition_number": round(float(hhl_cond.value), 6),
+                "fidelity": round(float(hhl_fid.value), 12),
+                "residual": float(f"{hhl_res.value:.3e}"),
+                "unitarity_err": float(f"{hhl_uerr.value:.3e}"),
+                "p_ancilla_1": round(float(hhl_pa1.value), 8),
+                "ancilla_prob_err": float(f"{hhl_paerr.value:.3e}"),
+                "oracle_passed": bool(hhl_ok_flag.value),
+                "solver_ms": round(float(hhl_ms.value), 4),
+                "wall_ms": round(hhl_wall_ms, 3),
+                "passed": hhl_ok,
+            }
+
+        # 6r. v8.0.0: v20 Certified 2D Triangular Color-Code [[7,1,3]] & [[19,1,5]] QEC
+        if abi_version >= 8 and hasattr(lib, "ns_quantum_color_code_bench"):
+            lib.ns_quantum_color_code_bench.argtypes = [
+                ctypes.c_int32, ctypes.c_double, ctypes.c_int32, ctypes.c_uint64,
+                c_i32_p, c_i32_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_dbl_p, c_i32_p,
+            ]
+            lib.ns_quantum_color_code_bench.restype = ctypes.c_int32
+            p_phys_cc = 0.01
+            shots_cc = 10000
+            cc_runs: dict[int, dict[str, Any]] = {}
+            t0_all = time.perf_counter()
+            for dist in (3, 5):
+                cc_n, cc_k, cc_ok_flag = ctypes.c_int32(0), ctypes.c_int32(0), ctypes.c_int32(0)
+                cc_pl, cc_syn, cc_wt, cc_tfid, cc_ms = (
+                    ctypes.c_double(0.0), ctypes.c_double(0.0), ctypes.c_double(0.0),
+                    ctypes.c_double(0.0), ctypes.c_double(0.0),
+                )
+                rc_cc = int(
+                    lib.ns_quantum_color_code_bench(
+                        dist, p_phys_cc, shots_cc, 42 + dist,
+                        ctypes.byref(cc_n), ctypes.byref(cc_k),
+                        ctypes.byref(cc_pl), ctypes.byref(cc_syn),
+                        ctypes.byref(cc_wt), ctypes.byref(cc_tfid),
+                        ctypes.byref(cc_ms), ctypes.byref(cc_ok_flag),
+                    )
+                )
+                cc_runs[dist] = {
+                    "rc": rc_cc,
+                    "n_qubits": int(cc_n.value),
+                    "k_logical": int(cc_k.value),
+                    "logical_err_rate": round(float(cc_pl.value), 8),
+                    "syndrome_rate": round(float(cc_syn.value), 8),
+                    "weight_t_recovery_rate": round(float(cc_wt.value), 8),
+                    "transversal_fid_err": float(f"{cc_tfid.value:.3e}"),
+                    "solver_ms": round(float(cc_ms.value), 4),
+                    "oracle_passed": bool(cc_ok_flag.value),
+                }
+            cc_wall_ms = (time.perf_counter() - t0_all) * 1000.0
+            d3, d5 = cc_runs[3], cc_runs[5]
+            suppression_ok = d5["logical_err_rate"] < d3["logical_err_rate"] < p_phys_cc
+            cc_ok = (
+                d3["rc"] == 0 and d5["rc"] == 0
+                and d3["oracle_passed"] and d5["oracle_passed"]
+                and d3["n_qubits"] == 7 and d3["k_logical"] == 1
+                and d5["n_qubits"] == 19 and d5["k_logical"] == 1
+                and d3["syndrome_rate"] == 1.0 and d5["syndrome_rate"] == 1.0
+                and d3["weight_t_recovery_rate"] == 1.0 and d5["weight_t_recovery_rate"] == 1.0
+                and d3["transversal_fid_err"] < 1e-14 and d5["transversal_fid_err"] < 1e-14
+                and suppression_ok
+            )
+            extra_symbols.append("ns_quantum_color_code_bench")
+            checks["color_code_bench"] = {
+                "p_phys": p_phys_cc,
+                "shots": shots_cc,
+                "d3": d3,
+                "d5": d5,
+                "suppression_ok": suppression_ok,
+                "oracle_passed": bool(d3["oracle_passed"] and d5["oracle_passed"]),
+                "wall_ms": round(cc_wall_ms, 3),
+                "passed": cc_ok,
+            }
+
         return checks, extra_symbols
 
     def run_all(self) -> dict[str, Any]:
@@ -4597,6 +5055,12 @@ class CrossDomainRuntime:
             "mat_thermoelectric_seebeck_uV_K": mat_c.get("thermoelectric_bte_v21", {}).get("seebeck_uV_K"),
             "mat_percolation_sigma_mS_cm": mat_c.get("percolation_rrn_v22", {}).get("sigma_eff_mS_cm"),
             "mat_percolation_kirchhoff_err": mat_c.get("percolation_rrn_v22", {}).get("kirchhoff_err"),
+            "mat_lgd_Pr_C_m2": mat_c.get("lgd_ferroelectric_v23", {}).get("Pr_C_m2"),
+            "mat_lgd_Ec_MV_m": mat_c.get("lgd_ferroelectric_v23", {}).get("Ec_MV_m"),
+            "mat_lgd_max_residual": mat_c.get("lgd_ferroelectric_v23", {}).get("max_residual"),
+            "mat_scl_lambda_D_nm": mat_c.get("nernst_planck_scl_v24", {}).get("lambda_D_nm"),
+            "mat_scl_poisson_res": mat_c.get("nernst_planck_scl_v24", {}).get("poisson_res"),
+            "mat_scl_charge_bal_err": mat_c.get("nernst_planck_scl_v24", {}).get("charge_bal_err"),
             "kernel_fp16_max_err": kern_c.get("fp16_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_awq_max_err": kern_c.get("awq_int4_g128_matmul", {}).get("max_abs_err_vs_fp64"),
             "kernel_streaming_max_err": kern_c.get("streaming_sink_attn_step", {}).get("max_abs_err_vs_fp64"),
@@ -4611,6 +5075,10 @@ class CrossDomainRuntime:
             "kernel_gla_max_err": kern_c.get("gla_chunk_attn_fp32", {}).get("max_abs_err_vs_fp64"),
             "kernel_paged_kv4_max_err": kern_c.get("paged_kv4_decode_gqa", {}).get("max_abs_err_vs_fp64"),
             "kernel_paged_kv4_compression_x": kern_c.get("paged_kv4_decode_gqa", {}).get("kv_compression_vs_fp32_x"),
+            "kernel_mla_kv_compression_x": kern_c.get("mla_compressed_kv", {}).get("kv_compression_x"),
+            "kernel_mla_max_err": kern_c.get("mla_compressed_kv", {}).get("max_abs_err_vs_fp64"),
+            "kernel_fp8_swiglu_rel_l2": kern_c.get("fp8_e4m3_gemm_swiglu", {}).get("rel_l2_vs_fp64"),
+            "kernel_fp8_weight_cut_vs_fp16_x": kern_c.get("fp8_e4m3_gemm_swiglu", {}).get("weight_compression_vs_fp16_x"),
             "verify_certification_rate_pct": by_id["northstar-verify"].get("certification_rate_pct"),
             "verify_lyapunov_max_sup": ver_c.get("nra_lyapunov_stability", {}).get("max_sup_vdot"),
             "verify_kinduction_drat_steps": (
@@ -4650,12 +5118,18 @@ class CrossDomainRuntime:
             "quantum_gibbs_free_energy": q_c.get("gibbs_thermal", {}).get("free_energy"),
             "quantum_gibbs_frobenius_err": q_c.get("gibbs_thermal", {}).get("frobenius_err"),
             "quantum_gibbs_tfd_err": q_c.get("gibbs_thermal", {}).get("tfd_err"),
+            "quantum_hhl_fidelity": q_c.get("hhl_solve", {}).get("fidelity"),
+            "quantum_hhl_residual": q_c.get("hhl_solve", {}).get("residual"),
+            "quantum_hhl_unitarity_err": q_c.get("hhl_solve", {}).get("unitarity_err"),
+            "quantum_color_d3_pL": q_c.get("color_code_bench", {}).get("d3", {}).get("logical_err_rate"),
+            "quantum_color_d5_pL": q_c.get("color_code_bench", {}).get("d5", {}).get("logical_err_rate"),
+            "quantum_color_suppression_ok": q_c.get("color_code_bench", {}).get("suppression_ok"),
         }
 
         return {
-            "schema": "northstar_cross_domain_runtime.v11",
-            "suite_version": "11.0.0",
-            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v11 (Grid v10 -> CAE v10 -> Mat v9 -> Kernel v24 -> Verify v10 -> Quantum v7)",
+            "schema": "northstar_cross_domain_runtime.v12",
+            "suite_version": "12.0.0",
+            "pipeline_name": "AI Data-Center & Quantum Co-Design Pipeline v12 (Grid v10 -> CAE v10 -> Mat v10 -> Kernel v25 -> Verify v10 -> Quantum v8)",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "single_process_pid": os.getpid(),
             "python_version": platform.python_version(),
@@ -4690,7 +5164,7 @@ def run_co_design_pipeline(
 def main(argv: list[str] | None = None) -> int:
     suite_root = Path(__file__).resolve().parent.parent.parent
     parser = argparse.ArgumentParser(
-        description="NorthStar-Suite v11.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
+        description="NorthStar-Suite v12.0.0 Unified 6-Engine Cross-Domain C ABI Runtime Orchestrator"
     )
     parser.add_argument(
         "--base-dir",
@@ -4701,13 +5175,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=suite_root / "results" / "cross_domain_runtime_v11.json",
+        default=suite_root / "results" / "cross_domain_runtime_v12.json",
         help="Output JSON path for live cross-domain execution telemetry",
     )
     args = parser.parse_args(argv)
 
     telemetry = run_co_design_pipeline(base_dir=args.base_dir, output_path=args.output)
-    print(f"[NorthStar-Suite Runtime v11.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
+    print(f"[NorthStar-Suite Runtime v12.0.0] Status: {telemetry['overall_status']} (PID {telemetry['single_process_pid']})")
     print(
         f"  Engines: {telemetry['engines_passed']}/{telemetry['engines_loaded']} loaded PASS "
         f"({telemetry['engines_pending']} pending, {telemetry['engines_failed']} failed) "

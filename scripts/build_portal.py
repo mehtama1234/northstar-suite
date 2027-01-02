@@ -1632,6 +1632,120 @@ def render_compliance_certificate_section(bundle: dict[str, Any]) -> str:
     """
 
 
+def render_frontier_roadmap_section(bundle: dict[str, Any]) -> str:
+    road = bundle.get("campus_roadmap")
+    if not isinstance(road, dict):
+        return ""
+    checks = road.get("checks", [])
+    receipt = road.get("merkle_receipt", {})
+    r_root = road.get("roadmap_merkle_root_sha256") or receipt.get("merkle_root", "N/A")
+    status_cls = "badge-pass" if road.get("roadmap_passed") else "badge-fail"
+
+    def _fmt_metrics(ch: dict[str, Any]) -> str:
+        cid = ch.get("check_id", "")
+        m = ch.get("metrics", {})
+        if cid == "R1_kernel_mla_memory_wall":
+            return (
+                f"KV comp {_fmt_num(m.get('kv_compression_x'))}x &bull; "
+                f"max err {_fmt_num(m.get('max_abs_err_vs_fp64'))} &bull; {esc(str(m.get('config', '')))}"
+            )
+        if cid == "R2_kernel_fp8_compute_wall":
+            return (
+                f"2x vs FP16 (4x vs FP32) &bull; "
+                f"rel L2 {_fmt_num(m.get('rel_l2_vs_fp64'))} &bull; max err {_fmt_num(m.get('max_abs_err_vs_fp64'))}"
+            )
+        if cid == "R3_mat_ferroelectric_memory":
+            return (
+                f"{esc(str(m.get('material', 'PZT-5H')))} Pr={_fmt_num(m.get('Pr_C_m2'))} C/m&sup2; &bull; "
+                f"Ec={_fmt_num(m.get('Ec_MV_m'))} MV/m (err {_fmt_num(m.get('Ec_rel_err_pct'))}%) &bull; |dF/dP|={_fmt_num(m.get('max_residual'))}"
+            )
+        if cid == "R4_mat_solid_state_battery_scl":
+            return (
+                f"{esc(str(m.get('electrolyte', 'LLZO')))} &lambda;<sub>D</sub>={_fmt_num(m.get('lambda_D_nm'))} nm &bull; "
+                f"Poisson {_fmt_num(m.get('poisson_res'))} &bull; Q-bal {_fmt_num(m.get('charge_bal_err'))}"
+            )
+        if cid == "R5_quantum_hhl_coprocessor":
+            return (
+                f"{m.get('matrix_dim', 4)}x{m.get('matrix_dim', 4)} Poisson F={_fmt_num(m.get('fidelity'))} &bull; "
+                f"res {_fmt_num(m.get('residual'))} &bull; U-err {_fmt_num(m.get('unitarity_err'))}"
+            )
+        if cid == "R6_quantum_color_code_qec":
+            return (
+                f"p<sub>L</sub>(d=5)={_fmt_num(m.get('p_logical_d5'))} &lt; p<sub>L</sub>(d=3)={_fmt_num(m.get('p_logical_d3'))} &lt; p={_fmt_num(m.get('p_phys'))} &bull; "
+                f"transversal err {_fmt_num(m.get('transversal_fid_err_d3'))}"
+            )
+        return esc(json.dumps(m))
+
+    rows_html: list[str] = []
+    for ch in checks:
+        c_cls = "badge-pass" if ch.get("passed") else "badge-fail"
+        rows_html.append(
+            f"""
+            <tr>
+              <td><span class="mono small">{esc(ch.get('check_id', ''))}</span><div class="muted tiny">{esc(ch.get('pillar', ''))}</div></td>
+              <td class="mono small">{esc(ch.get('repo', ''))}<div class="muted tiny">{esc(ch.get('symbol', ''))}</div></td>
+              <td class="mono small">{_fmt_metrics(ch)}</td>
+              <td class="small">{esc(ch.get('sla_requirement', ''))}</td>
+              <td class="mono small">{float(ch.get('elapsed_ms', 0.0)):.2f} ms</td>
+              <td><span class="badge {c_cls}">{esc(ch.get('status', 'FAIL'))}</span></td>
+            </tr>
+            """
+        )
+
+    embedded_road = json.dumps(
+        {
+            "overall_status": road.get("overall_status"),
+            "roadmap_passed": road.get("roadmap_passed"),
+            "checks_passed": road.get("checks_passed", 0),
+            "checks_total": road.get("checks_total", 6),
+            "total_roadmap_ms": road.get("total_roadmap_ms", 0.0),
+            "roadmap_merkle_root_sha256": r_root,
+            "leaf_count": receipt.get("leaf_count", 9),
+            "tree_height": receipt.get("tree_height", 4),
+        },
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+
+    return f"""
+      <div class="panel-box repo-banner" style="border-left: 4px solid #22d3ee">
+        <div class="banner-row">
+          <div>
+            <h2>Next-Gen AI + Solid-State + Quantum Hardware Roadmap (v12.0.0)</h2>
+            <p class="muted">{esc(road.get('engine_name', 'Next-Gen AI + Solid-State + Quantum Frontier Hardware Roadmap Pipeline (v12.0.0)'))} &bull; Kernel v25 + Mat v10 + Quantum v8 Live C-ABI</p>
+          </div>
+          <div class="banner-badges">
+            <span class="pill mono">{road.get('checks_passed', 0)}/{road.get('checks_total', 6)} PILLARS PASS</span>
+            <span class="pill mono">{float(road.get('total_roadmap_ms', 0.0)):.1f} ms</span>
+            <span class="badge {status_cls}">{esc(road.get('overall_status', 'FAIL'))}</span>
+          </div>
+        </div>
+        <div class="merkle-banner mono small" style="margin-top:12px">Frontier Hardware Roadmap RFC-6962 Merkle Root ({receipt.get('leaf_count', 9)} leaves, height {receipt.get('tree_height', 4)}): {esc(r_root)} <button class="copy-mini" type="button" data-copy="{esc(r_root)}">Copy</button></div>
+        <div class="verifier-controls">
+          <button id="roadmap-run-btn" class="copy-btn" type="button">Run Frontier Hardware Roadmap (POST /api/codesign/roadmap)</button>
+        </div>
+        <pre id="roadmap-live-output" class="merkle-banner mono small">Click "Run Frontier Hardware Roadmap (POST /api/codesign/roadmap)" to run all 6 Kernel v25, Mat v10 &amp; Quantum v8 C-ABI frontier engines and seal the 8th RFC-6962 Merkle Root.</pre>
+        <script id="roadmap-receipt-data" type="application/json">{embedded_road}</script>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Frontier Pillar</th>
+                <th>Repo / C-ABI Symbol</th>
+                <th>Measured Live Residuals &amp; Margins</th>
+                <th>SLA Gate</th>
+                <th>Wall Time</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              {"".join(rows_html)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    """
+
+
 def render_codesign_panel(bundle: dict[str, Any]) -> str:
     rt = bundle.get("cross_domain_runtime")
     campus_html = render_campus_codesign_section(bundle)
@@ -1640,6 +1754,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
     resilience_html = render_resilience_section(bundle)
     twin_html = render_digital_twin_section(bundle)
     cert_html = render_compliance_certificate_section(bundle)
+    roadmap_html = render_frontier_roadmap_section(bundle)
     if not rt:
         return f"""
         <section id="panel-codesign" class="tab-panel" role="tabpanel">
@@ -1649,9 +1764,10 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           {resilience_html}
           {twin_html}
           {cert_html}
+          {roadmap_html}
           <div class="panel-box">
             <h3>Live C-ABI Co-Design Pipeline</h3>
-            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v11.json) was ingested in this audit run.</p>
+            <p class="muted">No live cross-domain runtime telemetry (results/cross_domain_runtime_v12.json) was ingested in this audit run.</p>
           </div>
         </section>
         """
@@ -1752,11 +1868,12 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       {resilience_html}
       {twin_html}
       {cert_html}
+      {roadmap_html}
 
       <div class="panel-box repo-banner" style="border-left: 4px solid #38bdf8">
         <div class="banner-row">
           <div>
-            <h2>Live C-ABI Co-Design Runtime v11 &mdash; 6-Engine Pipeline</h2>
+            <h2>Live C-ABI Co-Design Runtime v12 &mdash; 6-Engine Pipeline</h2>
             <p class="muted">{esc(rt.get('pipeline_name', ''))}</p>
           </div>
           <div class="banner-badges">
@@ -1767,7 +1884,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
         </div>
         <div class="mono tiny muted">
           Single Python {esc(rt.get('python_version', '3.12'))} process via ctypes &bull;
-          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull; POST /api/codesign/twin &bull; GET|POST /api/codesign/certificate &bull;
+          Control-Plane API: /api/engines &bull; /api/summary &bull; /api/runtime &bull; POST /api/codesign &bull; POST /api/codesign/pareto &bull; POST /api/codesign/autotune &bull; POST /api/codesign/resilience &bull; POST /api/codesign/twin &bull; GET|POST /api/codesign/certificate &bull; GET|POST /api/codesign/roadmap &bull;
           Receipt SHA-256: {esc(rt.get('artifact_sha256', 'N/A'))}
         </div>
       </div>
@@ -1784,14 +1901,14 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">dE/E0={_fmt_num(cd.get('cae_elasto3d_energy_drift'))} | SF={_fmt_num(cd.get('cae_fracture_safety_factor'))}x | 3D CHT {_fmt_num(cd.get('cae_cht_3d_T_max_C'))} &deg;C</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Mat v9 Thermoelectric BTE &amp; Percolation</div>
-          <div class="mini-kpi-val" style="color:#fb7185">ZT {_fmt_num(cd.get('mat_thermoelectric_zt'))} &bull; &sigma;={_fmt_num(cd.get('mat_percolation_sigma_mS_cm'))} mS/cm</div>
-          <div class="muted tiny mono">DFN {_fmt_num(cd.get('mat_dfn_battery_spec_energy_Wh_kg'))} Wh/kg | Kubo {_fmt_num(cd.get('mat_kubo_plateau_sigma'))} | K-err={_fmt_num(cd.get('mat_percolation_kirchhoff_err'))}</div>
+          <div class="stat-label">Mat v10 Ferroelectric LGD &amp; Nernst-Planck SCL</div>
+          <div class="mini-kpi-val" style="color:#fb7185">Pr={_fmt_num(cd.get('mat_lgd_Pr_C_m2'))} C/m&sup2; &bull; &lambda;<sub>D</sub>={_fmt_num(cd.get('mat_scl_lambda_D_nm'))} nm</div>
+          <div class="muted tiny mono">Ec={_fmt_num(cd.get('mat_lgd_Ec_MV_m'))} MV/m | Poisson {_fmt_num(cd.get('mat_scl_poisson_res'))} | ZT {_fmt_num(cd.get('mat_thermoelectric_zt'))}</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Kernel v24 Chunked GLA &amp; Paged INT4 KV</div>
-          <div class="mini-kpi-val" style="color:#38bdf8">GLA {_fmt_num(cd.get('kernel_gla_max_err'))} &bull; KV4 {_fmt_num(cd.get('kernel_paged_kv4_compression_x'))}x</div>
-          <div class="muted tiny mono">KV4 err={_fmt_num(cd.get('kernel_paged_kv4_max_err'))} | SSD {_fmt_num(cd.get('kernel_mamba2_ssd_max_err'))} | Sp24 {_fmt_num(cd.get('kernel_sparse24_compression_x'))}x</div>
+          <div class="stat-label">Kernel v25 MLA KV &amp; OCP FP8 E4M3 SwiGLU</div>
+          <div class="mini-kpi-val" style="color:#38bdf8">MLA {_fmt_num(cd.get('kernel_mla_kv_compression_x'))}x &bull; FP8 {_fmt_num(cd.get('kernel_fp8_weight_cut_vs_fp16_x'))}x</div>
+          <div class="muted tiny mono">MLA err={_fmt_num(cd.get('kernel_mla_max_err'))} | FP8 L2={_fmt_num(cd.get('kernel_fp8_swiglu_rel_l2'))} | KV4 {_fmt_num(cd.get('kernel_paged_kv4_compression_x'))}x</div>
         </div>
         <div class="mini-kpi">
           <div class="stat-label">Verify v10 LTL Büchi &amp; Hybrid Flowpipe</div>
@@ -1799,9 +1916,9 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
           <div class="muted tiny mono">{_fmt_num(cd.get('verify_certification_rate_pct'))}% cert | RK4 unsound={cd.get('verify_hybrid_rk4_unsound', 0)} | DTMC {_fmt_num(cd.get('verify_dtmc_availability_pct'))}%</div>
         </div>
         <div class="mini-kpi">
-          <div class="stat-label">Quantum v7 QSP/QSVT &amp; Gibbs Thermal</div>
-          <div class="mini-kpi-val" style="color:#22d3ee">{esc(q_val)} &bull; QSP {_fmt_num(cd.get('quantum_qsp_approx_err'))}</div>
-          <div class="muted tiny mono">Gibbs frob={_fmt_num(cd.get('quantum_gibbs_frobenius_err'))} | TFD={_fmt_num(cd.get('quantum_gibbs_tfd_err'))} | LS-CNOT {_fmt_num(cd.get('quantum_lattice_surgery_stab_rate'))}</div>
+          <div class="stat-label">Quantum v8 Exact HHL &amp; 2D Color-Code QEC</div>
+          <div class="mini-kpi-val" style="color:#22d3ee">HHL F={_fmt_num(cd.get('quantum_hhl_fidelity'))} &bull; d5={_fmt_num(cd.get('quantum_color_d5_pL'))}</div>
+          <div class="muted tiny mono">HHL res={_fmt_num(cd.get('quantum_hhl_residual'))} | d3={_fmt_num(cd.get('quantum_color_d3_pL'))} | QSP {_fmt_num(cd.get('quantum_qsp_approx_err'))}</div>
         </div>
       </div>
 
@@ -1820,7 +1937,7 @@ def render_codesign_panel(bundle: dict[str, Any]) -> str:
       <div class="panel-box">
         <div class="box-header">
           <h3>Live C ABI Engine Telemetry &amp; Physics Bounds</h3>
-          <span class="muted small">Artifact: results/cross_domain_runtime_v11.json &bull; API: /api/engines</span>
+          <span class="muted small">Artifact: results/cross_domain_runtime_v12.json &bull; API: /api/engines</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -2692,6 +2809,44 @@ def build_portal_html(bundle: dict[str, Any]) -> str:
             }}
           }} catch (err) {{
             certOutEl.textContent = 'Compliance Certificate error: ' + String(err);
+          }}
+        }});
+      }}
+
+      // Interactive Next-Gen Frontier Hardware Roadmap Runner (Zero-CDN)
+      const roadmapRunBtn = document.getElementById('roadmap-run-btn');
+      const roadmapOutEl = document.getElementById('roadmap-live-output');
+      const roadmapDataEl = document.getElementById('roadmap-receipt-data');
+      if (roadmapRunBtn && roadmapOutEl) {{
+        roadmapRunBtn.addEventListener('click', async function () {{
+          roadmapOutEl.textContent = 'Running live Frontier Hardware Roadmap across Kernel v25, Mat v10 & Quantum v8 via POST /api/codesign/roadmap...';
+          try {{
+            let res = null;
+            if (window.location.protocol !== 'file:') {{
+              const resp = await fetch('/api/codesign/roadmap', {{
+                method: 'POST',
+                headers: {{ 'Content-Type': 'application/json' }},
+                body: JSON.stringify({{}})
+              }});
+              if (resp.ok) res = await resp.json();
+            }}
+            if (res) {{
+              const mr = res.merkle_receipt || {{}};
+              const lines = [
+                'LIVE FRONTIER HARDWARE ROADMAP: ' + res.overall_status + ' (' + res.checks_passed + '/' + res.checks_total + ' pillars PASS, roadmap_passed=' + res.roadmap_passed + ' in ' + res.total_roadmap_ms + ' ms)',
+                '8th RFC-6962 Merkle Root (' + mr.leaf_count + ' leaves, height ' + mr.tree_height + '): ' + res.roadmap_merkle_root_sha256 + ' (verified=' + mr.all_check_proofs_verified + ')'
+              ];
+              roadmapOutEl.textContent = lines.join('\\n');
+            }} else if (roadmapDataEl) {{
+              const off = JSON.parse(roadmapDataEl.textContent || '{{}}');
+              const lines = [
+                'OFFLINE FRONTIER ROADMAP RECEIPT: ' + off.overall_status + ' (' + off.checks_passed + '/' + off.checks_total + ' pillars PASS, roadmap_passed=' + off.roadmap_passed + ')',
+                '8th RFC-6962 Merkle Root (' + off.leaf_count + ' leaves, height ' + off.tree_height + '): ' + off.roadmap_merkle_root_sha256 + ' (start northstar_suite.server for live POST /api/codesign/roadmap)'
+              ];
+              roadmapOutEl.textContent = lines.join('\\n');
+            }}
+          }} catch (err) {{
+            roadmapOutEl.textContent = 'Frontier Hardware Roadmap error: ' + String(err);
           }}
         }});
       }}

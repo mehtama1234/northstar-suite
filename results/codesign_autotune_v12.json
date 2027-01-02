@@ -1,0 +1,1250 @@
+{
+  "schema": "northstar_campus_autotune.v12",
+  "suite_version": "12.0.0",
+  "engine_name": "Live Closed-Loop Multi-Domain SLA Auto-Tuner (v11.0.0)",
+  "generated_at_utc": "2027-01-02T09:38:51.551136+00:00",
+  "single_process_pid": 949404,
+  "python_version": "3.12.16",
+  "machine": "x86_64",
+  "measured_on_silicon": true,
+  "gpu_measured": false,
+  "sla_targets": {
+    "max_cost_usd": 225000.0,
+    "max_temp_c": 185.0,
+    "min_nadir_hz": 59.68,
+    "min_battery_wh_kg": 170.0,
+    "require_formal_safe": true
+  },
+  "sla_satisfied": true,
+  "overall_status": "PASS",
+  "all_candidates_verified": true,
+  "candidates_evaluated": 14,
+  "feasible_candidates_count": 9,
+  "phase1_best_cost_usd": 216988.42,
+  "cost_improvement_usd": 10580.31,
+  "total_autotune_ms": 2574.769,
+  "symbols_invoked": [
+    "ns_cae_cht_3d_coldplate",
+    "ns_grid_microgrid_bess_100mw",
+    "ns_grid_gfm_vsm_stability",
+    "ns_mat_dfn_battery_v19",
+    "ns_verify_nn_crown_bench",
+    "ns_verify_timed_automaton_bench",
+    "ns_mamba2_ssd_chunk_fp32",
+    "ns_sparse24_int8_gemm",
+    "ns_quantum_qite_lanczos",
+    "ns_quantum_lattice_surgery_cnot"
+  ],
+  "coprocessor_gate": {
+    "kernel_v23_mamba2_ssd_err": 7.111e-08,
+    "kernel_v23_sparse24_int8_err": 1.699e-07,
+    "kernel_v23_passed": true,
+    "quantum_v6_qite_energy_err": 1.776e-15,
+    "quantum_v6_lattice_surgery_stab_rate": 1.0,
+    "quantum_v6_passed": true,
+    "all_passed": true,
+    "elapsed_ms": 24.868
+  },
+  "winning_config": {
+    "iteration": 14,
+    "phase": "phase2_coordinate_refinement",
+    "config_id": "R8_flat_manifold",
+    "label": "Coordinate Step: Flat Manifold (Zero Pin-Fin Capex)",
+    "parameters": {
+      "config_id": "R8_flat_manifold",
+      "label": "Coordinate Step: Flat Manifold (Zero Pin-Fin Capex)",
+      "has_pin_fins": 0,
+      "gpu_power_w": 950.0,
+      "mass_flow_kg_s": 0.06,
+      "bess_solar_scale": 1.35,
+      "gfm_inertia_scale": 0.97,
+      "bess_c_rate": 1.0,
+      "nn_bench_id": 2,
+      "ta_bench_id": 1
+    },
+    "daily_cost_usd": 206408.11,
+    "cht_3d_T_max_C": 175.2468,
+    "gfm_nadir_hz": 59.6811,
+    "gfm_max_rocof_hz_s": 0.7483,
+    "battery_spec_energy_Wh_kg": 182.0588,
+    "battery_mass_rel_err": 8.481e-14,
+    "formal_certified": true,
+    "verified": true,
+    "sla_feasible": true,
+    "sla_margins": {
+      "cost_margin_usd": 18591.89,
+      "temp_margin_c": 9.7532,
+      "nadir_margin_hz": 0.0011,
+      "battery_margin_wh_kg": 12.0588,
+      "formal_violations": 0
+    },
+    "sla_violations": [],
+    "sla_penalty": 0.0,
+    "elapsed_ms": 145.807,
+    "candidate_digest": "06d6d0fd28d2b62c9bbf02bd2ca250ede21bb4c7f67610782f85327c054a2431",
+    "leaf_index": 13,
+    "leaf_hash": "1c3be110696905b7158e30ee11ef10c8ba1a3e3e92a438b22413a6b6c7fcf882"
+  },
+  "nearest_feasible": null,
+  "sla_margins": {
+    "cost_margin_usd": 18591.89,
+    "temp_margin_c": 9.7532,
+    "nadir_margin_hz": 0.0011,
+    "battery_margin_wh_kg": 12.0588,
+    "formal_violations": 0
+  },
+  "sla_violations": [],
+  "search_trace": [
+    {
+      "iteration": 1,
+      "phase": "phase1_coarse_pareto",
+      "config_id": "C1_eco_flat_bess",
+      "label": "Eco Flat + Oversized Solar/BESS",
+      "parameters": {
+        "config_id": "C1_eco_flat_bess",
+        "label": "Eco Flat + Oversized Solar/BESS",
+        "has_pin_fins": 0,
+        "gpu_power_w": 1000.0,
+        "mass_flow_kg_s": 0.045,
+        "bess_solar_scale": 1.15,
+        "gfm_inertia_scale": 0.85,
+        "bess_c_rate": 0.75,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 210548.79,
+      "cht_3d_T_max_C": 190.3657,
+      "gfm_nadir_hz": 59.6593,
+      "gfm_max_rocof_hz_s": 0.8539,
+      "battery_spec_energy_Wh_kg": 183.0321,
+      "battery_mass_rel_err": 1.077e-13,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": false,
+      "sla_margins": {
+        "cost_margin_usd": 14451.21,
+        "temp_margin_c": -5.3657,
+        "nadir_margin_hz": -0.0207,
+        "battery_margin_wh_kg": 13.0321,
+        "formal_violations": 0
+      },
+      "sla_violations": [
+        {
+          "constraint": "max_temp_c",
+          "target": 185.0,
+          "achieved": 190.3657,
+          "deficit": 5.3657
+        },
+        {
+          "constraint": "min_nadir_hz",
+          "target": 59.68,
+          "achieved": 59.6593,
+          "deficit": 0.0207
+        }
+      ],
+      "sla_penalty": 0.070404,
+      "elapsed_ms": 320.163,
+      "candidate_digest": "256d182f475285fba2e62c1b06361b657feb819ca6aaeaecced3df9406041742",
+      "leaf_index": 0,
+      "leaf_hash": "330dca574078c0521999f471402c130d20c1c9e3a13b9bea76c89b97d8f8c7fc"
+    },
+    {
+      "iteration": 2,
+      "phase": "phase1_coarse_pareto",
+      "config_id": "C2_balanced_pinfin",
+      "label": "Balanced 3D Pin-Fin + Nominal VSM",
+      "parameters": {
+        "config_id": "C2_balanced_pinfin",
+        "label": "Balanced 3D Pin-Fin + Nominal VSM",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.05,
+        "gfm_inertia_scale": 1.0,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 216988.42,
+      "cht_3d_T_max_C": 184.1395,
+      "gfm_nadir_hz": 59.6859,
+      "gfm_max_rocof_hz_s": 0.7258,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 8011.58,
+        "temp_margin_c": 0.8605,
+        "nadir_margin_hz": 0.0059,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 352.807,
+      "candidate_digest": "a09ffa3693d53f5dca11abd1ebd41afdcef158d52648561cbbf67a0f46fe5be4",
+      "leaf_index": 1,
+      "leaf_hash": "548a14929f3b230fade56f305bfe38125918e57ce734f2220808f787d0716cd4"
+    },
+    {
+      "iteration": 3,
+      "phase": "phase1_coarse_pareto",
+      "config_id": "C3_highflow_thermal",
+      "label": "High-Flow Cold-Plate + Stiff VSM",
+      "parameters": {
+        "config_id": "C3_highflow_thermal",
+        "label": "High-Flow Cold-Plate + Stiff VSM",
+        "has_pin_fins": 0,
+        "gpu_power_w": 920.0,
+        "mass_flow_kg_s": 0.095,
+        "bess_solar_scale": 0.98,
+        "gfm_inertia_scale": 1.12,
+        "bess_c_rate": 1.25,
+        "nn_bench_id": 3,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 223958.25,
+      "cht_3d_T_max_C": 162.9453,
+      "gfm_nadir_hz": 59.7032,
+      "gfm_max_rocof_hz_s": 0.648,
+      "battery_spec_energy_Wh_kg": 181.0874,
+      "battery_mass_rel_err": 1.771e-13,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 1041.75,
+        "temp_margin_c": 22.0547,
+        "nadir_margin_hz": 0.0232,
+        "battery_margin_wh_kg": 11.0874,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 177.974,
+      "candidate_digest": "a9caec377cce6f5d99bd14bfb2902ae649d709947caae63ebd8c637453ed13ac",
+      "leaf_index": 2,
+      "leaf_hash": "e159afe43424b95603a3269ffb0ca42a45dd94130c93175ed7c2652cd2c20962"
+    },
+    {
+      "iteration": 4,
+      "phase": "phase1_coarse_pareto",
+      "config_id": "C4_ultra_resilient",
+      "label": "Ultra-Cool 3D Pin-Fin + Max Inertia",
+      "parameters": {
+        "config_id": "C4_ultra_resilient",
+        "label": "Ultra-Cool 3D Pin-Fin + Max Inertia",
+        "has_pin_fins": 1,
+        "gpu_power_w": 880.0,
+        "mass_flow_kg_s": 0.12,
+        "bess_solar_scale": 0.92,
+        "gfm_inertia_scale": 1.25,
+        "bess_c_rate": 1.5,
+        "nn_bench_id": 0,
+        "ta_bench_id": 0
+      },
+      "daily_cost_usd": 235457.06,
+      "cht_3d_T_max_C": 166.7259,
+      "gfm_nadir_hz": 59.7191,
+      "gfm_max_rocof_hz_s": 0.5806,
+      "battery_spec_energy_Wh_kg": 180.118,
+      "battery_mass_rel_err": 1.145e-13,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": false,
+      "sla_margins": {
+        "cost_margin_usd": -10457.06,
+        "temp_margin_c": 18.2741,
+        "nadir_margin_hz": 0.0391,
+        "battery_margin_wh_kg": 10.118,
+        "formal_violations": 0
+      },
+      "sla_violations": [
+        {
+          "constraint": "max_cost_usd",
+          "target": 225000.0,
+          "achieved": 235457.06,
+          "deficit": 10457.06
+        }
+      ],
+      "sla_penalty": 0.046476,
+      "elapsed_ms": 183.544,
+      "candidate_digest": "554da39745155208c2bce23f5f8c9e69e9b35375af94c3ac6a296cb6ea185934",
+      "leaf_index": 3,
+      "leaf_hash": "c6d3b9e085f94b0989532374779dc9332a9578205125b24ab5e0b355dce1c8a4"
+    },
+    {
+      "iteration": 5,
+      "phase": "phase1_coarse_pareto",
+      "config_id": "C5_undercooled_legacy",
+      "label": "Under-Cooled High-TDP Legacy",
+      "parameters": {
+        "config_id": "C5_undercooled_legacy",
+        "label": "Under-Cooled High-TDP Legacy",
+        "has_pin_fins": 1,
+        "gpu_power_w": 1050.0,
+        "mass_flow_kg_s": 0.042,
+        "bess_solar_scale": 0.88,
+        "gfm_inertia_scale": 0.85,
+        "bess_c_rate": 2.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 219889.65,
+      "cht_3d_T_max_C": 206.7456,
+      "gfm_nadir_hz": 59.6593,
+      "gfm_max_rocof_hz_s": 0.8539,
+      "battery_spec_energy_Wh_kg": 178.1867,
+      "battery_mass_rel_err": 1.359e-13,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": false,
+      "sla_margins": {
+        "cost_margin_usd": 5110.35,
+        "temp_margin_c": -21.7456,
+        "nadir_margin_hz": -0.0207,
+        "battery_margin_wh_kg": 8.1867,
+        "formal_violations": 0
+      },
+      "sla_violations": [
+        {
+          "constraint": "max_temp_c",
+          "target": 185.0,
+          "achieved": 206.7456,
+          "deficit": 21.7456
+        },
+        {
+          "constraint": "min_nadir_hz",
+          "target": 59.68,
+          "achieved": 59.6593,
+          "deficit": 0.0207
+        }
+      ],
+      "sla_penalty": 0.158944,
+      "elapsed_ms": 151.284,
+      "candidate_digest": "ac803cf5ab7c01b8dfbfd446a2fde3f4c0ca481c45d5b2a75ef7167e959f3175",
+      "leaf_index": 4,
+      "leaf_hash": "604ff3798bd4ae24f3a81ca84467591365130f6848191024a9e4328addd3366f"
+    },
+    {
+      "iteration": 6,
+      "phase": "phase1_coarse_pareto",
+      "config_id": "C6_overpriced_midflow",
+      "label": "Low-BESS Mid-Flow Conservative",
+      "parameters": {
+        "config_id": "C6_overpriced_midflow",
+        "label": "Low-BESS Mid-Flow Conservative",
+        "has_pin_fins": 1,
+        "gpu_power_w": 1020.0,
+        "mass_flow_kg_s": 0.055,
+        "bess_solar_scale": 0.82,
+        "gfm_inertia_scale": 0.95,
+        "bess_c_rate": 2.5,
+        "nn_bench_id": 3,
+        "ta_bench_id": 2
+      },
+      "daily_cost_usd": 223127.13,
+      "cht_3d_T_max_C": 197.0727,
+      "gfm_nadir_hz": 59.6777,
+      "gfm_max_rocof_hz_s": 0.764,
+      "battery_spec_energy_Wh_kg": 176.266,
+      "battery_mass_rel_err": 1.795e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": false,
+      "sla_margins": {
+        "cost_margin_usd": 1872.87,
+        "temp_margin_c": -12.0727,
+        "nadir_margin_hz": -0.0023,
+        "battery_margin_wh_kg": 6.266,
+        "formal_violations": 0
+      },
+      "sla_violations": [
+        {
+          "constraint": "max_temp_c",
+          "target": 185.0,
+          "achieved": 197.0727,
+          "deficit": 12.0727
+        },
+        {
+          "constraint": "min_nadir_hz",
+          "target": 59.68,
+          "achieved": 59.6777,
+          "deficit": 0.0023
+        }
+      ],
+      "sla_penalty": 0.069858,
+      "elapsed_ms": 140.19,
+      "candidate_digest": "5be54668ed237bb68eaf1dddaa2a9d35ab3ab4d6e247f0e0c8fb62edaa868d05",
+      "leaf_index": 5,
+      "leaf_hash": "4cf8c4cd20493b391d3fc46b57f27fcc7d4ffe123b298a45010e0c05b16a6e41"
+    },
+    {
+      "iteration": 7,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R1_boost_bess_solar",
+      "label": "Coordinate Step: +0.15 Solar/BESS Scale",
+      "parameters": {
+        "config_id": "R1_boost_bess_solar",
+        "label": "Coordinate Step: +0.15 Solar/BESS Scale",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.2,
+        "gfm_inertia_scale": 1.0,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 212495.77,
+      "cht_3d_T_max_C": 184.1395,
+      "gfm_nadir_hz": 59.6859,
+      "gfm_max_rocof_hz_s": 0.7258,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 12504.23,
+        "temp_margin_c": 0.8605,
+        "nadir_margin_hz": 0.0059,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 251.483,
+      "candidate_digest": "3ab18f14ebb04baf11aab43970bf5f83d44d8cf9a171c32cf5e18b6dca335442",
+      "leaf_index": 6,
+      "leaf_hash": "217d588a1e05faa809f989bd494a2daf4316a1926d0fc4952d73ce59590e3328"
+    },
+    {
+      "iteration": 8,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R2_max_bess_solar",
+      "label": "Coordinate Step: Max Solar/BESS Scale (1.35)",
+      "parameters": {
+        "config_id": "R2_max_bess_solar",
+        "label": "Coordinate Step: Max Solar/BESS Scale (1.35)",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 1.0,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 208003.11,
+      "cht_3d_T_max_C": 184.1395,
+      "gfm_nadir_hz": 59.6859,
+      "gfm_max_rocof_hz_s": 0.7258,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 16996.89,
+        "temp_margin_c": 0.8605,
+        "nadir_margin_hz": 0.0059,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 146.644,
+      "candidate_digest": "706904b0358edb2643bdac2deda11b09c3a15573e42e8c3a2c80d0951602428c",
+      "leaf_index": 7,
+      "leaf_hash": "36a9c6d92565e74c67a2bfe20feebb8b63d66e7701f327686be659bb4122a984"
+    },
+    {
+      "iteration": 9,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R3_trim_flow",
+      "label": "Coordinate Step: Trim Cold-Plate Flow (-0.008 kg/s)",
+      "parameters": {
+        "config_id": "R3_trim_flow",
+        "label": "Coordinate Step: Trim Cold-Plate Flow (-0.008 kg/s)",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.052,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 1.0,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 207357.39,
+      "cht_3d_T_max_C": 186.0363,
+      "gfm_nadir_hz": 59.6859,
+      "gfm_max_rocof_hz_s": 0.7258,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": false,
+      "sla_margins": {
+        "cost_margin_usd": 17642.61,
+        "temp_margin_c": -1.0363,
+        "nadir_margin_hz": 0.0059,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [
+        {
+          "constraint": "max_temp_c",
+          "target": 185.0,
+          "achieved": 186.0363,
+          "deficit": 1.0363
+        }
+      ],
+      "sla_penalty": 0.005602,
+      "elapsed_ms": 148.331,
+      "candidate_digest": "80823e7fdea36b410afdabf25feb0975a64d0e62ba77b0732ed0e75a55df5889",
+      "leaf_index": 8,
+      "leaf_hash": "7eed9dc8a854ae32cd474c6902df2296d41c9a62f58464b39e87f69067a4e463"
+    },
+    {
+      "iteration": 10,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R4_boost_flow",
+      "label": "Coordinate Step: Boost Cold-Plate Flow (+0.020 kg/s)",
+      "parameters": {
+        "config_id": "R4_boost_flow",
+        "label": "Coordinate Step: Boost Cold-Plate Flow (+0.020 kg/s)",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.08,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 1.0,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 210538.3,
+      "cht_3d_T_max_C": 181.0165,
+      "gfm_nadir_hz": 59.6859,
+      "gfm_max_rocof_hz_s": 0.7258,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 14461.7,
+        "temp_margin_c": 3.9835,
+        "nadir_margin_hz": 0.0059,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 122.88,
+      "candidate_digest": "cef807b61db7a8fe51b2c114349c038b01d243f9c1660aa6debd83ac83204a3d",
+      "leaf_index": 9,
+      "leaf_hash": "00d03a88afcf21067142fdbec959eefb2c8d915186b89d88b4fcb08eb1ff618e"
+    },
+    {
+      "iteration": 11,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R5_tune_gfm",
+      "label": "Coordinate Step: Trim GFM Inertia to SLA Boundary",
+      "parameters": {
+        "config_id": "R5_tune_gfm",
+        "label": "Coordinate Step: Trim GFM Inertia to SLA Boundary",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 0.97,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 207808.11,
+      "cht_3d_T_max_C": 184.1395,
+      "gfm_nadir_hz": 59.6811,
+      "gfm_max_rocof_hz_s": 0.7483,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 17191.89,
+        "temp_margin_c": 0.8605,
+        "nadir_margin_hz": 0.0011,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 148.143,
+      "candidate_digest": "79e552e104dfa7a437918ded5b7c83fc42a24364929f65589e8434d7f06991a6",
+      "leaf_index": 10,
+      "leaf_hash": "ef7ce59a6a1fd2bfe1158895ca9e7a8c1405a983f01aef08221fa628935cf59f"
+    },
+    {
+      "iteration": 12,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R6_boost_gfm",
+      "label": "Coordinate Step: Boost GFM Inertia (+0.12)",
+      "parameters": {
+        "config_id": "R6_boost_gfm",
+        "label": "Coordinate Step: Boost GFM Inertia (+0.12)",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 1.12,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 208783.11,
+      "cht_3d_T_max_C": 184.1395,
+      "gfm_nadir_hz": 59.7032,
+      "gfm_max_rocof_hz_s": 0.648,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 16216.89,
+        "temp_margin_c": 0.8605,
+        "nadir_margin_hz": 0.0232,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 123.162,
+      "candidate_digest": "58de6733f26d7db57da96039742a5cfff1570268689d58de81abc5194b47b205",
+      "leaf_index": 11,
+      "leaf_hash": "1e7843d005e79787813ef298dd1ddcab315b6a633f90d0392973160c7619292d"
+    },
+    {
+      "iteration": 13,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R7_low_crate_bess",
+      "label": "Coordinate Step: 0.5C High-Energy DFN Battery",
+      "parameters": {
+        "config_id": "R7_low_crate_bess",
+        "label": "Coordinate Step: 0.5C High-Energy DFN Battery",
+        "has_pin_fins": 1,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 0.97,
+        "bess_c_rate": 0.5,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 207808.11,
+      "cht_3d_T_max_C": 184.1395,
+      "gfm_nadir_hz": 59.6811,
+      "gfm_max_rocof_hz_s": 0.7483,
+      "battery_spec_energy_Wh_kg": 184.0071,
+      "battery_mass_rel_err": 1.542e-13,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 17191.89,
+        "temp_margin_c": 0.8605,
+        "nadir_margin_hz": 0.0011,
+        "battery_margin_wh_kg": 14.0071,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 128.797,
+      "candidate_digest": "0c48ad78b0f113feb46dc039ea5fa6b0b641bee2b77e16d9f7189763e8d9de9a",
+      "leaf_index": 12,
+      "leaf_hash": "740d437996470617ed7c79837c081e2aa3b069622eac6333d828d9b46217b33e"
+    },
+    {
+      "iteration": 14,
+      "phase": "phase2_coordinate_refinement",
+      "config_id": "R8_flat_manifold",
+      "label": "Coordinate Step: Flat Manifold (Zero Pin-Fin Capex)",
+      "parameters": {
+        "config_id": "R8_flat_manifold",
+        "label": "Coordinate Step: Flat Manifold (Zero Pin-Fin Capex)",
+        "has_pin_fins": 0,
+        "gpu_power_w": 950.0,
+        "mass_flow_kg_s": 0.06,
+        "bess_solar_scale": 1.35,
+        "gfm_inertia_scale": 0.97,
+        "bess_c_rate": 1.0,
+        "nn_bench_id": 2,
+        "ta_bench_id": 1
+      },
+      "daily_cost_usd": 206408.11,
+      "cht_3d_T_max_C": 175.2468,
+      "gfm_nadir_hz": 59.6811,
+      "gfm_max_rocof_hz_s": 0.7483,
+      "battery_spec_energy_Wh_kg": 182.0588,
+      "battery_mass_rel_err": 8.481e-14,
+      "formal_certified": true,
+      "verified": true,
+      "sla_feasible": true,
+      "sla_margins": {
+        "cost_margin_usd": 18591.89,
+        "temp_margin_c": 9.7532,
+        "nadir_margin_hz": 0.0011,
+        "battery_margin_wh_kg": 12.0588,
+        "formal_violations": 0
+      },
+      "sla_violations": [],
+      "sla_penalty": 0.0,
+      "elapsed_ms": 145.807,
+      "candidate_digest": "06d6d0fd28d2b62c9bbf02bd2ca250ede21bb4c7f67610782f85327c054a2431",
+      "leaf_index": 13,
+      "leaf_hash": "1c3be110696905b7158e30ee11ef10c8ba1a3e3e92a438b22413a6b6c7fcf882"
+    }
+  ],
+  "merkle_receipt": {
+    "algorithm": "RFC-6962-SHA-256-Binary-Merkle-v3",
+    "domain_separation": {
+      "leaf_prefix": "0x00",
+      "node_prefix": "0x01"
+    },
+    "leaf_count": 15,
+    "tree_height": 4,
+    "merkle_root": "b847d72f281563c4deeb481970d60f661fef1cf90d955990e9f634b90ed2129b",
+    "all_candidate_proofs_verified": true,
+    "decision_digest": "24e5fb659a7c133a089666c36337515beb06b54690429aa575943bf6564f3b05",
+    "decision_proof": {
+      "leaf_index": 14,
+      "leaf_hash": "e09af39a8790635a81a2ca483307c8f86dd890ffa4758dfe7e64b26ab3aeece7",
+      "proof_length": 4,
+      "proof_path": [
+        {
+          "position": "right",
+          "hash": "e09af39a8790635a81a2ca483307c8f86dd890ffa4758dfe7e64b26ab3aeece7"
+        },
+        {
+          "position": "left",
+          "hash": "12bc088ebb015f71f5c581216f2284765df49f63aceaf72b57956def43fbf25c"
+        },
+        {
+          "position": "left",
+          "hash": "d5c449b184bfb9412e659526c5369085e658b95e19127ef2935278f27013ecc7"
+        },
+        {
+          "position": "left",
+          "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+        }
+      ],
+      "verified": true
+    },
+    "leaves": [
+      {
+        "leaf_index": 0,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_01_C1_eco_flat_bess",
+        "sha256": "256d182f475285fba2e62c1b06361b657feb819ca6aaeaecced3df9406041742",
+        "leaf_hash": "330dca574078c0521999f471402c130d20c1c9e3a13b9bea76c89b97d8f8c7fc"
+      },
+      {
+        "leaf_index": 1,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_02_C2_balanced_pinfin",
+        "sha256": "a09ffa3693d53f5dca11abd1ebd41afdcef158d52648561cbbf67a0f46fe5be4",
+        "leaf_hash": "548a14929f3b230fade56f305bfe38125918e57ce734f2220808f787d0716cd4"
+      },
+      {
+        "leaf_index": 2,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_03_C3_highflow_thermal",
+        "sha256": "a9caec377cce6f5d99bd14bfb2902ae649d709947caae63ebd8c637453ed13ac",
+        "leaf_hash": "e159afe43424b95603a3269ffb0ca42a45dd94130c93175ed7c2652cd2c20962"
+      },
+      {
+        "leaf_index": 3,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_04_C4_ultra_resilient",
+        "sha256": "554da39745155208c2bce23f5f8c9e69e9b35375af94c3ac6a296cb6ea185934",
+        "leaf_hash": "c6d3b9e085f94b0989532374779dc9332a9578205125b24ab5e0b355dce1c8a4"
+      },
+      {
+        "leaf_index": 4,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_05_C5_undercooled_legacy",
+        "sha256": "ac803cf5ab7c01b8dfbfd446a2fde3f4c0ca481c45d5b2a75ef7167e959f3175",
+        "leaf_hash": "604ff3798bd4ae24f3a81ca84467591365130f6848191024a9e4328addd3366f"
+      },
+      {
+        "leaf_index": 5,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_06_C6_overpriced_midflow",
+        "sha256": "5be54668ed237bb68eaf1dddaa2a9d35ab3ab4d6e247f0e0c8fb62edaa868d05",
+        "leaf_hash": "4cf8c4cd20493b391d3fc46b57f27fcc7d4ffe123b298a45010e0c05b16a6e41"
+      },
+      {
+        "leaf_index": 6,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_07_R1_boost_bess_solar",
+        "sha256": "3ab18f14ebb04baf11aab43970bf5f83d44d8cf9a171c32cf5e18b6dca335442",
+        "leaf_hash": "217d588a1e05faa809f989bd494a2daf4316a1926d0fc4952d73ce59590e3328"
+      },
+      {
+        "leaf_index": 7,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_08_R2_max_bess_solar",
+        "sha256": "706904b0358edb2643bdac2deda11b09c3a15573e42e8c3a2c80d0951602428c",
+        "leaf_hash": "36a9c6d92565e74c67a2bfe20feebb8b63d66e7701f327686be659bb4122a984"
+      },
+      {
+        "leaf_index": 8,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_09_R3_trim_flow",
+        "sha256": "80823e7fdea36b410afdabf25feb0975a64d0e62ba77b0732ed0e75a55df5889",
+        "leaf_hash": "7eed9dc8a854ae32cd474c6902df2296d41c9a62f58464b39e87f69067a4e463"
+      },
+      {
+        "leaf_index": 9,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_10_R4_boost_flow",
+        "sha256": "cef807b61db7a8fe51b2c114349c038b01d243f9c1660aa6debd83ac83204a3d",
+        "leaf_hash": "00d03a88afcf21067142fdbec959eefb2c8d915186b89d88b4fcb08eb1ff618e"
+      },
+      {
+        "leaf_index": 10,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_11_R5_tune_gfm",
+        "sha256": "79e552e104dfa7a437918ded5b7c83fc42a24364929f65589e8434d7f06991a6",
+        "leaf_hash": "ef7ce59a6a1fd2bfe1158895ca9e7a8c1405a983f01aef08221fa628935cf59f"
+      },
+      {
+        "leaf_index": 11,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_12_R6_boost_gfm",
+        "sha256": "58de6733f26d7db57da96039742a5cfff1570268689d58de81abc5194b47b205",
+        "leaf_hash": "1e7843d005e79787813ef298dd1ddcab315b6a633f90d0392973160c7619292d"
+      },
+      {
+        "leaf_index": 12,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_13_R7_low_crate_bess",
+        "sha256": "0c48ad78b0f113feb46dc039ea5fa6b0b641bee2b77e16d9f7189763e8d9de9a",
+        "leaf_hash": "740d437996470617ed7c79837c081e2aa3b069622eac6333d828d9b46217b33e"
+      },
+      {
+        "leaf_index": 13,
+        "kind": "autotune_candidate",
+        "repo": "northstar-suite",
+        "path": "iter_14_R8_flat_manifold",
+        "sha256": "06d6d0fd28d2b62c9bbf02bd2ca250ede21bb4c7f67610782f85327c054a2431",
+        "leaf_hash": "1c3be110696905b7158e30ee11ef10c8ba1a3e3e92a438b22413a6b6c7fcf882"
+      },
+      {
+        "leaf_index": 14,
+        "kind": "autotune_decision",
+        "repo": "northstar-suite",
+        "path": "winning_sla_decision",
+        "sha256": "24e5fb659a7c133a089666c36337515beb06b54690429aa575943bf6564f3b05",
+        "leaf_hash": "e09af39a8790635a81a2ca483307c8f86dd890ffa4758dfe7e64b26ab3aeece7"
+      }
+    ],
+    "candidate_proofs": [
+      {
+        "config_id": "C1_eco_flat_bess",
+        "phase": "phase1_coarse_pareto",
+        "sla_feasible": false,
+        "leaf_index": 0,
+        "leaf_hash": "330dca574078c0521999f471402c130d20c1c9e3a13b9bea76c89b97d8f8c7fc",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "548a14929f3b230fade56f305bfe38125918e57ce734f2220808f787d0716cd4"
+          },
+          {
+            "position": "right",
+            "hash": "80d73932bda2ed1503f1c27a1396e8017a133601b3f03c17d214744adf97264f"
+          },
+          {
+            "position": "right",
+            "hash": "3b7f8a453e3aa108e6ea5df6f3d3bdfd08ec6e8d86d29eefc446664f8e034ba3"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C2_balanced_pinfin",
+        "phase": "phase1_coarse_pareto",
+        "sla_feasible": true,
+        "leaf_index": 1,
+        "leaf_hash": "548a14929f3b230fade56f305bfe38125918e57ce734f2220808f787d0716cd4",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "330dca574078c0521999f471402c130d20c1c9e3a13b9bea76c89b97d8f8c7fc"
+          },
+          {
+            "position": "right",
+            "hash": "80d73932bda2ed1503f1c27a1396e8017a133601b3f03c17d214744adf97264f"
+          },
+          {
+            "position": "right",
+            "hash": "3b7f8a453e3aa108e6ea5df6f3d3bdfd08ec6e8d86d29eefc446664f8e034ba3"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C3_highflow_thermal",
+        "phase": "phase1_coarse_pareto",
+        "sla_feasible": true,
+        "leaf_index": 2,
+        "leaf_hash": "e159afe43424b95603a3269ffb0ca42a45dd94130c93175ed7c2652cd2c20962",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "c6d3b9e085f94b0989532374779dc9332a9578205125b24ab5e0b355dce1c8a4"
+          },
+          {
+            "position": "left",
+            "hash": "7e13017c0ddc5427e3934771a21ca3b19f8e50e6f13e80947546d8341ad6faa0"
+          },
+          {
+            "position": "right",
+            "hash": "3b7f8a453e3aa108e6ea5df6f3d3bdfd08ec6e8d86d29eefc446664f8e034ba3"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C4_ultra_resilient",
+        "phase": "phase1_coarse_pareto",
+        "sla_feasible": false,
+        "leaf_index": 3,
+        "leaf_hash": "c6d3b9e085f94b0989532374779dc9332a9578205125b24ab5e0b355dce1c8a4",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "e159afe43424b95603a3269ffb0ca42a45dd94130c93175ed7c2652cd2c20962"
+          },
+          {
+            "position": "left",
+            "hash": "7e13017c0ddc5427e3934771a21ca3b19f8e50e6f13e80947546d8341ad6faa0"
+          },
+          {
+            "position": "right",
+            "hash": "3b7f8a453e3aa108e6ea5df6f3d3bdfd08ec6e8d86d29eefc446664f8e034ba3"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C5_undercooled_legacy",
+        "phase": "phase1_coarse_pareto",
+        "sla_feasible": false,
+        "leaf_index": 4,
+        "leaf_hash": "604ff3798bd4ae24f3a81ca84467591365130f6848191024a9e4328addd3366f",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "4cf8c4cd20493b391d3fc46b57f27fcc7d4ffe123b298a45010e0c05b16a6e41"
+          },
+          {
+            "position": "right",
+            "hash": "b1013f17b722e5bcd9496ead4a3ba5a2e880c435405bcdd22973afb0911c83e6"
+          },
+          {
+            "position": "left",
+            "hash": "001ce165dc8415457c11f0e6e6a28c747a27c139bf4268cf151eb4e11b385a62"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "C6_overpriced_midflow",
+        "phase": "phase1_coarse_pareto",
+        "sla_feasible": false,
+        "leaf_index": 5,
+        "leaf_hash": "4cf8c4cd20493b391d3fc46b57f27fcc7d4ffe123b298a45010e0c05b16a6e41",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "604ff3798bd4ae24f3a81ca84467591365130f6848191024a9e4328addd3366f"
+          },
+          {
+            "position": "right",
+            "hash": "b1013f17b722e5bcd9496ead4a3ba5a2e880c435405bcdd22973afb0911c83e6"
+          },
+          {
+            "position": "left",
+            "hash": "001ce165dc8415457c11f0e6e6a28c747a27c139bf4268cf151eb4e11b385a62"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R1_boost_bess_solar",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 6,
+        "leaf_hash": "217d588a1e05faa809f989bd494a2daf4316a1926d0fc4952d73ce59590e3328",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "36a9c6d92565e74c67a2bfe20feebb8b63d66e7701f327686be659bb4122a984"
+          },
+          {
+            "position": "left",
+            "hash": "72119dffc985726e80a16245d76ecb6203409239ac7a8bf913beacad82b9ab65"
+          },
+          {
+            "position": "left",
+            "hash": "001ce165dc8415457c11f0e6e6a28c747a27c139bf4268cf151eb4e11b385a62"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R2_max_bess_solar",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 7,
+        "leaf_hash": "36a9c6d92565e74c67a2bfe20feebb8b63d66e7701f327686be659bb4122a984",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "217d588a1e05faa809f989bd494a2daf4316a1926d0fc4952d73ce59590e3328"
+          },
+          {
+            "position": "left",
+            "hash": "72119dffc985726e80a16245d76ecb6203409239ac7a8bf913beacad82b9ab65"
+          },
+          {
+            "position": "left",
+            "hash": "001ce165dc8415457c11f0e6e6a28c747a27c139bf4268cf151eb4e11b385a62"
+          },
+          {
+            "position": "right",
+            "hash": "97fcb8de54ccdcb69355dc8a4ab4a20d7da50e64edd14c0dd80803def4be92a8"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R3_trim_flow",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": false,
+        "leaf_index": 8,
+        "leaf_hash": "7eed9dc8a854ae32cd474c6902df2296d41c9a62f58464b39e87f69067a4e463",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "00d03a88afcf21067142fdbec959eefb2c8d915186b89d88b4fcb08eb1ff618e"
+          },
+          {
+            "position": "right",
+            "hash": "444407c9acf50fa3f81a729d2083fd504bb84d402bf8eb5759d04bf74f56af25"
+          },
+          {
+            "position": "right",
+            "hash": "a28893b91dd403f69508c224062fe0b73470e8efbfe6e1a449aa2edd09439457"
+          },
+          {
+            "position": "left",
+            "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R4_boost_flow",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 9,
+        "leaf_hash": "00d03a88afcf21067142fdbec959eefb2c8d915186b89d88b4fcb08eb1ff618e",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "7eed9dc8a854ae32cd474c6902df2296d41c9a62f58464b39e87f69067a4e463"
+          },
+          {
+            "position": "right",
+            "hash": "444407c9acf50fa3f81a729d2083fd504bb84d402bf8eb5759d04bf74f56af25"
+          },
+          {
+            "position": "right",
+            "hash": "a28893b91dd403f69508c224062fe0b73470e8efbfe6e1a449aa2edd09439457"
+          },
+          {
+            "position": "left",
+            "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R5_tune_gfm",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 10,
+        "leaf_hash": "ef7ce59a6a1fd2bfe1158895ca9e7a8c1405a983f01aef08221fa628935cf59f",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "1e7843d005e79787813ef298dd1ddcab315b6a633f90d0392973160c7619292d"
+          },
+          {
+            "position": "left",
+            "hash": "2bb83aefc2a3da90e2b2574a13cd30a6629f1dcfa59fc44618e07003762fc8b1"
+          },
+          {
+            "position": "right",
+            "hash": "a28893b91dd403f69508c224062fe0b73470e8efbfe6e1a449aa2edd09439457"
+          },
+          {
+            "position": "left",
+            "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R6_boost_gfm",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 11,
+        "leaf_hash": "1e7843d005e79787813ef298dd1ddcab315b6a633f90d0392973160c7619292d",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "ef7ce59a6a1fd2bfe1158895ca9e7a8c1405a983f01aef08221fa628935cf59f"
+          },
+          {
+            "position": "left",
+            "hash": "2bb83aefc2a3da90e2b2574a13cd30a6629f1dcfa59fc44618e07003762fc8b1"
+          },
+          {
+            "position": "right",
+            "hash": "a28893b91dd403f69508c224062fe0b73470e8efbfe6e1a449aa2edd09439457"
+          },
+          {
+            "position": "left",
+            "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R7_low_crate_bess",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 12,
+        "leaf_hash": "740d437996470617ed7c79837c081e2aa3b069622eac6333d828d9b46217b33e",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "right",
+            "hash": "1c3be110696905b7158e30ee11ef10c8ba1a3e3e92a438b22413a6b6c7fcf882"
+          },
+          {
+            "position": "right",
+            "hash": "d9d5ac2944ee8b04af38ed16bf66805f10da231a968c3bf71c730f4fdde3cd57"
+          },
+          {
+            "position": "left",
+            "hash": "d5c449b184bfb9412e659526c5369085e658b95e19127ef2935278f27013ecc7"
+          },
+          {
+            "position": "left",
+            "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+          }
+        ],
+        "verified": true
+      },
+      {
+        "config_id": "R8_flat_manifold",
+        "phase": "phase2_coordinate_refinement",
+        "sla_feasible": true,
+        "leaf_index": 13,
+        "leaf_hash": "1c3be110696905b7158e30ee11ef10c8ba1a3e3e92a438b22413a6b6c7fcf882",
+        "proof_length": 4,
+        "proof_path": [
+          {
+            "position": "left",
+            "hash": "740d437996470617ed7c79837c081e2aa3b069622eac6333d828d9b46217b33e"
+          },
+          {
+            "position": "right",
+            "hash": "d9d5ac2944ee8b04af38ed16bf66805f10da231a968c3bf71c730f4fdde3cd57"
+          },
+          {
+            "position": "left",
+            "hash": "d5c449b184bfb9412e659526c5369085e658b95e19127ef2935278f27013ecc7"
+          },
+          {
+            "position": "left",
+            "hash": "c055a5d0d3a7e1e94b1a13797450ae84e79a430b932e5c46a945d2412de58f29"
+          }
+        ],
+        "verified": true
+      }
+    ]
+  }
+}

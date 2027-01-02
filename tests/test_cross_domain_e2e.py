@@ -32,14 +32,14 @@ class TestCrossDomainE2E(unittest.TestCase):
     def test_live_co_design_pipeline_all_loaded_engines(self) -> None:
         if not (BASE_DIR / "northstar-grid" / "lib" / "libnorthstar_grid.so").is_file():
             self.skipTest("Sibling native C++ .so repositories not checked out on isolated CI runner.")
-        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v11.json"
+        out_path = SUITE_ROOT / "results" / "cross_domain_runtime_v12.json"
         telemetry = run_co_design_pipeline(base_dir=BASE_DIR, output_path=out_path)
 
         # Output artifact written & valid JSON
         self.assertTrue(out_path.is_file())
         persisted = json.loads(out_path.read_text(encoding="utf-8"))
-        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v11")
-        self.assertEqual(persisted["suite_version"], "11.0.0")
+        self.assertEqual(persisted["schema"], "northstar_cross_domain_runtime.v12")
+        self.assertEqual(persisted["suite_version"], "12.0.0")
         self.assertEqual(telemetry["overall_status"], "PASS")
         self.assertEqual(telemetry["engines_total"], 6)
         self.assertEqual(telemetry["engines_failed"], 0)
@@ -251,11 +251,22 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertTrue(rrn["passed"])
                 self.assertGreater(rrn["sigma_eff_mS_cm"], 0.0)
                 self.assertLess(rrn["kirchhoff_err"], 1e-10)
+            if mat["abi_version"] >= 10:
+                lgd = mat["checks"]["lgd_ferroelectric_v23"]
+                self.assertTrue(lgd["passed"])
+                self.assertGreater(lgd["Pr_C_m2"], 0.1)
+                self.assertGreater(lgd["Ec_MV_m"], 1.0)
+                self.assertLess(abs(lgd["max_residual"]), 1e-11)
+                scl = mat["checks"]["nernst_planck_scl_v24"]
+                self.assertTrue(scl["passed"])
+                self.assertGreater(scl["lambda_D_nm"], 0.1)
+                self.assertLess(abs(scl["poisson_res"]), 1e-11)
+                self.assertLess(abs(scl["charge_bal_err"]), 1e-11)
         else:
             self.assertFalse(mat["loaded"])
             self.assertEqual(mat["status"], "pending")
 
-        # 4. Kernel v24 assertions
+        # 4. Kernel v25 assertions
         kern = by_id["northstar-kernel"]
         self.assertTrue(kern["loaded"])
         self.assertTrue(kern["checks"]["fp16_matmul"]["passed"])
@@ -289,6 +300,14 @@ class TestCrossDomainE2E(unittest.TestCase):
         self.assertTrue(kern["checks"]["paged_kv4_decode_gqa"]["passed"])
         self.assertLess(kern["checks"]["paged_kv4_decode_gqa"]["max_abs_err_vs_fp64"], 1e-5)
         self.assertEqual(kern["checks"]["paged_kv4_decode_gqa"]["kv_compression_vs_fp32_x"], 6.4)
+        self.assertIn("mla_compressed_kv", kern["checks"])
+        self.assertTrue(kern["checks"]["mla_compressed_kv"]["passed"])
+        self.assertGreaterEqual(kern["checks"]["mla_compressed_kv"]["kv_compression_x"], 4.0)
+        self.assertLess(kern["checks"]["mla_compressed_kv"]["max_abs_err_vs_fp64"], 1e-4)
+        self.assertIn("fp8_e4m3_gemm_swiglu", kern["checks"])
+        self.assertTrue(kern["checks"]["fp8_e4m3_gemm_swiglu"]["passed"])
+        self.assertEqual(kern["checks"]["fp8_e4m3_gemm_swiglu"]["weight_compression_vs_fp16_x"], 2.0)
+        self.assertLess(kern["checks"]["fp8_e4m3_gemm_swiglu"]["rel_l2_vs_fp64"], 2e-2)
 
         # 5. Verify v8 assertions
         ver = by_id["northstar-verify"]
@@ -404,6 +423,19 @@ class TestCrossDomainE2E(unittest.TestCase):
                 self.assertTrue(gibbs["passed"])
                 self.assertLess(gibbs["frobenius_err"], 1e-11)
                 self.assertLess(gibbs["tfd_err"], 1e-11)
+            if quantum["abi_version"] >= 8:
+                hhl = quantum["checks"]["hhl_solve"]
+                self.assertTrue(hhl["passed"])
+                self.assertTrue(hhl["oracle_passed"])
+                self.assertGreater(hhl["fidelity"], 0.999)
+                self.assertLess(hhl["residual"], 1e-2)
+                self.assertLess(hhl["unitarity_err"], 1e-12)
+                cc = quantum["checks"]["color_code_bench"]
+                self.assertTrue(cc["passed"])
+                self.assertTrue(cc["oracle_passed"])
+                self.assertTrue(cc["suppression_ok"])
+                self.assertLess(cc["d5"]["logical_err_rate"], cc["d3"]["logical_err_rate"])
+                self.assertLess(cc["d3"]["logical_err_rate"], cc["p_phys"])
         else:
             self.assertFalse(quantum["loaded"])
             self.assertEqual(quantum["status"], "pending")
